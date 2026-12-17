@@ -143,6 +143,17 @@ kelihatan langsung dari gambar. Dari situ angka `tools/hold_pose.json` disetel
 (`rot`, `pos`, `scale` per first/third person) dan seluruh 2.174 item ikut berubah,
 tanpa perlu ubah kode.
 
+### Cek struktur otomatis
+
+```bash
+python tools/verify_bedrock.py /tmp/wlgeyser /tmp/wlbuild
+```
+Yang diperiksa: geometry (format, identifier unik, `binding` di bone root, cube & UV
+di dalam atlas), attachable (material/tekstur/geometry/animasi/render-controller
+benar-benar ada di pack), animasi (nama bone cocok dengan geometry, rotation/position/scale
+valid & finite), item_texture (semua ikon ada filenya), mapping Geyser (identifier unik,
+tidak dobel, ikon ada), manifest, dan integritas zip.
+
 Status sekarang: pose memakai nilai awal dari converter lain
 (third person `rot [90,0,0] pos [0,6,-10]`, first person `rot [-60,123,170] pos [-8,7.5,-5]`)
 dan **belum diverifikasi di client**.
