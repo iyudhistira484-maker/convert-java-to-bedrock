@@ -21,7 +21,7 @@ Tidak ada tekstur yang digambar ulang, jadi hasilnya visual sama dengan Java.
 |---|---|---|
 | **`WeaponsLegends.mcaddon`** | RP + BP sekaligus | main sendiri / Realms / world Bedrock murni |
 | `WeaponsLegends_BP.mcpack` | 2.174 item custom `wl:*` + fungsi `/function` | dipasangkan dengan RP |
-| **`WeaponsLegends_Geyser.zip`** | pack Geyser lengkap (pack + mapping + panduan) | **server Java + Geyser** → lihat [GEYSER.md](GEYSER.md) |
+| **`WeaponsLegends_Geyser.zip`** | pack Geyser lengkap (pack + mapping + panduan + alat kalibrasi) | **server Java + Geyser** → lihat [GEYSER.md](GEYSER.md) |
 | `geyser/packs/WeaponsLegends_Geyser.mcpack` | resource pack ringan 11,2 MB | folder `packs/` Geyser (sekaligus bisa dipakai sebagai RP-only) |
 | `geyser/custom_mappings/weaponslegends.json` | mapping Java CMD → item Bedrock (2.174 item) | folder `custom_mappings/` Geyser |
 | `geyser/opsional/…v1…json` | mapping format lama | hanya untuk Geyser < 2.9.3 |

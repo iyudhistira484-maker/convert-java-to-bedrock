@@ -1,0 +1,25 @@
+{
+ "format_version": 2,
+ "items": {
+  "minecraft:paper": [
+   {
+    "type": "legacy",
+    "custom_model_data": 9990,
+    "bedrock_identifier": "wl:kalibrasi",
+    "display_name": "Kalibrasi",
+    "bedrock_options": {
+     "icon": "kalibrasi"
+    }
+   },
+   {
+    "type": "legacy",
+    "custom_model_data": 9991,
+    "bedrock_identifier": "wl:kalibrasi_pose",
+    "display_name": "Kalibrasi Pose",
+    "bedrock_options": {
+     "icon": "kalibrasi"
+    }
+   }
+  ]
+ }
+}

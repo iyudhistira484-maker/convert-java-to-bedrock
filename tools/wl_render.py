@@ -230,4 +230,7 @@ def render_model(pack, model_key, size=64, display_key="gui", pad=1, shrink=1.0)
         uvs = [(u * iw, v * ih) for (u, v) in fc["uvs"]]
         _raster_quad(canvas, img, q, uvs)
     out = Image.fromarray(np.clip(canvas, 0, 255).astype(np.uint8), "RGBA")
+    if display_key == "gui":
+        # Java draws GUI item models through scale(16, -16, 16)
+        out = out.transpose(Image.FLIP_TOP_BOTTOM)
     return out

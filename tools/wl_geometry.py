@@ -197,7 +197,9 @@ def convert_model(pack, model_key, slug, max_atlas=512):
                 "visible_bounds_height": 4,
                 "visible_bounds_offset": [0, 1, 0],
             },
-            "bones": [{"name": "root", "pivot": [0, 0, 0], "cubes": cubes}],
+            "bones": [{"name": "root", "pivot": [0, 0, 0],
+                       "binding": "q.item_slot_to_bone_name(c.item_slot)",
+                       "cubes": cubes}],
         }],
     }
     return geo, Image.fromarray(atlas, "RGBA")
@@ -240,14 +242,7 @@ def attachable_doc(slug, has_atlas=True):
     }
 
 
-def animation_doc(slug):
-    """Hold poses. Java's own display transforms are exported to
-    docs/java_display_transforms.json so the numbers can be copied here."""
-    zero = {"rotation": [0, 0, 0], "position": [0, 0, 0], "scale": 1}
-    return {
-        "format_version": "1.8.0",
-        "animations": {
-            f"animation.{slug}.third_person": {"loop": True, "bones": {"root": dict(zero)}},
-            f"animation.{slug}.first_person": {"loop": True, "bones": {"root": dict(zero)}},
-        },
-    }
+def animation_doc(slug, display=None):
+    """Hold poses built from the Java model's own display transforms."""
+    import wl_hold
+    return wl_hold.animation_doc(slug, display)

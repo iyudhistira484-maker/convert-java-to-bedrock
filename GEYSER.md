@@ -119,6 +119,36 @@ Caranya: **pindahkan** file itu ke `custom_mappings/` lalu **hapus/rename**
 
 ---
 
+## Kalau item masih salah posisi di tangan
+
+Model 3D di Bedrock **tidak** memakai `display` transform Java — Bedrock punya ruang
+tangan sendiri (bone `rightItem`), dan offset-nya tidak didokumentasikan. Karena itu
+pack ini punya alat kalibrasi kecil:
+
+1. `dist/kalibrasi/WeaponsLegends_KALIBRASI.mcpack` → `plugins/Geyser-Spigot/packs/`
+2. `dist/kalibrasi/kalibrasi.json` → `plugins/Geyser-Spigot/custom_mappings/`
+3. Restart, lalu:
+   ```bash
+   # Java 1.20.5+
+   /give <nama> paper[minecraft:custom_model_data=9990]   # penanda sumbu, tanpa animasi
+   /give <nama> paper[minecraft:custom_model_data=9991]   # penanda + pose hasil konversi
+   # Java lama
+   /give <nama> paper{CustomModelData:9990}
+   ```
+4. Screenshot sambil memegang keduanya di **F5** (orang ke-3) dan **F1** (kamera tangan).
+
+Penanda itu artinya: kotak **putih** = titik asal bone (tangan), batang **merah** = sumbu +X,
+**hijau** = +Y, **biru** = +Z, panjang 7 px (7/16 blok) — jadi arah dan skala ruang tangan
+kelihatan langsung dari gambar. Dari situ angka `tools/hold_pose.json` disetel
+(`rot`, `pos`, `scale` per first/third person) dan seluruh 2.174 item ikut berubah,
+tanpa perlu ubah kode.
+
+Status sekarang: pose memakai nilai awal dari converter lain
+(third person `rot [90,0,0] pos [0,6,-10]`, first person `rot [-60,123,170] pos [-8,7.5,-5]`)
+dan **belum diverifikasi di client**.
+
+---
+
 ## Build ulang versi Geyser
 
 ```bash

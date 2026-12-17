@@ -1,0 +1,29 @@
+{
+ "format_version": 2,
+ "header": {
+  "name": "Weapons Legends - kalibrasi pegangan",
+  "description": "Marker sumbu untuk menyetel posisi item di tangan",
+  "uuid": "3f7c1d20-9a4b-4c11-8f52-7b6d0e1a2c31",
+  "version": [
+   1,
+   0,
+   0
+  ],
+  "min_engine_version": [
+   1,
+   21,
+   0
+  ]
+ },
+ "modules": [
+  {
+   "type": "resources",
+   "uuid": "b1d4e620-5c3f-4a90-9e77-1c2b3d4e5f41",
+   "version": [
+    1,
+    0,
+    0
+   ]
+  }
+ ]
+}

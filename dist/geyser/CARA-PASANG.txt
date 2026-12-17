@@ -1,27 +1,25 @@
-WEAPONS LEGENDS - PACK GEYSER (untuk server Java + Geyser)
-===========================================================
+WEAPONS LEGENDS - PACK GEYSER (server Java + Geyser)
+====================================================
 
-1. packs/WeaponsLegends_Geyser.mcpack
-   -> taruh di:  plugins/Geyser-Spigot/packs/
-      (Velocity: plugins/Geyser-Velocity/packs/ , Fabric: config/Geyser-Fabric/packs/ ,
-       Standalone: packs/ di samping Geyser-Standalone.jar)
-   Catatan: Geyser hanya membaca FILE .zip/.mcpack di folder packs, folder biasa diabaikan.
+A. Pack utama
+   1. packs/WeaponsLegends_Geyser.mcpack
+      -> plugins/Geyser-Spigot/packs/
+   2. custom_mappings/weaponslegends.json
+      -> plugins/Geyser-Spigot/custom_mappings/
+   3. config.yml : enable-custom-content: true
+   4. Restart server.
 
-2. custom_mappings/weaponslegends.json
-   -> taruh di:  plugins/Geyser-Spigot/custom_mappings/
-      (folder ini dibuat Geyser saat pertama kali jalan)
-
-3. Edit plugins/Geyser-Spigot/config.yml
-   -> set  enable-custom-content: true   (di bagian gameplay pada config versi baru)
-      tanpa ini, mapping custom item tidak di-load.
-
-4. Restart server (mapping hanya dibaca saat Geyser start).
-
-5. Player Bedrock relog. Item dari MMOItems / MythicMobs sekarang tampil
-   sebagai item Bedrock khusus dengan ikon + model 3D (id: wl:<nama_item>).
+B. Kalibrasi pegangan (opsional, cuma kalau item masih salah posisi di tangan)
+   1. WeaponsLegends_KALIBRASI.mcpack -> plugins/Geyser-Spigot/packs/
+   2. kalibrasi.json -> plugins/Geyser-Spigot/custom_mappings/
+   3. Restart, lalu kasih item-nya ke player:
+        Java 1.20.5+ : /give <nama> paper[minecraft:custom_model_data=9990]
+        Java lama    : /give <nama> paper{CustomModelData:9990}
+      Item "Kalibrasi" = penanda sumbu tanpa animasi (lihat frame tangan asli Bedrock)
+      Item "Kalibrasi Pose" = penanda + pose hasil konversi sekarang
+   4. Screenshot F5 (orang ke-3) dan F1 (kamera tangan) sambil pegang dua item itu.
 
 Opsional/
    weaponslegends_v1_geyser_lama.json
-   -> HANYA untuk Geyser versi lama (di bawah 2.9.3 / build < 1062).
-      Kalau dipakai, pakai file ini SENDIRIAN di custom_mappings
-      (jangan bersama weaponslegends.json, nanti dobel).
+   -> HANYA untuk Geyser < 2.9.3 (build < 1062). Pakai SENDIRIAN,
+      jangan bareng weaponslegends.json.

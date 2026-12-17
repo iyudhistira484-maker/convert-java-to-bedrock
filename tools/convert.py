@@ -354,7 +354,7 @@ def main():
                     if atlas is not None:
                         rp.binary(f"textures/items3d/{it.slug}.png", _png_bytes(atlas))
                     attachables[it.slug] = wl_geometry.attachable_doc(it.slug, bool(atlas))
-                    anims[it.slug] = wl_geometry.animation_doc(it.slug)
+                    anims[it.slug] = wl_geometry.animation_doc(it.slug, display)
             except Exception as exc:
                 report["no_icon"].append({"slug": it.slug, "model": it.model, "error": "geo:" + str(exc)[:120]})
         else:

@@ -1,0 +1,41 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.kalibrasi_pose.third_person": {
+   "loop": true,
+   "bones": {
+    "root": {
+     "rotation": [
+      90.0,
+      -90.0,
+      55.0
+     ],
+     "position": [
+      0.0,
+      5.5,
+      -6.0
+     ],
+     "scale": 0.85
+    }
+   }
+  },
+  "animation.kalibrasi_pose.first_person": {
+   "loop": true,
+   "bones": {
+    "root": {
+     "rotation": [
+      108.127,
+      -32.437,
+      18.566
+     ],
+     "position": [
+      -6.144,
+      6.701,
+      -2.049
+     ],
+     "scale": 0.68
+    }
+   }
+  }
+ }
+}
