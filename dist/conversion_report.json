@@ -3007,8 +3007,8 @@
    "3d": true
   },
   {
-   "slug": "modelengine_stone_2",
-   "name": "Modelengine Stone 2",
+   "slug": "modelengine_stone_2_2",
+   "name": "Modelengine Stone 2 2",
    "model": "modelengine:vfx_ground_crack_debris/stone_2",
    "base": "leather_horse_armor",
    "cmd": 225,
@@ -4969,8 +4969,8 @@
    "3d": true
   },
   {
-   "slug": "modelengine_stone_3",
-   "name": "Modelengine Stone 3",
+   "slug": "modelengine_stone_6",
+   "name": "Modelengine Stone 6",
    "model": "modelengine:runestone_strength/stone",
    "base": "leather_horse_armor",
    "cmd": 443,
@@ -6535,8 +6535,8 @@
    "3d": true
   },
   {
-   "slug": "modelengine_stone_2_2",
-   "name": "Modelengine Stone 2 2",
+   "slug": "modelengine_stone_2_3",
+   "name": "Modelengine Stone 2 3",
    "model": "modelengine:fx_dash_batu/stone_2",
    "base": "leather_horse_armor",
    "cmd": 617,
@@ -7462,8 +7462,8 @@
    "3d": true
   },
   {
-   "slug": "modelengine_stone_2_3",
-   "name": "Modelengine Stone 2 3",
+   "slug": "modelengine_stone_2_4",
+   "name": "Modelengine Stone 2 4",
    "model": "modelengine:fx_ice_crater_big/stone_2",
    "base": "leather_horse_armor",
    "cmd": 720,
@@ -7615,8 +7615,8 @@
    "3d": true
   },
   {
-   "slug": "modelengine_stone_2_4",
-   "name": "Modelengine Stone 2 4",
+   "slug": "modelengine_stone_2_5",
+   "name": "Modelengine Stone 2 5",
    "model": "modelengine:fx_ice_crater_small/stone_2",
    "base": "leather_horse_armor",
    "cmd": 737,
@@ -7741,8 +7741,8 @@
    "3d": true
   },
   {
-   "slug": "modelengine_tail_2",
-   "name": "Modelengine Tail 2",
+   "slug": "modelengine_tail_2_2",
+   "name": "Modelengine Tail 2 2",
    "model": "modelengine:shadow_dragon/tail_2",
    "base": "leather_horse_armor",
    "cmd": 751,
@@ -7831,8 +7831,8 @@
    "3d": true
   },
   {
-   "slug": "modelengine_stone_2_5",
-   "name": "Modelengine Stone 2 5",
+   "slug": "modelengine_stone_2_6",
+   "name": "Modelengine Stone 2 6",
    "model": "modelengine:wrath_dash/stone_2",
    "base": "leather_horse_armor",
    "cmd": 761,
@@ -9181,8 +9181,8 @@
    "3d": true
   },
   {
-   "slug": "modelengine_chain_2",
-   "name": "Modelengine Chain 2",
+   "slug": "modelengine_chain_3",
+   "name": "Modelengine Chain 3",
    "model": "modelengine:envy_evo_chainbind/chain",
    "base": "leather_horse_armor",
    "cmd": 911,
@@ -10054,8 +10054,8 @@
    "3d": true
   },
   {
-   "slug": "modelengine_chain_3",
-   "name": "Modelengine Chain 3",
+   "slug": "modelengine_chain_3_2",
+   "name": "Modelengine Chain 3 2",
    "model": "modelengine:void_chains/chain_3",
    "base": "leather_horse_armor",
    "cmd": 1008,
@@ -10144,8 +10144,8 @@
    "3d": true
   },
   {
-   "slug": "modelengine_stone_4",
-   "name": "Modelengine Stone 4",
+   "slug": "modelengine_stone_7",
+   "name": "Modelengine Stone 7",
    "model": "modelengine:runestone_speed/stone",
    "base": "leather_horse_armor",
    "cmd": 1018,
@@ -10603,8 +10603,8 @@
    "3d": true
   },
   {
-   "slug": "modelengine_tail_3",
-   "name": "Modelengine Tail 3",
+   "slug": "modelengine_tail_3_2",
+   "name": "Modelengine Tail 3 2",
    "model": "modelengine:shadow_dragon/tail_3",
    "base": "leather_horse_armor",
    "cmd": 1070,
@@ -21290,6 +21290,7 @@
   "modelengine_chain_1",
   "modelengine_chain_2",
   "modelengine_chain_3",
+  "modelengine_chain_3_2",
   "modelengine_chain_4",
   "modelengine_chain_5",
   "modelengine_chain_6",
@@ -21874,6 +21875,7 @@
   "modelengine_stone_2_3",
   "modelengine_stone_2_4",
   "modelengine_stone_2_5",
+  "modelengine_stone_2_6",
   "modelengine_stone_3",
   "modelengine_stone_3_2",
   "modelengine_stone_3_3",
@@ -21889,6 +21891,8 @@
   "modelengine_stone_5_3",
   "modelengine_stone_5_4",
   "modelengine_stone_5_5",
+  "modelengine_stone_6",
+  "modelengine_stone_7",
   "modelengine_strings1",
   "modelengine_strings2",
   "modelengine_sub_arm1",
@@ -21908,7 +21912,9 @@
   "modelengine_tail2",
   "modelengine_tail3",
   "modelengine_tail_2",
+  "modelengine_tail_2_2",
   "modelengine_tail_3",
+  "modelengine_tail_3_2",
   "modelengine_tail_4",
   "modelengine_tail_5",
   "modelengine_tail_end",

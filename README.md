@@ -7,15 +7,24 @@ Hasil konversi **texture pack "Weapons Legends" versi Java** (`ganerate (11).zip
 Semua bahan mentah Java dipakai ulang apa adanya: tekstur asli, model 3D asli, dan file suara asli.
 Tidak ada tekstur yang digambar ulang, jadi hasilnya visual sama dengan Java.
 
+> **Mau dipasang di server (pemain Bedrock masuk lewat Geyser)?**
+> Pakai **`dist/geyser/`** — bukan `.mcaddon`. Panduannya: **[GEYSER.md](GEYSER.md)**.
+> Ringkasnya: `packs/WeaponsLegends_Geyser.mcpack` → `plugins/Geyser-Spigot/packs/`,
+> `custom_mappings/weaponslegends.json` → `plugins/Geyser-Spigot/custom_mappings/`,
+> set `enable-custom-content: true`, restart.
+
 ---
 
 ## 1. File yang dipakai (folder `dist/`)
 
 | File | Isi | Pakai untuk |
 |---|---|---|
-| **`WeaponsLegends.mcaddon`** | RP + BP sekaligus | **Rekomendasi** – double click / buka dengan Minecraft |
-| `WeaponsLegends_RP.mcpack` | tekstur, ikon, model 3D, suara | kalau hanya mau resource pack |
-| `WeaponsLegends_BP.mcpack` | 2.168 item custom `wl:*` + fungsi `/function` | wajib dipasangkan dengan RP |
+| **`WeaponsLegends.mcaddon`** | RP + BP sekaligus | main sendiri / Realms / world Bedrock murni |
+| `WeaponsLegends_BP.mcpack` | 2.174 item custom `wl:*` + fungsi `/function` | dipasangkan dengan RP |
+| **`WeaponsLegends_Geyser.zip`** | pack Geyser lengkap (pack + mapping + panduan) | **server Java + Geyser** → lihat [GEYSER.md](GEYSER.md) |
+| `geyser/packs/WeaponsLegends_Geyser.mcpack` | resource pack ringan 11,2 MB | folder `packs/` Geyser (sekaligus bisa dipakai sebagai RP-only) |
+| `geyser/custom_mappings/weaponslegends.json` | mapping Java CMD → item Bedrock (2.174 item) | folder `custom_mappings/` Geyser |
+| `geyser/opsional/…v1…json` | mapping format lama | hanya untuk Geyser < 2.9.3 |
 | `galeri_ikon.html` | galeri semua ikon + id item, ada kolom pencarian | cek visual & cari id item |
 | `daftar_senjata.csv` | 144 senjata + id Bedrock + model Java asal | daftar senjata |
 | `daftar_item.csv` | 2.215 item lengkap | referensi |
@@ -51,7 +60,7 @@ model 3D-nya di RP).
 
 ```
 /function wl/senjata        # kasih semua 144 senjata ke pemain
-/function wl/semua_item     # kasih semua 2.168 item (senjata + efek/kosmetik)
+/function wl/semua_item     # kasih semua 2.174 item (senjata + efek/kosmetik)
 /give @s wl:<id>            # kasih satu item, id lihat galeri_ikon.html / daftar_senjata.csv
 ```
 
@@ -67,9 +76,9 @@ server karena semuanya item custom resmi Bedrock (bukan reskin command).
 | Bagian | Java | Bedrock | Status |
 |---|---|---|---|
 | Tekstur PNG | 2.639 file | 2.620 tekstur disalin utuh (nama & isi identik, folder `textures/java/<namespace>/…`) | 100 % |
-| Ikon item | dirender dari model 3D | 2.168 ikon 64×64 hasil render model asli | baru, bukan tebakan |
-| Model 3D item | 2.155 model Blockbench | 2.146 geometry Bedrock + atlas UV per item | ≈ 100 % bentuk |
-| Item custom | custom-model-data (CMD) | 2.168 item `wl:*` + icon + nama + durability/damage | dipetakan |
+| Ikon item | dirender dari model 3D | 2.174 ikon 64×64 hasil render model asli | baru, bukan tebakan |
+| Model 3D item | 2.155 model Blockbench | 2.152 geometry Bedrock + atlas UV per item | ≈ 100 % bentuk |
+| Item custom | custom-model-data (CMD) | 2.174 item `wl:*` + icon + nama + durability/damage | dipetakan (client: BP item, server: Geyser mapping) |
 | Suara | 292 file `.ogg` + 28 `sounds.json` | 292 ogg + 258 `sound_definitions` (`wl.<namespace>.<nama>`) | 100 % file |
 | Nama item | MMOItems / nama model | 33 nama resmi dari MMOItems (`WRATH`, `GREED`, …), sisanya dari nama model | sebagian |
 | Partikel, shader, animasi skill, GUI/font | ada di Java | tidak ada padanan di Bedrock | tidak bisa |
@@ -118,7 +127,7 @@ WeaponsLegends_RP/
 
 WeaponsLegends_BP/
 ├── manifest.json (dependency ke RP)
-├── items/<id>.json                # 2.168 item custom
+├── items/<id>.json                # 2.174 item custom
 ├── functions/wl_senjata.mcfunction, wl_semua_item.mcfunction
 └── texts/en_US.lang
 ```

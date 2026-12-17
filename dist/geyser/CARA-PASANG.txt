@@ -1,0 +1,27 @@
+WEAPONS LEGENDS - PACK GEYSER (untuk server Java + Geyser)
+===========================================================
+
+1. packs/WeaponsLegends_Geyser.mcpack
+   -> taruh di:  plugins/Geyser-Spigot/packs/
+      (Velocity: plugins/Geyser-Velocity/packs/ , Fabric: config/Geyser-Fabric/packs/ ,
+       Standalone: packs/ di samping Geyser-Standalone.jar)
+   Catatan: Geyser hanya membaca FILE .zip/.mcpack di folder packs, folder biasa diabaikan.
+
+2. custom_mappings/weaponslegends.json
+   -> taruh di:  plugins/Geyser-Spigot/custom_mappings/
+      (folder ini dibuat Geyser saat pertama kali jalan)
+
+3. Edit plugins/Geyser-Spigot/config.yml
+   -> set  enable-custom-content: true   (di bagian gameplay pada config versi baru)
+      tanpa ini, mapping custom item tidak di-load.
+
+4. Restart server (mapping hanya dibaca saat Geyser start).
+
+5. Player Bedrock relog. Item dari MMOItems / MythicMobs sekarang tampil
+   sebagai item Bedrock khusus dengan ikon + model 3D (id: wl:<nama_item>).
+
+Opsional/
+   weaponslegends_v1_geyser_lama.json
+   -> HANYA untuk Geyser versi lama (di bawah 2.9.3 / build < 1062).
+      Kalau dipakai, pakai file ini SENDIRIAN di custom_mappings
+      (jangan bersama weaponslegends.json, nanti dobel).

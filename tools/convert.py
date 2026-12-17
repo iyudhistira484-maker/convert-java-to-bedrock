@@ -174,14 +174,17 @@ def build_catalog(pack: JavaPack, mmo_table):
             mmo = mmo_table.get((base_item, int(float(cmd))))
             items.append(Item(_slug_for(model), model, base_item, int(float(cmd)), mmo))
 
-    # unique slugs
-    used = {}
+    # unique slugs (a model can be shared by several custom-model-data values)
+    used = set()
     for it in items:
         base = it.slug
-        n = used.get(base, 0)
-        used[base] = n + 1
-        if n:
-            it.slug = f"{base}_{n + 1}"
+        slug = base
+        n = 2
+        while slug in used:
+            slug = f"{base}_{n}"
+            n += 1
+        used.add(slug)
+        it.slug = slug
     # display names
     for it in items:
         it.name = (it.mmo or {}).get("name") or pretty_name(it.slug)
@@ -277,7 +280,16 @@ def main():
     ap.add_argument("--data", default="", help="plugin archive root (MMOItems/MythicMobs/ModelEngine)")
     ap.add_argument("--out", required=True, help="output directory")
     ap.add_argument("--icon-size", type=int, default=64)
+    ap.add_argument("--mode", choices=("bedrock", "geyser", "both"), default="bedrock",
+                    help="bedrock = .mcaddon client-side; geyser = resource pack + custom_mappings "
+                         "untuk server Geyser; both = dua-duanya")
+    ap.add_argument("--keep-source-textures", action="store_true",
+                    help="ikutkan semua tekstur Java mentah (textures/java/..) di pack Geyser")
+    ap.add_argument("--keep-sounds", action="store_true",
+                    help="ikutkan suara di pack Geyser")
     args = ap.parse_args()
+    want_bp = args.mode in ("bedrock", "both")
+    want_geyser = args.mode in ("geyser", "both")
 
     work = args.out
     rp_dir = os.path.join(work, "WeaponsLegends_RP")
@@ -400,8 +412,10 @@ def main():
 
     # ---------------- textures (all of them, namespaced) -------------------
     print("[5/7] copying textures / sounds ...")
+    copy_src_tex = args.keep_source_textures or args.mode == "bedrock"
+    copy_sounds = args.keep_sounds or args.mode != "geyser"
     copied = 0
-    for key, src in pack.texture_files.items():
+    for key, src in (pack.texture_files.items() if copy_src_tex else []):
         ns, _, rel = key.partition(":")
         rel = rel.replace("/", os.sep)
         dst = os.path.join(rp_dir, "textures", "java", ns, rel + ".png")
@@ -412,29 +426,49 @@ def main():
         except Exception:
             pass
     print(f"      {copied} textures copied")
-    snd = wl_sounds(pack, rp)
+    snd = wl_sounds(pack, rp) if copy_sounds else 0
     print(f"      {snd} sound definitions")
 
-    # ---------------- behaviour pack --------------------------------------
-    print("[6/7] writing behaviour pack ...")
-    manifest(bp, "Weapons Legends Items (Bedrock)",
-             "Custom items for the Weapons Legends Bedrock conversion",
-             BP_UUID, BP_MODULE_UUID, "data",
-             deps=[{"uuid": RP_UUID, "version": [1, 0, 0]}])
-    for slug, doc in bp_items.items():
-        bp.json(f"items/{slug}.json", doc, indent=2)
-    # /function wl/senjata  -> give semua senjata ke player
-    weapon_rows = sorted([r for r in report["items"]
-                          if r["slug"] in bp_items and _is_weapon(r)],
-                         key=lambda r: r["slug"])
-    bp.text("functions/wl_senjata.mcfunction",
-            "\n".join(f"give @s {NS}:{r['slug']} 1" for r in weapon_rows) + "\n")
-    bp.text("functions/wl_semua_item.mcfunction",
-            "\n".join(f"give @s {NS}:{slug} 1" for slug in bp_items) + "\n")
-    bp.text("texts/en_US.lang", "\n".join(f"{k}={v}" for k, v in lang.items()) + "\n")
+    # ---------------- behaviour pack (client .mcaddon only) ----------------
+    if want_bp:
+        print("[6/7] writing behaviour pack ...")
+        manifest(bp, "Weapons Legends Items (Bedrock)",
+                 "Custom items for the Weapons Legends Bedrock conversion",
+                 BP_UUID, BP_MODULE_UUID, "data",
+                 deps=[{"uuid": RP_UUID, "version": [1, 0, 0]}])
+        for slug, doc in bp_items.items():
+            bp.json(f"items/{slug}.json", doc, indent=2)
+        weapon_rows = sorted([r for r in report["items"]
+                              if r["slug"] in bp_items and _is_weapon(r)],
+                             key=lambda r: r["slug"])
+        bp.text("functions/wl_senjata.mcfunction",
+                "\n".join(f"give @s {NS}:{r['slug']} 1" for r in weapon_rows) + "\n")
+        bp.text("functions/wl_semua_item.mcfunction",
+                "\n".join(f"give @s {NS}:{slug} 1" for slug in bp_items) + "\n")
+        bp.text("texts/en_US.lang", "\n".join(f"{k}={v}" for k, v in lang.items()) + "\n")
+        bp.text("texts/languages.json", json.dumps(["en_US"], indent=2))
     rp.text("texts/en_US.lang", "\n".join(f"{k}={v}" for k, v in lang.items()) + "\n")
-    bp.text("texts/languages.json", json.dumps(["en_US"], indent=2))
     rp.text("texts/languages.json", json.dumps(["en_US"], indent=2))
+
+    # ---------------- Geyser mappings --------------------------------------
+    geyser_root = None
+    if want_geyser:
+        print("[6/7] writing Geyser custom_mappings ...")
+        geyser_root = os.path.join(work, "geyser")
+        packs_dir = os.path.join(geyser_root, "packs")
+        map_dir = os.path.join(geyser_root, "custom_mappings")
+        opt_dir = os.path.join(geyser_root, "opsional")
+        for d in (packs_dir, map_dir, opt_dir):
+            os.makedirs(d, exist_ok=True)
+        v2, v1 = build_geyser_mappings(report, set(bp_items))
+        with open(os.path.join(map_dir, "weaponslegends.json"), "w", encoding="utf-8") as f:
+            json.dump(v2, f, indent=1, ensure_ascii=False)
+        with open(os.path.join(opt_dir, "weaponslegends_v1_geyser_lama.json"), "w", encoding="utf-8") as f:
+            json.dump(v1, f, indent=1, ensure_ascii=False)
+        report["geyser_mappings_v2"] = sum(len(a) for a in v2["items"].values())
+        report["geyser_mappings_v1"] = sum(len(a) for a in v1["items"].values())
+        print(f"      {report['geyser_mappings_v2']} mapping v2 "
+              f"(+{report['geyser_mappings_v1']} untuk Geyser lama)")
 
     # ---------------- zip --------------------------------------------------
     print("[7/7] packaging ...")
@@ -443,21 +477,28 @@ def main():
     bp_pack = os.path.join(work, "WeaponsLegends_BP.mcpack")
     addon = os.path.join(work, "WeaponsLegends.mcaddon")
     zip_dir(rp_dir, rp_pack)
-    zip_dir(bp_dir, bp_pack)
-    # .mcaddon = both packs as folders (most compatible with Minecraft)
-    if os.path.exists(addon):
-        os.remove(addon)
-    with zipfile.ZipFile(addon, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        for src_dir in (rp_dir, bp_dir):
-            for root, _dirs, files in os.walk(src_dir):
-                for f in sorted(files):
-                    full = os.path.join(root, f)
-                    z.write(full, os.path.join(os.path.basename(src_dir),
-                                               os.path.relpath(full, src_dir)))
+    if want_bp:
+        zip_dir(bp_dir, bp_pack)
+        # .mcaddon = both packs as folders (most compatible with Minecraft)
+        if os.path.exists(addon):
+            os.remove(addon)
+        with zipfile.ZipFile(addon, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+            for src_dir in (rp_dir, bp_dir):
+                for root, _dirs, files in os.walk(src_dir):
+                    for f in sorted(files):
+                        full = os.path.join(root, f)
+                        z.write(full, os.path.join(os.path.basename(src_dir),
+                                                   os.path.relpath(full, src_dir)))
+    if want_geyser and geyser_root:
+        geyser_pack = os.path.join(geyser_root, "packs", "WeaponsLegends_Geyser.mcpack")
+        zip_dir(rp_dir, geyser_pack)
+        report["geyser_pack_mb"] = round(os.path.getsize(geyser_pack) / 1048576, 1)
     with open(os.path.join(work, "conversion_report.json"), "w", encoding="utf-8") as f:
         json.dump(report, f, indent=1, ensure_ascii=False)
-    for p in (rp_pack, bp_pack, addon):
+    for p in ([rp_pack] + ([bp_pack, addon] if want_bp else []) +
+              ([os.path.join(geyser_root, "packs", "WeaponsLegends_Geyser.mcpack")] if want_geyser else [])):
         print(f"      {os.path.basename(p)}  {os.path.getsize(p) / 1048576:.1f} MB")
+
 
 
 WEAPON_BASES = ("sword", "axe", "bow", "trident", "hoe", "pickaxe", "shovel",
@@ -490,12 +531,11 @@ def _html_escape(t):
 
 
 def _write_extras(work, rp_dir, report):
-    """Weapon list + browsable icon gallery (single self-contained HTML)."""
+    """Daftar senjata + galeri ikon (satu file HTML mandiri)."""
     import base64
     import io as _io
 
-    rows = report["items"]
-    rows = [r for r in rows if r["slug"] in _bp_slugs(report)]
+    rows = [r for r in report["items"] if r["slug"] in _bp_slugs(report)]
     weapons = sorted([r for r in rows if _is_weapon(r)], key=lambda r: r["name"].lower())
     others = sorted([r for r in rows if not _is_weapon(r)], key=lambda r: r["name"].lower())
     with open(os.path.join(work, "daftar_senjata.csv"), "w", encoding="utf-8") as f:
@@ -557,6 +597,45 @@ document.getElementById('q').addEventListener('input', function () {{
 </script>
 """
 GALLERY_TAIL = ""
+
+
+def build_geyser_mappings(report, with_icon):
+    """Geyser custom item mappings (format v2 + legacy v1 fallback)."""
+    v2 = {"format_version": 2, "items": {}}
+    v1 = {"format_version": 1, "items": {}}
+    for row in report["items"]:
+        if row["slug"] not in with_icon:
+            continue
+        base = f"minecraft:{row['base']}"
+        ident = f"{NS}:{row['slug']}"
+        name = row["name"]
+        handheld = any(w in row["base"] for w in
+                       ("sword", "axe", "pickaxe", "shovel", "hoe", "stick", "trident", "bow"))
+        opts = {"icon": row["slug"]}
+        if handheld:
+            opts["display_handheld"] = True
+        if _is_weapon(row):
+            opts["creative_category"] = "equipment"
+        defn = {
+            "type": "legacy",
+            "custom_model_data": row["cmd"],
+            "bedrock_identifier": ident,
+            "display_name": name,
+            "bedrock_options": opts,
+        }
+        v2["items"].setdefault(base, []).append(defn)
+        v1_defn = {
+            "name": row["slug"],
+            "custom_model_data": row["cmd"],
+            "display_name": name,
+            "icon": row["slug"],
+            "allow_offhand": True,
+            "texture_size": 64,
+        }
+        if handheld or _is_weapon(row):
+            v1_defn["display_handheld"] = True
+        v1["items"].setdefault(base, []).append(v1_defn)
+    return v2, v1
 
 
 def _bp_item(it):

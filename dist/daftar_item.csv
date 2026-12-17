@@ -333,7 +333,7 @@ modelengine_bone2_17,Modelengine Bone2 17,leather_horse_armor,221,modelengine:vf
 modelengine_bone5_4,Modelengine Bone5 4,leather_horse_armor,222,modelengine:envy_evo_blast/bone5,,ya
 modelengine_bone5_5,Modelengine Bone5 5,leather_horse_armor,223,modelengine:forest_dragon/bone5,,ya
 modelengine_body_32,Modelengine Body 32,leather_horse_armor,224,modelengine:fx_babarian_slash_4/body,,ya
-modelengine_stone_2,Modelengine Stone 2,leather_horse_armor,225,modelengine:vfx_ground_crack_debris/stone_2,,ya
+modelengine_stone_2_2,Modelengine Stone 2 2,leather_horse_armor,225,modelengine:vfx_ground_crack_debris/stone_2,,ya
 modelengine_body_33,Modelengine Body 33,leather_horse_armor,226,modelengine:vfx_bloodmoon_slash_7/body,,ya
 modelengine_bone7,Modelengine Bone7,leather_horse_armor,227,modelengine:shark_tornado/bone7,,ya
 modelengine_bone2_18,Modelengine Bone2 18,leather_horse_armor,228,modelengine:vfx_mana_stride/bone2,,ya
@@ -551,7 +551,7 @@ modelengine_left_arm_6,Modelengine Left Arm 6,leather_horse_armor,439,modelengin
 modelengine_bone_24,Modelengine Bone 24,leather_horse_armor,440,modelengine:vfx_gale_dash_9/bone,,ya
 modelengine_magic_3,Modelengine Magic 3,leather_horse_armor,441,modelengine:runestone_resistance/magic,,ya
 modelengine_bottom,Modelengine Bottom,leather_horse_armor,442,modelengine:god_embodiment/bottom,,ya
-modelengine_stone_3,Modelengine Stone 3,leather_horse_armor,443,modelengine:runestone_strength/stone,,ya
+modelengine_stone_6,Modelengine Stone 6,leather_horse_armor,443,modelengine:runestone_strength/stone,,ya
 modelengine_stone_3_3,Modelengine Stone 3 3,leather_horse_armor,444,modelengine:fx_ice_crater_big/stone_3,,ya
 modelengine_rightarm,Modelengine Rightarm,leather_horse_armor,445,modelengine:npc_mammon/rightarm,,ya
 modelengine_ergeox_bullet1,Modelengine Ergeox Bullet1,leather_horse_armor,446,modelengine:ergeox_bullet/ergeox_bullet1,,ya
@@ -725,7 +725,7 @@ modelengine_body2_9,Modelengine Body2 9,leather_horse_armor,613,modelengine:fx_d
 modelengine_stone_4_3,Modelengine Stone 4 3,leather_horse_armor,614,modelengine:fx_dash_batu/stone_4,,ya
 modelengine_body_72,Modelengine Body 72,leather_horse_armor,615,modelengine:fx_frost_strike_5/body,,ya
 modelengine_body_73,Modelengine Body 73,leather_horse_armor,616,modelengine:fx_frost_strike_3/body,,ya
-modelengine_stone_2_2,Modelengine Stone 2 2,leather_horse_armor,617,modelengine:fx_dash_batu/stone_2,,ya
+modelengine_stone_2_3,Modelengine Stone 2 3,leather_horse_armor,617,modelengine:fx_dash_batu/stone_2,,ya
 modelengine_stone_1_3,Modelengine Stone 1 3,leather_horse_armor,618,modelengine:fx_dash_batu/stone_1,,ya
 modelengine_bone_39,Modelengine Bone 39,leather_horse_armor,619,modelengine:fx_freeze/bone,,ya
 modelengine_body_74,Modelengine Body 74,leather_horse_armor,620,modelengine:fx_babarian_impact_5/body,,ya
@@ -828,7 +828,7 @@ modelengine_button_6,Modelengine Button 6,leather_horse_armor,716,modelengine:ch
 modelengine_bone_44,Modelengine Bone 44,leather_horse_armor,717,modelengine:vfx_blood_impact_4/bone,,ya
 modelengine_hood,Modelengine Hood,leather_horse_armor,718,modelengine:herald_of_light_phase_1/hood,,ya
 modelengine_left_cloth,Modelengine Left Cloth,leather_horse_armor,719,modelengine:herald_of_light_phase_1/left_cloth,,ya
-modelengine_stone_2_3,Modelengine Stone 2 3,leather_horse_armor,720,modelengine:fx_ice_crater_big/stone_2,,ya
+modelengine_stone_2_4,Modelengine Stone 2 4,leather_horse_armor,720,modelengine:fx_ice_crater_big/stone_2,,ya
 modelengine_group_6,Modelengine Group 6,leather_horse_armor,721,modelengine:fx_war_cry_aura/group,,ya
 modelengine_body_82,Modelengine Body 82,leather_horse_armor,722,modelengine:fx_war_cry_spread_3/body,,ya
 modelengine_chain2_2,Modelengine Chain2 2,leather_horse_armor,723,modelengine:envy_evo_chainbind/chain2,,ya
@@ -845,7 +845,7 @@ modelengine_letters_2,Modelengine Letters 2,leather_horse_armor,733,modelengine:
 modelengine_right_wing_2,Modelengine Right Wing 2,leather_horse_armor,734,modelengine:dawnbringer_angel/right_wing,,ya
 modelengine_body_87,Modelengine Body 87,leather_horse_armor,735,modelengine:tear_of_god/body,,ya
 modelengine_devastate_vfx_3,Modelengine Devastate Vfx 3,leather_horse_armor,736,modelengine:ps_ec_soul_demonic_vfx_part/devastate_vfx_3,,ya
-modelengine_stone_2_4,Modelengine Stone 2 4,leather_horse_armor,737,modelengine:fx_ice_crater_small/stone_2,,ya
+modelengine_stone_2_5,Modelengine Stone 2 5,leather_horse_armor,737,modelengine:fx_ice_crater_small/stone_2,,ya
 modelengine_right_wing_end_4,Modelengine Right Wing End 4,leather_horse_armor,738,modelengine:phoenix/right_wing_end,,ya
 modelengine_group2_5,Modelengine Group2 5,leather_horse_armor,739,modelengine:flash_roger/group2,,ya
 modelengine_hand_2,Modelengine Hand 2,leather_horse_armor,740,modelengine:soul_smash/hand,,ya
@@ -859,7 +859,7 @@ modelengine_finger_18,Modelengine Finger 18,leather_horse_armor,747,modelengine:
 modelengine_mid,Modelengine Mid,leather_horse_armor,748,modelengine:god_embodiment/mid,,ya
 modelengine_body_89,Modelengine Body 89,leather_horse_armor,749,modelengine:pebbles_2/body,,ya
 modelengine_group4_4,Modelengine Group4 4,leather_horse_armor,750,modelengine:fx_eternal_fury_aura/group4,,ya
-modelengine_tail_2,Modelengine Tail 2,leather_horse_armor,751,modelengine:shadow_dragon/tail_2,,ya
+modelengine_tail_2_2,Modelengine Tail 2 2,leather_horse_armor,751,modelengine:shadow_dragon/tail_2,,ya
 modelengine_outer_2,Modelengine Outer 2,leather_horse_armor,752,modelengine:meteor_storm_magic_circle/outer,,ya
 modelengine_right_wing_end_5,Modelengine Right Wing End 5,leather_horse_armor,753,modelengine:vfx_blood_bat/right_wing_end,,ya
 modelengine_left_chains_end,Modelengine Left Chains End,leather_horse_armor,754,modelengine:hastur/left_chains_end,,ya
@@ -869,7 +869,7 @@ modelengine_stone_3_5,Modelengine Stone 3 5,leather_horse_armor,757,modelengine:
 modelengine_right_arm_6,Modelengine Right Arm 6,leather_horse_armor,758,modelengine:spirit_horse/right_arm,,ya
 modelengine_body3_5,Modelengine Body3 5,leather_horse_armor,759,modelengine:wrath_dash/body3,,ya
 modelengine_right_chains_end,Modelengine Right Chains End,leather_horse_armor,760,modelengine:hastur/right_chains_end,,ya
-modelengine_stone_2_5,Modelengine Stone 2 5,leather_horse_armor,761,modelengine:wrath_dash/stone_2,,ya
+modelengine_stone_2_6,Modelengine Stone 2 6,leather_horse_armor,761,modelengine:wrath_dash/stone_2,,ya
 modelengine_body2_13,Modelengine Body2 13,leather_horse_armor,762,modelengine:vfx_gale_tornado/body2,,ya
 modelengine_upper_body_5,Modelengine Upper Body 5,leather_horse_armor,763,modelengine:spirit_horse/upper_body,,ya
 modelengine_sword2,Modelengine Sword2,leather_horse_armor,764,modelengine:megalodon/sword2,,ya
@@ -1019,7 +1019,7 @@ modelengine_right_page,Modelengine Right Page,leather_horse_armor,907,modelengin
 modelengine_bone15_3,Modelengine Bone15 3,leather_horse_armor,908,modelengine:npc_mammon/bone15,,ya
 modelengine_body2_15,Modelengine Body2 15,leather_horse_armor,909,modelengine:vfx_gale_tornado/body2,,ya
 modelengine_chain_5,Modelengine Chain 5,leather_horse_armor,910,modelengine:void_chains/chain_5,,ya
-modelengine_chain_2,Modelengine Chain 2,leather_horse_armor,911,modelengine:envy_evo_chainbind/chain,,ya
+modelengine_chain_3,Modelengine Chain 3,leather_horse_armor,911,modelengine:envy_evo_chainbind/chain,,ya
 modelengine_group7_4,Modelengine Group7 4,leather_horse_armor,912,modelengine:fx_eternal_fury_aura/group7,,ya
 modelengine_head_11,Modelengine Head 11,leather_horse_armor,913,modelengine:burung/head,,ya
 modelengine_body_103,Modelengine Body 103,leather_horse_armor,914,modelengine:vase_tall/body,,ya
@@ -1116,7 +1116,7 @@ modelengine_bone_67,Modelengine Bone 67,leather_horse_armor,1004,modelengine:sha
 modelengine_bone5_13,Modelengine Bone5 13,leather_horse_armor,1005,modelengine:fx_sacred_sling/bone5,,ya
 modelengine_soul_slash_vfx_11,Modelengine Soul Slash Vfx 11,leather_horse_armor,1006,modelengine:ps_ec_soul_demonic_vfx_part/soul_slash_vfx_11,,ya
 modelengine_arm1,Modelengine Arm1,leather_horse_armor,1007,modelengine:ergeox/arm1,,ya
-modelengine_chain_3,Modelengine Chain 3,leather_horse_armor,1008,modelengine:void_chains/chain_3,,ya
+modelengine_chain_3_2,Modelengine Chain 3 2,leather_horse_armor,1008,modelengine:void_chains/chain_3,,ya
 modelengine_bone4_10,Modelengine Bone4 10,leather_horse_armor,1009,modelengine:envy_evo_blackhole/bone4,,ya
 modelengine_body_117,Modelengine Body 117,leather_horse_armor,1010,modelengine:shark_big_slash_2/body,,ya
 modelengine_finger_15,Modelengine Finger 15,leather_horse_armor,1011,modelengine:npc_mammon/finger_15,,ya
@@ -1126,7 +1126,7 @@ modelengine_fx_2,Modelengine Fx 2,leather_horse_armor,1014,modelengine:fx_starga
 modelengine_fx3_2,Modelengine Fx3 2,leather_horse_armor,1015,modelengine:fx_stargaze_trail/fx3,,ya
 modelengine_bone3_30,Modelengine Bone3 30,leather_horse_armor,1016,modelengine:vfx_bloodmoon_dash/bone3,,ya
 modelengine_bone_68,Modelengine Bone 68,leather_horse_armor,1017,modelengine:vfx_blood_impact_2/bone,,ya
-modelengine_stone_4,Modelengine Stone 4,leather_horse_armor,1018,modelengine:runestone_speed/stone,,ya
+modelengine_stone_7,Modelengine Stone 7,leather_horse_armor,1018,modelengine:runestone_speed/stone,,ya
 modelengine_bone2_74,Modelengine Bone2 74,leather_horse_armor,1019,modelengine:vfx_bloodmoon_thrust_7/bone2,,ya
 modelengine_slash2_3,Modelengine Slash2 3,leather_horse_armor,1020,modelengine:envy_evo_chainslash/slash2,,ya
 modelengine_tangan1,Modelengine Tangan1,leather_horse_armor,1021,modelengine:npc_mammon/tangan1,,ya
@@ -1177,7 +1177,7 @@ modelengine_cover_7,Modelengine Cover 7,leather_horse_armor,1066,modelengine:che
 modelengine_button_8,Modelengine Button 8,leather_horse_armor,1067,modelengine:chest_shadow/button,,ya
 modelengine_fg_1_2_2,Modelengine Fg 1 2 2,leather_horse_armor,1068,modelengine:soul_smash/fg_1_2,,ya
 modelengine_right_wing_5,Modelengine Right Wing 5,leather_horse_armor,1069,modelengine:shadow_dragon/right_wing,,ya
-modelengine_tail_3,Modelengine Tail 3,leather_horse_armor,1070,modelengine:shadow_dragon/tail_3,,ya
+modelengine_tail_3_2,Modelengine Tail 3 2,leather_horse_armor,1070,modelengine:shadow_dragon/tail_3,,ya
 modelengine_left_foot,Modelengine Left Foot,leather_horse_armor,1071,modelengine:shadow_dragon/left_foot,,ya
 modelengine_left_wrist_7,Modelengine Left Wrist 7,leather_horse_armor,1072,modelengine:shadow_dragon/left_wrist,,ya
 modelengine_neck_3,Modelengine Neck 3,leather_horse_armor,1073,modelengine:shadow_dragon/neck,,ya
