@@ -1,0 +1,109 @@
+====================================================================
+ CARA PASANG FIX - Weapons Legends (Java -> Bedrock / Geyser)
+ Tanggal : 17 Desember 2026
+ Pack    : hasil PERBAIKAN (bukan konversi ulang) - baca FIX-REPORT.md
+====================================================================
+
+ISI PAKET (5 file):
+  1. WeaponsLegends_Geyser_v3.mcpack  -> RP untuk SERVER Geyser (ringan)
+  2. WeaponsLegends_RP_v2.mcpack      -> RP Bedrock penuh (dengan sounds)
+  3. WeaponsLegends_v2.mcaddon        -> RP + BP terbaru (untuk Minecraft)
+  4. weaponslegends_v2.json           -> mapping Geyser (2194 entri)
+  5. CARA-PASANG-FIX.txt + FIX-REPORT.md
+
+---------------------------------------------------------------
+SYARAT SERVER (WAJIB)
+---------------------------------------------------------------
+- Geyser versi 2.9.3 atau lebih baru (build 1062 ke atas).
+- Di config.yml Geyser, aktifkan:
+
+      gameplay:
+        enable-custom-content: true        <--- WAJIB
+
+  Tanpa ini, item custom (mapping) TIDAK AKAN MUNCUL sama sekali.
+
+---------------------------------------------------------------
+LANGKAH PASANG (server Geyser)
+---------------------------------------------------------------
+1. Cari folder data Geyser, lalu buka config.yml:
+     - Linux : /root/plugins/Geyser/config.yml
+     - Windows: plugins/Geyser/config.yml
+
+2. Pastikan ada pengaturan folder packs & custom_mappings (atau taruh file
+   langsung di folder bawaan Geyser):
+
+      folders:
+        packs: <folder tempat file .mcpack>
+        custom_mappings: <folder tempat file .json>
+
+   Bila tidak ada, buat sendiri:
+     plugins/Geyser/packs/
+     plugins/Geyser/custom_mappings/
+
+3. Hapus atau backup pack LAMA di folder packs:
+     WeaponsLegends_Geyser.mcpack / WeaponsLegends_Geyser_v2.mcpack
+   (biarkan cuma SATU pack WeaponsLegends - pakai yang v3.)
+
+4. Salin file berikut:
+     WeaponsLegends_Geyser_v3.mcpack  -> folder packs/
+     weaponslegends_v2.json           -> folder custom_mappings/
+       (nama file bebas, yang penting berakhiran .json;
+        hapus/backup mapping lama weaponslegends.json)
+
+5. PASTIKAN gameplay.enable-custom-content: true (lihat SYARAT di atas).
+
+6. RESTART server Geyser (mapping hanya dibaca saat startup).
+
+7. Uji di dalam game:
+     /give @s paper[custom_model_data=22235777]
+       -> harus jadi "Michael Angel Dashes 1" (baru, dulu gagal)
+     /give @s stone_sword[custom_model_data=2049]
+       -> harus jadi Scythe Reaper (model 3D, baru)
+     /give @s leather_helmet[custom_model_data=2007]
+       -> harus jadi "Null Helmet" (baru)
+     /give @s stick[custom_model_data=456789]
+       -> Crossbow of Envious Whisper (baru)
+
+---------------------------------------------------------------
+CLIENT MINECRAFT BEDROCK (bila pakai BP item wl:*)
+---------------------------------------------------------------
+8. Hapus pack WeaponsLegends LAMA dari dunia/resource packs
+   (supaya tidak bentrok), lalu import:
+     WeaponsLegends_v2.mcaddon
+   Versi pack sudah dinaikkan menjadi 1.1.0 supaya update diterima,
+   tapi menghapus pack lama dulu lebih aman.
+
+   (Opsional) Kalau hanya butuh resource pack:
+     import WeaponsLegends_RP_v2.mcpack
+
+---------------------------------------------------------------
+YANG DIPERBAIKI (versi ini)
+---------------------------------------------------------------
++ 20 item yang di-spawn MythicMobs/MMOItems tapi CMD-nya tidak ada
+  di pack lama (akibatnya selalu item polos):
+    - michael angel_dashes x10  (CMD ...77, pack lama hanya ...76)
+    - flamos_scythe_shiny      (MythicMobs CMD 2, pack lama CMD 34)
+    - scythe_reaper + shiny    (CMD 2049/2050, model 3D konversi baru)
+    - null armor x4            (CMD 2007, icon flat)
+    - ENVY crossbow            (MMOItems CMD 456789, icon flat)
+    - monk_gauntlet_shiny / artificer_blaster_shiny (CMD 2061/2063)
++ Manifest RP & BP versi 1.0.0 -> 1.1.0 (update benar-benar terpasang)
++ Geyser pack v3 tanpa sounds/java (17 MB lebih ringan)
++ Mapping final 2194 entri, lolos validasi otomatis 0 error
+
+---------------------------------------------------------------
+MASIH TIDAK MUNCUL? (troubleshooting urut)
+---------------------------------------------------------------
+a. Cek gameplay.enable-custom-content: true  -> jika salah, SEMUA item
+   custom tidak akan muncul (gejala "semuanya ga muncul").
+b. Cek Geyser >= 2.9.3 (build 1062). Mapping legacy butuh versi ini.
+c. Cek file mapping benar-benar terbaca:
+   logs Geyser harus memuat baris sukses custom mappings.
+d. Cek pack v3 yang terpasang, bukan pack lama (restart setelah ganti).
+e. Client cache: tutup Minecraft, buka lagi; kalau perlu hapus pack lama
+   dari daftar resource pack dunia lalu import ulang mcaddon.
+f. Kalau item muncul tapi model/textur tidak muncul -> pack client
+   belum ter-update (lihat poin 8).
+
+File detail: FIX-REPORT.md (dokumentasi penuh, termasuk item yang
+sengaja tidak dikerjakan + alasannya).

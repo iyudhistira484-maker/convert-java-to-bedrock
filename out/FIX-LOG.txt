@@ -1,0 +1,37 @@
+[boot] base RP+BP disalin dari mcaddon terbaru
+== 1. michael angel_dashes (CMD drift 76->77) ==
+  paper 22235777 -> wl:michael_angel_dashes_1_mm (clone dari michael_angel_dashes_1)
+  paper 22245777 -> wl:michael_angel_dashes_2_mm (clone dari michael_angel_dashes_2)
+  paper 22255777 -> wl:michael_angel_dashes_3_mm (clone dari michael_angel_dashes_3)
+  paper 22265777 -> wl:michael_angel_dashes_4_mm (clone dari michael_angel_dashes_4)
+  paper 22275777 -> wl:michael_angel_dashes_5_mm (clone dari michael_angel_dashes_5)
+  paper 22285777 -> wl:michael_angel_dashes_1_a_mm (clone dari michael_angel_dashes_1_a)
+  paper 22295777 -> wl:michael_angel_dashes_2_a_mm (clone dari michael_angel_dashes_2_a)
+  paper 22256777 -> wl:michael_angel_dashes_3_a_mm (clone dari michael_angel_dashes_3_a)
+  paper 22266777 -> wl:michael_angel_dashes_4_a_mm (clone dari michael_angel_dashes_4_a)
+  paper 22277777 -> wl:michael_angel_dashes_5_a_mm (clone dari michael_angel_dashes_5_a)
+== 2. flamos_scythe_shiny (MythicMobs stone_sword CMD 2) ==
+  stone_sword 2 -> wl:flamos_scythe_shiny_mm
+== 3. scythe_reaper + shiny (stone_sword 2049/2050) ==
+  [ok] reaper_scythe_reaper: geo(31 cube) + items3d 64x64 + attachable
+  [ok] reaper_scythe_reaper_shiny: geo(31 cube) + items3d 64x64 + attachable
+== 4. null armor (leather_* CMD 2007) ==
+  [ok] icon flat: null_armor_null_helmet
+  [ok] icon flat: null_armor_null_chestplate
+  [ok] icon flat: null_armor_null_leggings
+  [ok] icon flat: null_armor_null_boots
+== 5. ENVY crossbow (MMOItems stick CMD 456789) ==
+  stick 456789 -> wl:crossbow_of_envious_whisper (icon flat)
+== 6. monk_gauntlet_shiny / artificer_blaster_shiny (clone base) ==
+  stone_sword 2061 -> wl:monk_gauntlet_shiny (clone monk_gauntlet)
+  stone_sword 2063 -> wl:artificer_blaster_shiny (clone artificer_blaster)
+== 7. bump versi manifest ==
+  WeaponsLegends_RP: version -> [1, 1, 0]
+  WeaponsLegends_BP: version -> [1, 1, 0]
+[map] total mapping: 2194 entries -> weaponslegends_v2.json
+== 9. repack ==
+  WeaponsLegends_Geyser_v3.mcpack: 11544 KB
+  WeaponsLegends_RP_v2.mcpack: 28403 KB
+  WeaponsLegends_v2.mcaddon: 29927 KB
+== 10. validasi ==
+[validasi] 2194 mapping entries, 0 error
