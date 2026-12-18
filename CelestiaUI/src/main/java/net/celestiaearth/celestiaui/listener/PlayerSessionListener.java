@@ -147,6 +147,30 @@ public final class PlayerSessionListener implements Listener {
                     }
                 }
             }
+            case "guide" -> {
+                if (config.isCommandOverrideEnabled("guide") && player.hasPermission("celestiaui.guide")) {
+                    event.setCancelled(true);
+                    if (router.checkModuleAndCooldown(player, "guide")) {
+                        router.openGuide(player);
+                    }
+                }
+            }
+            case "report" -> {
+                if (config.isCommandOverrideEnabled("report") && player.hasPermission("celestiaui.report")) {
+                    event.setCancelled(true);
+                    if (router.checkModuleAndCooldown(player, "report")) {
+                        router.openReportForm(player, false, "");
+                    }
+                }
+            }
+            case "ranks" -> {
+                if (config.isCommandOverrideEnabled("ranks") && player.hasPermission("celestiaui.rank")) {
+                    event.setCancelled(true);
+                    if (router.checkModuleAndCooldown(player, "rank")) {
+                        router.openRanks(player);
+                    }
+                }
+            }
             default -> {
             }
         }

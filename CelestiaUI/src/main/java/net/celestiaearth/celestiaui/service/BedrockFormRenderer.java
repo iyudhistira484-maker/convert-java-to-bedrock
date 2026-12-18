@@ -1,8 +1,11 @@
 package net.celestiaearth.celestiaui.service;
 
 import net.celestiaearth.celestiaui.config.ConfigManager;
+import net.celestiaearth.celestiaui.config.GuideTopicConfig;
+import net.celestiaearth.celestiaui.config.LeaderboardConfig;
 import net.celestiaearth.celestiaui.config.MenuButtonConfig;
 import net.celestiaearth.celestiaui.config.PersonalWaypoint;
+import net.celestiaearth.celestiaui.config.RankTierConfig;
 import net.celestiaearth.celestiaui.config.VoteLinkConfig;
 import net.celestiaearth.celestiaui.config.WaypointConfig;
 import net.celestiaearth.celestiaui.data.PlayerDataStore;
@@ -320,6 +323,237 @@ public final class BedrockFormRenderer {
         bridge.sendSimpleForm(viewer, title, content, specs, idx -> {
             if (idx == 0) {
                 router.submitTpa(viewer, targetName);
+            }
+        });
+    }
+
+    public void showGuideMenu(Player viewer, List<GuideTopicConfig> topics) {
+        String title = config.bedrockMenuTag() + config.string("guide.bedrock_title", "\u00A7r\u00A7lPANDUAN SERVER");
+        String content = "\u00A7b\u00A7lPANDUAN " + config.serverName().toUpperCase(java.util.Locale.ROOT) + "\u00A7r\n"
+                + "\u00A7e◇ ───────────── ◇\n"
+                + TextUtil.mmToBedrock(config.string("guide.subtitle",
+                "<#90BFB1>Pilih topik panduan di sebelah kanan untuk membaca penjelasan singkat.</#90BFB1>"));
+
+        List<BedrockBridge.FormButtonSpec> specs = new ArrayList<>();
+        for (GuideTopicConfig topic : topics) {
+            specs.add(new BedrockBridge.FormButtonSpec(TextUtil.plain(topic.label()), topic.bedrockIcon()));
+        }
+        bridge.sendSimpleForm(viewer, title, content, specs, idx -> {
+            if (idx >= 0 && idx < topics.size()) {
+                router.openGuideTopic(viewer, idx);
+            }
+        });
+    }
+
+    public void showGuideTopic(Player viewer, GuideTopicConfig topic) {
+        String title = config.bedrockMenuTag() + "\u00A7r\u00A7l" + TextUtil.plain(topic.title()).toUpperCase(java.util.Locale.ROOT);
+        StringBuilder sb = new StringBuilder();
+        sb.append(TextUtil.mmToBedrock(topic.title())).append("\n\u00A7e◇ ───────────── ◇");
+        String safePlayer = TextUtil.escapeTags(viewer.getName());
+        for (String line : topic.lines()) {
+            sb.append('\n').append(TextUtil.mmToBedrock(
+                    line.replace("{player}", safePlayer)
+                            .replace("{server_name}", config.serverName())));
+        }
+
+        List<BedrockBridge.FormButtonSpec> specs = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        boolean hasAction = !topic.actionLabel().isBlank()
+                && !topic.actionType().equalsIgnoreCase("none")
+                && !topic.actionCommand().isBlank();
+        if (hasAction) {
+            specs.add(new BedrockBridge.FormButtonSpec(TextUtil.plain(topic.actionLabel()), "textures/items/emerald"));
+            actions.add(() -> router.executeSimpleAction(viewer, topic.actionType(), topic.actionCommand()));
+        }
+        specs.add(new BedrockBridge.FormButtonSpec("Kembali ke Panduan", "textures/items/book_normal"));
+        actions.add(() -> router.openGuide(viewer));
+
+        bridge.sendSimpleForm(viewer, title, sb.toString(), specs, idx -> {
+            if (idx >= 0 && idx < actions.size()) {
+                actions.get(idx).run();
+            }
+        });
+    }
+
+    public void showTeleportHub(Player viewer) {
+        String title = config.bedrockMapTag() + config.string("teleport.bedrock_title", "\u00A7r\u00A7lHUB TELEPORT");
+        String content = "\u00A7b\u00A7lNAVIGASI & TPA\u00A7r\n"
+                + "\u00A7e◇ ───────────── ◇\n"
+                + TextUtil.mmToBedrock(config.string("teleport.subtitle",
+                "<#90BFB1>Pilih tujuan teleport atau kirim/terima permintaan TPA pemain.</#90BFB1>"))
+                + "\n\n\u00A77Tip: Ketik \u00A7f/ctpa <nama>\u00A77 untuk langsung mengirim TPA.";
+
+        List<BedrockBridge.FormButtonSpec> specs = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+
+        specs.add(new BedrockBridge.FormButtonSpec("Minta TPA ke Pemain", "textures/items/ender_pearl"));
+        actions.add(() -> router.openTpaPlayerList(viewer, 0));
+
+        specs.add(new BedrockBridge.FormButtonSpec("Terima TPA", "textures/items/emerald"));
+        actions.add(() -> router.executePlayerCommand(viewer, config.string("teleport.accept_command", "tpaccept")));
+
+        specs.add(new BedrockBridge.FormButtonSpec("Tolak TPA", "textures/items/redstone_dust"));
+        actions.add(() -> router.executePlayerCommand(viewer, config.string("teleport.deny_command", "tpdeny")));
+
+        for (MenuButtonConfig btn : config.teleportShortcuts()) {
+            specs.add(new BedrockBridge.FormButtonSpec(TextUtil.plain(btn.label()), btn.bedrockIcon()));
+            actions.add(() -> router.handleButton(viewer, btn, null));
+        }
+
+        bridge.sendSimpleForm(viewer, title, content, specs, idx -> {
+            if (idx >= 0 && idx < actions.size()) {
+                actions.get(idx).run();
+            }
+        });
+    }
+
+    public void showTpaPlayerList(Player viewer, List<String> names, int page, int totalPages, int totalOnline) {
+        String title = config.bedrockMapTag() + "\u00A7r\u00A7lPILIH PEMAIN TPA";
+        String content = "\u00A77Pemain tersedia: \u00A7f" + totalOnline + "\n"
+                + "\u00A77Halaman: \u00A7b" + (page + 1) + " \u00A77/ \u00A7f" + totalPages + "\n\n"
+                + (names.isEmpty()
+                ? "\u00A77Tidak ada pemain online lain yang bisa dikirimi TPA saat ini."
+                : "\u00A77Pilih nama pemain di sebelah kanan untuk konfirmasi TPA.");
+
+        List<BedrockBridge.FormButtonSpec> specs = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        for (String name : names) {
+            specs.add(new BedrockBridge.FormButtonSpec(name, "textures/items/name_tag"));
+            actions.add(() -> router.openTpaDirect(viewer, name));
+        }
+        if (page > 0) {
+            specs.add(new BedrockBridge.FormButtonSpec("Halaman Sebelumnya", "textures/items/paper"));
+            actions.add(() -> router.openTpaPlayerList(viewer, page - 1));
+        }
+        if (page + 1 < totalPages) {
+            specs.add(new BedrockBridge.FormButtonSpec("Halaman Berikutnya", "textures/items/paper"));
+            actions.add(() -> router.openTpaPlayerList(viewer, page + 1));
+        }
+        specs.add(new BedrockBridge.FormButtonSpec("Kembali", "textures/items/compass_item"));
+        actions.add(() -> router.openTeleportHub(viewer));
+
+        bridge.sendSimpleForm(viewer, title, content, specs, idx -> {
+            if (idx >= 0 && idx < actions.size()) {
+                actions.get(idx).run();
+            }
+        });
+    }
+
+    public void showReportForm(Player viewer, List<String> categories, int defaultIdx, String prefillTarget) {
+        String title = config.bedrockFormTag() + config.string("report.bedrock_title", "\u00A7r\u00A7lLAPORAN & BUG");
+        String info = "\u00A77Isi laporan dengan jelas dan jujur. Laporan palsu dapat dikenai sanksi.";
+        bridge.sendReportForm(viewer, title, info, categories, defaultIdx, prefillTarget,
+                (catIdx, target, detail) -> router.submitReport(viewer, catIdx, target, detail));
+    }
+
+    public void showTop(Player viewer, LeaderboardSnapshot snap, List<LeaderboardConfig> boards, int activeIndex) {
+        String title = config.bedrockMenuTag() + config.string("top.bedrock_title", "\u00A7r\u00A7lPAPAN PERINGKAT");
+        StringBuilder sb = new StringBuilder();
+        sb.append(TextUtil.mmToBedrock(snap.board().title())).append("\n\u00A7e◇ ───────────── ◇");
+        for (LeaderboardSnapshot.Row row : snap.rows()) {
+            String medal = switch (row.rank()) {
+                case 1 -> "\u00A7e#1 ";
+                case 2 -> "\u00A7f#2 ";
+                case 3 -> "\u00A76#3 ";
+                default -> "\u00A77#" + row.rank() + " ";
+            };
+            sb.append('\n').append(medal)
+                    .append("\u00A7f").append(TextUtil.externalToBedrock(row.name()))
+                    .append(" \u00A77— \u00A7a").append(TextUtil.externalToBedrock(row.value()));
+        }
+        String selfRankDisplay = snap.selfRank().equals("-") || snap.selfRank().isBlank() || snap.selfRank().startsWith("#")
+                ? snap.selfRank() : "#" + snap.selfRank();
+        sb.append("\n\u00A7e◇ ───────────── ◇")
+                .append("\n\u00A77Posisimu: \u00A7b").append(TextUtil.externalToBedrock(selfRankDisplay))
+                .append(" \u00A77· \u00A7f").append(TextUtil.externalToBedrock(snap.selfValue()));
+        if (!snap.hasAnyData()) {
+            String hint = config.string("top.empty_hint",
+                    "<#90BFB1>Belum ada data peringkat (pasang ajLeaderboards atau atur placeholder di config.yml).</#90BFB1>");
+            if (!hint.isBlank()) {
+                sb.append("\n\n").append(TextUtil.mmToBedrock(hint));
+            }
+        }
+
+        List<BedrockBridge.FormButtonSpec> specs = new ArrayList<>();
+        for (int i = 0; i < boards.size(); i++) {
+            LeaderboardConfig b = boards.get(i);
+            String prefix = (i == activeIndex) ? "▸ " : "";
+            specs.add(new BedrockBridge.FormButtonSpec(prefix + TextUtil.plain(b.label()), b.bedrockIcon()));
+        }
+        bridge.sendSimpleForm(viewer, title, sb.toString(), specs, idx -> {
+            if (idx >= 0 && idx < boards.size()) {
+                router.openTop(viewer, idx);
+            }
+        });
+    }
+
+    public void showRanks(Player viewer, String currentRank, List<RankTierConfig> tiers) {
+        String title = config.bedrockMenuTag() + config.string("rank.bedrock_title", "\u00A7r\u00A7lDAFTAR RANK");
+        StringBuilder sb = new StringBuilder();
+        sb.append("\u00A77Rank Aktifmu: ").append(TextUtil.externalToBedrock(currentRank)).append("\n");
+        sb.append("\u00A7e◇ ───────────── ◇\n");
+        sb.append(TextUtil.mmToBedrock(config.string("rank.subtitle",
+                "<#90BFB1>Pilih rank di sebelah kanan untuk melihat daftar keuntungan lengkap.</#90BFB1>")));
+        for (RankTierConfig tier : tiers) {
+            sb.append("\n\u00A7b• ").append(TextUtil.mmToBedrock(tier.badge()));
+            if (!tier.price().isBlank()) {
+                sb.append(" \u00A77(").append(TextUtil.plain(tier.price())).append(")");
+            }
+            if (!tier.summary().isBlank()) {
+                sb.append("\n  \u00A77").append(TextUtil.plain(tier.summary()));
+            }
+        }
+
+        List<BedrockBridge.FormButtonSpec> specs = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        for (int i = 0; i < tiers.size(); i++) {
+            final int idx = i;
+            RankTierConfig tier = tiers.get(i);
+            String lbl = TextUtil.plain(tier.name()) + (tier.price().isBlank() ? "" : "\n" + TextUtil.plain(tier.price()));
+            specs.add(new BedrockBridge.FormButtonSpec(lbl, tier.bedrockIcon()));
+            actions.add(() -> router.openRankDetail(viewer, idx));
+        }
+        String store = config.storeUrl();
+        if (config.bool("rank.show_store_button", true) && !store.isBlank()) {
+            specs.add(new BedrockBridge.FormButtonSpec("Buka Toko Web", "textures/items/emerald"));
+            actions.add(() -> router.sendBedrockLink(viewer, store));
+        }
+
+        bridge.sendSimpleForm(viewer, title, sb.toString(), specs, idx -> {
+            if (idx >= 0 && idx < actions.size()) {
+                actions.get(idx).run();
+            }
+        });
+    }
+
+    public void showRankDetail(Player viewer, String currentRank, RankTierConfig tier) {
+        String title = config.bedrockMenuTag() + "\u00A7r\u00A7lRANK " + TextUtil.plain(tier.name()).toUpperCase(java.util.Locale.ROOT);
+        StringBuilder sb = new StringBuilder();
+        sb.append(TextUtil.mmToBedrock(tier.badge()));
+        if (!tier.price().isBlank()) {
+            sb.append(" \u00A77— \u00A7a").append(TextUtil.plain(tier.price()));
+        }
+        sb.append("\n\u00A77Rank Aktifmu: ").append(TextUtil.externalToBedrock(currentRank));
+        sb.append("\n\u00A7e◇ ── KEUNTUNGAN ── ◇");
+        for (String perk : tier.perks()) {
+            sb.append("\n\u00A7a✓ ").append(TextUtil.mmToBedrock(perk));
+        }
+
+        List<BedrockBridge.FormButtonSpec> specs = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        boolean hasAction = !tier.actionLabel().isBlank()
+                && !tier.actionType().equalsIgnoreCase("none")
+                && !tier.actionValue().isBlank();
+        if (hasAction) {
+            specs.add(new BedrockBridge.FormButtonSpec(TextUtil.plain(tier.actionLabel()), "textures/items/emerald"));
+            actions.add(() -> router.executeSimpleAction(viewer, tier.actionType(), tier.actionValue()));
+        }
+        specs.add(new BedrockBridge.FormButtonSpec("Kembali ke Daftar Rank", "textures/items/nether_star"));
+        actions.add(() -> router.openRanks(viewer));
+
+        bridge.sendSimpleForm(viewer, title, sb.toString(), specs, idx -> {
+            if (idx >= 0 && idx < actions.size()) {
+                actions.get(idx).run();
             }
         });
     }

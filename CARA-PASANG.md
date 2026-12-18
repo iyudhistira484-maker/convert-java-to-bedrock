@@ -16,21 +16,22 @@
 | `.github/workflows/build-celestiaui.yml` | Workflow GitHub Actions untuk compile `.jar` otomatis | Opsional (sangat disarankan) |
 | `dist/CelestiaUI-Bedrock.mcpack` | Skin JSON UI `ui/server_form.json` + sprite 9-slice ornate Bedrock (`47` entri, `28` PNG, SHA-1: `acaf53cd2d731cde8f9c88b066d6fea9a34f047e`) | Sangat disarankan untuk Bedrock |
 | `dist/CelestiaUI-Java-RP.zip` | Pack opsional MC `1.21.11` (format `75`) untuk tema tombol, input field, & 15 ikon bitmap `celestiaearth:ui` (`47` entri, SHA-1: `4ee38cd8a3d8a16464641e0274216c5ded4b91b0`) | Opsional (plugin tetap jalan tanpa ini) |
-| `dist/CelestiaUI-Java-QuickActions-DP.zip` | Datapack opsional Java `1.21.9–1.21.11` (format `88–94`) untuk pintasan tombol **`G` (Quick Actions)** & **Pause Screen** (`5` entri, SHA-1: `1f16959a2002e4f90e1b20ff03596d22163b722c`) | Opsional (khusus Java `1.21.9+`) |
+| `dist/CelestiaUI-Java-QuickActions-DP.zip` | Datapack opsional Java `1.21.9–1.21.11` (format `88–94`) untuk pintasan **`3×3` tombol `G` (Quick Actions)** & **Pause Screen** (`5` entri, SHA-1: `9e8539ea79df1a551e68f48fc89afc732f68178a`) | Opsional (khusus Java `1.21.9+`) |
 | `tools/build_celestia_packs.py` | Script Python (Pillow) untuk mem-build ulang semua `.mcpack`/`.zip` pack & preview | Untuk developer/admin |
 | `celestiaui-preview.png` | Mockup ilustratif `1920×1080` (bukan screenshot server) | Referensi visual |
+| `celestiaui-preview-realistic.png` | Simulasi 1:1 memakai PNG asli pack (bukan screenshot server) | Referensi visual |
 
 > **Catatan tampilan Java vs Bedrock:** Semua layout dibuat **landscape** agar lega di layar 16:9 (PC, tablet, maupun HP). Di **Bedrock**, `ui/server_form.json` merender bingkai 2-tier Cedar + inlay kuningan + permata sudut Mint-Aqua, kartu kiri ber-grid kartografi halus, pita *swallowtail* dengan **3 badge khusus**, sub-header tiap kolom (`IDENTITAS & STATISTIK`/`AKSI CEPAT`, `RINGKASAN`/`PINTASAN`, `LOKASI & PETA`/`NAVIGASI`), dan scrollbar Cedar kustom dalam format **open-atlas 2 halaman** (`86% × 80%`) khusus form bertag `§b§c§e§p` (Paspor), `§b§c§e§m` (Menu), dan `§b§c§e§w` (Peta). Di **Java `1.21.11`**, Paper Dialog API memakai jendela dialog bawaan Minecraft dengan lebar `456px` dan grid melebar (`/profile` & `/cmap` **3 kolom**, `/cmenu` & `/welcome` **4 kolom**); sementara tombol (`widget/button*`), kolom teks (`widget/text_field*`), dan **15 ikon sprite bitmap** opsional (`assets/celestiaearth/font/ui.json`, `U+E801..U+E80F`) disediakan oleh `CelestiaUI-Java-RP.zip`.
 
 ---
 
-## 2. Langkah 1 — Build & Pasang Plugin (`CelestiaUI-1.1.0.jar`)
+## 2. Langkah 1 — Build & Pasang Plugin (`CelestiaUI-1.2.0.jar`)
 
 ### Opsi A: Lewat GitHub Actions (Otomatis)
 1. Buka tab **Actions** di repository GitHub ini.
 2. Pilih workflow **Build CelestiaUI** → klik **Run workflow** (atau otomatis jalan saat push ke `CelestiaUI/**` / `dist/**`).
 3. Setelah selesai (centang hijau), unduh:
-   - **`CelestiaUI-jar`** (hanya `CelestiaUI-1.1.0.jar`), atau
+   - **`CelestiaUI-jar`** (hanya `CelestiaUI-1.2.0.jar`), atau
    - **`CelestiaUI-bundle`** (paket lengkap berisi `.jar`, `.mcpack`, `Java-RP.zip`, `Java-QuickActions-DP.zip`, `CARA-PASANG.md`, dan `SHA1SUMS.txt`).
 
 ### Opsi B: Compile Lokal (Butuh Java 21 + Gradle 8.12.1+)
@@ -38,12 +39,13 @@
 cd CelestiaUI
 gradle build
 ```
-File hasil build berada di: `CelestiaUI/build/libs/CelestiaUI-1.1.0.jar`.
+File hasil build berada di: `CelestiaUI/build/libs/CelestiaUI-1.2.0.jar`.
 
 ### Pemasangan ke Server
-1. Unggah `CelestiaUI-1.1.0.jar` ke folder `plugins/` di server Paper `1.21.11` (hapus versi `1.0.0` lama jika ada).
-2. Restart server (hindari `/reload` bawaan Bukkit).
-3. Pastikan log startup menampilkan baris serupa:
+1. Unggah `CelestiaUI-1.2.0.jar` ke folder `plugins/` di server Paper `1.21.11` (hapus versi lama seperti `1.0.0`/`1.1.0` jika ada).
+2. Jika upgrade dari `v1.1.0`, backup lalu hapus `plugins/CelestiaUI/config.yml` (atau salin bagian baru `guide`, `teleport`, `report`, `top`, `rank`, `modules`, `command_overrides`, dan `messages` dari default `config.yml`).
+3. Restart server (hindari `/reload` bawaan Bukkit). *(Pack `CelestiaUI-Bedrock.mcpack` dan `CelestiaUI-Java-RP.zip` tidak berubah SHA-1-nya dari `v1.1.0`, jadi pemain tidak perlu unduh ulang.)*
+4. Pastikan log startup menampilkan baris serupa:
    ```text
    [CelestiaUI] CelestiaUI aktif! Floodgate=true, PlaceholderAPI=true
    ```
@@ -63,7 +65,7 @@ File hasil build berada di: `CelestiaUI/build/libs/CelestiaUI-1.1.0.jar`.
    - `§b§c§e§p` — Paspor Pemain (badge perisai emerald)
    - `§b§c§e§m` — Menu Cepat, Sambutan, Aturan, Vote, Pembaruan (badge kompas atlas)
    - `§b§c§e§w` — Peta Dunia & Kelola Titik Pribadi (badge globe bumi)
-   - `§b§c§e§f` — `CustomForm` (Kirim Saldo, Kirim Pesan, Simpan Lokasi, `/csettings` — tombol kirim Emerald CTA + scrollbar Cedar)
+   - `§b§c§e§f` — `CustomForm` (Kirim Saldo, Kirim Pesan, Simpan Lokasi, `/csettings`, `/creport`, `/cbug` — tombol kirim Emerald CTA + scrollbar Cedar)
    - `§b§c§e§k` — Konfirmasi ringkas (Minta TPA — 2 halaman kompak di `server_form.json`)
    Form dari plugin lain tetap memakai tampilan standar.
 5. Restart server / proxy Geyser, lalu uji masuk dari akun Bedrock.
@@ -97,7 +99,7 @@ File hasil build berada di: `CelestiaUI/build/libs/CelestiaUI-1.1.0.jar`.
 Agar pemain Java `1.21.11` bisa membuka pintasan `CelestiaEarth` lewat tombol **`G` (Quick Actions)** atau **Pause Screen**:
 1. Salin `dist/CelestiaUI-Java-QuickActions-DP.zip` ke folder datapack dunia utama server (biasanya `world/datapacks/`).
 2. Restart server (atau jalankan `/minecraft:reload`).
-3. Datapack ini memakai `"replace": false` pada `#minecraft:quick_actions` dan `#minecraft:pause_screen_additions`, jadi tidak menimpa datapack/plugin lain. Tombol di dalamnya langsung menjalankan `/cmenu`, `/profile`, `/cmap`, `/csettings`, `/crules`, dan `/cvote`.
+3. Datapack ini memakai `"replace": false` pada `#minecraft:quick_actions` dan `#minecraft:pause_screen_additions`, jadi tidak menimpa datapack/plugin lain. Grid `3×3` di dalamnya langsung menjalankan `/cmenu`, `/profile`, `/cmap`, `/ctpa`, `/cguide`, `/ctop`, `/crank`, `/creport`, dan `/csettings`.
 
 ---
 
@@ -126,8 +128,11 @@ papi reload
 - `general.bedrock_tags` (`profile`, `menu`, `map`, `form`, `confirm` → `§b§c§e§p/m/w/f/k`): penanda isolasi `ui/server_form.json` (biarkan default kecuali diubah bersamaan di `.mcpack`).
 - `profile.shift_right_click_inspect: true` — izinkan pemain `Shift + Klik Kanan` pemain lain untuk membuka `/profile` mereka (tetap patuh toggle privasi di `/csettings`; NPC diabaikan; `celestiaui.admin` bypass).
 - `sounds.*` — aktif/nonaktifkan efek suara vanilla halus (`open`, `click`, `success`, `deny`, `toggle_on`, `toggle_off`) secara global; pemain tetap bisa mematikan sendiri di `/csettings`.
-- `command_overrides` (`menu`, `rules`, `vote`, `map`): **semua default `false`** agar tidak bentrok dengan Essentials, SuperbVote, DeluxeMenus, atau `squaremap`. (Sekalipun diaktifkan, perintah berargumen seperti `/map fullrender` tetap diteruskan ke `squaremap`.)
-- `modules.*`: setiap modul bisa dimatikan/nyalakan satu per satu.
+- `command_overrides` (`menu`, `rules`, `vote`, `map`, `guide`, `report`, `ranks`): **semua default `false`** agar tidak bentrok dengan Essentials, SuperbVote, DeluxeMenus, LuckPerms, atau `squaremap`. (Sekalipun diaktifkan, perintah berargumen seperti `/map fullrender` tetap diteruskan.)
+- `report.discord_webhook`: default `enabled: false`. Jika diaktifkan, masukkan URL resmi `https://discord.com/api/webhooks/...` (dikirim secara **async** dengan `allowed_mentions` dimatikan agar tidak bisa ping `@everyone`). Semua laporan juga selalu dicatat di `plugins/CelestiaUI/reports.log` dan dikirim ke staf online ber-permission `celestiaui.report.notify` / `celestiaui.admin`.
+- `top.boards`: default memakai placeholder **`ajLeaderboards`** (`%ajlb_lb_...%`). Jika plugin leaderboard belum terpasang atau berbeda, `/ctop` tidak crash — cukup ganti placeholder di `config.yml` (atau matikan `modules.top: false`).
+- `rank.tiers` & `guide.topics`: sesuaikan nama tier, harga, keuntungan, dan isi panduan dengan grup LuckPerms & toko servermu.
+- `modules.*`: setiap modul (14 modul) bisa dimatikan/nyalakan satu per satu.
 
 Setelah mengedit `config.yml`, jalankan:
 ```text
@@ -150,6 +155,12 @@ Setelah mengedit `config.yml`, jalankan:
 | 6. Peta Dunia | `/cmap` | `/lokasi`, `/waypoints` | `celestiaui.map` | `true` |
 | 7. Bilah Koordinat | `/coords` | `/koordinat` | `celestiaui.coords` | `true` (status per-pemain **MATI**) |
 | 8. Pengaturan Pribadi | `/csettings` | `/pengaturan`, `/cset` | `celestiaui.settings` | `true` |
+| 9. Panduan & Wiki | `/cguide` | `/panduan`, `/cwiki` | `celestiaui.guide` | `true` |
+| 10. Hub Teleport & TPA | `/cteleport [nama]` | `/ctpa`, `/tphub` | `celestiaui.teleport` | `true` |
+| 11. Laporan Pemain | `/creport [nama]` | `/lapor`, `/laporkan` | `celestiaui.report` (+ `.notify` `op`) | `true` |
+| 11. Laporan Bug | `/cbug` | `/laporbug` | `celestiaui.report` | `true` |
+| 12. Papan Peringkat | `/ctop` | `/peringkat`, `/cleaderboard` | `celestiaui.top` | `true` |
+| 13. Daftar Rank | `/crank` | `/pangkat`, `/cranks` | `celestiaui.rank` | `true` |
 
 ---
 
@@ -174,6 +185,7 @@ Selain itu, `items/player_head.json` di pack utama memperbesar `PLAYER_HEAD` seb
 - [ ] **Java & Bedrock `/coords`:** Default **MATI** saat baru masuk (tidak bentrok dengan ActionBar `AuraSkills`/`Jobs`), menyala/mati saat ketik `/coords` dan tersimpan antar login.
 - [ ] **Bedrock:** Buka `/profile`, `/cmenu`, `/cmap`, `/csettings`, form input (`Kirim Saldo`/`Simpan Lokasi`), dan konfirmasi `Minta TPA` — bingkai *Deep Jade & Cedar Atlas* muncul, badge ribbon berbeda per jenis, tombol kirim Emerald CTA di `CustomForm` aktif, font bawaan *Mojangles*, tombol `X` menutup form, dan popup sistem / form plugin lain tidak berubah.
 - [ ] **Interaksi & Pengaturan:** Uji `Shift + Klik Kanan` pemain lain, ubah toggle di `/csettings` (koordinat, suara Atlas, privasi profil, pintasan TPA), serta uji tombol **`G`** / Pause Screen di Java (jika `CelestiaUI-Java-QuickActions-DP.zip` dipasang).
+- [ ] **Modul v1.2.0:** Uji `/cguide` (buka topik & tombol kembali), `/ctpa` (hub + pilih pemain online + `/ctpa <nama>`), `/creport` & `/cbug` (cek notifikasi staf, cooldown, `reports.log`, dan webhook Discord jika aktif), `/ctop` (pindah kategori & fallback), dan `/crank` (detail perk + tombol toko).
 - [ ] **No-regression:** `TAB` scoreboard, boss bar, dan chest GUI lama tetap utuh.
 
 ---
@@ -184,4 +196,4 @@ Selain itu, `items/player_head.json` di pack utama memperbesar `PLAYER_HEAD` seb
 - **Placeholder muncul `-`:** Pastikan plugin terkait aktif dan ekspansi eCloud (Langkah 4) sudah diunduh, lalu `/papi reload`.
 - **Tautan Squaremap membuka dunia yang salah:** Cek nama dunia di URL saat membuka Squaremap manual di browser, lalu sesuaikan `map.world_mapping` di `config.yml`.
 - **Koin (`CoinsEngine`) muncul `-`:** Cocokkan `general.coins_currency` dengan nama file di `plugins/CoinsEngine/currencies/`.
-- **Rollback penuh:** Hapus `plugins/CelestiaUI-1.1.0.jar`, `plugins/Geyser-Spigot/packs/CelestiaUI-Bedrock.mcpack`, `world/datapacks/CelestiaUI-Java-QuickActions-DP.zip` (jika dipasang), dan entri `CelestiaUI-Java-RP.zip` dari `ForcePack`, lalu restart server. Semua plugin dan pack lama langsung kembali seperti semula.
+- **Rollback penuh:** Hapus `plugins/CelestiaUI-1.2.0.jar`, `plugins/Geyser-Spigot/packs/CelestiaUI-Bedrock.mcpack`, `world/datapacks/CelestiaUI-Java-QuickActions-DP.zip` (jika dipasang), dan entri `CelestiaUI-Java-RP.zip` dari `ForcePack`, lalu restart server. Semua plugin dan pack lama langsung kembali seperti semula.

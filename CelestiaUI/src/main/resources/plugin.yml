@@ -19,6 +19,7 @@ softdepend:
   - DeluxeTags
   - SuperbVote
   - squaremap
+  - ajLeaderboards
 
 commands:
   celestiaui:
@@ -70,6 +71,36 @@ commands:
     usage: /csettings
     permission: celestiaui.settings
     aliases: [pengaturan, cset]
+  cguide:
+    description: Buka panduan bermain & wiki cepat CelestiaEarth
+    usage: /cguide
+    permission: celestiaui.guide
+    aliases: [panduan, cwiki]
+  cteleport:
+    description: Buka hub teleportasi & TPA atau kirim TPA cepat ke pemain
+    usage: /cteleport [nama_pemain]
+    permission: celestiaui.teleport
+    aliases: [ctpa, tphub]
+  creport:
+    description: Buka formulir laporan pemain atau bug
+    usage: /creport [nama_pemain]
+    permission: celestiaui.report
+    aliases: [lapor, laporkan]
+  cbug:
+    description: Buka formulir laporan bug / error secara cepat
+    usage: /cbug
+    permission: celestiaui.report
+    aliases: [laporbug]
+  ctop:
+    description: Buka papan peringkat server CelestiaEarth
+    usage: /ctop
+    permission: celestiaui.top
+    aliases: [peringkat, cleaderboard]
+  crank:
+    description: Buka daftar rank & keuntungan CelestiaEarth
+    usage: /crank
+    permission: celestiaui.rank
+    aliases: [pangkat, cranks]
 
 permissions:
   celestiaui.admin:
@@ -104,4 +135,22 @@ permissions:
     default: true
   celestiaui.settings:
     description: Membuka pengaturan pribadi CelestiaUI (/csettings)
+    default: true
+  celestiaui.guide:
+    description: Membuka panduan server (/cguide)
+    default: true
+  celestiaui.teleport:
+    description: Membuka hub teleportasi & TPA (/cteleport, /ctpa)
+    default: true
+  celestiaui.report:
+    description: Mengirim laporan pemain atau bug (/creport, /cbug)
+    default: true
+  celestiaui.report.notify:
+    description: Menerima notifikasi chat saat ada laporan baru masuk
+    default: op
+  celestiaui.top:
+    description: Membuka papan peringkat server (/ctop)
+    default: true
+  celestiaui.rank:
+    description: Membuka daftar rank & keuntungan (/crank)
     default: true

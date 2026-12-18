@@ -145,6 +145,51 @@ public final class FloodgateBedrockBridge implements BedrockBridge {
     }
 
     @Override
+    public void sendReportForm(
+            Player player,
+            String title,
+            String infoLabel,
+            List<String> categories,
+            int defaultCategoryIndex,
+            String defaultTarget,
+            ReportSubmitConsumer onSubmit
+    ) {
+        FloodgateApi api = FloodgateApi.getInstance();
+        if (api == null) {
+            return;
+        }
+        List<String> safeCats = (categories == null || categories.isEmpty())
+                ? List.of("Pemain / Cheat", "Bug / Error")
+                : categories;
+        int defIdx = Math.max(0, Math.min(defaultCategoryIndex, safeCats.size() - 1));
+
+        CustomForm.Builder builder = CustomForm.builder().title(title);
+        final int offset;
+        if (infoLabel != null && !infoLabel.isBlank()) {
+            builder.label(infoLabel);
+            offset = 1;
+        } else {
+            offset = 0;
+        }
+        builder.dropdown("Kategori Laporan", safeCats, defIdx);
+        builder.input("Target / Lokasi (opsional)", "Nama pemain atau fitur", defaultTarget == null ? "" : defaultTarget);
+        builder.input("Kronologi / Detail", "Jelaskan kejadian atau bug...", "");
+
+        builder.validResultHandler(response -> {
+            int catIdx = response.asDropdown(offset);
+            String target = response.asInput(offset + 1);
+            String detail = response.asInput(offset + 2);
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (player.isOnline()) {
+                    onSubmit.accept(catIdx, target == null ? "" : target, detail == null ? "" : detail);
+                }
+            });
+        });
+
+        api.sendForm(player.getUniqueId(), builder.build());
+    }
+
+    @Override
     public void sendModalForm(
             Player player,
             String title,

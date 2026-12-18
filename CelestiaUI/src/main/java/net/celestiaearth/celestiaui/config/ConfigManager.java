@@ -21,6 +21,11 @@ public final class ConfigManager {
     private List<VoteLinkConfig> voteLinks = List.of();
     private List<WaypointConfig> serverWaypoints = List.of();
     private Map<String, String> worldMapping = Map.of();
+    private List<GuideTopicConfig> guideTopics = List.of();
+    private List<MenuButtonConfig> teleportShortcuts = List.of();
+    private List<LeaderboardConfig> leaderboards = List.of();
+    private List<RankTierConfig> rankTiers = List.of();
+    private List<String> reportCategories = List.of();
 
     public ConfigManager(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -38,6 +43,14 @@ public final class ConfigManager {
         this.voteLinks = readVoteLinks("links.vote");
         this.serverWaypoints = readWaypoints("map.server_waypoints");
         this.worldMapping = readStringMap("map.world_mapping");
+        this.guideTopics = readGuideTopics("guide.topics");
+        this.teleportShortcuts = readButtons("teleport.shortcuts");
+        this.leaderboards = readLeaderboards("top.boards");
+        this.rankTiers = readRankTiers("rank.tiers");
+        List<String> cats = cfg.getStringList("report.categories");
+        this.reportCategories = cats.isEmpty()
+                ? List.of("Pemain / Cheat", "Grief / Pencurian", "Bug / Error", "Chat / Toxic", "Lainnya")
+                : Collections.unmodifiableList(new ArrayList<>(cats));
     }
 
     private List<MenuButtonConfig> readButtons(String path) {
@@ -98,6 +111,73 @@ public final class ConfigManager {
             out.put(key, sec.getString(key, key));
         }
         return Collections.unmodifiableMap(out);
+    }
+
+    private List<GuideTopicConfig> readGuideTopics(String path) {
+        List<Map<?, ?>> raw = cfg.getMapList(path);
+        List<GuideTopicConfig> out = new ArrayList<>();
+        for (Map<?, ?> entry : raw) {
+            String id = str(entry.get("id"), "topic");
+            String label = str(entry.get("label"), id);
+            String tooltip = str(entry.get("tooltip"), "");
+            String title = str(entry.get("title"), label);
+            String icon = str(entry.get("bedrock_icon"), "textures/items/book_normal");
+            List<String> lines = toStringList(entry.get("lines"));
+            String actionLabel = str(entry.get("action_label"), "");
+            String actionType = str(entry.get("action_type"), "none");
+            String actionCommand = str(entry.get("action_command"), "");
+            out.add(new GuideTopicConfig(id, label, tooltip, title, icon, lines, actionLabel, actionType, actionCommand));
+        }
+        return Collections.unmodifiableList(out);
+    }
+
+    private List<LeaderboardConfig> readLeaderboards(String path) {
+        List<Map<?, ?>> raw = cfg.getMapList(path);
+        List<LeaderboardConfig> out = new ArrayList<>();
+        for (Map<?, ?> entry : raw) {
+            String id = str(entry.get("id"), "board");
+            String label = str(entry.get("label"), id);
+            String tooltip = str(entry.get("tooltip"), "");
+            String title = str(entry.get("title"), label);
+            String icon = str(entry.get("bedrock_icon"), "textures/items/nether_star");
+            int entries = Math.max(1, Math.min(15, toInt(entry.get("entries"), 10)));
+            String namePh = str(entry.get("name_placeholder"), "");
+            String valPh = str(entry.get("value_placeholder"), "");
+            String selfRankPh = str(entry.get("self_rank_placeholder"), "");
+            String selfValPh = str(entry.get("self_value_placeholder"), "");
+            out.add(new LeaderboardConfig(id, label, tooltip, title, icon, entries, namePh, valPh, selfRankPh, selfValPh));
+        }
+        return Collections.unmodifiableList(out);
+    }
+
+    private List<RankTierConfig> readRankTiers(String path) {
+        List<Map<?, ?>> raw = cfg.getMapList(path);
+        List<RankTierConfig> out = new ArrayList<>();
+        for (Map<?, ?> entry : raw) {
+            String id = str(entry.get("id"), "tier");
+            String name = str(entry.get("name"), id);
+            String badge = str(entry.get("badge"), name);
+            String price = str(entry.get("price"), "");
+            String icon = str(entry.get("bedrock_icon"), "textures/items/emerald");
+            String summary = str(entry.get("summary"), "");
+            List<String> perks = toStringList(entry.get("perks"));
+            String actionLabel = str(entry.get("action_label"), "");
+            String actionType = str(entry.get("action_type"), "none");
+            String actionValue = str(entry.get("action_value"), "");
+            out.add(new RankTierConfig(id, name, badge, price, icon, summary, perks, actionLabel, actionType, actionValue));
+        }
+        return Collections.unmodifiableList(out);
+    }
+
+    private static List<String> toStringList(Object o) {
+        if (!(o instanceof List<?> list)) {
+            return List.of();
+        }
+        List<String> out = new ArrayList<>(list.size());
+        for (Object item : list) {
+            out.add(item == null ? "" : String.valueOf(item));
+        }
+        return Collections.unmodifiableList(out);
     }
 
     private static String str(Object o, String def) {
@@ -266,6 +346,42 @@ public final class ConfigManager {
 
     public Map<String, String> worldMapping() {
         return worldMapping;
+    }
+
+    public List<GuideTopicConfig> guideTopics() {
+        return guideTopics;
+    }
+
+    public List<MenuButtonConfig> teleportShortcuts() {
+        return teleportShortcuts;
+    }
+
+    public int teleportPlayersPerPage() {
+        return Math.max(3, Math.min(18, cfg.getInt("teleport.players_per_page", 12)));
+    }
+
+    public List<String> reportCategories() {
+        return reportCategories;
+    }
+
+    public long reportCooldownSeconds() {
+        return Math.max(10L, Math.min(3600L, cfg.getLong("report.cooldown_seconds", 120L)));
+    }
+
+    public int reportMinDetailLength() {
+        return Math.max(1, Math.min(100, cfg.getInt("report.min_detail_length", 8)));
+    }
+
+    public int reportMaxDetailLength() {
+        return Math.max(40, Math.min(500, cfg.getInt("report.max_detail_length", 300)));
+    }
+
+    public List<LeaderboardConfig> leaderboards() {
+        return leaderboards;
+    }
+
+    public List<RankTierConfig> rankTiers() {
+        return rankTiers;
     }
 
     public int maxPersonalWaypoints() {

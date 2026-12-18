@@ -80,6 +80,48 @@ public final class InputValidator {
         return cleaned;
     }
 
+    /**
+     * Sanitizes optional short text (e.g., report target). Returns empty string when blank,
+     * truncated cleanly to maxLen if exceeded.
+     */
+    public static String sanitizeOptionalText(String raw, int maxLen) {
+        if (raw == null) {
+            return "";
+        }
+        String cleaned = CONTROL_CHARS.matcher(raw).replaceAll(" ");
+        cleaned = MULTI_SPACE.matcher(cleaned).replaceAll(" ").trim();
+        if (cleaned.length() > maxLen) {
+            return cleaned.substring(0, maxLen).trim();
+        }
+        return cleaned;
+    }
+
+    /**
+     * Strict SSRF-safe validation for official Discord webhook HTTPS URLs.
+     */
+    public static boolean isDiscordWebhookUrl(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return false;
+        }
+        try {
+            URI uri = URI.create(raw.trim());
+            String scheme = uri.getScheme();
+            String host = uri.getHost();
+            String path = uri.getPath();
+            if (scheme == null || !scheme.equalsIgnoreCase("https") || host == null || path == null) {
+                return false;
+            }
+            String h = host.toLowerCase(Locale.ROOT);
+            boolean discordHost = h.equals("discord.com")
+                    || h.equals("discordapp.com")
+                    || h.equals("ptb.discord.com")
+                    || h.equals("canary.discord.com");
+            return discordHost && path.startsWith("/api/webhooks/") && path.length() > 20;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
     public static String sanitizeWaypointName(String raw, int maxLen) {
         if (raw == null) {
             return null;

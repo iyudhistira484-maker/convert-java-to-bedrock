@@ -1,8 +1,11 @@
 package net.celestiaearth.celestiaui.service;
 
 import net.celestiaearth.celestiaui.config.ConfigManager;
+import net.celestiaearth.celestiaui.config.GuideTopicConfig;
+import net.celestiaearth.celestiaui.config.LeaderboardConfig;
 import net.celestiaearth.celestiaui.config.MenuButtonConfig;
 import net.celestiaearth.celestiaui.config.PersonalWaypoint;
+import net.celestiaearth.celestiaui.config.RankTierConfig;
 import net.celestiaearth.celestiaui.data.PlayerDataStore;
 import net.celestiaearth.celestiaui.hook.BedrockBridge;
 import net.celestiaearth.celestiaui.hook.PlaceholderBridge;
@@ -15,6 +18,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
@@ -22,10 +26,12 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * Coordinates all 7 CelestiaUI modules, routing Java players to Paper Dialog API
+ * Coordinates all CelestiaUI modules, routing Java players to Paper Dialog API
  * and Bedrock players to Floodgate forms. Contains zero inventory GUI code.
  */
 public final class UIRouter {
@@ -34,6 +40,7 @@ public final class UIRouter {
     private final PlayerDataStore dataStore;
     private final CooldownManager cooldowns;
     private final CoordsBarTask coordsBarTask;
+    private final ReportService reportService;
     private BedrockBridge bedrock;
     private PlaceholderBridge papi;
     private final JavaDialogRenderer javaRenderer;
@@ -53,10 +60,15 @@ public final class UIRouter {
         this.dataStore = dataStore;
         this.cooldowns = cooldowns;
         this.coordsBarTask = coordsBarTask;
+        this.reportService = new ReportService(plugin, config);
         this.bedrock = bedrock;
         this.papi = papi;
         this.javaRenderer = new JavaDialogRenderer(plugin, config, this);
         this.bedrockRenderer = new BedrockFormRenderer(config, bedrock, this);
+    }
+
+    public void shutdown() {
+        reportService.shutdown();
     }
 
     public void updateHooks(BedrockBridge bedrock, PlaceholderBridge papi) {
@@ -91,10 +103,7 @@ public final class UIRouter {
         }
         String fb = config.placeholderFallback();
 
-        String rank = papi.resolve(target, config.profilePlaceholder("rank_prefix", "%luckperms_prefix%"), "");
-        if (TextUtil.plain(rank).isBlank()) {
-            rank = papi.resolve(target, config.profilePlaceholder("rank_fallback", "%luckperms_primary_group_name%"), fb);
-        }
+        String rank = resolvePlayerRank(target);
         String tag = papi.resolve(target, config.profilePlaceholder("tag", "%deluxetags_tag%"), "");
         String levelBadge = papi.resolve(target, config.profilePlaceholder("level_badge", ""), "");
         String playtime = papi.resolve(target, config.profilePlaceholder("playtime", "%statistic_time_played%"), fb);
@@ -232,11 +241,284 @@ public final class UIRouter {
             openMap(viewer);
             return;
         }
+        playSound(viewer, "open");
         if (isBedrock(viewer)) {
             bedrockRenderer.showManageWaypoints(viewer, current);
         } else {
             javaRenderer.showManageWaypoints(viewer, current);
         }
+    }
+
+    public void openGuide(Player viewer) {
+        List<GuideTopicConfig> topics = config.guideTopics();
+        playSound(viewer, "open");
+        if (isBedrock(viewer)) {
+            bedrockRenderer.showGuideMenu(viewer, topics);
+        } else {
+            javaRenderer.showGuideMenu(viewer, topics);
+        }
+    }
+
+    public void openGuideTopic(Player viewer, int index) {
+        List<GuideTopicConfig> topics = config.guideTopics();
+        if (index < 0 || index >= topics.size()) {
+            openGuide(viewer);
+            return;
+        }
+        playSound(viewer, "open");
+        GuideTopicConfig topic = topics.get(index);
+        if (isBedrock(viewer)) {
+            bedrockRenderer.showGuideTopic(viewer, topic);
+        } else {
+            javaRenderer.showGuideTopic(viewer, topic);
+        }
+    }
+
+    public void openTeleportHub(Player viewer) {
+        playSound(viewer, "open");
+        if (isBedrock(viewer)) {
+            bedrockRenderer.showTeleportHub(viewer);
+        } else {
+            javaRenderer.showTeleportHub(viewer);
+        }
+    }
+
+    public void openTpaPlayerList(Player viewer, int page) {
+        boolean isAdmin = viewer.hasPermission("celestiaui.admin");
+        List<String> names = new ArrayList<>();
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (p.getUniqueId().equals(viewer.getUniqueId())
+                    || p.hasMetadata("NPC")
+                    || !viewer.canSee(p)) {
+                continue;
+            }
+            if (!isAdmin && !dataStore.isTpaShortcutAllowed(p)) {
+                continue;
+            }
+            names.add(p.getName());
+        }
+        names.sort(String.CASE_INSENSITIVE_ORDER);
+
+        int perPage = config.teleportPlayersPerPage();
+        int totalPages = Math.max(1, (names.size() + perPage - 1) / perPage);
+        int clampedPage = Math.max(0, Math.min(page, totalPages - 1));
+        int from = clampedPage * perPage;
+        int to = Math.min(names.size(), from + perPage);
+        List<String> slice = from < to ? names.subList(from, to) : List.of();
+
+        playSound(viewer, "open");
+        if (isBedrock(viewer)) {
+            bedrockRenderer.showTpaPlayerList(viewer, slice, clampedPage, totalPages, names.size());
+        } else {
+            javaRenderer.showTpaPlayerList(viewer, slice, clampedPage, totalPages, names.size());
+        }
+    }
+
+    public void openTpaDirect(Player viewer, String rawTarget) {
+        if (!InputValidator.isSafeCommandTarget(rawTarget)) {
+            playSound(viewer, "deny");
+            sendPrefixed(viewer, config.message("invalid_player_name", "<#E8929B>Nama pemain tidak valid.</#E8929B>"));
+            return;
+        }
+        Player target = Bukkit.getPlayerExact(rawTarget);
+        if (target == null || !target.isOnline() || target.hasMetadata("NPC") || !viewer.canSee(target)) {
+            playSound(viewer, "deny");
+            sendPrefixed(viewer, config.message("player_not_online",
+                            "<#E8929B>Pemain <bold>{target}</bold> sedang tidak online.</#E8929B>")
+                    .replace("{target}", TextUtil.escapeTags(rawTarget)));
+            return;
+        }
+        if (target.getUniqueId().equals(viewer.getUniqueId())) {
+            playSound(viewer, "deny");
+            sendPrefixed(viewer, config.message("tpa_self",
+                    "<#C9BC9C>Kamu tidak bisa mengirim TPA ke dirimu sendiri.</#C9BC9C>"));
+            return;
+        }
+        if (!canUseTpaShortcut(viewer, target.getName())) {
+            return;
+        }
+        playSound(viewer, "open");
+        if (isBedrock(viewer)) {
+            bedrockRenderer.showTpaConfirm(viewer, target.getName());
+        } else {
+            javaRenderer.showTpaConfirm(viewer, target.getName());
+        }
+    }
+
+    public void openReportForm(Player viewer, boolean bugMode, String rawTarget) {
+        if (!viewer.hasPermission("celestiaui.admin")) {
+            long waitSec = reportService.remainingCooldownSeconds(viewer.getUniqueId());
+            if (waitSec > 0L) {
+                playSound(viewer, "deny");
+                sendPrefixed(viewer, config.message("report_cooldown",
+                                "<#C9BC9C>Tunggu <bold>{seconds} detik</bold> sebelum mengirim laporan lagi.</#C9BC9C>")
+                        .replace("{seconds}", String.valueOf(waitSec)));
+                return;
+            }
+        }
+        List<String> categories = config.reportCategories();
+        int defaultIdx = 0;
+        if (bugMode) {
+            for (int i = 0; i < categories.size(); i++) {
+                if (categories.get(i).toLowerCase(Locale.ROOT).contains("bug")) {
+                    defaultIdx = i;
+                    break;
+                }
+            }
+        }
+        String safeTarget = InputValidator.sanitizeOptionalText(rawTarget, 48);
+        playSound(viewer, "open");
+        if (isBedrock(viewer)) {
+            bedrockRenderer.showReportForm(viewer, categories, defaultIdx, safeTarget);
+        } else {
+            javaRenderer.showReportDialog(viewer, categories, defaultIdx, safeTarget);
+        }
+    }
+
+    public void submitReport(Player reporter, int categoryIndex, String rawTarget, String rawDetail) {
+        if (!reporter.hasPermission("celestiaui.admin")) {
+            long waitSec = reportService.remainingCooldownSeconds(reporter.getUniqueId());
+            if (waitSec > 0L) {
+                playSound(reporter, "deny");
+                sendPrefixed(reporter, config.message("report_cooldown",
+                                "<#C9BC9C>Tunggu <bold>{seconds} detik</bold> sebelum mengirim laporan lagi.</#C9BC9C>")
+                        .replace("{seconds}", String.valueOf(waitSec)));
+                return;
+            }
+        }
+        int minLen = config.reportMinDetailLength();
+        int maxLen = config.reportMaxDetailLength();
+        String detail = InputValidator.sanitizeMessage(rawDetail, maxLen);
+        if (detail == null || detail.length() < minLen) {
+            playSound(reporter, "deny");
+            sendPrefixed(reporter, config.message("report_invalid_detail",
+                            "<#E8929B>Detail laporan minimal {min} dan maksimal {max} karakter.</#E8929B>")
+                    .replace("{min}", String.valueOf(minLen))
+                    .replace("{max}", String.valueOf(maxLen)));
+            return;
+        }
+        String target = InputValidator.sanitizeOptionalText(rawTarget, 48);
+        List<String> categories = config.reportCategories();
+        int idx = (categoryIndex >= 0 && categoryIndex < categories.size()) ? categoryIndex : 0;
+        String category = InputValidator.sanitizeOptionalText(categories.get(idx), 40);
+        if (category.isEmpty()) {
+            category = "Lainnya";
+        }
+
+        reportService.recordSubmission(reporter.getUniqueId());
+        String reportId = reportService.nextReportId();
+        String displayTarget = target.isEmpty() ? "-" : target;
+
+        Component staffAlert = TextUtil.mm(config.chatPrefix()).append(TextUtil.mm(
+                "<#E8929B><bold>[LAPORAN <id>]</bold></#E8929B> "
+                        + "<#F3ECDC><reporter></#F3ECDC> <#90BFB1>(</#90BFB1><#6CE5C7><category></#6CE5C7><#90BFB1>)</#90BFB1> "
+                        + "<#C9BC9C>→</#C9BC9C> <#F3ECDC><target></#F3ECDC><#90BFB1>:</#90BFB1> <#F3ECDC><detail></#F3ECDC>",
+                Placeholder.unparsed("id", reportId),
+                Placeholder.unparsed("reporter", reporter.getName()),
+                Placeholder.unparsed("category", category),
+                Placeholder.unparsed("target", displayTarget),
+                Placeholder.unparsed("detail", detail)
+        ));
+        for (Player staff : Bukkit.getOnlinePlayers()) {
+            if (staff.hasPermission("celestiaui.report.notify") || staff.hasPermission("celestiaui.admin")) {
+                staff.sendMessage(staffAlert);
+                playSound(staff, "toggle_on");
+            }
+        }
+        plugin.getLogger().info("[Laporan " + reportId + "] " + reporter.getName()
+                + " (" + category + ") -> " + displayTarget + ": " + detail);
+
+        reportService.dispatchAsync(reportId, reporter, category, displayTarget, detail);
+
+        playSound(reporter, "success");
+        sendPrefixed(reporter, config.message("report_submitted",
+                        "<#48C76E>Laporan <bold>{id}</bold> berhasil dikirim ke staf. Terima kasih!</#48C76E>")
+                .replace("{id}", reportId));
+    }
+
+    public void openTop(Player viewer, int boardIndex) {
+        List<LeaderboardConfig> boards = config.leaderboards();
+        if (boards.isEmpty()) {
+            sendPrefixed(viewer, config.message("top_empty",
+                    "<#C9BC9C>Belum ada papan peringkat yang dikonfigurasi.</#C9BC9C>"));
+            return;
+        }
+        int clamped = Math.max(0, Math.min(boardIndex, boards.size() - 1));
+        LeaderboardConfig board = boards.get(clamped);
+        String fb = config.placeholderFallback();
+
+        List<LeaderboardSnapshot.Row> rows = new ArrayList<>(board.entries());
+        boolean hasAnyData = false;
+        for (int rank = 1; rank <= board.entries(); rank++) {
+            String rStr = String.valueOf(rank);
+            String name = board.namePlaceholder().isBlank()
+                    ? fb
+                    : papi.resolve(viewer, board.namePlaceholder().replace("{rank}", rStr), fb);
+            String value = board.valuePlaceholder().isBlank()
+                    ? fb
+                    : papi.resolve(viewer, board.valuePlaceholder().replace("{rank}", rStr), fb);
+            if (!isBlankOrFallback(name, fb) && !name.equals("---")) {
+                hasAnyData = true;
+            }
+            rows.add(new LeaderboardSnapshot.Row(rank, name, value));
+        }
+        String selfRank = board.selfRankPlaceholder().isBlank()
+                ? fb
+                : papi.resolve(viewer, board.selfRankPlaceholder(), fb);
+        String selfValue = board.selfValuePlaceholder().isBlank()
+                ? fb
+                : papi.resolve(viewer, board.selfValuePlaceholder(), fb);
+
+        LeaderboardSnapshot snapshot = new LeaderboardSnapshot(board, rows, selfRank, selfValue, hasAnyData);
+        playSound(viewer, "open");
+        if (isBedrock(viewer)) {
+            bedrockRenderer.showTop(viewer, snapshot, boards, clamped);
+        } else {
+            javaRenderer.showTop(viewer, snapshot, boards, clamped);
+        }
+    }
+
+    private static boolean isBlankOrFallback(String val, String fb) {
+        if (val == null) {
+            return true;
+        }
+        String plain = TextUtil.plain(val).trim();
+        return plain.isEmpty() || plain.equals(fb) || plain.equals("-");
+    }
+
+    public void openRanks(Player viewer) {
+        String currentRank = resolvePlayerRank(viewer);
+        List<RankTierConfig> tiers = config.rankTiers();
+        playSound(viewer, "open");
+        if (isBedrock(viewer)) {
+            bedrockRenderer.showRanks(viewer, currentRank, tiers);
+        } else {
+            javaRenderer.showRanks(viewer, currentRank, tiers);
+        }
+    }
+
+    public void openRankDetail(Player viewer, int index) {
+        List<RankTierConfig> tiers = config.rankTiers();
+        if (index < 0 || index >= tiers.size()) {
+            openRanks(viewer);
+            return;
+        }
+        String currentRank = resolvePlayerRank(viewer);
+        playSound(viewer, "open");
+        if (isBedrock(viewer)) {
+            bedrockRenderer.showRankDetail(viewer, currentRank, tiers.get(index));
+        } else {
+            javaRenderer.showRankDetail(viewer, currentRank, tiers.get(index));
+        }
+    }
+
+    private String resolvePlayerRank(OfflinePlayer target) {
+        String fb = config.placeholderFallback();
+        String rank = papi.resolve(target, config.profilePlaceholder("rank_prefix", "%luckperms_prefix%"), "");
+        if (TextUtil.plain(rank).isBlank()) {
+            rank = papi.resolve(target, config.profilePlaceholder("rank_fallback", "%luckperms_primary_group_name%"), fb);
+        }
+        return rank;
     }
 
     public void toggleCoords(Player viewer) {
@@ -319,6 +601,20 @@ public final class UIRouter {
         }
     }
 
+    public void executeSimpleAction(Player viewer, String actionType, String actionValue) {
+        if (actionType == null || actionValue == null) {
+            return;
+        }
+        String type = actionType.trim().toLowerCase(Locale.ROOT);
+        switch (type) {
+            case "open_module" -> openModuleByName(viewer, actionValue);
+            case "open_url" -> sendBedrockLink(viewer, resolveConfiguredUrl(actionValue));
+            case "run" -> executePlayerCommand(viewer, actionValue);
+            default -> {
+            }
+        }
+    }
+
     private void openModuleByName(Player viewer, String module) {
         if (module == null) {
             return;
@@ -347,6 +643,24 @@ public final class UIRouter {
             }
             case "settings" -> {
                 if (config.isModuleEnabled("settings") && viewer.hasPermission("celestiaui.settings")) openSettings(viewer);
+            }
+            case "guide" -> {
+                if (config.isModuleEnabled("guide") && viewer.hasPermission("celestiaui.guide")) openGuide(viewer);
+            }
+            case "teleport", "tpa" -> {
+                if (config.isModuleEnabled("teleport") && viewer.hasPermission("celestiaui.teleport")) openTeleportHub(viewer);
+            }
+            case "report" -> {
+                if (config.isModuleEnabled("report") && viewer.hasPermission("celestiaui.report")) openReportForm(viewer, false, "");
+            }
+            case "bug" -> {
+                if (config.isModuleEnabled("report") && viewer.hasPermission("celestiaui.report")) openReportForm(viewer, true, "");
+            }
+            case "top", "leaderboard" -> {
+                if (config.isModuleEnabled("top") && viewer.hasPermission("celestiaui.top")) openTop(viewer, 0);
+            }
+            case "rank", "ranks" -> {
+                if (config.isModuleEnabled("rank") && viewer.hasPermission("celestiaui.rank")) openRanks(viewer);
             }
             default -> {
             }
@@ -417,7 +731,7 @@ public final class UIRouter {
             return;
         }
         playSound(sender, "success");
-        executePlayerCommand(sender, "tpa " + targetName);
+        executePlayerCommand(sender, "tpa " + targetName, false);
     }
 
     private boolean canUseTpaShortcut(Player sender, String targetName) {
@@ -487,11 +801,17 @@ public final class UIRouter {
     }
 
     public void executePlayerCommand(Player player, String rawCommand) {
+        executePlayerCommand(player, rawCommand, true);
+    }
+
+    public void executePlayerCommand(Player player, String rawCommand, boolean playClickSound) {
         String cleaned = InputValidator.sanitizeConfigCommand(rawCommand);
         if (cleaned.isEmpty()) {
             return;
         }
-        playSound(player, "click");
+        if (playClickSound) {
+            playSound(player, "click");
+        }
         player.performCommand(cleaned);
     }
 

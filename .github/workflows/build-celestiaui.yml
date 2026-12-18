@@ -52,14 +52,14 @@ jobs:
           cat _bundle/SHA1SUMS.txt
 
       - name: Upload CelestiaUI JAR artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: CelestiaUI-jar
           path: CelestiaUI/build/libs/CelestiaUI-*.jar
           if-no-files-found: error
 
       - name: Upload CelestiaUI full bundle artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: CelestiaUI-bundle
           path: _bundle/

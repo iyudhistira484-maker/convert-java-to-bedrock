@@ -52,6 +52,11 @@ modules:
   map: true
   coords_bar: true
   settings: true
+  guide: true
+  teleport: true
+  report: true
+  top: true
+  rank: true
 
 # Efek suara vanilla halus saat membuka menu / klik / menyimpan (pemain bisa mematikan di /csettings)
 sounds:
@@ -88,6 +93,9 @@ command_overrides:
   rules: false
   vote: false
   map: false
+  guide: false
+  report: false
+  ranks: false
 
 # Validasi keamanan untuk Modul 5 (Kirim Saldo & Kirim Pesan)
 security:
@@ -244,8 +252,8 @@ welcome:
       bedrock_icon: "textures/items/ender_pearl"
     - id: "guide"
       label: "<#F3ECDC>Panduan Server</#F3ECDC>"
-      tooltip: "Buka panduan bermain (/guide)"
-      action_type: "run"
+      tooltip: "Buka panduan bermain (/cguide)"
+      action_type: "open_module"
       command: "guide"
       bedrock_icon: "textures/items/book_normal"
     - id: "map"
@@ -276,11 +284,11 @@ quick_hub:
     - "<#90BFB1>Pilih pintasan di sebelah kanan untuk membuka fitur utama server.</#90BFB1>"
     - ""
     - "<#C9BC9C>Perintah Lain:</#C9BC9C>"
-    - "<#90BFB1>• <#F3ECDC>/crules</#F3ECDC> — Aturan</#90BFB1>"
-    - "<#90BFB1>• <#F3ECDC>/cvote</#F3ECDC> — Vote server</#90BFB1>"
-    - "<#90BFB1>• <#F3ECDC>/changelog</#F3ECDC> — Pembaruan</#90BFB1>"
-    - "<#90BFB1>• <#F3ECDC>/coords</#F3ECDC> — Bilah koordinat</#90BFB1>"
-    - "<#90BFB1>• <#F3ECDC>/csettings</#F3ECDC> — Pengaturan UI</#90BFB1>"
+    - "<#90BFB1>• <#F3ECDC>/crules</#F3ECDC> — Aturan · <#F3ECDC>/cvote</#F3ECDC> — Vote</#90BFB1>"
+    - "<#90BFB1>• <#F3ECDC>/cguide</#F3ECDC> — Panduan · <#F3ECDC>/ctpa</#F3ECDC> — Teleport</#90BFB1>"
+    - "<#90BFB1>• <#F3ECDC>/ctop</#F3ECDC> — Peringkat · <#F3ECDC>/crank</#F3ECDC> — Rank</#90BFB1>"
+    - "<#90BFB1>• <#F3ECDC>/creport</#F3ECDC> — Lapor · <#F3ECDC>/cbug</#F3ECDC> — Bug</#90BFB1>"
+    - "<#90BFB1>• <#F3ECDC>/changelog</#F3ECDC> · <#F3ECDC>/coords</#F3ECDC> · <#F3ECDC>/csettings</#F3ECDC></#90BFB1>"
   columns: 4
   button_width: 108
   exit_label: "<#C9BC9C>Tutup</#C9BC9C>"
@@ -351,6 +359,30 @@ quick_hub:
       action_type: "open_module"
       command: "vote"
       bedrock_icon: "textures/items/nether_star"
+    - id: "teleport"
+      label: "<#6CE5C7>Teleport</#6CE5C7>"
+      tooltip: "Hub teleportasi & TPA pemain (/ctpa)"
+      action_type: "open_module"
+      command: "teleport"
+      bedrock_icon: "textures/items/ender_pearl"
+    - id: "guide"
+      label: "<#F3ECDC>Panduan</#F3ECDC>"
+      tooltip: "Panduan bermain & wiki cepat (/cguide)"
+      action_type: "open_module"
+      command: "guide"
+      bedrock_icon: "textures/items/book_normal"
+    - id: "top"
+      label: "<#F3ECDC>Peringkat</#F3ECDC>"
+      tooltip: "Lihat papan peringkat server (/ctop)"
+      action_type: "open_module"
+      command: "top"
+      bedrock_icon: "textures/items/nether_star"
+    - id: "rank"
+      label: "<#48C76E>Daftar Rank</#48C76E>"
+      tooltip: "Lihat tier rank & keuntungannya (/crank)"
+      action_type: "open_module"
+      command: "rank"
+      bedrock_icon: "textures/items/diamond"
     - id: "settings"
       label: "<#6CE5C7>Pengaturan</#6CE5C7>"
       tooltip: "Atur koordinat, suara UI, dan privasi"
@@ -397,13 +429,14 @@ changelog:
   store_label: "<#48C76E>Toko</#48C76E>"
   lines:
     - "<#C9BC9C>◇ ───────────────── ◇</#C9BC9C>"
-    - "<#6CE5C7><bold>Pembaruan v1.1.0</bold></#6CE5C7> <#90BFB1>(Terbaru)</#90BFB1>"
-    - "<#F3ECDC>• Tema baru <#6CE5C7>Deep Jade & Cedar Atlas</#6CE5C7> (landscape 2 halaman).</#F3ECDC>"
-    - "<#F3ECDC>• Tambah <#6CE5C7>/csettings</#6CE5C7> (koordinat, suara Atlas, & privasi).</#F3ECDC>"
-    - "<#F3ECDC>• <#6CE5C7>Shift + Klik Kanan</#6CE5C7> pemain lain untuk lihat profil cepat.</#F3ECDC>"
-    - "<#F3ECDC>• Skin form input & konfirmasi Bedrock + datapack tombol <#6CE5C7>G</#6CE5C7> Java.</#F3ECDC>"
+    - "<#6CE5C7><bold>Pembaruan v1.2.0</bold></#6CE5C7> <#90BFB1>(Terbaru)</#90BFB1>"
+    - "<#F3ECDC>• Tambah <#6CE5C7>/cguide</#6CE5C7> (panduan pemula multi-topik).</#F3ECDC>"
+    - "<#F3ECDC>• Tambah <#6CE5C7>/cteleport</#6CE5C7> / <#6CE5C7>/ctpa</#6CE5C7> (hub teleport & pilih pemain TPA).</#F3ECDC>"
+    - "<#F3ECDC>• Tambah <#6CE5C7>/creport</#6CE5C7> & <#6CE5C7>/cbug</#6CE5C7> (log laporan + opsional Discord webhook).</#F3ECDC>"
+    - "<#F3ECDC>• Tambah <#6CE5C7>/ctop</#6CE5C7> (papan peringkat) & <#6CE5C7>/crank</#6CE5C7> (daftar rank).</#F3ECDC>"
+    - "<#F3ECDC>• Menu cepat <#6CE5C7>/cmenu</#6CE5C7> diperluas menjadi 4×4 (16 pintasan).</#F3ECDC>"
     - ""
-    - "<#90BFB1><bold>v1.0.0</bold> — Rilis awal /profile, /cmenu, /cmap, /crules, /cvote, /coords.</#90BFB1>"
+    - "<#90BFB1><bold>v1.1.0</bold> — /csettings, Shift+Klik profil, skin form/konfirmasi Bedrock, datapack tombol G.</#90BFB1>"
 
 # ==============================================================================
 # MODUL 6: Peta Dunia (Squaremap) & Titik Lokasi (/cmap)
@@ -481,6 +514,298 @@ settings:
   bedrock_title: "§r§lPENGATURAN UI"
 
 # ==============================================================================
+# MODUL 9: Panduan & Wiki Cepat (/cguide)
+# ==============================================================================
+guide:
+  title: "<#F3ECDC><bold>PANDUAN SERVER</bold></#F3ECDC>"
+  bedrock_title: "§r§lPANDUAN SERVER"
+  subtitle: "<#90BFB1>Pilih topik panduan untuk memahami fitur utama <#F3ECDC>CelestiaEarth</#F3ECDC>.</#90BFB1>"
+  columns: 3
+  button_width: 146
+  exit_label: "<#C9BC9C>Tutup</#C9BC9C>"
+  topics:
+    - id: "start"
+      label: "<#48C76E>Mulai Bermain</#48C76E>"
+      tooltip: "Langkah awal untuk pemain baru"
+      title: "<#F3ECDC><bold>MULAI BERMAIN</bold></#F3ECDC>"
+      bedrock_icon: "textures/items/book_normal"
+      lines:
+        - "<#F3ECDC>Halo <bold>{player}</bold>! Selamat datang di <#6CE5C7>{server_name}</#6CE5C7>.</#F3ECDC>"
+        - "<#90BFB1>1. Gunakan <#F3ECDC>/rtp</#F3ECDC> (atau tombol di bawah) untuk mencari lokasi awal.</#90BFB1>"
+        - "<#90BFB1>2. Kumpulkan kayu, batu, dan buat markas pertamamu.</#90BFB1>"
+        - "<#90BFB1>3. Buka <#F3ECDC>/cmenu</#F3ECDC> untuk semua pintasan fitur, atau <#F3ECDC>/cmap</#F3ECDC> untuk peta bumi.</#90BFB1>"
+        - "<#90BFB1>4. Nyalakan bilah koordinat dengan <#F3ECDC>/coords</#F3ECDC> jika perlu.</#90BFB1>"
+      action_label: "<#48C76E><bold>Teleport Acak (/rtp)</bold></#48C76E>"
+      action_type: "run"
+      action_command: "rtp"
+    - id: "claim"
+      label: "<#F3ECDC>Klaim Wilayah</#F3ECDC>"
+      tooltip: "Cara melindungi rumah dan peti dari grief"
+      title: "<#F3ECDC><bold>KLAIM WILAYAH</bold></#F3ECDC>"
+      bedrock_icon: "textures/items/emerald"
+      lines:
+        - "<#90BFB1>Lindungi bangunanmu dengan sistem klaim <#F3ECDC>GriefPrevention</#F3ECDC>:</#90BFB1>"
+        - "<#90BFB1>• Pegang <#F3ECDC>Sekop Emas (Golden Shovel)</#F3ECDC>, klik kanan dua sudut berlawanan.</#90BFB1>"
+        - "<#90BFB1>• Peti pertamamu juga otomatis membuat klaim kecil awal.</#90BFB1>"
+        - "<#90BFB1>• Cek sisa blok klaim di <#F3ECDC>/profile</#F3ECDC> atau dengan stik (klik kanan tanah).</#90BFB1>"
+        - "<#90BFB1>• Tambah teman: <#F3ECDC>/trust [nama]</#F3ECDC> · Hapus: <#F3ECDC>/untrust [nama]</#F3ECDC>.</#90BFB1>"
+      action_label: "<#6CE5C7>Cek Profil</#6CE5C7>"
+      action_type: "open_module"
+      action_command: "profile"
+    - id: "economy"
+      label: "<#F3ECDC>Ekonomi & Toko</#F3ECDC>"
+      tooltip: "Cara mencari uang, koin, dan berdagang"
+      title: "<#F3ECDC><bold>EKONOMI & TOKO</bold></#F3ECDC>"
+      bedrock_icon: "textures/items/gold_ingot"
+      lines:
+        - "<#90BFB1>Dapatkan penghasilan dan berdagang antar pemain:</#90BFB1>"
+        - "<#90BFB1>• <#F3ECDC>/jobs</#F3ECDC> — Gabung pekerjaan (Miner, Farmer, Hunter, dll.).</#90BFB1>"
+        - "<#90BFB1>• <#F3ECDC>/shop</#F3ECDC> — Jual hasil panen/tambang atau beli kebutuhan.</#90BFB1>"
+        - "<#90BFB1>• <#F3ECDC>/ah</#F3ECDC> — Balai lelang item antar pemain.</#90BFB1>"
+        - "<#90BFB1>• <#F3ECDC>/cvote</#F3ECDC> — Vote harian untuk hadiah & kunci peti.</#90BFB1>"
+      action_label: "<#48C76E>Buka Toko</#48C76E>"
+      action_type: "run"
+      action_command: "shop"
+    - id: "team"
+      label: "<#F3ECDC>Tim & Diplomasi</#F3ECDC>"
+      tooltip: "Bermain bersama teman dalam satu tim"
+      title: "<#F3ECDC><bold>TIM & DIPLOMASI</bold></#F3ECDC>"
+      bedrock_icon: "textures/ui/icon_multiplayer"
+      lines:
+        - "<#90BFB1>Bangun komunitas bersama lewat <#F3ECDC>BetterTeams</#F3ECDC>:</#90BFB1>"
+        - "<#90BFB1>• <#F3ECDC>/team create [nama]</#F3ECDC> — Buat tim baru.</#F3ECDC>"
+        - "<#90BFB1>• <#F3ECDC>/team invite [nama]</#F3ECDC> — Undang teman bergabung.</#F3ECDC>"
+        - "<#90BFB1>• <#F3ECDC>/team home</#F3ECDC> — Kembali ke markas tim.</#90BFB1>"
+        - "<#90BFB1>• <#F3ECDC>/team chat</#F3ECDC> — Chat khusus anggota tim.</#90BFB1>"
+      action_label: "<#6CE5C7>Buka Menu Tim</#6CE5C7>"
+      action_type: "run"
+      action_command: "team"
+    - id: "skills"
+      label: "<#F3ECDC>Keahlian & Misi</#F3ECDC>"
+      tooltip: "Tingkatkan stat dan selesaikan misi"
+      title: "<#F3ECDC><bold>KEAHLIAN & MISI</bold></#F3ECDC>"
+      bedrock_icon: "textures/items/diamond_sword"
+      lines:
+        - "<#90BFB1>Naikkan kekuatan karaktermu seiring bermain:</#90BFB1>"
+        - "<#90BFB1>• <#F3ECDC>/skills</#F3ECDC> — Pantau level AuraSkills & bonus stat (HP, Strength, Luck).</#90BFB1>"
+        - "<#90BFB1>• <#F3ECDC>/quests</#F3ECDC> — Ambil misi harian/mingguan berhadiah uang & XP.</#90BFB1>"
+        - "<#90BFB1>• Total daya keahlian tampil di <#F3ECDC>/profile</#F3ECDC> (bisa dilihat temanmu).</#90BFB1>"
+      action_label: "<#6CE5C7>Buka Keahlian</#6CE5C7>"
+      action_type: "run"
+      action_command: "skills"
+    - id: "commands"
+      label: "<#F3ECDC>Perintah Penting</#F3ECDC>"
+      tooltip: "Ringkasan perintah CelestiaUI"
+      title: "<#F3ECDC><bold>PERINTAH PENTING</bold></#F3ECDC>"
+      bedrock_icon: "textures/items/compass_item"
+      lines:
+        - "<#90BFB1>• <#F3ECDC>/cmenu</#F3ECDC> — Menu cepat 16 pintasan</#90BFB1>"
+        - "<#90BFB1>• <#F3ECDC>/profile [nama]</#F3ECDC> (atau <#F3ECDC>Shift + Klik Kanan</#F3ECDC>) — Paspor pemain</#90BFB1>"
+        - "<#90BFB1>• <#F3ECDC>/cmap</#F3ECDC> — Peta web Squaremap & titik pribadi (maks 3)</#90BFB1>"
+        - "<#90BFB1>• <#F3ECDC>/ctpa [nama]</#F3ECDC> — Hub teleportasi & TPA</#90BFB1>"
+        - "<#90BFB1>• <#F3ECDC>/ctop</#F3ECDC> & <#F3ECDC>/crank</#F3ECDC> — Papan peringkat & daftar rank</#90BFB1>"
+        - "<#90BFB1>• <#F3ECDC>/creport</#F3ECDC> / <#F3ECDC>/cbug</#F3ECDC> — Laporkan pelanggaran atau bug</#90BFB1>"
+        - "<#90BFB1>• <#F3ECDC>/csettings</#F3ECDC> — Atur koordinat, suara UI, dan privasi</#90BFB1>"
+      action_label: "<#6CE5C7>Buka Menu Cepat</#6CE5C7>"
+      action_type: "open_module"
+      action_command: "menu"
+
+# ==============================================================================
+# MODUL 10: Hub Teleportasi & TPA (/cteleport, /ctpa [nama])
+# ==============================================================================
+teleport:
+  title: "<#F3ECDC><bold>HUB TELEPORT & TPA</bold></#F3ECDC>"
+  bedrock_title: "§r§lHUB TELEPORT"
+  subtitle: "<#90BFB1>Pilih tujuan teleport cepat atau kirim/terima permintaan TPA pemain.</#90BFB1>"
+  columns: 3
+  button_width: 146
+  players_per_page: 12
+  accept_command: "tpaccept"
+  deny_command: "tpdeny"
+  exit_label: "<#C9BC9C>Tutup</#C9BC9C>"
+  shortcuts:
+    - id: "spawn"
+      label: "<#F3ECDC>Spawn</#F3ECDC>"
+      tooltip: "Kembali ke spawn utama (/spawn)"
+      action_type: "run"
+      command: "spawn"
+      bedrock_icon: "textures/items/compass_item"
+    - id: "rtp"
+      label: "<#48C76E>Teleport Acak</#48C76E>"
+      tooltip: "Teleport ke lokasi acak (/rtp)"
+      action_type: "run"
+      command: "rtp"
+      bedrock_icon: "textures/items/ender_eye"
+    - id: "team_home"
+      label: "<#F3ECDC>Markas Tim</#F3ECDC>"
+      tooltip: "Kembali ke markas tim (/team home)"
+      action_type: "run"
+      command: "team home"
+      bedrock_icon: "textures/ui/icon_multiplayer"
+    - id: "home"
+      label: "<#F3ECDC>Home (/home)</#F3ECDC>"
+      tooltip: "Kembali ke rumah pribadimu (/home)"
+      action_type: "run"
+      command: "home"
+      bedrock_icon: "textures/items/bed_red"
+    - id: "warps"
+      label: "<#F3ECDC>Daftar Warp</#F3ECDC>"
+      tooltip: "Buka daftar warp server (/warps)"
+      action_type: "run"
+      command: "warps"
+      bedrock_icon: "textures/items/lantern"
+    - id: "map"
+      label: "<#6CE5C7>Peta Dunia</#6CE5C7>"
+      tooltip: "Buka menu peta dunia & titik lokasi"
+      action_type: "open_module"
+      command: "map"
+      bedrock_icon: "textures/items/map_filled"
+
+# ==============================================================================
+# MODUL 11: Laporan Pemain & Bug (/creport [nama], /cbug)
+# ==============================================================================
+report:
+  title: "<#F3ECDC><bold>LAPORAN & BUG</bold></#F3ECDC>"
+  bedrock_title: "§r§lLAPORAN & BUG"
+  # Jeda anti-spam per pemain (detik) — admin (celestiaui.admin) bypass
+  cooldown_seconds: 120
+  min_detail_length: 8
+  max_detail_length: 300
+  categories:
+    - "Pemain / Cheat"
+    - "Grief / Pencurian"
+    - "Bug / Error"
+    - "Chat / Toxic"
+    - "Lainnya"
+  # Opsional: kirim salinan laporan ke channel Discord staf (async, aman dari ping @everyone)
+  # Semua laporan juga otomatis dicatat ke plugins/CelestiaUI/reports.log
+  discord_webhook:
+    enabled: false
+    url: ""
+    username: "CelestiaUI Laporan"
+
+# ==============================================================================
+# MODUL 12: Papan Peringkat (/ctop)
+# Default memakai format ajLeaderboards. Jika belum terpasang atau memakai plugin lain,
+# sesuaikan placeholder di bawah (tanda {rank} diganti otomatis 1..entries).
+# ==============================================================================
+top:
+  title: "<#F3ECDC><bold>PAPAN PERINGKAT</bold></#F3ECDC>"
+  bedrock_title: "§r§lPAPAN PERINGKAT"
+  exit_label: "<#C9BC9C>Tutup</#C9BC9C>"
+  empty_hint: "<#90BFB1>Belum ada data peringkat (pasang ajLeaderboards atau sesuaikan placeholder di config.yml).</#90BFB1>"
+  boards:
+    - id: "money"
+      label: "<#48C76E>Saldo</#48C76E>"
+      tooltip: "Pemain dengan saldo uang terbanyak"
+      title: "<#48C76E><bold>TOP SALDO</bold></#48C76E>"
+      bedrock_icon: "textures/items/gold_ingot"
+      entries: 10
+      name_placeholder: "%ajlb_lb_vault_eco_balance_{rank}_alltime_name%"
+      value_placeholder: "%ajlb_lb_vault_eco_balance_{rank}_alltime_value%"
+      self_rank_placeholder: "%ajlb_position_vault_eco_balance_alltime%"
+      self_value_placeholder: "%vault_eco_balance_formatted%"
+    - id: "votes"
+      label: "<#6CE5C7>Vote</#6CE5C7>"
+      tooltip: "Pemain dengan total vote terbanyak"
+      title: "<#6CE5C7><bold>TOP VOTE</bold></#6CE5C7>"
+      bedrock_icon: "textures/items/nether_star"
+      entries: 10
+      name_placeholder: "%ajlb_lb_superbvote_votes_{rank}_alltime_name%"
+      value_placeholder: "%ajlb_lb_superbvote_votes_{rank}_alltime_value%"
+      self_rank_placeholder: "%ajlb_position_superbvote_votes_alltime%"
+      self_value_placeholder: "%superbvote_votes%"
+    - id: "playtime"
+      label: "<#F3ECDC>Waktu Main</#F3ECDC>"
+      tooltip: "Pemain dengan waktu main terlama"
+      title: "<#F3ECDC><bold>TOP WAKTU MAIN</bold></#F3ECDC>"
+      bedrock_icon: "textures/items/clock_item"
+      entries: 10
+      name_placeholder: "%ajlb_lb_statistic_time_played_{rank}_alltime_name%"
+      value_placeholder: "%ajlb_lb_statistic_time_played_{rank}_alltime_value%"
+      self_rank_placeholder: "%ajlb_position_statistic_time_played_alltime%"
+      self_value_placeholder: "%statistic_time_played%"
+    - id: "kills"
+      label: "<#E8929B>Kill</#E8929B>"
+      tooltip: "Pemain dengan jumlah kill terbanyak"
+      title: "<#E8929B><bold>TOP KILL</bold></#E8929B>"
+      bedrock_icon: "textures/items/diamond_sword"
+      entries: 10
+      name_placeholder: "%ajlb_lb_statistic_player_kills_{rank}_alltime_name%"
+      value_placeholder: "%ajlb_lb_statistic_player_kills_{rank}_alltime_value%"
+      self_rank_placeholder: "%ajlb_position_statistic_player_kills_alltime%"
+      self_value_placeholder: "%statistic_player_kills%"
+
+# ==============================================================================
+# MODUL 13: Daftar Rank & Keuntungan (/crank)
+# Sesuaikan nama tier, harga, dan daftar keuntungan dengan grup LuckPerms/toko servermu.
+# ==============================================================================
+rank:
+  title: "<#F3ECDC><bold>DAFTAR RANK & KEUNTUNGAN</bold></#F3ECDC>"
+  bedrock_title: "§r§lDAFTAR RANK"
+  subtitle: "<#90BFB1>Pilih tingkat rank untuk melihat rincian keuntungan lengkap.</#90BFB1>"
+  columns: 4
+  button_width: 108
+  show_store_button: true
+  exit_label: "<#C9BC9C>Tutup</#C9BC9C>"
+  tiers:
+    - id: "pengelana"
+      name: "<#F3ECDC>Pengelana</#F3ECDC>"
+      badge: "<#90BFB1><bold>[PENGELANA]</bold></#90BFB1>"
+      price: "Gratis (Default)"
+      bedrock_icon: "textures/items/iron_helmet"
+      summary: "Rank bawaan untuk semua pemain baru."
+      perks:
+        - "<#F3ECDC>Akses penuh /cmenu, /profile, /cmap, /ctpa, /cguide</#F3ECDC>"
+        - "<#F3ECDC>Simpan hingga 3 titik lokasi pribadi di /cmap</#F3ECDC>"
+        - "<#F3ECDC>Batas home & klaim wilayah standar server</#F3ECDC>"
+      action_label: ""
+      action_type: "none"
+      action_value: ""
+    - id: "navigator"
+      name: "<#6CE5C7>Navigator</#6CE5C7>"
+      badge: "<#6CE5C7><bold>[NAVIGATOR]</bold></#6CE5C7>"
+      price: "Sesuaikan di config.yml"
+      bedrock_icon: "textures/items/gold_helmet"
+      summary: "Slot ekstra & kenyamanan menjelajah."
+      perks:
+        - "<#F3ECDC>Prefix chat [NAVIGATOR] & semua keuntungan Pengelana</#F3ECDC>"
+        - "<#F3ECDC>Tambahan slot /sethome & batas item /ah</#F3ECDC>"
+        - "<#F3ECDC>Akses perintah utilitas (/craft, /hat — sesuaikan LuckPerms)</#F3ECDC>"
+        - "<#F3ECDC>Bonus kunci peti / kit berkala</#F3ECDC>"
+      action_label: "<#48C76E><bold>Lihat di Toko</bold></#48C76E>"
+      action_type: "open_url"
+      action_value: "{store_url}"
+    - id: "nakhoda"
+      name: "<#48C76E>Nakhoda</#48C76E>"
+      badge: "<#48C76E><bold>[NAKHODA]</bold></#48C76E>"
+      price: "Sesuaikan di config.yml"
+      bedrock_icon: "textures/items/diamond_helmet"
+      summary: "Perintah kualitas hidup & kapasitas lebih besar."
+      perks:
+        - "<#F3ECDC>Prefix chat [NAKHODA] & semua keuntungan Navigator</#F3ECDC>"
+        - "<#F3ECDC>Lebih banyak slot /sethome, /jobs, & /pw</#F3ECDC>"
+        - "<#F3ECDC>Akses /enderchest & /nick (sesuaikan LuckPerms)</#F3ECDC>"
+        - "<#F3ECDC>Pengurangan jeda teleport (/rtp & /tpa)</#F3ECDC>"
+      action_label: "<#48C76E><bold>Lihat di Toko</bold></#48C76E>"
+      action_type: "open_url"
+      action_value: "{store_url}"
+    - id: "laksamana"
+      name: "<#F5D576>Laksamana</#F5D576>"
+      badge: "<#F5D576><bold>[LAKSAMANA]</bold></#F5D576>"
+      price: "Sesuaikan di config.yml"
+      bedrock_icon: "textures/items/netherite_helmet"
+      summary: "Tier tertinggi dengan fitur pendukung maksimal."
+      perks:
+        - "<#F3ECDC>Prefix chat [LAKSAMANA] & semua keuntungan Nakhoda</#F3ECDC>"
+        - "<#F3ECDC>Kapasitas /sethome, /ah, & klaim maksimal</#F3ECDC>"
+        - "<#F3ECDC>Akses /anvil, /repair, & warna chat (sesuaikan LuckPerms)</#F3ECDC>"
+        - "<#F3ECDC>Prioritas dukungan & kosmetik eksklusif</#F3ECDC>"
+      action_label: "<#48C76E><bold>Lihat di Toko</bold></#48C76E>"
+      action_type: "open_url"
+      action_value: "{store_url}"
+
+# ==============================================================================
 # PESAN UMUM (100% Bahasa Indonesia)
 # ==============================================================================
 messages:
@@ -506,3 +831,9 @@ messages:
   settings_saved: "<#48C76E>Pengaturan pribadimu berhasil disimpan.</#48C76E>"
   profile_private: "<#C9BC9C>Profil <bold>{target}</bold> diatur menjadi privat.</#C9BC9C>"
   tpa_shortcut_disabled: "<#C9BC9C>Pemain <bold>{target}</bold> menonaktifkan pintasan TPA dari profil.</#C9BC9C>"
+  player_not_online: "<#E8929B>Pemain <bold>{target}</bold> sedang tidak online.</#E8929B>"
+  tpa_self: "<#C9BC9C>Kamu tidak bisa mengirim TPA ke dirimu sendiri.</#C9BC9C>"
+  report_cooldown: "<#C9BC9C>Tunggu <bold>{seconds} detik</bold> sebelum mengirim laporan lagi.</#C9BC9C>"
+  report_invalid_detail: "<#E8929B>Detail laporan minimal {min} dan maksimal {max} karakter.</#E8929B>"
+  report_submitted: "<#48C76E>Laporan <bold>{id}</bold> berhasil dikirim ke staf. Terima kasih!</#48C76E>"
+  top_empty: "<#C9BC9C>Belum ada papan peringkat yang dikonfigurasi.</#C9BC9C>"

@@ -7,10 +7,15 @@ import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.body.PlainMessageDialogBody;
 import io.papermc.paper.registry.data.dialog.input.DialogInput;
+import io.papermc.paper.registry.data.dialog.input.SingleOptionDialogInput;
+import io.papermc.paper.registry.data.dialog.input.TextDialogInput;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.celestiaearth.celestiaui.config.ConfigManager;
+import net.celestiaearth.celestiaui.config.GuideTopicConfig;
+import net.celestiaearth.celestiaui.config.LeaderboardConfig;
 import net.celestiaearth.celestiaui.config.MenuButtonConfig;
 import net.celestiaearth.celestiaui.config.PersonalWaypoint;
+import net.celestiaearth.celestiaui.config.RankTierConfig;
 import net.celestiaearth.celestiaui.config.VoteLinkConfig;
 import net.celestiaearth.celestiaui.config.WaypointConfig;
 import net.celestiaearth.celestiaui.data.PlayerDataStore;
@@ -94,6 +99,15 @@ public final class JavaDialogRenderer {
             case "warps" -> sprite('\uE805');
             case "rules" -> sprite('\uE80E');
             case "settings" -> sprite('\uE801');
+            case "teleport", "tpa_list", "home" -> sprite('\uE80A');
+            case "tpa_accept" -> sprite('\uE808');
+            case "tpa_deny" -> sprite('\uE809');
+            case "report", "bug" -> sprite('\uE80D');
+            case "top", "leaderboard" -> sprite('\uE808');
+            case "rank", "ranks", "store" -> sprite('\uE803');
+            case "start", "commands" -> sprite('\uE80E');
+            case "claim" -> sprite('\uE805');
+            case "economy" -> sprite('\uE802');
             default -> "";
         };
     }
@@ -512,6 +526,371 @@ public final class JavaDialogRenderer {
                         .build())
                 .type(DialogType.confirmation(yes, no)));
         viewer.showDialog(dialog);
+    }
+
+    public void showGuideMenu(Player viewer, List<GuideTopicConfig> topics) {
+        Component title = TextUtil.mm(config.string("guide.title", "<#F3ECDC><bold>PANDUAN SERVER</bold></#F3ECDC>"));
+        Component sub = TextUtil.mm(
+                dividerLine("PILIH TOPIK") + "\n"
+                        + config.string("guide.subtitle",
+                        "<#90BFB1>Pilih topik panduan untuk membaca penjelasan singkat cara bermain.</#90BFB1>"));
+
+        int width = clampBtnWidth(config.integer("guide.button_width", 146));
+        int cols = clampCols(config.integer("guide.columns", 3));
+        List<ActionButton> actions = new ArrayList<>();
+        for (int i = 0; i < topics.size(); i++) {
+            final int idx = i;
+            GuideTopicConfig topic = topics.get(i);
+            String icon = buttonSpriteFor(topic.id());
+            if (icon.isEmpty()) {
+                icon = sprite('\uE80E');
+            }
+            ActionButton.Builder b = ActionButton.builder(TextUtil.mm(icon + topic.label()))
+                    .width(width)
+                    .action(callback(p -> router.openGuideTopic(p, idx)));
+            if (!topic.tooltip().isBlank()) {
+                b.tooltip(Component.text(topic.tooltip()));
+            }
+            actions.add(b.build());
+        }
+        ActionButton exit = closeButton(config.string("guide.exit_label", "<#C9BC9C>Tutup</#C9BC9C>"), EXIT_WIDTH);
+        openMultiOrNotice(viewer, title, List.of(DialogBody.plainMessage(sub, BODY_WIDTH)), actions, cols, exit);
+    }
+
+    public void showGuideTopic(Player viewer, GuideTopicConfig topic) {
+        Component title = TextUtil.mm(topic.title());
+        String safePlayer = TextUtil.escapeTags(viewer.getName());
+        StringBuilder sb = new StringBuilder(dividerLine("RINGKASAN"));
+        for (String line : topic.lines()) {
+            sb.append('\n').append(line
+                    .replace("{player}", safePlayer)
+                    .replace("{server_name}", config.serverName()));
+        }
+        List<DialogBody> bodies = List.of(DialogBody.plainMessage(TextUtil.mm(sb.toString()), BODY_WIDTH));
+
+        List<ActionButton> actions = new ArrayList<>();
+        ActionButton opt = buildSimpleActionButton(topic.actionLabel(), topic.actionType(), topic.actionCommand(), 176);
+        if (opt != null) {
+            actions.add(opt);
+        }
+        ActionButton back = ActionButton.builder(TextUtil.mm("<#C9BC9C>Kembali ke Panduan</#C9BC9C>"))
+                .width(176)
+                .action(callback(router::openGuide))
+                .build();
+        openMultiOrNotice(viewer, title, bodies, actions, Math.max(1, actions.size()), back);
+    }
+
+    public void showTeleportHub(Player viewer) {
+        Component title = TextUtil.mm(config.string("teleport.title", "<#F3ECDC><bold>HUB TELEPORT & TPA</bold></#F3ECDC>"));
+        Component body = TextUtil.mm(
+                dividerLine("NAVIGASI CEPAT") + "\n"
+                        + config.string("teleport.subtitle",
+                        "<#90BFB1>Pilih tujuan teleport atau kelola permintaan TPA pemain.</#90BFB1>")
+                        + "\n<#C9BC9C>Tip:</#C9BC9C> <#90BFB1>Ketik <#F3ECDC>/ctpa \\<nama></#F3ECDC> untuk langsung kirim TPA.</#90BFB1>");
+
+        int width = clampBtnWidth(config.integer("teleport.button_width", 146));
+        int cols = clampCols(config.integer("teleport.columns", 3));
+        List<ActionButton> actions = new ArrayList<>();
+
+        actions.add(ActionButton.builder(TextUtil.mm(sprite('\uE80A') + "<#6CE5C7><bold>Minta TPA Pemain</bold></#6CE5C7>"))
+                .tooltip(Component.text("Pilih pemain online untuk dikirim permintaan TPA"))
+                .width(width)
+                .action(callback(p -> router.openTpaPlayerList(p, 0)))
+                .build());
+        actions.add(ActionButton.builder(TextUtil.mm(sprite('\uE808') + "<#48C76E>Terima TPA</#48C76E>"))
+                .tooltip(Component.text("Terima permintaan teleport masuk"))
+                .width(width)
+                .action(callback(p -> router.executePlayerCommand(p, config.string("teleport.accept_command", "tpaccept"))))
+                .build());
+        actions.add(ActionButton.builder(TextUtil.mm(sprite('\uE809') + "<#E8929B>Tolak TPA</#E8929B>"))
+                .tooltip(Component.text("Tolak permintaan teleport masuk"))
+                .width(width)
+                .action(callback(p -> router.executePlayerCommand(p, config.string("teleport.deny_command", "tpdeny"))))
+                .build());
+
+        for (MenuButtonConfig btn : config.teleportShortcuts()) {
+            actions.add(buildMenuButton(btn, width, null));
+        }
+
+        ActionButton exit = closeButton(config.string("teleport.exit_label", "<#C9BC9C>Tutup</#C9BC9C>"), EXIT_WIDTH);
+        openMultiOrNotice(viewer, title, List.of(DialogBody.plainMessage(body, BODY_WIDTH)), actions, cols, exit);
+    }
+
+    public void showTpaPlayerList(Player viewer, List<String> names, int page, int totalPages, int totalOnline) {
+        Component title = TextUtil.mm("<#F3ECDC><bold>PILIH PEMAIN TPA</bold></#F3ECDC>");
+        String info = dividerLine("PEMAIN ONLINE (" + totalOnline + ")") + "\n"
+                + (names.isEmpty()
+                ? "<#90BFB1>Tidak ada pemain online lain yang bisa dikirimi TPA saat ini.</#90BFB1>"
+                : "<#90BFB1>Halaman <#6CE5C7>" + (page + 1) + "/" + totalPages
+                + "</#6CE5C7> — klik nama pemain untuk membuka konfirmasi TPA.</#90BFB1>");
+
+        int width = 146;
+        List<ActionButton> actions = new ArrayList<>();
+        for (String name : names) {
+            actions.add(ActionButton.builder(TextUtil.mm(
+                            sprite('\uE80A') + "<#F3ECDC><p></#F3ECDC>",
+                            Placeholder.unparsed("p", name)))
+                    .tooltip(Component.text("Kirim permintaan TPA ke " + name))
+                    .width(width)
+                    .action(callback(p -> router.openTpaDirect(p, name)))
+                    .build());
+        }
+        if (page > 0) {
+            actions.add(ActionButton.builder(TextUtil.mm("<#C9BC9C>« Sebelumnya</#C9BC9C>"))
+                    .width(width)
+                    .action(callback(p -> router.openTpaPlayerList(p, page - 1)))
+                    .build());
+        }
+        if (page + 1 < totalPages) {
+            actions.add(ActionButton.builder(TextUtil.mm("<#6CE5C7>Berikutnya »</#6CE5C7>"))
+                    .width(width)
+                    .action(callback(p -> router.openTpaPlayerList(p, page + 1)))
+                    .build());
+        }
+        ActionButton back = ActionButton.builder(TextUtil.mm("<#C9BC9C>Kembali</#C9BC9C>"))
+                .width(EXIT_WIDTH)
+                .action(callback(router::openTeleportHub))
+                .build();
+        openMultiOrNotice(viewer, title, List.of(DialogBody.plainMessage(TextUtil.mm(info), BODY_WIDTH)), actions, 3, back);
+    }
+
+    public void showReportDialog(Player viewer, List<String> categories, int defaultIdx, String prefillTarget) {
+        List<String> safeCats = (categories == null || categories.isEmpty())
+                ? List.of("Pemain / Cheat", "Bug / Error")
+                : categories;
+        int defIdx = Math.max(0, Math.min(defaultIdx, safeCats.size() - 1));
+        int maxLen = config.reportMaxDetailLength();
+
+        List<SingleOptionDialogInput.OptionEntry> entries = new ArrayList<>(safeCats.size());
+        for (int i = 0; i < safeCats.size(); i++) {
+            entries.add(SingleOptionDialogInput.OptionEntry.create(
+                    String.valueOf(i),
+                    Component.text(safeCats.get(i)),
+                    i == defIdx));
+        }
+
+        List<DialogInput> inputs = List.of(
+                DialogInput.singleOption("category", 280, entries, Component.text("Kategori Laporan"), true),
+                DialogInput.text("target", 280, Component.text("Target / Lokasi (opsional)"), true,
+                        prefillTarget == null ? "" : prefillTarget, 48, null),
+                DialogInput.text("detail", 280, Component.text("Kronologi / Detail"), true,
+                        "", maxLen, TextDialogInput.MultilineOptions.create(4, 72))
+        );
+
+        Component title = TextUtil.mm(config.string("report.title", "<#F3ECDC><bold>LAPORAN & BUG</bold></#F3ECDC>"));
+        Component body = TextUtil.mm(
+                dividerLine("FORMULIR LAPORAN") + "\n"
+                        + "<#90BFB1>Isi laporan dengan jelas dan jujur. Laporan palsu dapat dikenai sanksi.</#90BFB1>");
+
+        final int fallbackIdx = defIdx;
+        ActionButton send = ActionButton.builder(TextUtil.mm("<#48C76E><bold>Kirim Laporan</bold></#48C76E>"))
+                .width(140)
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (!(audience instanceof Player player)) {
+                        return;
+                    }
+                    int catIdx = fallbackIdx;
+                    String rawCat = view.getText("category");
+                    if (rawCat != null) {
+                        try {
+                            catIdx = Integer.parseInt(rawCat.trim());
+                        } catch (NumberFormatException ignored) {
+                        }
+                    }
+                    final int finalCat = catIdx;
+                    final String target = view.getText("target");
+                    final String detail = view.getText("detail");
+                    Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                        if (player.isOnline()) {
+                            router.submitReport(player, finalCat, target == null ? "" : target, detail == null ? "" : detail);
+                        }
+                    }, 1L);
+                }, SINGLE_USE))
+                .build();
+        ActionButton cancel = ActionButton.builder(TextUtil.mm("<#C9BC9C>Batal</#C9BC9C>"))
+                .width(140)
+                .build();
+
+        Dialog dialog = Dialog.create(builder -> builder.empty()
+                .base(DialogBase.builder(title)
+                        .canCloseWithEscape(true)
+                        .afterAction(DialogBase.DialogAfterAction.CLOSE)
+                        .body(List.of(DialogBody.plainMessage(body, 360)))
+                        .inputs(inputs)
+                        .build())
+                .type(DialogType.confirmation(send, cancel)));
+        viewer.showDialog(dialog);
+    }
+
+    public void showTop(Player viewer, LeaderboardSnapshot snap, List<LeaderboardConfig> boards, int activeIndex) {
+        Component title = TextUtil.mm(config.string("top.title", "<#F3ECDC><bold>PAPAN PERINGKAT</bold></#F3ECDC>"));
+        List<DialogBody> bodies = new ArrayList<>();
+        bodies.add(DialogBody.plainMessage(TextUtil.mm(dividerLine(TextUtil.plain(snap.board().title()).toUpperCase(java.util.Locale.ROOT))), BODY_WIDTH));
+
+        Component listComp = Component.empty();
+        for (int i = 0; i < snap.rows().size(); i++) {
+            LeaderboardSnapshot.Row row = snap.rows().get(i);
+            String rankColor = switch (row.rank()) {
+                case 1 -> "<#F5D576><bold>";
+                case 2 -> "<#F3ECDC><bold>";
+                case 3 -> "<#D49B6A><bold>";
+                default -> "<#90BFB1>";
+            };
+            String rankClose = row.rank() <= 3 ? "</bold></#F5D576>" : "</#90BFB1>";
+            if (row.rank() == 2) {
+                rankClose = "</bold></#F3ECDC>";
+            } else if (row.rank() == 3) {
+                rankClose = "</bold></#D49B6A>";
+            }
+            Component line = TextUtil.mm(
+                    rankColor + "#" + row.rank() + rankClose + "  <#F3ECDC><name></#F3ECDC>  <#C9BC9C>—</#C9BC9C>  <#48C76E><val></#48C76E>",
+                    Placeholder.component("name", TextUtil.fromExternal(row.name())),
+                    Placeholder.component("val", TextUtil.fromExternal(row.value()))
+            );
+            listComp = (i == 0) ? line : listComp.appendNewline().append(line);
+        }
+        String selfRankDisplay = snap.selfRank().equals("-") || snap.selfRank().isBlank() || snap.selfRank().startsWith("#")
+                ? snap.selfRank() : "#" + snap.selfRank();
+        listComp = listComp.appendNewline().append(TextUtil.mm(
+                "<#C9BC9C>◇ ──────────────── ◇</#C9BC9C>\n"
+                        + "<#90BFB1>Posisi Kamu:</#90BFB1> <#6CE5C7><bold><sr></bold></#6CE5C7>  <#C9BC9C>·</#C9BC9C>  <#F3ECDC><sv></#F3ECDC>",
+                Placeholder.component("sr", TextUtil.fromExternal(selfRankDisplay)),
+                Placeholder.component("sv", TextUtil.fromExternal(snap.selfValue()))
+        ));
+        if (!snap.hasAnyData()) {
+            String hint = config.string("top.empty_hint",
+                    "<#90BFB1>Belum ada data peringkat (pasang ajLeaderboards atau atur placeholder di config.yml).</#90BFB1>");
+            if (!hint.isBlank()) {
+                listComp = listComp.appendNewline().append(TextUtil.mm(hint));
+            }
+        }
+        bodies.add(DialogBody.plainMessage(listComp, BODY_WIDTH));
+
+        int cols = Math.min(4, Math.max(1, boards.size()));
+        int width = cols >= 4 ? 108 : (cols == 3 ? 146 : 168);
+        List<ActionButton> actions = new ArrayList<>();
+        for (int i = 0; i < boards.size(); i++) {
+            final int idx = i;
+            LeaderboardConfig b = boards.get(i);
+            String prefix = (i == activeIndex) ? "<#6CE5C7>▸ </#6CE5C7>" : "";
+            ActionButton.Builder ab = ActionButton.builder(TextUtil.mm(prefix + b.label()))
+                    .width(width)
+                    .action(callback(p -> router.openTop(p, idx)));
+            if (!b.tooltip().isBlank()) {
+                ab.tooltip(Component.text(b.tooltip()));
+            }
+            actions.add(ab.build());
+        }
+        ActionButton exit = closeButton(config.string("top.exit_label", "<#C9BC9C>Tutup</#C9BC9C>"), EXIT_WIDTH);
+        openMultiOrNotice(viewer, title, bodies, actions, cols, exit);
+    }
+
+    public void showRanks(Player viewer, String currentRank, List<RankTierConfig> tiers) {
+        Component title = TextUtil.mm(config.string("rank.title", "<#F3ECDC><bold>DAFTAR RANK & KEUNTUNGAN</bold></#F3ECDC>"));
+        Component header = TextUtil.mm(
+                "<#90BFB1>Rank Aktif Kamu:</#90BFB1> <rank>\n"
+                        + dividerLine("PILIH TINGKAT RANK") + "\n"
+                        + config.string("rank.subtitle",
+                        "<#90BFB1>Klik salah satu rank di bawah untuk melihat keuntungan lengkapnya.</#90BFB1>"),
+                Placeholder.component("rank", TextUtil.fromExternal(currentRank))
+        );
+        List<DialogBody> bodies = new ArrayList<>();
+        bodies.add(DialogBody.plainMessage(header, BODY_WIDTH));
+
+        if (!tiers.isEmpty()) {
+            StringBuilder ov = new StringBuilder();
+            for (RankTierConfig tier : tiers) {
+                if (ov.length() > 0) {
+                    ov.append('\n');
+                }
+                ov.append("<#6CE5C7>•</#6CE5C7> ").append(tier.badge());
+                if (!tier.price().isBlank()) {
+                    ov.append(" <#90BFB1>(</#90BFB1><#48C76E>").append(tier.price()).append("</#48C76E><#90BFB1>)</#90BFB1>");
+                }
+                if (!tier.summary().isBlank()) {
+                    ov.append(" <#C9BC9C>—</#C9BC9C> <#90BFB1>").append(tier.summary()).append("</#90BFB1>");
+                }
+            }
+            bodies.add(DialogBody.plainMessage(TextUtil.mm(ov.toString()), BODY_WIDTH));
+        }
+
+        int cols = clampCols(config.integer("rank.columns", Math.min(4, Math.max(1, tiers.size()))));
+        int width = clampBtnWidth(config.integer("rank.button_width", cols >= 4 ? 108 : 146));
+        List<ActionButton> actions = new ArrayList<>();
+        for (int i = 0; i < tiers.size(); i++) {
+            final int idx = i;
+            RankTierConfig tier = tiers.get(i);
+            ActionButton.Builder ab = ActionButton.builder(TextUtil.mm(sprite('\uE803') + tier.name()))
+                    .tooltip(Component.text("Lihat keuntungan rank " + TextUtil.plain(tier.name())))
+                    .width(width)
+                    .action(callback(p -> router.openRankDetail(p, idx)));
+            actions.add(ab.build());
+        }
+        String store = config.storeUrl();
+        if (config.bool("rank.show_store_button", true) && InputValidator.isSafeHttpUrl(store)) {
+            actions.add(ActionButton.builder(TextUtil.mm(sprite('\uE802') + "<#48C76E><bold>Buka Toko</bold></#48C76E>"))
+                    .tooltip(Component.text("Buka toko resmi " + config.serverName()))
+                    .width(width)
+                    .action(DialogAction.staticAction(ClickEvent.openUrl(store)))
+                    .build());
+        }
+        ActionButton exit = closeButton(config.string("rank.exit_label", "<#C9BC9C>Tutup</#C9BC9C>"), EXIT_WIDTH);
+        openMultiOrNotice(viewer, title, bodies, actions, cols, exit);
+    }
+
+    public void showRankDetail(Player viewer, String currentRank, RankTierConfig tier) {
+        Component title = TextUtil.mm(tier.badge());
+        String pricePart = tier.price().isBlank() ? "" : "  <#C9BC9C>·</#C9BC9C>  <#90BFB1>Info:</#90BFB1> <#48C76E>" + tier.price() + "</#48C76E>";
+        Component header = TextUtil.mm(
+                "<#90BFB1>Rank Aktif Kamu:</#90BFB1> <rank>" + pricePart + "\n" + dividerLine("KEUNTUNGAN"),
+                Placeholder.component("rank", TextUtil.fromExternal(currentRank))
+        );
+        StringBuilder perks = new StringBuilder();
+        for (String perk : tier.perks()) {
+            if (perks.length() > 0) {
+                perks.append('\n');
+            }
+            perks.append("<#48C76E>✓</#48C76E> ").append(perk);
+        }
+        List<DialogBody> bodies = List.of(
+                DialogBody.plainMessage(header, BODY_WIDTH),
+                DialogBody.plainMessage(TextUtil.mm(perks.toString()), BODY_WIDTH)
+        );
+
+        List<ActionButton> actions = new ArrayList<>();
+        ActionButton opt = buildSimpleActionButton(tier.actionLabel(), tier.actionType(), tier.actionValue(), 176);
+        if (opt != null) {
+            actions.add(opt);
+        }
+        ActionButton back = ActionButton.builder(TextUtil.mm("<#C9BC9C>Kembali ke Daftar Rank</#C9BC9C>"))
+                .width(176)
+                .action(callback(router::openRanks))
+                .build();
+        openMultiOrNotice(viewer, title, bodies, actions, Math.max(1, actions.size()), back);
+    }
+
+    private ActionButton buildSimpleActionButton(String label, String actionType, String actionValue, int width) {
+        if (label == null || label.isBlank() || actionType == null || actionValue == null || actionValue.isBlank()) {
+            return null;
+        }
+        String type = actionType.trim().toLowerCase(java.util.Locale.ROOT);
+        if (type.equals("none")) {
+            return null;
+        }
+        if (type.equals("open_url")) {
+            String url = router.resolveConfiguredUrl(actionValue);
+            if (!InputValidator.isSafeHttpUrl(url)) {
+                return null;
+            }
+            return ActionButton.builder(TextUtil.mm(label))
+                    .width(width)
+                    .action(DialogAction.staticAction(ClickEvent.openUrl(url)))
+                    .build();
+        }
+        return ActionButton.builder(TextUtil.mm(label))
+                .width(width)
+                .action(callback(p -> router.executeSimpleAction(p, type, actionValue)))
+                .build();
     }
 
     private interface TextSubmitHandler {

@@ -3,6 +3,8 @@ package net.celestiaearth.celestiaui;
 import net.celestiaearth.celestiaui.command.CelestiaUICommand;
 import net.celestiaearth.celestiaui.command.ModuleCommand;
 import net.celestiaearth.celestiaui.command.ProfileCommand;
+import net.celestiaearth.celestiaui.command.ReportCommand;
+import net.celestiaearth.celestiaui.command.TeleportCommand;
 import net.celestiaearth.celestiaui.config.ConfigManager;
 import net.celestiaearth.celestiaui.data.PlayerDataStore;
 import net.celestiaearth.celestiaui.hook.BedrockBridge;
@@ -62,6 +64,9 @@ public final class CelestiaUIPlugin extends JavaPlugin {
         if (cooldowns != null) {
             cooldowns.clear();
         }
+        if (router != null) {
+            router.shutdown();
+        }
     }
 
     public void reloadSuite() {
@@ -102,6 +107,19 @@ public final class CelestiaUIPlugin extends JavaPlugin {
         bind("cmap", new ModuleCommand(configManager, router, "map", router::openMap), null);
         bind("coords", new ModuleCommand(configManager, router, "coords_bar", router::toggleCoords), null);
         bind("csettings", new ModuleCommand(configManager, router, "settings", router::openSettings), null);
+        bind("cguide", new ModuleCommand(configManager, router, "guide", router::openGuide), null);
+
+        TeleportCommand teleportCmd = new TeleportCommand(configManager, router);
+        bind("cteleport", teleportCmd, teleportCmd);
+
+        ReportCommand reportCmd = new ReportCommand(configManager, router, false);
+        bind("creport", reportCmd, reportCmd);
+
+        ReportCommand bugCmd = new ReportCommand(configManager, router, true);
+        bind("cbug", bugCmd, bugCmd);
+
+        bind("ctop", new ModuleCommand(configManager, router, "top", p -> router.openTop(p, 0)), null);
+        bind("crank", new ModuleCommand(configManager, router, "rank", router::openRanks), null);
     }
 
     private void bind(String name, CommandExecutor executor, TabCompleter completer) {

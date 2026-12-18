@@ -30,6 +30,10 @@ public final class NoOpBedrockBridge implements BedrockBridge {
     }
 
     @Override
+    public void sendReportForm(Player player, String title, String infoLabel, List<String> categories, int defaultCategoryIndex, String defaultTarget, ReportSubmitConsumer onSubmit) {
+    }
+
+    @Override
     public void sendModalForm(Player player, String title, String content, String buttonYes, String buttonNo, Runnable onYes, Runnable onNo) {
     }
 }

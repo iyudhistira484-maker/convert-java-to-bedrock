@@ -1742,22 +1742,40 @@ def build_java_quick_actions_dp():
                 "action": {"type": "minecraft:run_command", "command": "cmap"}
             },
             {
-                "label": {"text": "Pengaturan", "color": "#F3ECDC"},
+                "label": {"text": "Teleport & TPA", "color": "#F3ECDC"},
+                "tooltip": {"text": "Buka /ctpa (hub teleportasi & TPA)"},
+                "width": 146,
+                "action": {"type": "minecraft:run_command", "command": "ctpa"}
+            },
+            {
+                "label": {"text": "Panduan", "color": "#F3ECDC"},
+                "tooltip": {"text": "Buka /cguide (panduan bermain)"},
+                "width": 146,
+                "action": {"type": "minecraft:run_command", "command": "cguide"}
+            },
+            {
+                "label": {"text": "Peringkat", "color": "#F3ECDC"},
+                "tooltip": {"text": "Buka /ctop (papan peringkat)"},
+                "width": 146,
+                "action": {"type": "minecraft:run_command", "command": "ctop"}
+            },
+            {
+                "label": {"text": "Daftar Rank", "color": "#48C76E"},
+                "tooltip": {"text": "Buka /crank (rank & keuntungan)"},
+                "width": 146,
+                "action": {"type": "minecraft:run_command", "command": "crank"}
+            },
+            {
+                "label": {"text": "Lapor / Bug", "color": "#F3ECDC"},
+                "tooltip": {"text": "Buka /creport (lapor pemain atau bug)"},
+                "width": 146,
+                "action": {"type": "minecraft:run_command", "command": "creport"}
+            },
+            {
+                "label": {"text": "Pengaturan", "color": "#6CE5C7"},
                 "tooltip": {"text": "Buka /csettings (koordinat, suara, privasi)"},
                 "width": 146,
                 "action": {"type": "minecraft:run_command", "command": "csettings"}
-            },
-            {
-                "label": {"text": "Aturan Server", "color": "#F3ECDC"},
-                "tooltip": {"text": "Buka /crules"},
-                "width": 146,
-                "action": {"type": "minecraft:run_command", "command": "crules"}
-            },
-            {
-                "label": {"text": "Vote & Hadiah", "color": "#F3ECDC"},
-                "tooltip": {"text": "Buka /cvote"},
-                "width": 146,
-                "action": {"type": "minecraft:run_command", "command": "cvote"}
             }
         ],
         "exit_action": {
@@ -2075,7 +2093,7 @@ def build_preview():
     stext(draw, (116, 30), "CELESTIAUI", f_hero, CREAM, off=3, anchor="lm")
     stext(draw, (396, 32), "DEEP JADE & CEDAR ATLAS  |  PAKET MAKSIMAL", f_badge, MINT_HI, off=2, anchor="lm")
     stext(draw, (116, 60), "Non-Inventory  |  Paper 1.21.11 + Floodgate  |  Landscape  |  Ikon Bitmap celestiaearth:ui", f_sub, SAGE, off=1, anchor="lm")
-    stext(draw, (W - 48, 30), "MOCKUP ILUSTRATIF V1.1", f_badge, BRASS, off=1, anchor="rm")
+    stext(draw, (W - 48, 30), "MOCKUP ILUSTRATIF V1.2", f_badge, BRASS, off=1, anchor="rm")
     stext(draw, (W - 48, 56), "In-game memakai font teks asli Minecraft (Mojangles / default)", f_small, SAGE, off=1, anchor="rm")
 
     # -----------------------------------------------------------------------
@@ -2155,11 +2173,11 @@ def build_preview():
     stext(draw, (lx + 58, ly + body_y + 102), "Pilih pintasan di sebelah kanan", f_small, SAGE, off=1, anchor="lm")
     stext(draw, (lx + 58, ly + body_y + 120), "untuk membuka fitur utama.", f_small, SAGE, off=1, anchor="lm")
     stext(draw, (lx + 58, ly + body_y + 144), "PERINTAH LAIN:", f_sec, BRASS, off=1, anchor="lm")
-    stext(draw, (lx + 58, ly + body_y + 164), "* /crules     - Aturan server", f_small, CREAM, off=1, anchor="lm")
-    stext(draw, (lx + 58, ly + body_y + 180), "* /cvote      - Vote & hadiah", f_small, CREAM, off=1, anchor="lm")
-    stext(draw, (lx + 58, ly + body_y + 196), "* /changelog  - Pembaruan", f_small, CREAM, off=1, anchor="lm")
-    stext(draw, (lx + 58, ly + body_y + 212), "* /coords     - Bilah koordinat", f_small, CREAM, off=1, anchor="lm")
-    stext(draw, (lx + 58, ly + body_y + 228), "* /csettings  - Pengaturan UI", f_small, MINT_HI, off=1, anchor="lm")
+    stext(draw, (lx + 58, ly + body_y + 164), "* /crules  | /cvote", f_small, CREAM, off=1, anchor="lm")
+    stext(draw, (lx + 58, ly + body_y + 180), "* /cguide  | /ctpa", f_small, MINT_HI, off=1, anchor="lm")
+    stext(draw, (lx + 58, ly + body_y + 196), "* /ctop    | /crank", f_small, MINT_HI, off=1, anchor="lm")
+    stext(draw, (lx + 58, ly + body_y + 212), "* /creport | /cbug", f_small, MINT_HI, off=1, anchor="lm")
+    stext(draw, (lx + 58, ly + body_y + 228), "* /coords  | /csettings", f_small, CREAM, off=1, anchor="lm")
 
     # Center vertical meridian spine
     draw_div_v(canvas, lx + 36 + lp_w + 16, ly + top_y + (sub_h + 6 + body_h) // 2, sub_h + body_h, w=12)

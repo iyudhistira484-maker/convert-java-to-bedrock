@@ -13,6 +13,11 @@ public interface BedrockBridge {
     record ToggleSpec(String label, boolean defaultValue) {
     }
 
+    @FunctionalInterface
+    interface ReportSubmitConsumer {
+        void accept(int categoryIndex, String target, String detail);
+    }
+
     boolean isAvailable();
 
     boolean isBedrock(Player player);
@@ -41,6 +46,16 @@ public interface BedrockBridge {
             String infoLabel,
             List<ToggleSpec> toggles,
             Consumer<boolean[]> onSubmit
+    );
+
+    void sendReportForm(
+            Player player,
+            String title,
+            String infoLabel,
+            List<String> categories,
+            int defaultCategoryIndex,
+            String defaultTarget,
+            ReportSubmitConsumer onSubmit
     );
 
     void sendModalForm(
