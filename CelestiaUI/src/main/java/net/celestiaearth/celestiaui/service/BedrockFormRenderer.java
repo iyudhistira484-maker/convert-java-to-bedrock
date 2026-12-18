@@ -25,8 +25,8 @@ import java.util.Locale;
  * using the Obsidian Multi modern dark layout in ui/server_form.json.
  *
  * Invisible 4-char title tags isolate CelestiaUI forms so other plugins stay vanilla:
- *   - menu/map tags: 3-column tall card grid + 4 top-right pill tabs + bottom info strip
- *   - profile tag:   split dashboard (scrollable text left + accented action rows right) + 4 tabs
+ *   - menu/map tags: compact two-column card grid + 4 top-right pill tabs + bottom info strip
+ *   - profile tag:   passport (scrollable compact stats + one-column action list) + 4 tabs
  *   - confirm tag:   compact modal (no tabs) with side-by-side buttons
  *   - form tag:      obsidian-styled CustomForm
  */
@@ -50,27 +50,32 @@ public final class BedrockFormRenderer {
     }
 
     public void showProfile(Player viewer, ProfileSnapshot snap) {
-        // Sub-tag §1 selects the dedicated Passport hero + 2-col mini banner-card screen in mcpack 2.0.1+
+        // Sub-tag §1 selects the dedicated Passport hero + compact one-column action screen in mcpack 2.0.1+
         // (gracefully falls back to standard §b§c§e§p split dashboard on older cached 2.0.0 packs).
         String title = config.bedrockProfileTag() + "\u00A71" + config.string("profile.bedrock_title", "\u00A7r\u00A7lPROFIL PEMAIN");
         String status = snap.online() ? "\u00A7a● Online" : "\u00A77○ Offline";
-        String rank = TextUtil.externalToBedrock(snap.rank());
-        String tag = snap.tag().isBlank() ? "" : "  \u00A78|  \u00A7r" + TextUtil.externalToBedrock(snap.tag());
-        String badge = snap.levelBadge().isBlank() ? "" : "  \u00A78|  \u00A7r" + TextUtil.externalToBedrock(snap.levelBadge());
+        String rankLine = shortHint(TextUtil.externalToBedrock(snap.rank()), 12);
+        if (!snap.tag().isBlank()) {
+            rankLine += "  \u00A78|  \u00A77" + shortHint(TextUtil.externalToBedrock(snap.tag()), 10);
+        }
+        String statusLine = status + "  \u00A78|  \u00A77" + shortHint(snap.playtime(), 8);
+        if (!snap.levelBadge().isBlank()) {
+            statusLine += "  \u00A78|  \u00A77" + shortHint(TextUtil.externalToBedrock(snap.levelBadge()), 8);
+        }
 
-        String content = "\u00A7f\u00A7l" + snap.name() + "\u00A7r\n"
-                + rank + "\u00A7r" + tag + "\n"
-                + status + "  \u00A78|  \u00A77Main: \u00A7f" + snap.playtime() + badge + "\n\n"
-                + "\u00A7b\u00A7lEKONOMI & WILAYAH\u00A7r\n"
-                + "\u00A7a┃ \u00A77Saldo  \u00A7a\u00A7l" + TextUtil.externalToBedrock(snap.money()) + "\u00A7r\n"
-                + "\u00A7b┃ \u00A77Koin   \u00A7b\u00A7l" + TextUtil.externalToBedrock(snap.coins()) + "\u00A7r\n"
-                + "\u00A73┃ \u00A77Tim    \u00A7f" + TextUtil.externalToBedrock(snap.team()) + "\u00A7r\n"
-                + "\u00A76┃ \u00A77Klaim  \u00A7e" + TextUtil.externalToBedrock(snap.claimBlocks()) + "\u00A7r\n\n"
+        String content = "\u00A7f\u00A7l" + shortHint(snap.name(), 16) + "\u00A7r\n"
+                + "\u00A77" + rankLine + "\u00A7r\n"
+                + statusLine + "\n\n"
+                + "\u00A7b\u00A7lEKONOMI\u00A7r\n"
+                + "\u00A77Saldo: \u00A7a\u00A7l" + shortHint(TextUtil.externalToBedrock(snap.money()), 13) + "\u00A7r\n"
+                + "\u00A77Koin: \u00A7b\u00A7l" + shortHint(TextUtil.externalToBedrock(snap.coins()), 13) + "\u00A7r\n"
+                + "\u00A77Tim: \u00A7f" + shortHint(TextUtil.externalToBedrock(snap.team()), 13) + "\u00A7r\n"
+                + "\u00A77Klaim: \u00A7e" + shortHint(TextUtil.externalToBedrock(snap.claimBlocks()), 13) + "\u00A7r\n\n"
                 + "\u00A76\u00A7lPROGRES\u00A7r\n"
-                + "\u00A7b┃ \u00A77Daya Skill   \u00A7b\u00A7l" + TextUtil.externalToBedrock(snap.auraPower()) + "\u00A7r\n"
-                + "\u00A77┃ \u00A77Pekerjaan    \u00A7f" + TextUtil.externalToBedrock(snap.jobs()) + "\u00A7r\n"
-                + "\u00A7a┃ \u00A77Total Vote   \u00A7a\u00A7l" + TextUtil.externalToBedrock(snap.votes()) + "\u00A7r\n"
-                + "\u00A7e┃ \u00A77Kill / Death \u00A7f\u00A7l" + snap.kills() + " \u00A78/ \u00A7f\u00A7l" + snap.deaths();
+                + "\u00A77Skill: \u00A7b\u00A7l" + shortHint(TextUtil.externalToBedrock(snap.auraPower()), 13) + "\u00A7r\n"
+                + "\u00A77Kerja: \u00A7f" + shortHint(TextUtil.externalToBedrock(snap.jobs()), 13) + "\u00A7r\n"
+                + "\u00A77Vote: \u00A7a\u00A7l" + shortHint(TextUtil.externalToBedrock(snap.votes()), 13) + "\u00A7r\n"
+                + "\u00A77K/D: \u00A7f\u00A7l" + snap.kills() + " \u00A78/ \u00A7f\u00A7l" + snap.deaths();
 
         List<BedrockBridge.FormButtonSpec> specs = new ArrayList<>();
         List<Runnable> actions = new ArrayList<>();
@@ -111,7 +116,7 @@ public final class BedrockFormRenderer {
     }
 
     public void showQuickHub(Player viewer) {
-        // §1 selects the wider two-column layout in the Bedrock resource pack; older packs fall back to the menu grid.
+        // §1 selects the compact two-column layout in the Bedrock resource pack; older packs fall back to the menu grid.
         String title = config.bedrockMenuTag() + "\u00A71" + config.string("quick_hub.bedrock_title", "\u00A7r\u00A7lMENU CEPAT");
         List<MenuButtonConfig> buttons = config.quickHubButtons();
         String content = "\u00A7b\u00A7l" + config.serverName()
@@ -687,8 +692,8 @@ public final class BedrockFormRenderer {
     private static String cardLabel(String accent, String title, String subtitle) {
         // Ore UI Dark: bright neutral titles on standard cards; keep warm gold for Earth RTP accents
         String color = ACC_AMBER.equals(accent) ? "\u00A76\u00A7l" : "\u00A7f\u00A7l";
-        String cleanTitle = TextUtil.plain(title == null ? "" : title).trim();
-        String cleanSub = shortHint(subtitle, 26);
+        String cleanTitle = shortHint(TextUtil.plain(title == null ? "" : title).trim(), 16);
+        String cleanSub = shortHint(subtitle, 15);
         if (cleanSub.isEmpty()) {
             return accent + "\u00A7r" + color + cleanTitle;
         }

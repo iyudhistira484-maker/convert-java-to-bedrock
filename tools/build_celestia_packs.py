@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministic generator for CelestiaUI v3.0.9 (Minecraft Ore UI Dark):
+Deterministic generator for CelestiaUI v3.0.11 (Minecraft Ore UI Dark):
   - dist/CelestiaUI-Bedrock.mcpack  (ui/server_form.json + original 9-slice & scenic banners)
   - dist/CelestiaUI-Java-RP.zip     (MC 1.21.11 format 75, flat obsidian widgets + custom bitmap font + canvas)
   - dist/CelestiaUI-Java-QuickActions-DP.zip (MC 1.21.9-1.21.11 format 88-94, G key & Pause menu)
@@ -860,7 +860,7 @@ def _make_split_screen(tag, subtitle, exclude_tag=None):
 
 
 def _make_profile_passport_screen(tag, subtitle):
-    """Dedicated Bedrock /profile Passport screen: scenic hero banner + structured stats + 2-col mini banner cards."""
+    """Dedicated Bedrock /profile Passport screen: scenic hero banner + structured stats + compact single-column action list."""
     return {
         "type": "panel",
         "size": ["100%", "100%"],
@@ -905,6 +905,20 @@ def _make_profile_passport_screen(tag, subtitle):
                                                         "offset": [0, 1],
                                                         "bilinear": False,
                                                         "layer": 1,
+                                                    }
+                                                },
+                                                {
+                                                    "hero_caption": {
+                                                        "type": "label",
+                                                        "text": "PASPOR PEMAIN",
+                                                        "color": [0.86, 0.84, 0.78],
+                                                        "font_scale_factor": 0.62,
+                                                        "shadow": True,
+                                                        "anchor_from": "left_middle",
+                                                        "anchor_to": "left_middle",
+                                                        "offset": [10, 0],
+                                                        "size": ["100% - 52px", "default"],
+                                                        "layer": 2,
                                                     }
                                                 },
                                                 {
@@ -1100,14 +1114,14 @@ def build_bedrock_mcpack():
             "name": "CelestiaUI - Ore UI Dark",
             "description": "Skin UI Minecraft Ore UI Dark terisolasi (server_form.json) untuk CelestiaEarth. Font asli Mojangles.",
             "uuid": "9c4b2e81-6a1f-4d73-8b52-3e90a1f7c412",
-            "version": [3, 0, 9],
+            "version": [3, 0, 11],
             "min_engine_version": [1, 21, 70],
         },
         "modules": [
             {
                 "type": "resources",
                 "uuid": "5f18d402-3c7b-49e5-a164-7d23b8e9053a",
-                "version": [3, 0, 9],
+                "version": [3, 0, 11],
             }
         ],
     }
@@ -1344,12 +1358,12 @@ def build_bedrock_mcpack():
         },
         "celestia_card_slot": {
             "type": "panel",
-            "size": [166, 48],
+            "size": [124, 48],
             "controls": [
                 {
                     "card_body": {
                         "type": "panel",
-                        "size": [158, 42],
+                        "size": [116, 42],
                         "anchor_from": "top_left",
                         "anchor_to": "top_left",
                         "offset": [3, 2],
@@ -1363,21 +1377,21 @@ def build_bedrock_mcpack():
                                 {
                                     "icon_wrap": {
                                         "type": "panel",
-                                        "size": [26, 26],
+                                        "size": [20, 20],
                                         "anchor_from": "left_middle",
                                         "anchor_to": "left_middle",
-                                        "offset": [7, -1],
+                                        "offset": [5, -1],
                                         "layer": 3,
                                         "bindings": [
                                             {"binding_type": "collection", "binding_collection_name": "form_buttons", "binding_name": "#form_button_texture"},
                                             {"binding_type": "view", "source_property_name": "(not ((#form_button_texture = '') or (#form_button_texture = 'loading')))", "target_property_name": "#visible"},
                                         ],
                                         "controls": [
-                                            {"disc": {"type": "image", "texture": "textures/celestiaui/icon_disc", "size": [26, 26], "bilinear": False, "layer": 1}},
+                                            {"disc": {"type": "image", "texture": "textures/celestiaui/icon_disc", "size": [20, 20], "bilinear": False, "layer": 1}},
                                             {
                                                 "item_icon": {
                                                     "type": "image",
-                                                    "size": [16, 16],
+                                                    "size": [14, 14],
                                                     "anchor_from": "center",
                                                     "anchor_to": "center",
                                                     "bilinear": False,
@@ -1395,10 +1409,10 @@ def build_bedrock_mcpack():
                                 {
                                     "card_text_clip": {
                                         "type": "panel",
-                                        "size": ["100% - 54px", 30],
+                                        "size": ["100% - 40px", 30],
                                         "anchor_from": "left_middle",
                                         "anchor_to": "left_middle",
-                                        "offset": [39, -1],
+                                        "offset": [30, -1],
                                         "clip_children": True,
                                         "layer": 4,
                                         "controls": [
@@ -1407,7 +1421,7 @@ def build_bedrock_mcpack():
                                                     "type": "label",
                                                     "text": "#celestia_card_text",
                                                     "color": [0.95, 0.95, 0.96],
-                                                    "font_scale_factor": 0.72,
+                                                    "font_scale_factor": 0.62,
                                                     "line_padding": 0.5,
                                                     "shadow": True,
                                                     "text_alignment": "left",
@@ -1428,10 +1442,10 @@ def build_bedrock_mcpack():
                                     "chev": {
                                         "type": "image",
                                         "texture": "textures/celestiaui/chevron_right",
-                                        "size": [5, 7],
+                                        "size": [4, 6],
                                         "anchor_from": "right_middle",
                                         "anchor_to": "right_middle",
-                                        "offset": [-6, -1],
+                                        "offset": [-5, -1],
                                         "bilinear": False,
                                         "layer": 4,
                                     }
@@ -1696,7 +1710,7 @@ def build_bedrock_mcpack():
             ],
         },
 
-        # Dedicated Passport /profile text + 2-col mini banner-card grid
+        # Dedicated Passport /profile text + one-column mini banner-card grid
         "celestia_profile_text_content": {
             "type": "panel",
             "size": ["100%", "100%c"],
@@ -1707,8 +1721,8 @@ def build_bedrock_mcpack():
                         "type": "label",
                         "text": "#form_text",
                         "color": [0.84, 0.85, 0.87],
-                        "font_scale_factor": 0.74,
-                        "line_padding": 1.6,
+                        "font_scale_factor": 0.64,
+                        "line_padding": 1.2,
                         "shadow": True,
                         "text_alignment": "left",
                         "anchor_from": "top_left",
@@ -1734,7 +1748,7 @@ def build_bedrock_mcpack():
                             {
                                 "pcard_grid": {
                                     "type": "grid",
-                                    "grid_dimensions": [2, 3],
+                                    "grid_dimensions": [1, 6],
                                     "anchor_from": "top_left",
                                     "anchor_to": "top_left",
                                     "collection_name": "form_buttons",
@@ -1956,7 +1970,7 @@ def build_bedrock_mcpack():
     }
 
     # The Bedrock long-form host constrains panel width on some GUI scales. Use a
-    # compact card template only for /cmenu so the fixed two-column grid fits that viewport.
+    # compact card template for all Bedrock form grids so the fixed two-column grid fits that viewport.
     quick_grid_wrap = copy.deepcopy(server_form["celestia_card_grid_wrap"])
     quick_grid_wrap["controls"][0]["grid_holder"]["controls"][0]["card_grid"]["grid_item_template"] = (
         "server_form.celestia_quick_card_slot"
@@ -2260,7 +2274,7 @@ def _make_java_profile_sheet(canvas_icons_dict):
 
 
 def _add_java_canvas_pack(entries):
-    """Generate celestiaearth:space & 576px Minecraft Ore UI Dark canvas bitmap font (v3.0.9)."""
+    """Generate celestiaearth:space & 576px Minecraft Ore UI Dark canvas bitmap font (v3.0.11)."""
     # 1. Power-of-two space font (U+E000..E00A = +1..+1024, U+E010..E01A = -1..-1024)
     advances = {}
     for bit in range(11):
@@ -2456,7 +2470,7 @@ def build_java_rp():
             "pack_format": 75,
             "min_format": 75,
             "max_format": 75,
-            "description": "CelestiaUI v3.0.9 - Minecraft Ore UI Dark",
+            "description": "CelestiaUI v3.0.11 - Minecraft Ore UI Dark",
         }
     }
 
@@ -2734,7 +2748,7 @@ def draw_pill_tabs(canvas, draw, right_x, y, active, f_tab):
 
 
 def build_preview():
-    """Render public-safe 100% original CelestiaUI v3.0.9 Ore UI Dark preview images."""
+    """Render public-safe 100% original CelestiaUI v3.0.11 Ore UI Dark preview images."""
     from PIL import ImageFont
 
     def _font(sz, bold=False):
@@ -2752,7 +2766,7 @@ def build_preview():
     f_sm = _font(11, False)
     f_xs = _font(10, False)
 
-    d.text((36, 26), "CELESTIAUI v3.0.9  -  MINECRAFT ORE UI DARK", font=f_h1, fill=rgba("#FFFFFF"))
+    d.text((36, 26), "CELESTIAUI v3.0.11  -  MINECRAFT ORE UI DARK", font=f_h1, fill=rgba("#FFFFFF"))
     d.text((36, 56), "100% original tactile 3D beveled sheets, tiles, buttons & bold-outlined icons (zero external paid assets)", font=f_sm, fill=rgba("#A6A8AB"))
 
     # Left: 1.5x scaled Hub sheet (with clean placeholder emerald/ocean viewport)
