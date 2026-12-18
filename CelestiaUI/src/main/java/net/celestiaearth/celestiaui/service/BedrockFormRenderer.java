@@ -111,7 +111,8 @@ public final class BedrockFormRenderer {
     }
 
     public void showQuickHub(Player viewer) {
-        String title = config.bedrockMenuTag() + config.string("quick_hub.bedrock_title", "\u00A7r\u00A7lMENU CEPAT");
+        // §1 selects the wider two-column layout in the Bedrock resource pack; older packs fall back to the menu grid.
+        String title = config.bedrockMenuTag() + "\u00A71" + config.string("quick_hub.bedrock_title", "\u00A7r\u00A7lMENU CEPAT");
         List<MenuButtonConfig> buttons = config.quickHubButtons();
         String content = "\u00A7b\u00A7l" + config.serverName()
                 + "\u00A7r \u00A78| \u00A7fHalo, " + viewer.getName()

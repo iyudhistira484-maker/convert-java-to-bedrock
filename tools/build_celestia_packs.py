@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministic generator for CelestiaUI v3.0.1 (Minecraft Ore UI Dark):
+Deterministic generator for CelestiaUI v3.0.2 (Minecraft Ore UI Dark):
   - dist/CelestiaUI-Bedrock.mcpack  (ui/server_form.json + original 9-slice & scenic banners)
   - dist/CelestiaUI-Java-RP.zip     (MC 1.21.11 format 75, flat obsidian widgets + custom bitmap font + canvas)
   - dist/CelestiaUI-Java-QuickActions-DP.zip (MC 1.21.9-1.21.11 format 88-94, G key & Pause menu)
@@ -554,6 +554,7 @@ def _header_bar(subtitle_text, show_tabs=True):
                                             "binding_type": "view",
                                             "source_property_name": (
                                                 "(#title_text - '\u00A7b\u00A7c\u00A7e\u00A7p\u00A71'"
+                                                " - '\u00A7b\u00A7c\u00A7e\u00A7m\u00A71'"
                                                 " - '\u00A7b\u00A7c\u00A7e\u00A7p'"
                                                 " - '\u00A7b\u00A7c\u00A7e\u00A7m'"
                                                 " - '\u00A7b\u00A7c\u00A7e\u00A7w'"
@@ -642,11 +643,25 @@ def _backdrop():
     }
 
 
-def _make_grid_screen(tag, subtitle):
+def _make_grid_screen(tag, subtitle, exclude_tag=None, max_size=(540, 316)):
+    if exclude_tag:
+        bindings = [
+            {"binding_name": "#title_text"},
+            {
+                "binding_type": "view",
+                "source_property_name": (
+                    f"((not ((#title_text - '{tag}') = #title_text))"
+                    f" and ((#title_text - '{exclude_tag}') = #title_text))"
+                ),
+                "target_property_name": "#visible",
+            },
+        ]
+    else:
+        bindings = _tag_root_bindings(tag)
     return {
         "type": "panel",
         "size": ["100%", "100%"],
-        "bindings": _tag_root_bindings(tag),
+        "bindings": bindings,
         "controls": [
             _backdrop(),
             {
@@ -654,7 +669,7 @@ def _make_grid_screen(tag, subtitle):
                     "type": "image",
                     "texture": "textures/celestiaui/sheet_obsidian",
                     "size": ["94%", "92%"],
-                    "max_size": [540, 316],
+                    "max_size": list(max_size),
                     "min_size": [284, 172],
                     "anchor_from": "center",
                     "anchor_to": "center",
@@ -713,7 +728,7 @@ def _make_grid_screen(tag, subtitle):
                         {
                             "footer_hint": {
                                 "type": "label",
-                                "text": "Ketuk kartu untuk membuka   |   Tab kanan atas pindah menu   |   Tutup dengan tombol kembali",
+                                "text": "Pilih kartu   |   Tab untuk ganti menu   |   Kembali untuk tutup",
                                 "color": [0.72, 0.74, 0.77],
                                 "font_scale_factor": 0.62,
                                 "shadow": True,
@@ -823,7 +838,7 @@ def _make_split_screen(tag, subtitle, exclude_tag=None):
                         {
                             "footer_hint": {
                                 "type": "label",
-                                "text": "Ketuk aksi di kanan   |   Tab kanan atas pindah menu   |   Tutup dengan tombol kembali",
+                                "text": "Pilih aksi   |   Tab untuk ganti menu   |   Kembali untuk tutup",
                                 "color": [0.72, 0.74, 0.77],
                                 "font_scale_factor": 0.62,
                                 "shadow": True,
@@ -966,7 +981,7 @@ def _make_profile_passport_screen(tag, subtitle):
                         {
                             "footer_hint": {
                                 "type": "label",
-                                "text": "Ketuk kartu aksi di kanan   |   Tab kanan atas pindah menu   |   Tutup dengan tombol kembali",
+                                "text": "Pilih aksi   |   Tab untuk ganti menu   |   Kembali untuk tutup",
                                 "color": [0.72, 0.74, 0.77],
                                 "font_scale_factor": 0.62,
                                 "shadow": True,
@@ -1084,14 +1099,14 @@ def build_bedrock_mcpack():
             "name": "CelestiaUI - Ore UI Dark",
             "description": "Skin UI Minecraft Ore UI Dark terisolasi (server_form.json) untuk CelestiaEarth. Font asli Mojangles.",
             "uuid": "9c4b2e81-6a1f-4d73-8b52-3e90a1f7c412",
-            "version": [3, 0, 1],
+            "version": [3, 0, 2],
             "min_engine_version": [1, 21, 70],
         },
         "modules": [
             {
                 "type": "resources",
                 "uuid": "5f18d402-3c7b-49e5-a164-7d23b8e9053a",
-                "version": [3, 0, 1],
+                "version": [3, 0, 2],
             }
         ],
     }
@@ -1850,7 +1865,8 @@ def build_bedrock_mcpack():
             "type": "panel",
             "size": ["100%", "100%"],
             "controls": [
-                {"grid_menu": _make_grid_screen("\u00A7b\u00A7c\u00A7e\u00A7m", "Pilih kartu untuk membuka fitur CelestiaEarth")},
+                {"grid_menu": _make_grid_screen("\u00A7b\u00A7c\u00A7e\u00A7m", "Pilih fitur server", exclude_tag="\u00A7b\u00A7c\u00A7e\u00A7m\u00A71")},
+                {"quick_hub_wide": _make_grid_screen("\u00A7b\u00A7c\u00A7e\u00A7m\u00A71", "Pilih pintasan server", max_size=(680, 316))},
                 {"grid_map": _make_grid_screen("\u00A7b\u00A7c\u00A7e\u00A7w", "Peta web Squaremap, waypoint server, dan titik pribadi")},
                 {"profile_passport": _make_profile_passport_screen("\u00A7b\u00A7c\u00A7e\u00A7p\u00A71", "Statistik, ekonomi, dan pintasan aksi CelestiaEarth")},
                 {"split_profile": _make_split_screen("\u00A7b\u00A7c\u00A7e\u00A7p", "Ringkasan informasi dan pintasan aksi CelestiaEarth", exclude_tag="\u00A7b\u00A7c\u00A7e\u00A7p\u00A71")},
@@ -2209,7 +2225,7 @@ def _make_java_profile_sheet(canvas_icons_dict):
 
 
 def _add_java_canvas_pack(entries):
-    """Generate celestiaearth:space & 576px Minecraft Ore UI Dark canvas bitmap font (v3.0.1)."""
+    """Generate celestiaearth:space & 576px Minecraft Ore UI Dark canvas bitmap font (v3.0.2)."""
     # 1. Power-of-two space font (U+E000..E00A = +1..+1024, U+E010..E01A = -1..-1024)
     advances = {}
     for bit in range(11):
@@ -2405,7 +2421,7 @@ def build_java_rp():
             "pack_format": 75,
             "min_format": 75,
             "max_format": 75,
-            "description": "CelestiaUI v3.0.1 - Minecraft Ore UI Dark",
+            "description": "CelestiaUI v3.0.2 - Minecraft Ore UI Dark",
         }
     }
 
@@ -2683,7 +2699,7 @@ def draw_pill_tabs(canvas, draw, right_x, y, active, f_tab):
 
 
 def build_preview():
-    """Render public-safe 100% original CelestiaUI v3.0.1 Ore UI Dark preview images."""
+    """Render public-safe 100% original CelestiaUI v3.0.2 Ore UI Dark preview images."""
     from PIL import ImageFont
 
     def _font(sz, bold=False):
@@ -2701,7 +2717,7 @@ def build_preview():
     f_sm = _font(11, False)
     f_xs = _font(10, False)
 
-    d.text((36, 26), "CELESTIAUI v3.0.1  -  MINECRAFT ORE UI DARK", font=f_h1, fill=rgba("#FFFFFF"))
+    d.text((36, 26), "CELESTIAUI v3.0.2  -  MINECRAFT ORE UI DARK", font=f_h1, fill=rgba("#FFFFFF"))
     d.text((36, 56), "100% original tactile 3D beveled sheets, tiles, buttons & bold-outlined icons (zero external paid assets)", font=f_sm, fill=rgba("#A6A8AB"))
 
     # Left: 1.5x scaled Hub sheet (with clean placeholder emerald/ocean viewport)
