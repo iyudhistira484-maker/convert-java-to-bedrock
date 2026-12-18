@@ -79,7 +79,7 @@ Berdasarkan audit pack server (`CelestiaEarth-Java-Nautical-v12-CoOwner.zip` & `
   - `Shop`, `Auction`, `Coinshop`, `Minepacks`, `Crates`, `Kits`, `Jobs`, `Codex`, `Tags`, `Nationtags`, `Settings`, `Ranks`, `Skills`, `Quests`, `DailyQuests`, `Teams`, `ServerGuide`, `EarthRTP`, `Warps`, `PlayerWarps`, `Leaderboards`, `Lottery`, `Rewards`, `Cosmetics`, `Toolskins`, `Weaponskins`.
 - **Hindari bentrok command:**
   - Semua command opsional (`/menu`, `/rules`, `/vote`, `/changelog`) wajib bisa di-enable/disable dan diubah aliasnya di `config.yml` agar tidak menabrak `Essentials`, `SuperbVote`, atau `DeluxeMenus`.
-- **Catatan tema serasi `CelestiaEarth` (WAJIB beda dari LocoUI):**
-  - **DILARANG** memakai palet hitam-pekat/charcoal + aksen amber/oranye atau desain kartu/pil bulat tipis ala LocoUI.
-  - Gunakan palet original **"Astral Sea & Warm Oak Atlas"**: Deep Astral Sea-Blue (`#132232` / `#1B3047`), inlay kayu oak hangat (`#6E4730` / `#8C5D40`), aksen/pita Aged Parchment (`#EFE6D2` / `#CBB994`), Celestial Periwinkle (`#7AA7FF` — selaras logo `CELESTIA`), dan Earth Meadow Green (`#58C14D` — selaras logo `EARTH`), dengan border atlas 2-lapis ber-notch + bracket sudut, divider garis meridian, dan tombol pixel beveled tebal.
+- **Catatan tema aktif `CelestiaEarth` (`Obsidian Multi — Modern Dark`, v1.3.0+):**
+  - Atas konfirmasi eksplisit pemilik server, tema aktif memakai gaya *modern dark*: kanvas obsidian `#0B1018`, border tipis `#222E40`, aksen multi-warna per kartu (Emerald `#4ADE80`, Sky Blue `#60A5FA`, Amber `#F59E0B`, Slate `#94A3B8`), kartu 3 kolom dengan 4 banner pixel-art orisinal di Bedrock, tab pil kanan atas + `[×]`, dan tombol datar obsidian `1px` + bilah tab klik di Java.
+  - **Aturan orisinalitas:** Terinspirasi komposisi layout modern dark diperbolehkan, tetapi **DILARANG** menyalin aset, tekstur, kode, atau branding plugin komersial mana pun (termasuk LocoUI) secara verbatim. Tetap gunakan font bawaan Minecraft (`minecraft:default` / *Mojangles*).
 
