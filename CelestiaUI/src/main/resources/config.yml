@@ -1,0 +1,438 @@
+# ==============================================================================
+# CelestiaUI - Konfigurasi Utama (100% Bahasa Indonesia)
+# Tema: Deep Jade & Cedar Atlas (Non-Inventory, Paper 1.21.11 + Floodgate)
+# ==============================================================================
+
+general:
+  server_name: "CelestiaEarth"
+  # ID mata uang CoinsEngine (sesuai nama file currency di plugins/CoinsEngine/currencies/)
+  coins_currency: "coins"
+  # Jeda anti-spam klik/perintah per pemain (milidetik, minimal 500)
+  cooldown_ms: 600
+  # Teks pengganti jika placeholder kosong atau plugin/ekspansi belum terpasang
+  placeholder_fallback: "-"
+  # Nama tampilan di chat
+  chat_prefix: "<#6CE5C7><bold>CelestiaEarth</bold></#6CE5C7> <#90BFB1>◇</#90BFB1> "
+  # Pakai glyph logo U+E700 dari pack utama CelestiaEarth-Java-Nautical-v12-CoOwner.zip
+  # Ubah ke false jika tidak menggunakan resource pack utama
+  use_server_pack_logo: false
+  logo_glyph: "\uE700"
+  # Aktifkan ikon bitmap & garis meridian pixel-art di Java Dialog (celestiaearth:ui, U+E801..U+E80F).
+  # Biarkan false jika CelestiaUI-Java-RP.zip BELUM dipasang di ForcePack (agar tidak muncul kotak).
+  # Font teks tetap 100% font asli Minecraft (minecraft:default).
+  use_ui_sprite_icons: false
+  # Tag judul tak terlihat untuk mengisolasi skin JSON UI Bedrock (JANGAN ubah tanpa edit server_form.json)
+  bedrock_tags:
+    profile: "§b§c§e§p"
+    menu: "§b§c§e§m"
+    map: "§b§c§e§w"
+
+links:
+  squaremap: "https://map.celestiaearth.net"
+  discord: "https://discord.gg/celestiaearth"
+  store: "https://store.celestiaearth.net"
+  vote:
+    - label: "Vote Situs #1"
+      tooltip: "Buka halaman vote pertama di browser"
+      url: "https://vote.celestiaearth.net/1"
+    - label: "Vote Situs #2"
+      tooltip: "Buka halaman vote kedua di browser"
+      url: "https://vote.celestiaearth.net/2"
+
+# Aktifkan/matikan masing-masing modul secara terpisah
+modules:
+  profile: true
+  welcome: true
+  quick_hub: true
+  rules: true
+  vote: true
+  changelog: true
+  map: true
+  coords_bar: true
+
+# Opsi ambil alih perintah dasar (default FALSE agar tidak bentrok dengan Essentials,
+# SuperbVote, DeluxeMenus, atau squaremap). Ubah ke true hanya jika yakin.
+command_overrides:
+  menu: false
+  rules: false
+  vote: false
+  map: false
+
+# Validasi keamanan untuk Modul 5 (Kirim Saldo & Kirim Pesan)
+security:
+  pay_min_amount: 1.0
+  pay_max_amount: 10000000.0
+  pay_max_decimals: 2
+  message_max_length: 180
+  waypoint_max_name_length: 20
+
+# ==============================================================================
+# MODUL 1: Profil / Paspor Pemain (/profile [nama])
+# ==============================================================================
+profile:
+  title: "<#F3ECDC><bold>PASPOR PEMAIN</bold></#F3ECDC>"
+  bedrock_title: "§r§lPASPOR PEMAIN"
+  columns: 3
+  button_width: 146
+  exit_label: "<#C9BC9C>Tutup</#C9BC9C>"
+  # Placeholder resmi (semua bisa diedit; fallback otomatis jika belum aktif)
+  # Catatan: {coins_currency} otomatis diganti sesuai general.coins_currency
+  placeholders:
+    rank_prefix: "%luckperms_prefix%"
+    rank_fallback: "%luckperms_primary_group_name%"
+    tag: "%deluxetags_tag%"
+    playtime: "%statistic_time_played%"
+    level_badge: ""
+    money: "%vault_eco_balance_formatted%"
+    coins: "%coinsengine_balance_{coins_currency}%"
+    team: "%betterTeams_name%"
+    claim_blocks: "%griefprevention_remainingclaims_formatted%"
+    aura_power: "%auraskills_power%"
+    jobs: "%jobsr_user_jobs%"
+    votes: "%superbvote_votes%"
+    kills: "%statistic_player_kills%"
+    deaths: "%statistic_deaths%"
+  status_online: "<#48C76E>● Online</#48C76E>"
+  status_offline: "<#90BFB1>○ Offline</#90BFB1>"
+  buttons:
+    # --- Tombol saat membuka profil sendiri ---
+    - id: "skills"
+      label: "<#F3ECDC>Keahlian</#F3ECDC>"
+      tooltip: "Buka menu keahlian (/skills)"
+      action_type: "run"
+      command: "skills"
+      visibility: "self"
+      bedrock_icon: "textures/items/diamond_sword"
+    - id: "jobs"
+      label: "<#F3ECDC>Pekerjaan</#F3ECDC>"
+      tooltip: "Buka daftar pekerjaan (/jobs)"
+      action_type: "run"
+      command: "jobs"
+      visibility: "self"
+      bedrock_icon: "textures/items/diamond_pickaxe"
+    - id: "quests"
+      label: "<#F3ECDC>Misi</#F3ECDC>"
+      tooltip: "Lihat misi aktif (/quests)"
+      action_type: "run"
+      command: "quests"
+      visibility: "self"
+      bedrock_icon: "textures/items/book_writable"
+    - id: "backpack"
+      label: "<#F3ECDC>Tas</#F3ECDC>"
+      tooltip: "Buka tas tambahan (/backpack)"
+      action_type: "run"
+      command: "backpack"
+      visibility: "self"
+      bedrock_icon: "textures/items/bundle_brown"
+    - id: "team"
+      label: "<#F3ECDC>Tim</#F3ECDC>"
+      tooltip: "Kelola tim EarthSMP (/team)"
+      action_type: "run"
+      command: "team"
+      visibility: "self"
+      bedrock_icon: "textures/ui/icon_multiplayer"
+    - id: "map"
+      label: "<#48C76E>Peta Dunia</#48C76E>"
+      tooltip: "Buka menu peta dunia & titik lokasi"
+      action_type: "open_module"
+      command: "map"
+      visibility: "self"
+      bedrock_icon: "textures/items/map_filled"
+    # --- Tombol saat membuka profil pemain lain ---
+    - id: "team_info"
+      label: "<#F3ECDC>Info Tim</#F3ECDC>"
+      tooltip: "Lihat detail tim milik {target}"
+      action_type: "run"
+      command: "team info {team_or_empty}"
+      visibility: "other"
+      bedrock_icon: "textures/ui/icon_multiplayer"
+    - id: "pay"
+      label: "<#48C76E>Kirim Saldo</#48C76E>"
+      tooltip: "Kirim saldo uang ke {target}"
+      action_type: "dialog_pay"
+      command: ""
+      visibility: "other"
+      bedrock_icon: "textures/items/gold_ingot"
+    - id: "tpa"
+      label: "<#6CE5C7>Minta TPA</#6CE5C7>"
+      tooltip: "Kirim permintaan teleport ke {target}"
+      action_type: "confirm_tpa"
+      command: ""
+      visibility: "other"
+      bedrock_icon: "textures/items/ender_pearl"
+    - id: "msg"
+      label: "<#F3ECDC>Kirim Pesan</#F3ECDC>"
+      tooltip: "Kirim pesan pribadi ke {target}"
+      action_type: "dialog_msg"
+      command: ""
+      visibility: "other"
+      bedrock_icon: "textures/items/feather"
+    - id: "pw"
+      label: "<#F3ECDC>Warp Pemain</#F3ECDC>"
+      tooltip: "Buka daftar warp pemain (/pw)"
+      action_type: "run"
+      command: "pw"
+      visibility: "other"
+      bedrock_icon: "textures/items/compass_item"
+    - id: "ah"
+      label: "<#F3ECDC>Lelang</#F3ECDC>"
+      tooltip: "Buka rumah lelang (/ah)"
+      action_type: "run"
+      command: "ah"
+      visibility: "other"
+      bedrock_icon: "textures/items/emerald"
+
+# ==============================================================================
+# MODUL 2: Layar Sambutan (/welcome, tampil 1x otomatis saat pertama masuk)
+# ==============================================================================
+welcome:
+  show_on_first_join: true
+  # Jeda dalam tick (20 tick = 1 detik) agar tidak bertabrakan dengan prompt ForcePack
+  first_join_delay_ticks: 80
+  title: "<#F3ECDC><bold>SELAMAT DATANG</bold></#F3ECDC>"
+  bedrock_title: "§r§lSELAMAT DATANG"
+  columns: 4
+  button_width: 108
+  lines:
+    - "<#6CE5C7><bold>CELESTIA</bold></#6CE5C7> <#48C76E><bold>EARTH</bold></#48C76E>"
+    - "<#C9BC9C>◇ ───────────────── ◇</#C9BC9C>"
+    - "<#F3ECDC>Halo, <bold>{player}</bold>! Selamat datang di server EarthSMP.</#F3ECDC>"
+    - "<#90BFB1>Jelajahi peta bumi, bangun tim bersama teman, klaim wilayahmu,</#90BFB1>"
+    - "<#90BFB1>dan selesaikan berbagai pekerjaan serta misi harian.</#90BFB1>"
+    - ""
+    - "<#C9BC9C>Gunakan <#F3ECDC>/cmenu</#F3ECDC> untuk menu cepat atau <#F3ECDC>/profile</#F3ECDC> untuk paspormu.</#C9BC9C>"
+  exit_label: "<#48C76E><bold>Mulai Main</bold></#48C76E>"
+  buttons:
+    - id: "rtp"
+      label: "<#48C76E>Teleport Acak</#48C76E>"
+      tooltip: "Mulai petualangan di lokasi acak (/rtp)"
+      action_type: "run"
+      command: "rtp"
+      bedrock_icon: "textures/items/ender_pearl"
+    - id: "guide"
+      label: "<#F3ECDC>Panduan Server</#F3ECDC>"
+      tooltip: "Buka panduan bermain (/guide)"
+      action_type: "run"
+      command: "guide"
+      bedrock_icon: "textures/items/book_normal"
+    - id: "map"
+      label: "<#6CE5C7>Peta Dunia</#6CE5C7>"
+      tooltip: "Buka menu peta dunia & titik lokasi"
+      action_type: "open_module"
+      command: "map"
+      bedrock_icon: "textures/items/map_filled"
+    - id: "discord"
+      label: "<#F3ECDC>Discord</#F3ECDC>"
+      tooltip: "Gabung komunitas Discord CelestiaEarth"
+      action_type: "open_url"
+      command: "{discord_url}"
+      bedrock_icon: "textures/items/paper"
+
+# ==============================================================================
+# MODUL 3: Menu Cepat (/cmenu)
+# ==============================================================================
+quick_hub:
+  title: "<#F3ECDC><bold>MENU CEPAT</bold></#F3ECDC>"
+  bedrock_title: "§r§lMENU CEPAT"
+  subtitle: "<#90BFB1>Pilih pintasan menuju fitur dan menu utama <#F3ECDC>CelestiaEarth</#F3ECDC>.</#90BFB1>"
+  # Teks halaman kiri untuk tampilan 2-kolom landscape di Bedrock
+  bedrock_left_lines:
+    - "<#6CE5C7><bold>CELESTIA</bold></#6CE5C7> <#48C76E><bold>EARTH</bold></#48C76E>"
+    - "<#C9BC9C>◇ ───────────── ◇</#C9BC9C>"
+    - "<#F3ECDC>Halo, <bold>{player}</bold>!</#F3ECDC>"
+    - "<#90BFB1>Pilih pintasan di sebelah kanan untuk membuka fitur utama server.</#90BFB1>"
+    - ""
+    - "<#C9BC9C>Perintah Lain:</#C9BC9C>"
+    - "<#90BFB1>• <#F3ECDC>/crules</#F3ECDC> — Aturan</#90BFB1>"
+    - "<#90BFB1>• <#F3ECDC>/cvote</#F3ECDC> — Vote server</#90BFB1>"
+    - "<#90BFB1>• <#F3ECDC>/changelog</#F3ECDC> — Pembaruan</#90BFB1>"
+    - "<#90BFB1>• <#F3ECDC>/coords</#F3ECDC> — Bilah koordinat</#90BFB1>"
+  columns: 4
+  button_width: 108
+  exit_label: "<#C9BC9C>Tutup</#C9BC9C>"
+  buttons:
+    - id: "profile"
+      label: "<#6CE5C7>Profil</#6CE5C7>"
+      tooltip: "Lihat paspor pemain milikmu"
+      action_type: "open_module"
+      command: "profile"
+      bedrock_icon: "textures/items/name_tag"
+    - id: "map"
+      label: "<#48C76E>Peta Dunia</#48C76E>"
+      tooltip: "Buka peta Squaremap & titik lokasi"
+      action_type: "open_module"
+      command: "map"
+      bedrock_icon: "textures/items/map_filled"
+    - id: "rtp"
+      label: "<#F3ECDC>Teleport Acak</#F3ECDC>"
+      tooltip: "Teleport ke lokasi acak (/rtp)"
+      action_type: "run"
+      command: "rtp"
+      bedrock_icon: "textures/items/compass_item"
+    - id: "skills"
+      label: "<#F3ECDC>Keahlian</#F3ECDC>"
+      tooltip: "Buka menu AuraSkills (/skills)"
+      action_type: "run"
+      command: "skills"
+      bedrock_icon: "textures/items/diamond_sword"
+    - id: "jobs"
+      label: "<#F3ECDC>Pekerjaan</#F3ECDC>"
+      tooltip: "Buka menu pekerjaan (/jobs)"
+      action_type: "run"
+      command: "jobs"
+      bedrock_icon: "textures/items/diamond_pickaxe"
+    - id: "quests"
+      label: "<#F3ECDC>Misi</#F3ECDC>"
+      tooltip: "Buka daftar misi (/quests)"
+      action_type: "run"
+      command: "quests"
+      bedrock_icon: "textures/items/book_writable"
+    - id: "shop"
+      label: "<#F3ECDC>Toko</#F3ECDC>"
+      tooltip: "Buka toko server (/shop)"
+      action_type: "run"
+      command: "shop"
+      bedrock_icon: "textures/items/emerald"
+    - id: "crates"
+      label: "<#F3ECDC>Peti Hadiah</#F3ECDC>"
+      tooltip: "Buka daftar peti hadiah (/crates)"
+      action_type: "run"
+      command: "crates"
+      bedrock_icon: "textures/items/nether_star"
+
+# ==============================================================================
+# MODUL 4: Aturan (/crules), Vote (/cvote), Pembaruan (/changelog)
+# ==============================================================================
+rules:
+  title: "<#F3ECDC><bold>ATURAN SERVER</bold></#F3ECDC>"
+  bedrock_title: "§r§lATURAN SERVER"
+  agree_label: "<#48C76E><bold>Saya Setuju</bold></#48C76E>"
+  exit_label: "<#C9BC9C>Tutup</#C9BC9C>"
+  agree_message: "<#48C76E>Terima kasih! Kamu telah menyetujui aturan CelestiaEarth.</#48C76E>"
+  already_agreed_message: "<#90BFB1>Kamu sudah menyetujui aturan server sebelumnya.</#90BFB1>"
+  # Opsional: jalankan perintah console sekali saat pertama kali menyetujui (kosongkan jika tidak perlu)
+  agree_console_command_once: ""
+  lines:
+    - "<#C9BC9C>◇ ───────────────── ◇</#C9BC9C>"
+    - "<#6CE5C7>1.</#6CE5C7> <#F3ECDC>Saling menghormati antar pemain dan staf. Dilarang berkata kasar atau SARA.</#F3ECDC>"
+    - "<#6CE5C7>2.</#6CE5C7> <#F3ECDC>Dilarang menggunakan cheat, hacked client, x-ray, atau auto-clicker.</#F3ECDC>"
+    - "<#6CE5C7>3.</#6CE5C7> <#F3ECDC>Dilarang mengeksploitasi bug atau duplikasi item. Laporkan segera ke staf.</#F3ECDC>"
+    - "<#6CE5C7>4.</#6CE5C7> <#F3ECDC>Dilarang melakukan grief di sekitar wilayah klaim tanpa izin.</#F3ECDC>"
+    - "<#6CE5C7>5.</#6CE5C7> <#F3ECDC>Dilarang spam chat, promosi server lain, atau penipuan transaksi.</#F3ECDC>"
+
+vote:
+  title: "<#F3ECDC><bold>VOTE SERVER</bold></#F3ECDC>"
+  bedrock_title: "§r§lVOTE SERVER"
+  exit_label: "<#C9BC9C>Tutup</#C9BC9C>"
+  lines:
+    - "<#C9BC9C>◇ ───────────────── ◇</#C9BC9C>"
+    - "<#F3ECDC>Dukung <#6CE5C7>CelestiaEarth</#6CE5C7> dengan melakukan vote setiap hari</#F3ECDC>"
+    - "<#90BFB1>untuk mendapatkan kunci vote dan hadiah menarik!</#90BFB1>"
+    - ""
+    - "<#C9BC9C>Total Vote Kamu:</#C9BC9C> <#48C76E><bold>{votes}</bold></#48C76E>"
+
+changelog:
+  title: "<#F3ECDC><bold>CATATAN PEMBARUAN</bold></#F3ECDC>"
+  bedrock_title: "§r§lCATATAN PEMBARUAN"
+  exit_label: "<#C9BC9C>Tutup</#C9BC9C>"
+  discord_label: "<#6CE5C7>Discord</#6CE5C7>"
+  store_label: "<#48C76E>Toko</#48C76E>"
+  lines:
+    - "<#C9BC9C>◇ ───────────────── ◇</#C9BC9C>"
+    - "<#6CE5C7><bold>Pembaruan v1.0.0</bold></#6CE5C7> <#90BFB1>(Terbaru)</#90BFB1>"
+    - "<#F3ECDC>• Hadirkan Paspor Pemain non-inventory lewat <#6CE5C7>/profile</#6CE5C7>.</#F3ECDC>"
+    - "<#F3ECDC>• Tambahan Menu Cepat (<#6CE5C7>/cmenu</#6CE5C7>), Sambutan, Aturan, dan Vote.</#F3ECDC>"
+    - "<#F3ECDC>• Integrasi Peta Dunia Squaremap & Titik Lokasi (<#6CE5C7>/cmap</#6CE5C7>).</#F3ECDC>"
+    - "<#F3ECDC>• Bilah koordinat opsional via <#6CE5C7>/coords</#6CE5C7> (default mati).</#F3ECDC>"
+
+# ==============================================================================
+# MODUL 6: Peta Dunia (Squaremap) & Titik Lokasi (/cmap)
+# ==============================================================================
+map:
+  title: "<#F3ECDC><bold>PETA DUNIA & LOKASI</bold></#F3ECDC>"
+  bedrock_title: "§r§lPETA DUNIA"
+  columns: 3
+  button_width: 146
+  exit_label: "<#C9BC9C>Tutup</#C9BC9C>"
+  # Jika true, tautan Squaremap langsung mengarah ke koordinat pemain
+  include_player_coords_in_url: true
+  default_zoom: 3
+  # Format resmi Squaremap (diverifikasi dari jpenilla/squaremap Squaremap.js)
+  url_template: "{base_url}/?world={world}&zoom={zoom}&x={x}&z={z}"
+  # Pemetaan nama dunia Bukkit -> nama dunia di Squaremap (opsional)
+  world_mapping:
+    world: "world"
+    world_nether: "world_nether"
+    world_the_end: "world_the_end"
+  # Maksimal titik lokasi pribadi per pemain (disimpan di PDC, tanpa teleport gratis)
+  max_personal_waypoints: 3
+  server_waypoints:
+    - id: "spawn"
+      label: "<#F3ECDC>Spawn</#F3ECDC>"
+      tooltip: "Kembali ke titik spawn utama (/spawn)"
+      world: "world"
+      x: 0
+      z: 0
+      show_distance: true
+      command: "spawn"
+      bedrock_icon: "textures/items/compass_item"
+    - id: "team_home"
+      label: "<#F3ECDC>Markas Tim</#F3ECDC>"
+      tooltip: "Menuju markas tim kamu (/team home)"
+      world: ""
+      x: 0
+      z: 0
+      show_distance: false
+      command: "team home"
+      bedrock_icon: "textures/ui/icon_multiplayer"
+    - id: "warps"
+      label: "<#F3ECDC>Daftar Warp</#F3ECDC>"
+      tooltip: "Buka daftar warp server (/warps)"
+      world: ""
+      x: 0
+      z: 0
+      show_distance: false
+      command: "warps"
+      bedrock_icon: "textures/items/lantern"
+    - id: "pw"
+      label: "<#F3ECDC>Warp Pemain</#F3ECDC>"
+      tooltip: "Buka daftar warp pemain (/pw)"
+      world: ""
+      x: 0
+      z: 0
+      show_distance: false
+      command: "pw"
+      bedrock_icon: "textures/items/ender_pearl"
+
+# ==============================================================================
+# MODUL 7: Bilah Koordinat Opsional (/coords, default MATI per pemain)
+# ==============================================================================
+coords_bar:
+  # Interval pembaruan dalam tick (10 tick = 0,5 detik)
+  update_interval_ticks: 10
+  # Format MiniMessage ActionBar (tersedia: {x}, {y}, {z}, {facing}, {facing_full})
+  format: "<#90BFB1>X</#90BFB1> <#F3ECDC>{x}</#F3ECDC> <#C9BC9C>·</#C9BC9C> <#90BFB1>Y</#90BFB1> <#F3ECDC>{y}</#F3ECDC> <#C9BC9C>·</#C9BC9C> <#90BFB1>Z</#90BFB1> <#F3ECDC>{z}</#F3ECDC> <#6CE5C7>◇</#6CE5C7> <#F3ECDC><bold>{facing}</bold></#F3ECDC>"
+
+# ==============================================================================
+# PESAN UMUM (100% Bahasa Indonesia)
+# ==============================================================================
+messages:
+  only_player: "<#E8929B>Perintah ini hanya bisa dijalankan oleh pemain.</#E8929B>"
+  no_permission: "<#E8929B>Kamu tidak memiliki izin untuk menjalankan perintah ini.</#E8929B>"
+  module_disabled: "<#C9BC9C>Fitur ini sedang dinonaktifkan oleh admin.</#C9BC9C>"
+  cooldown: "<#C9BC9C>Tunggu sebentar sebelum membuka menu lagi.</#C9BC9C>"
+  reloaded: "<#48C76E>Konfigurasi CelestiaUI berhasil dimuat ulang.</#48C76E>"
+  player_not_found: "<#E8929B>Pemain <bold>{target}</bold> tidak ditemukan atau belum pernah bergabung.</#E8929B>"
+  invalid_player_name: "<#E8929B>Nama pemain tidak valid.</#E8929B>"
+  invalid_amount: "<#E8929B>Nominal tidak valid. Masukkan angka positif antara {min} dan {max}.</#E8929B>"
+  invalid_message: "<#E8929B>Pesan tidak boleh kosong dan maksimal {max} karakter.</#E8929B>"
+  invalid_url: "<#E8929B>Tautan tidak valid atau belum dikonfigurasi oleh admin.</#E8929B>"
+  no_team_found: "<#C9BC9C>Pemain <bold>{target}</bold> belum tergabung dalam tim.</#C9BC9C>"
+  bedrock_link_hint: "<#F3ECDC>Buka tautan berikut:</#F3ECDC> <#6CE5C7><click:open_url:'{url}'><u>{url}</u></click></#6CE5C7>"
+  coords_enabled: "<#48C76E>Bilah koordinat dinyalakan.</#48C76E> <#90BFB1>(Ketik /coords untuk mematikan)</#90BFB1>"
+  coords_disabled: "<#C9BC9C>Bilah koordinat dimatikan.</#C9BC9C>"
+  share_coords_format: "Koordinat saya: X {x}, Y {y}, Z {z} ({world}, menghadap {facing_full})"
+  waypoint_limit: "<#C9BC9C>Titik lokasi pribadi sudah mencapai batas maksimal ({max}). Hapus salah satu dulu.</#C9BC9C>"
+  waypoint_invalid_name: "<#E8929B>Nama lokasi tidak valid (1-{max} huruf/angka/spasi).</#E8929B>"
+  waypoint_saved: "<#48C76E>Titik lokasi <bold>{name}</bold> berhasil disimpan di X {x}, Y {y}, Z {z}.</#48C76E>"
+  waypoint_deleted: "<#C9BC9C>Titik lokasi <bold>{name}</bold> berhasil dihapus.</#C9BC9C>"
