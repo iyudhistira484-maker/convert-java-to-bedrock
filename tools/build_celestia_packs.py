@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministic generator for CelestiaUI v3.0.13 (Minecraft Ore UI Dark):
+Deterministic generator for CelestiaUI v3.0.14 (Minecraft Ore UI Dark):
   - dist/CelestiaUI-Bedrock.mcpack  (ui/server_form.json + original 9-slice & scenic banners)
   - dist/CelestiaUI-Java-RP.zip     (MC 1.21.11 format 75, flat obsidian widgets + custom bitmap font + canvas)
   - dist/CelestiaUI-Java-QuickActions-DP.zip (MC 1.21.9-1.21.11 format 88-94, G key & Pause menu)
@@ -860,7 +860,7 @@ def _make_split_screen(tag, subtitle, exclude_tag=None):
 
 
 def _make_profile_passport_screen(tag, subtitle):
-    """Dedicated Bedrock /profile Passport screen: scenic hero banner + structured stats + compact single-column action list."""
+    """Dedicated Bedrock /profile Passport screen: readable structured stats + compact single-column action list."""
     return {
         "type": "panel",
         "size": ["100%", "100%"],
@@ -893,71 +893,13 @@ def _make_profile_passport_screen(tag, subtitle):
                                         "left_passport": {
                                             "type": "image",
                                             "texture": "textures/celestiaui/surface_dark",
-                                            "size": ["46%", "100%"],
+                                            "size": ["54%", "100%"],
                                             "controls": [
-                                                {
-                                                    "hero_banner": {
-                                                        "type": "image",
-                                                        "texture": "textures/celestiaui/banner_profile",
-                                                        "size": ["100% - 2px", 40],
-                                                        "anchor_from": "top_middle",
-                                                        "anchor_to": "top_middle",
-                                                        "offset": [0, 1],
-                                                        "bilinear": False,
-                                                        "layer": 1,
-                                                    }
-                                                },
-                                                {
-                                                    "hero_caption": {
-                                                        "type": "label",
-                                                        "text": "PASPOR PEMAIN",
-                                                        "color": [0.86, 0.84, 0.78],
-                                                        "font_scale_factor": 0.62,
-                                                        "shadow": True,
-                                                        "anchor_from": "left_middle",
-                                                        "anchor_to": "left_middle",
-                                                        "offset": [10, 0],
-                                                        "size": ["100% - 52px", "default"],
-                                                        "layer": 2,
-                                                    }
-                                                },
-                                                {
-                                                    "hero_crest_wrap": {
-                                                        "type": "panel",
-                                                        "size": [24, 24],
-                                                        "anchor_from": "top_right",
-                                                        "anchor_to": "top_right",
-                                                        "offset": [-7, 9],
-                                                        "layer": 2,
-                                                        "controls": [
-                                                            {
-                                                                "disc": {
-                                                                    "type": "image",
-                                                                    "texture": "textures/celestiaui/icon_disc",
-                                                                    "size": [24, 24],
-                                                                    "bilinear": False,
-                                                                    "layer": 1,
-                                                                }
-                                                            },
-                                                            {
-                                                                "crest": {
-                                                                    "type": "image",
-                                                                    "texture": "textures/celestiaui/profile_crest",
-                                                                    "size": [16, 16],
-                                                                    "anchor_from": "center",
-                                                                    "anchor_to": "center",
-                                                                    "bilinear": False,
-                                                                    "layer": 2,
-                                                                }
-                                                            },
-                                                        ],
-                                                    }
-                                                },
                                                 _scroll_panel(
                                                     "passport_scroll",
                                                     "server_form.celestia_profile_text_content",
-                                                    ["100% - 14px", "100% - 54px"],
-                                                    offset=[0, 48],
+                                                    ["100% - 14px", "100% - 14px"],
+                                                    offset=[0, 8],
                                                     anchor="top_middle",
                                                     scroll_w=3,
                                                 ),
@@ -1114,14 +1056,14 @@ def build_bedrock_mcpack():
             "name": "CelestiaUI - Ore UI Dark",
             "description": "Skin UI Minecraft Ore UI Dark terisolasi (server_form.json) untuk CelestiaEarth. Font asli Mojangles.",
             "uuid": "9c4b2e81-6a1f-4d73-8b52-3e90a1f7c412",
-            "version": [3, 0, 13],
+            "version": [3, 0, 14],
             "min_engine_version": [1, 21, 70],
         },
         "modules": [
             {
                 "type": "resources",
                 "uuid": "5f18d402-3c7b-49e5-a164-7d23b8e9053a",
-                "version": [3, 0, 13],
+                "version": [3, 0, 14],
             }
         ],
     }
@@ -1712,8 +1654,8 @@ def build_bedrock_mcpack():
                         "type": "label",
                         "text": "#form_text",
                         "color": [0.84, 0.85, 0.87],
-                        "font_scale_factor": 0.64,
-                        "line_padding": 1.2,
+                        "font_scale_factor": 0.68,
+                        "line_padding": 2.4,
                         "shadow": True,
                         "text_alignment": "left",
                         "anchor_from": "top_left",
@@ -2263,7 +2205,7 @@ def _make_java_profile_sheet(canvas_icons_dict):
 
 
 def _add_java_canvas_pack(entries):
-    """Generate celestiaearth:space & 576px Minecraft Ore UI Dark canvas bitmap font (v3.0.13)."""
+    """Generate celestiaearth:space & 576px Minecraft Ore UI Dark canvas bitmap font (v3.0.14)."""
     # 1. Power-of-two space font (U+E000..E00A = +1..+1024, U+E010..E01A = -1..-1024)
     advances = {}
     for bit in range(11):
@@ -2459,7 +2401,7 @@ def build_java_rp():
             "pack_format": 75,
             "min_format": 75,
             "max_format": 75,
-            "description": "CelestiaUI v3.0.13 - Minecraft Ore UI Dark",
+            "description": "CelestiaUI v3.0.14 - Minecraft Ore UI Dark",
         }
     }
 
@@ -2737,7 +2679,7 @@ def draw_pill_tabs(canvas, draw, right_x, y, active, f_tab):
 
 
 def build_preview():
-    """Render public-safe 100% original CelestiaUI v3.0.13 Ore UI Dark preview images."""
+    """Render public-safe 100% original CelestiaUI v3.0.14 Ore UI Dark preview images."""
     from PIL import ImageFont
 
     def _font(sz, bold=False):
@@ -2755,7 +2697,7 @@ def build_preview():
     f_sm = _font(11, False)
     f_xs = _font(10, False)
 
-    d.text((36, 26), "CELESTIAUI v3.0.13  -  MINECRAFT ORE UI DARK", font=f_h1, fill=rgba("#FFFFFF"))
+    d.text((36, 26), "CELESTIAUI v3.0.14  -  MINECRAFT ORE UI DARK", font=f_h1, fill=rgba("#FFFFFF"))
     d.text((36, 56), "100% original tactile 3D beveled sheets, tiles, buttons & bold-outlined icons (zero external paid assets)", font=f_sm, fill=rgba("#A6A8AB"))
 
     # Left: 1.5x scaled Hub sheet (with clean placeholder emerald/ocean viewport)

@@ -50,32 +50,34 @@ public final class BedrockFormRenderer {
     }
 
     public void showProfile(Player viewer, ProfileSnapshot snap) {
-        // Sub-tag §1 selects the dedicated Passport hero + compact one-column action screen in mcpack 2.0.1+
+        // Sub-tag §1 selects the dedicated Passport stats + compact one-column action screen in mcpack 2.0.1+
         // (gracefully falls back to standard §b§c§e§p split dashboard on older cached 2.0.0 packs).
         String title = config.bedrockProfileTag() + "\u00A71" + config.string("profile.bedrock_title", "\u00A7r\u00A7lPROFIL PEMAIN");
         String status = snap.online() ? "\u00A7a● Online" : "\u00A77○ Offline";
-        String rankLine = shortHint(TextUtil.externalToBedrock(snap.rank()), 12);
-        if (!snap.tag().isBlank()) {
-            rankLine += "  \u00A78|  \u00A77" + shortHint(TextUtil.externalToBedrock(snap.tag()), 10);
-        }
-        String statusLine = status + "  \u00A78|  \u00A77" + shortHint(snap.playtime(), 8);
-        if (!snap.levelBadge().isBlank()) {
-            statusLine += "  \u00A78|  \u00A77" + shortHint(TextUtil.externalToBedrock(snap.levelBadge()), 8);
-        }
+        String rankLine = "\u00A77Rank: \u00A7f" + shortHint(TextUtil.externalToBedrock(snap.rank()), 14);
+        String tagLine = snap.tag().isBlank()
+                ? ""
+                : "\u00A77Tag: " + shortHint(TextUtil.externalToBedrock(snap.tag()), 14);
+        String statusLine = status + "  \u00A78|  \u00A77" + shortHint(snap.playtime(), 12);
+        String levelLine = snap.levelBadge().isBlank()
+                ? ""
+                : "\u00A77Level: \u00A7e" + shortHint(snap.levelBadge(), 12);
 
-        String content = "\u00A7f\u00A7l" + shortHint(snap.name(), 16) + "\u00A7r\n"
-                + "\u00A77" + rankLine + "\u00A7r\n"
-                + statusLine + "\n\n"
-                + "\u00A7b\u00A7lEKONOMI\u00A7r\n"
-                + "\u00A77Saldo: \u00A7a\u00A7l" + shortHint(TextUtil.externalToBedrock(snap.money()), 13) + "\u00A7r\n"
-                + "\u00A77Koin: \u00A7b\u00A7l" + shortHint(TextUtil.externalToBedrock(snap.coins()), 13) + "\u00A7r\n"
-                + "\u00A77Tim: \u00A7f" + shortHint(TextUtil.externalToBedrock(snap.team()), 13) + "\u00A7r\n"
-                + "\u00A77Klaim: \u00A7e" + shortHint(TextUtil.externalToBedrock(snap.claimBlocks()), 13) + "\u00A7r\n\n"
-                + "\u00A76\u00A7lPROGRES\u00A7r\n"
-                + "\u00A77Skill: \u00A7b\u00A7l" + shortHint(TextUtil.externalToBedrock(snap.auraPower()), 13) + "\u00A7r\n"
-                + "\u00A77Kerja: \u00A7f" + shortHint(TextUtil.externalToBedrock(snap.jobs()), 13) + "\u00A7r\n"
-                + "\u00A77Vote: \u00A7a\u00A7l" + shortHint(TextUtil.externalToBedrock(snap.votes()), 13) + "\u00A7r\n"
-                + "\u00A77K/D: \u00A7f\u00A7l" + snap.kills() + " \u00A78/ \u00A7f\u00A7l" + snap.deaths();
+        String content = "\u00A7f\u00A7l" + shortHint(snap.name(), 20) + "\u00A7r\n"
+                + rankLine + "\u00A7r\n"
+                + (tagLine.isBlank() ? "" : tagLine + "\u00A7r\n")
+                + statusLine + "\u00A7r\n"
+                + (levelLine.isBlank() ? "" : levelLine + "\u00A7r\n")
+                + "\n\u00A7b\u00A7lEKONOMI & WILAYAH\u00A7r\n"
+                + "\u00A77Saldo: \u00A7a\u00A7l" + shortHint(TextUtil.externalToBedrock(snap.money()), 14) + "\u00A7r\n"
+                + "\u00A77Koin: \u00A7b\u00A7l" + shortHint(TextUtil.externalToBedrock(snap.coins()), 14) + "\u00A7r\n"
+                + "\u00A77Tim: \u00A7f" + shortHint(TextUtil.externalToBedrock(snap.team()), 14) + "\u00A7r\n"
+                + "\u00A77Klaim: \u00A7e" + shortHint(TextUtil.externalToBedrock(snap.claimBlocks()), 14) + "\u00A7r\n"
+                + "\n\u00A76\u00A7lPROGRES\u00A7r\n"
+                + "\u00A77Skill: \u00A7b\u00A7l" + shortHint(TextUtil.externalToBedrock(snap.auraPower()), 14) + "\u00A7r\n"
+                + "\u00A77Kerja: \u00A7f" + shortHint(TextUtil.externalToBedrock(snap.jobs()), 14) + "\u00A7r\n"
+                + "\u00A77Vote: \u00A7a\u00A7l" + shortHint(TextUtil.externalToBedrock(snap.votes()), 14) + "\u00A7r\n"
+                + "\u00A77K/D: \u00A7f\u00A7l" + snap.kills() + " \u00A78/ \u00A7f\u00A7l" + snap.deaths;
 
         List<BedrockBridge.FormButtonSpec> specs = new ArrayList<>();
         List<Runnable> actions = new ArrayList<>();
