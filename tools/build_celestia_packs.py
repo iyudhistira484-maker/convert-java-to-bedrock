@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministic generator for CelestiaUI v2.0.0 (Warm Charcoal & Brass — Editorial Pixel Art):
+Deterministic generator for CelestiaUI v3.0.1 (Minecraft Ore UI Dark):
   - dist/CelestiaUI-Bedrock.mcpack  (ui/server_form.json + original 9-slice & scenic banners)
   - dist/CelestiaUI-Java-RP.zip     (MC 1.21.11 format 75, flat obsidian widgets + custom bitmap font + canvas)
   - dist/CelestiaUI-Java-QuickActions-DP.zip (MC 1.21.9-1.21.11 format 88-94, G key & Pause menu)
@@ -512,10 +512,10 @@ def _header_bar(subtitle_text, show_tabs=True):
                 ],
             }
         })
-        right_controls.append({"tab_close_gap": {"type": "panel", "size": [3, 16]}})
+        right_controls.append({"tab_close_gap": {"type": "panel", "size": [2, 16]}})
     right_controls.append({"close_btn@server_form.celestia_close_button": {}})
 
-    title_width = "100% - 178px" if show_tabs else "100% - 24px"
+    title_width = "100% - 186px" if show_tabs else "100% - 24px"
     return {
         "header": {
             "type": "image",
@@ -532,7 +532,7 @@ def _header_bar(subtitle_text, show_tabs=True):
                         "size": [title_width, 22],
                         "anchor_from": "left_middle",
                         "anchor_to": "left_middle",
-                        "offset": [10, 0],
+                        "offset": [8, 0],
                         "clip_children": True,
                         "controls": [
                             {
@@ -570,7 +570,7 @@ def _header_bar(subtitle_text, show_tabs=True):
                                     "type": "label",
                                     "text": subtitle_text,
                                     "color": [0.74, 0.75, 0.77],
-                                    "font_scale_factor": 0.66,
+                                    "font_scale_factor": 0.60,
                                     "shadow": True,
                                     "text_alignment": "left",
                                     "anchor_from": "top_left",
@@ -700,12 +700,23 @@ def _make_grid_screen(tag, subtitle):
                             }
                         },
                         {
+                            "footer_band_img": {
+                                "type": "image",
+                                "texture": "textures/celestiaui/footer_band",
+                                "size": ["100% - 20px", 12],
+                                "anchor_from": "bottom_middle",
+                                "anchor_to": "bottom_middle",
+                                "offset": [0, -4],
+                                "layer": 1,
+                            }
+                        },
+                        {
                             "footer_hint": {
                                 "type": "label",
-                                "text": "Ketuk kartu untuk membuka   |   Tab kanan atas pindah menu   |   ESC tutup",
-                                "color": [0.58, 0.60, 0.63],
+                                "text": "Ketuk kartu untuk membuka   |   Tab kanan atas pindah menu   |   Tutup dengan tombol kembali",
+                                "color": [0.72, 0.74, 0.77],
                                 "font_scale_factor": 0.62,
-                                "shadow": False,
+                                "shadow": True,
                                 "text_alignment": "center",
                                 "anchor_from": "bottom_middle",
                                 "anchor_to": "bottom_middle",
@@ -799,12 +810,23 @@ def _make_split_screen(tag, subtitle, exclude_tag=None):
                             }
                         },
                         {
+                            "footer_band_img": {
+                                "type": "image",
+                                "texture": "textures/celestiaui/footer_band",
+                                "size": ["100% - 20px", 12],
+                                "anchor_from": "bottom_middle",
+                                "anchor_to": "bottom_middle",
+                                "offset": [0, -4],
+                                "layer": 1,
+                            }
+                        },
+                        {
                             "footer_hint": {
                                 "type": "label",
-                                "text": "Ketuk aksi di kanan   |   Tab kanan atas pindah menu   |   ESC tutup",
-                                "color": [0.58, 0.60, 0.63],
+                                "text": "Ketuk aksi di kanan   |   Tab kanan atas pindah menu   |   Tutup dengan tombol kembali",
+                                "color": [0.72, 0.74, 0.77],
                                 "font_scale_factor": 0.62,
-                                "shadow": False,
+                                "shadow": True,
                                 "text_alignment": "center",
                                 "anchor_from": "bottom_middle",
                                 "anchor_to": "bottom_middle",
@@ -854,7 +876,7 @@ def _make_profile_passport_screen(tag, subtitle):
                                     {
                                         "left_passport": {
                                             "type": "image",
-                                            "texture": "textures/celestiaui/card_blue",
+                                            "texture": "textures/celestiaui/surface_dark",
                                             "size": ["52%", "100%"],
                                             "controls": [
                                                 {
@@ -904,8 +926,9 @@ def _make_profile_passport_screen(tag, subtitle):
                                                 _scroll_panel(
                                                     "passport_scroll",
                                                     "server_form.celestia_profile_text_content",
-                                                    ["100% - 14px", "100% - 10px"],
-                                                    anchor="center",
+                                                    ["100% - 14px", "100% - 54px"],
+                                                    offset=[0, 48],
+                                                    anchor="top_middle",
                                                     scroll_w=3,
                                                 ),
                                             ],
@@ -930,12 +953,23 @@ def _make_profile_passport_screen(tag, subtitle):
                             }
                         },
                         {
+                            "footer_band_img": {
+                                "type": "image",
+                                "texture": "textures/celestiaui/footer_band",
+                                "size": ["100% - 20px", 12],
+                                "anchor_from": "bottom_middle",
+                                "anchor_to": "bottom_middle",
+                                "offset": [0, -4],
+                                "layer": 1,
+                            }
+                        },
+                        {
                             "footer_hint": {
                                 "type": "label",
-                                "text": "Ketuk kartu aksi di kanan   |   Tab kanan atas pindah menu   |   ESC tutup",
-                                "color": [0.58, 0.60, 0.63],
+                                "text": "Ketuk kartu aksi di kanan   |   Tab kanan atas pindah menu   |   Tutup dengan tombol kembali",
+                                "color": [0.72, 0.74, 0.77],
                                 "font_scale_factor": 0.62,
-                                "shadow": False,
+                                "shadow": True,
                                 "text_alignment": "center",
                                 "anchor_from": "bottom_middle",
                                 "anchor_to": "bottom_middle",
@@ -969,22 +1003,12 @@ def _make_confirm_screen(tag):
                     "anchor_to": "center",
                     "layer": 2,
                     "controls": [
-                        {
-                            "top_accent": {
-                                "type": "image",
-                                "texture": "textures/celestiaui/accent_line_amber",
-                                "size": ["100% - 2px", 1],
-                                "anchor_from": "top_middle",
-                                "anchor_to": "top_middle",
-                                "layer": 3,
-                            }
-                        },
                         _header_bar("Pastikan tindakan sebelum melanjutkan", show_tabs=False),
                         {
                             "msg_box": {
                                 "type": "image",
                                 "texture": "textures/celestiaui/surface_dark",
-                                "size": ["100% - 20px", 42],
+                                "size": ["100% - 20px", "100% - 88px"],
                                 "offset": [0, 38],
                                 "anchor_from": "top_middle",
                                 "anchor_to": "top_middle",
@@ -1060,14 +1084,14 @@ def build_bedrock_mcpack():
             "name": "CelestiaUI - Ore UI Dark",
             "description": "Skin UI Minecraft Ore UI Dark terisolasi (server_form.json) untuk CelestiaEarth. Font asli Mojangles.",
             "uuid": "9c4b2e81-6a1f-4d73-8b52-3e90a1f7c412",
-            "version": [3, 0, 0],
+            "version": [3, 0, 1],
             "min_engine_version": [1, 21, 70],
         },
         "modules": [
             {
                 "type": "resources",
                 "uuid": "5f18d402-3c7b-49e5-a164-7d23b8e9053a",
-                "version": [3, 0, 0],
+                "version": [3, 0, 1],
             }
         ],
     }
@@ -1183,7 +1207,7 @@ def build_bedrock_mcpack():
         # Top-right clickable pill tab (filtered to buttons containing §1§9; §1§f = active)
         "celestia_tab_pill_wrap": {
             "type": "panel",
-            "size": [39, 16],
+            "size": [36, 16],
             "bindings": [
                 {
                     "binding_type": "collection",
@@ -1199,7 +1223,7 @@ def build_bedrock_mcpack():
             "controls": [
                 {
                     "pill@common.button": {
-                        "size": [36, 16],
+                        "size": [33, 16],
                         "anchor_from": "top_left",
                         "anchor_to": "top_left",
                         "default_control": "default",
@@ -1246,12 +1270,13 @@ def build_bedrock_mcpack():
                                 "tab_lbl": {
                                     "type": "label",
                                     "text": "#celestia_tab_text",
-                                    "color": [0.89, 0.86, 0.81],
+                                    "color": [1.0, 1.0, 1.0],
                                     "font_scale_factor": 0.68,
-                                    "shadow": False,
+                                    "shadow": True,
                                     "text_alignment": "center",
                                     "anchor_from": "center",
                                     "anchor_to": "center",
+                                    "offset": [0, -1],
                                     "size": ["100% - 4px", "default"],
                                     "layer": 3,
                                     "enable_profanity_filter": False,
@@ -1426,10 +1451,10 @@ def build_bedrock_mcpack():
                     "info_lbl": {
                         "type": "label",
                         "text": "#form_text",
-                        "color": [0.87, 0.84, 0.79],
+                        "color": [0.82, 0.83, 0.85],
                         "font_scale_factor": 0.72,
                         "line_padding": 1,
-                        "shadow": False,
+                        "shadow": True,
                         "text_alignment": "left",
                         "anchor_from": "top_left",
                         "anchor_to": "top_left",
@@ -1449,10 +1474,10 @@ def build_bedrock_mcpack():
                     "body_lbl": {
                         "type": "label",
                         "text": "#form_text",
-                        "color": [0.91, 0.88, 0.84],
+                        "color": [0.82, 0.83, 0.85],
                         "font_scale_factor": 0.78,
                         "line_padding": 2,
-                        "shadow": False,
+                        "shadow": True,
                         "text_alignment": "left",
                         "anchor_from": "top_left",
                         "anchor_to": "top_left",
@@ -1486,7 +1511,7 @@ def build_bedrock_mcpack():
         },
         "celestia_row_btn_wrap": {
             "type": "panel",
-            "size": ["100%", 25],
+            "size": ["100%", 27],
             "bindings": [
                 {"binding_type": "collection", "binding_collection_name": "form_buttons", "binding_name": "#form_button_text"},
                 {"binding_type": "view", "source_property_name": "((#form_button_text - '\u00A71\u00A79') = #form_button_text)", "target_property_name": "#visible"},
@@ -1495,7 +1520,7 @@ def build_bedrock_mcpack():
                 {
                     "row_card": {
                         "type": "panel",
-                        "size": ["100%", 22],
+                        "size": ["100%", 24],
                         "anchor_from": "top_left",
                         "anchor_to": "top_left",
                         "controls": (
@@ -1505,7 +1530,7 @@ def build_bedrock_mcpack():
                                     "row_inner": {
                                         "type": "stack_panel",
                                         "orientation": "horizontal",
-                                        "size": ["100% - 10px", 16],
+                                        "size": ["100% - 10px", 18],
                                         "anchor_from": "center",
                                         "anchor_to": "center",
                                         "layer": 2,
@@ -1554,9 +1579,9 @@ def build_bedrock_mcpack():
                                                             "row_lbl": {
                                                                 "type": "label",
                                                                 "text": "#celestia_row_text",
-                                                                "color": [0.92, 0.90, 0.86],
+                                                                "color": [0.84, 0.85, 0.87],
                                                                 "font_scale_factor": 0.76,
-                                                                "shadow": False,
+                                                                "shadow": True,
                                                                 "text_alignment": "left",
                                                                 "anchor_from": "left_middle",
                                                                 "anchor_to": "left_middle",
@@ -1616,9 +1641,9 @@ def build_bedrock_mcpack():
                                     "c_lbl": {
                                         "type": "label",
                                         "text": "#celestia_confirm_text",
-                                        "color": [0.95, 0.94, 0.91],
+                                        "color": [0.88, 0.89, 0.91],
                                         "font_scale_factor": 0.78,
-                                        "shadow": False,
+                                        "shadow": True,
                                         "text_alignment": "center",
                                         "anchor_from": "center",
                                         "anchor_to": "center",
@@ -1666,7 +1691,7 @@ def build_bedrock_mcpack():
                     "pbody_lbl": {
                         "type": "label",
                         "text": "#form_text",
-                        "color": [0.92, 0.90, 0.86],
+                        "color": [0.84, 0.85, 0.87],
                         "font_scale_factor": 0.74,
                         "line_padding": 1.6,
                         "shadow": True,
@@ -1718,12 +1743,12 @@ def build_bedrock_mcpack():
         },
         "celestia_pcard_slot": {
             "type": "panel",
-            "size": [108, 36],
+            "size": [110, 38],
             "controls": [
                 {
                     "pcard_body": {
                         "type": "panel",
-                        "size": [100, 31],
+                        "size": [104, 33],
                         "anchor_from": "top_left",
                         "anchor_to": "top_left",
                         "offset": [3, 2],
@@ -1769,7 +1794,7 @@ def build_bedrock_mcpack():
                                 {
                                     "ptext_clip": {
                                         "type": "panel",
-                                        "size": ["100% - 33px", 24],
+                                        "size": ["100% - 31px", 26],
                                         "anchor_from": "left_middle",
                                         "anchor_to": "left_middle",
                                         "offset": [29, -1],
@@ -2184,7 +2209,7 @@ def _make_java_profile_sheet(canvas_icons_dict):
 
 
 def _add_java_canvas_pack(entries):
-    """Generate celestiaearth:space & 576px Minecraft Ore UI Dark canvas bitmap font (v3.0.0)."""
+    """Generate celestiaearth:space & 576px Minecraft Ore UI Dark canvas bitmap font (v3.0.1)."""
     # 1. Power-of-two space font (U+E000..E00A = +1..+1024, U+E010..E01A = -1..-1024)
     advances = {}
     for bit in range(11):
@@ -2380,7 +2405,7 @@ def build_java_rp():
             "pack_format": 75,
             "min_format": 75,
             "max_format": 75,
-            "description": "CelestiaUI v3.0.0 - Minecraft Ore UI Dark",
+            "description": "CelestiaUI v3.0.1 - Minecraft Ore UI Dark",
         }
     }
 
@@ -2658,7 +2683,7 @@ def draw_pill_tabs(canvas, draw, right_x, y, active, f_tab):
 
 
 def build_preview():
-    """Render public-safe 100% original CelestiaUI v3.0.0 Ore UI Dark preview images."""
+    """Render public-safe 100% original CelestiaUI v3.0.1 Ore UI Dark preview images."""
     from PIL import ImageFont
 
     def _font(sz, bold=False):
@@ -2676,7 +2701,7 @@ def build_preview():
     f_sm = _font(11, False)
     f_xs = _font(10, False)
 
-    d.text((36, 26), "CELESTIAUI v3.0.0  -  MINECRAFT ORE UI DARK", font=f_h1, fill=rgba("#FFFFFF"))
+    d.text((36, 26), "CELESTIAUI v3.0.1  -  MINECRAFT ORE UI DARK", font=f_h1, fill=rgba("#FFFFFF"))
     d.text((36, 56), "100% original tactile 3D beveled sheets, tiles, buttons & bold-outlined icons (zero external paid assets)", font=f_sm, fill=rgba("#A6A8AB"))
 
     # Left: 1.5x scaled Hub sheet (with clean placeholder emerald/ocean viewport)

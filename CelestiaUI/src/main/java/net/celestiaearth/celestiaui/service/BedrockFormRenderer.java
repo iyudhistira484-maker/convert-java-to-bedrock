@@ -52,15 +52,15 @@ public final class BedrockFormRenderer {
     public void showProfile(Player viewer, ProfileSnapshot snap) {
         // Sub-tag §1 selects the dedicated Passport hero + 2-col mini banner-card screen in mcpack 2.0.1+
         // (gracefully falls back to standard §b§c§e§p split dashboard on older cached 2.0.0 packs).
-        String title = config.bedrockProfileTag() + "\u00A71" + config.string("profile.bedrock_title", "\u00A7r\u00A7lPASPOR PEMAIN");
+        String title = config.bedrockProfileTag() + "\u00A71" + config.string("profile.bedrock_title", "\u00A7r\u00A7lPROFIL PEMAIN");
         String status = snap.online() ? "\u00A7a● Online" : "\u00A77○ Offline";
         String rank = TextUtil.externalToBedrock(snap.rank());
-        String tag = snap.tag().isBlank() ? "" : "  \u00A78·  \u00A7r" + TextUtil.externalToBedrock(snap.tag());
-        String badge = snap.levelBadge().isBlank() ? "" : "  \u00A78·  \u00A7r" + TextUtil.externalToBedrock(snap.levelBadge());
+        String tag = snap.tag().isBlank() ? "" : "  \u00A78|  \u00A7r" + TextUtil.externalToBedrock(snap.tag());
+        String badge = snap.levelBadge().isBlank() ? "" : "  \u00A78|  \u00A7r" + TextUtil.externalToBedrock(snap.levelBadge());
 
         String content = "\u00A7f\u00A7l" + snap.name() + "\u00A7r\n"
                 + rank + "\u00A7r" + tag + "\n"
-                + status + "  \u00A78·  \u00A77Main: \u00A7f" + snap.playtime() + badge + "\n\n"
+                + status + "  \u00A78|  \u00A77Main: \u00A7f" + snap.playtime() + badge + "\n\n"
                 + "\u00A7b\u00A7lEKONOMI & WILAYAH\u00A7r\n"
                 + "\u00A7a┃ \u00A77Saldo  \u00A7a\u00A7l" + TextUtil.externalToBedrock(snap.money()) + "\u00A7r\n"
                 + "\u00A7b┃ \u00A77Koin   \u00A7b\u00A7l" + TextUtil.externalToBedrock(snap.coins()) + "\u00A7r\n"
@@ -116,7 +116,7 @@ public final class BedrockFormRenderer {
         String content = "\u00A7b\u00A7l" + config.serverName()
                 + "\u00A7r \u00A78| \u00A7fHalo, " + viewer.getName()
                 + " \u00A78| \u00A77" + buttons.size() + " pintasan tersedia\n"
-                + "\u00A77Perintah lain: \u00A7f/crules \u00A78· \u00A7f/creport \u00A78· \u00A7f/changelog \u00A78· \u00A7f/coords";
+                + "\u00A77Perintah lain: \u00A7f/crules \u00A78| \u00A7f/creport \u00A78| \u00A7f/changelog \u00A78| \u00A7f/coords";
 
         List<BedrockBridge.FormButtonSpec> specs = new ArrayList<>();
         List<Runnable> actions = new ArrayList<>();
@@ -200,8 +200,8 @@ public final class BedrockFormRenderer {
         String title = config.bedrockMapTag() + config.string("map.bedrock_title", "\u00A7r\u00A7lPETA DUNIA");
         StringBuilder sb = new StringBuilder();
         sb.append("\u00A7a\u00A7lX ").append(loc.getBlockX())
-                .append(" · Y ").append(loc.getBlockY())
-                .append(" · Z ").append(loc.getBlockZ()).append("\u00A7r ")
+                .append(" \u00A78| \u00A7a\u00A7lY ").append(loc.getBlockY())
+                .append(" \u00A78| \u00A7a\u00A7lZ ").append(loc.getBlockZ()).append("\u00A7r ")
                 .append("\u00A78| \u00A7f").append(DirectionUtil.formatWorld(worldName))
                 .append(" \u00A78| \u00A7b").append(DirectionUtil.shortFacing(loc.getYaw()))
                 .append(" \u00A78| \u00A77").append(DirectionUtil.formatBiome(loc));
@@ -212,7 +212,7 @@ public final class BedrockFormRenderer {
             for (int i = 0; i < personalWaypoints.size(); i++) {
                 PersonalWaypoint wp = personalWaypoints.get(i);
                 if (i > 0) {
-                    sb.append(" \u00A78· \u00A77");
+                    sb.append(" \u00A78| \u00A77");
                 }
                 String dist = wp.world().equals(worldName)
                         ? DirectionUtil.horizontalDistance(loc, wp.x(), wp.z()) + "m"
@@ -527,7 +527,7 @@ public final class BedrockFormRenderer {
 
     public void showEarthRtp(Player viewer, List<EarthRtpDestination> dests) {
         String title = config.bedrockMenuTag() + config.string("earth_rtp.bedrock_title", "\u00A7r\u00A7lEARTH RTP");
-        String content = "\u00A7fEarth World \u00A78(24.000 x 12.000) \u00A77· Cooldown 1m per lokasi\n"
+        String content = "\u00A7fEarth World \u00A78(24.000 x 12.000) \u00A77| Cooldown 1m per lokasi\n"
                 + "\u00A77Pilih benua, dimensi lain, atau buka GUI \u00A7e/earthrtp \u00A77/ \u00A7e/rtp";
 
         List<BedrockBridge.FormButtonSpec> specs = new ArrayList<>();
@@ -558,7 +558,7 @@ public final class BedrockFormRenderer {
     public void showRanks(Player viewer, String currentRank, List<RankTierConfig> tiers) {
         String title = config.bedrockMenuTag() + config.string("rank.bedrock_title", "\u00A7r\u00A7lDAFTAR RANK");
         String content = "\u00A77Rank Aktifmu: " + TextUtil.externalToBedrock(currentRank) + "\u00A7r\n"
-                + "\u00A77Beli rank permanen di \u00A7e/coinshopranks \u00A78· \u00A77Beli Coins di \u00A7b/store";
+                + "\u00A77Beli rank permanen di \u00A7e/coinshopranks \u00A78| \u00A77Beli Coins di \u00A7b/store";
 
         List<BedrockBridge.FormButtonSpec> specs = new ArrayList<>();
         List<Runnable> actions = new ArrayList<>();
@@ -662,8 +662,8 @@ public final class BedrockFormRenderer {
             return ACC_SLATE;
         }
         return switch (id.toLowerCase(Locale.ROOT)) {
-            // Only 1 featured brass card per page; all others share quiet uniform Warm Charcoal frames
-            case "rtp", "earthrtp", "earth_rtp", "coinshop", "rank" -> ACC_AMBER;
+            // Reserve the warm accent for Earth RTP; other pages use restrained neutral/green/blue states
+            case "rtp", "earthrtp", "earth_rtp" -> ACC_AMBER;
             case "skills", "shop", "rewards", "guide", "home", "start", "money", "levels", "vote", "pay" -> ACC_GREEN;
             case "map", "quests", "crates", "team", "team_info", "team_home", "top", "discord", "votes", "kits", "tags", "tpa" -> ACC_BLUE;
             default -> ACC_SLATE;
@@ -684,7 +684,7 @@ public final class BedrockFormRenderer {
     }
 
     private static String cardLabel(String accent, String title, String subtitle) {
-        // Warm Charcoal & Brass: crisp ivory titles on all standard cards, restrained gold on featured
+        // Ore UI Dark: bright neutral titles on standard cards; keep warm gold for Earth RTP accents
         String color = ACC_AMBER.equals(accent) ? "\u00A76\u00A7l" : "\u00A7f\u00A7l";
         String cleanTitle = TextUtil.plain(title == null ? "" : title).trim();
         String cleanSub = shortHint(subtitle, 26);

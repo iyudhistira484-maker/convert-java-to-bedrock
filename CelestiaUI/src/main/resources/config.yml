@@ -119,7 +119,7 @@ security:
 # ==============================================================================
 profile:
   title: "<#F3EFE8><bold>PASPOR PEMAIN</bold></#F3EFE8>"
-  bedrock_title: "§r§lPASPOR PEMAIN"
+  bedrock_title: "§r§lPROFIL PEMAIN"
   # Jika true, Shift + Klik Kanan pemain lain langsung membuka /profile mereka (tetap patuh privasi /csettings)
   shift_right_click_inspect: true
   columns: 3
