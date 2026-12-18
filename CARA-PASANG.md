@@ -61,8 +61,8 @@ File hasil build berada di: `CelestiaUI/build/libs/CelestiaUI-3.0.14.jar`.
 3. **Isolasi otomatis (6 tag):** Hanya menambah `ui/server_form.json` (`min_engine_version [1,21,70]`) tanpa menyentuh `popup_dialog.json` global:
    - `§b§c§e§p§1` — Paspor `/profile`
    - `§b§c§e§p` — *Split dashboard* (`/crules`, `/changelog`, `/cguide` topik, `/ctop`, `/crank` detail, `/ctpa` daftar)
-   - `§b§c§e§m` — Grid kartu 3 kolom (`/cmenu`, `/cearthrtp`, `/welcome`, `/cvote`, `/cguide`, `/cteleport`, `/crank`)
-   - `§b§c§e§w` — Grid kartu 3 kolom + ringkasan koordinat (`/cmap`)
+   - `§b§c§e§m` — Daftar kartu vertikal responsif (`/cmenu`, `/cearthrtp`, `/welcome`, `/cvote`, `/cguide`, `/cteleport`, `/crank`)
+   - `§b§c§e§w` — Daftar kartu vertikal responsif + ringkasan koordinat (`/cmap`)
    - `§b§c§e§f` — `CustomForm` (`/pay`, `/msg`, simpan titik, `/csettings`, `/creport`, `/cbug`)
    - `§b§c§e§k` — Konfirmasi ringkas (Minta TPA)
 4. Restart server / proxy Geyser.
