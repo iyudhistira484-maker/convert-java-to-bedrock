@@ -49,24 +49,27 @@ public final class BedrockFormRenderer {
     }
 
     public void showProfile(Player viewer, ProfileSnapshot snap) {
-        String title = config.bedrockProfileTag() + config.string("profile.bedrock_title", "\u00A7r\u00A7lPASPOR PEMAIN");
+        // Sub-tag §1 selects the dedicated Passport hero + 2-col mini banner-card screen in mcpack 2.0.1+
+        // (gracefully falls back to standard §b§c§e§p split dashboard on older cached 2.0.0 packs).
+        String title = config.bedrockProfileTag() + "\u00A71" + config.string("profile.bedrock_title", "\u00A7r\u00A7lPASPOR PEMAIN");
         String status = snap.online() ? "\u00A7a● Online" : "\u00A77○ Offline";
         String rank = TextUtil.externalToBedrock(snap.rank());
-        String tag = snap.tag().isBlank() ? "" : " " + TextUtil.externalToBedrock(snap.tag());
-        String badge = snap.levelBadge().isBlank() ? "" : " " + TextUtil.externalToBedrock(snap.levelBadge());
+        String tag = snap.tag().isBlank() ? "" : "  \u00A78·  \u00A7r" + TextUtil.externalToBedrock(snap.tag());
+        String badge = snap.levelBadge().isBlank() ? "" : "  \u00A78·  \u00A7r" + TextUtil.externalToBedrock(snap.levelBadge());
 
-        String content = rank + " \u00A7f\u00A7l" + snap.name() + "\u00A7r" + tag + badge + "\n"
-                + status + " \u00A78| \u00A77Waktu Main: \u00A7f" + snap.playtime() + "\n\n"
+        String content = "\u00A7f\u00A7l" + snap.name() + "\u00A7r\n"
+                + rank + "\u00A7r" + tag + "\n"
+                + status + "  \u00A78·  \u00A77Main: \u00A7f" + snap.playtime() + badge + "\n\n"
                 + "\u00A7b\u00A7lEKONOMI & WILAYAH\u00A7r\n"
-                + "\u00A77Saldo Uang: \u00A7a" + TextUtil.externalToBedrock(snap.money()) + "\n"
-                + "\u00A77Koin: \u00A7b" + TextUtil.externalToBedrock(snap.coins()) + "\n"
-                + "\u00A77Tim: \u00A7f" + TextUtil.externalToBedrock(snap.team()) + "\n"
-                + "\u00A77Blok Klaim: \u00A7f" + TextUtil.externalToBedrock(snap.claimBlocks()) + "\n\n"
+                + "\u00A7a┃ \u00A77Saldo  \u00A7a\u00A7l" + TextUtil.externalToBedrock(snap.money()) + "\u00A7r\n"
+                + "\u00A7b┃ \u00A77Koin   \u00A7b\u00A7l" + TextUtil.externalToBedrock(snap.coins()) + "\u00A7r\n"
+                + "\u00A73┃ \u00A77Tim    \u00A7f" + TextUtil.externalToBedrock(snap.team()) + "\u00A7r\n"
+                + "\u00A76┃ \u00A77Klaim  \u00A7e" + TextUtil.externalToBedrock(snap.claimBlocks()) + "\u00A7r\n\n"
                 + "\u00A76\u00A7lPROGRES\u00A7r\n"
-                + "\u00A77Daya Keahlian: \u00A7b" + TextUtil.externalToBedrock(snap.auraPower()) + "\n"
-                + "\u00A77Pekerjaan: \u00A7f" + TextUtil.externalToBedrock(snap.jobs()) + "\n"
-                + "\u00A77Total Vote: \u00A7a" + TextUtil.externalToBedrock(snap.votes()) + "\n"
-                + "\u00A77Kill / Death: \u00A7f" + snap.kills() + " \u00A77/ \u00A7f" + snap.deaths();
+                + "\u00A7b┃ \u00A77Daya Skill   \u00A7b\u00A7l" + TextUtil.externalToBedrock(snap.auraPower()) + "\u00A7r\n"
+                + "\u00A77┃ \u00A77Pekerjaan    \u00A7f" + TextUtil.externalToBedrock(snap.jobs()) + "\u00A7r\n"
+                + "\u00A7a┃ \u00A77Total Vote   \u00A7a\u00A7l" + TextUtil.externalToBedrock(snap.votes()) + "\u00A7r\n"
+                + "\u00A7e┃ \u00A77Kill / Death \u00A7f\u00A7l" + snap.kills() + " \u00A78/ \u00A7f\u00A7l" + snap.deaths();
 
         List<BedrockBridge.FormButtonSpec> specs = new ArrayList<>();
         List<Runnable> actions = new ArrayList<>();
@@ -75,7 +78,7 @@ public final class BedrockFormRenderer {
                 continue;
             }
             String acc = accentFor(btn.id());
-            specs.add(new BedrockBridge.FormButtonSpec(rowLabel(acc, btn.label()), btn.bedrockIcon()));
+            specs.add(new BedrockBridge.FormButtonSpec(cardLabel(acc, btn.label(), btn.tooltip()), btn.bedrockIcon()));
             actions.add(() -> router.handleButton(viewer, btn, snap));
         }
 

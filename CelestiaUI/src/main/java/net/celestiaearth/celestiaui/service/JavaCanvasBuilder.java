@@ -40,6 +40,7 @@ public final class JavaCanvasBuilder {
     public static final int GRID1_HEIGHT = 160;
     public static final int SPLIT_WIDTH = 396;
     public static final int SPLIT_HEIGHT = 222;
+    public static final int PROFILE_HEIGHT = 250;
     public static final int CONFIRM_WIDTH = 300;
     public static final int CONFIRM_HEIGHT = 120;
 
@@ -97,6 +98,10 @@ public final class JavaCanvasBuilder {
     private static final char CP_SPLIT_R = '\uE105';
     private static final char CP_CONFIRM_L = '\uE106';
     private static final char CP_CONFIRM_R = '\uE107';
+    private static final char CP_PROFILE_L = '\uE108';
+    private static final char CP_PROFILE_R = '\uE109';
+    private static final char CP_DOT_ONLINE = '\uE113';
+    private static final char CP_DOT_OFFLINE = '\uE114';
     private static final char CP_TAB_IDLE = '\uE110';
     private static final char CP_TAB_ACTIVE = '\uE111';
     private static final char CP_CLOSE = '\uE112';
@@ -135,6 +140,9 @@ public final class JavaCanvasBuilder {
             ClickEvent click,
             HoverEvent<Component> hover
     ) {
+    }
+
+    public record KpiSpec(String label, String value, TextColor valueColor) {
     }
 
     public record RowSpec(
@@ -408,6 +416,128 @@ public final class JavaCanvasBuilder {
 
         b.centered(0, SPLIT_WIDTH, 23, "Klik aksi di kanan  |  Tab kanan atas pindah menu  |  ESC tutup", COL_DIM, false, null, null);
         return b.build(SPLIT_WIDTH, SPLIT_HEIGHT);
+    }
+
+
+    /**
+     * Dedicated /profile Passport layout (396x250): scenic hero banner + 8x8 live player head
+     * crest + online dot + 8 pre-baked color-coded KPI stat tiles + 2x3 mini banner action cards.
+     */
+    public static Component renderProfile(
+            String title,
+            String subtitle,
+            String activeTab,
+            OfflinePlayer target,
+            boolean online,
+            String playerName,
+            List<Seg> rankAndTag,
+            List<Seg> statusLine,
+            List<KpiSpec> kpis,
+            List<CardSpec> allCards,
+            int page,
+            TabHooks tabs,
+            IntFunction<ClickEvent> onPage
+    ) {
+        int pageSize = 6;
+        int totalPages = Math.max(1, (allCards.size() + pageSize - 1) / pageSize);
+        int safePage = Math.max(0, Math.min(page, totalPages - 1));
+        int from = safePage * pageSize;
+        int to = Math.min(allCards.size(), from + pageSize);
+        List<CardSpec> slice = allCards.subList(from, to);
+
+        JavaCanvasBuilder b = new JavaCanvasBuilder();
+        b.sprite(CP_PROFILE_L, 199, 0, null, null);
+        b.sprite(CP_PROFILE_R, 199, 198, null, null);
+        b.drawHeaderTabs(activeTab, tabs);
+
+        // Online/offline 4x4 indicator dot at bottom-right of avatar crest (33, 53)
+        b.sprite(online ? CP_DOT_ONLINE : CP_DOT_OFFLINE, 5, 33, null, null);
+
+        // 2x3 mini banner action cards on line 0
+        for (int i = 0; i < slice.size(); i++) {
+            CardSpec c = slice.get(i);
+            int col = i % 2;
+            int row = i / 2;
+            int px = 234 + col * 78;
+            int acc = clampAccent(c.accent());
+            char cardCp = (char) (0xE180 + row * 4 + acc);
+            b.sprite(cardCp, 73, px, c.click(), c.hover());
+        }
+        // 18x18 card icons on line 0 (centered inside 24x24 disc at px + 27)
+        for (int i = 0; i < slice.size(); i++) {
+            CardSpec c = slice.get(i);
+            int col = i % 2;
+            int row = i / 2;
+            int px = 234 + col * 78;
+            int icon = clampIcon(c.icon());
+            char icCp = (char) (0xE360 + row * 32 + icon);
+            b.sprite(icCp, 19, px + 27, c.click(), c.hover());
+        }
+
+        // Header text (rows 1 & 2)
+        b.text(12, 1, fit(title, 186, true), COL_BRIGHT, true);
+        b.text(12, 2, fit(subtitle, 186, false), COL_MUTED, false);
+
+        // Hero banner: live 8x8 player head (row 5, x=24 -> centered in 16x16 frame at (20,40))
+        b.playerHead(24, 5, target);
+        String fitName = fit(playerName, 176, true);
+        HoverEvent<Component> nameHover = fitName.equals(playerName) ? null : tooltip(playerName);
+        b.text(41, 5, fitName, COL_BRIGHT, true, null, nameHover);
+        if (rankAndTag != null && !rankAndTag.isEmpty()) {
+            b.segments(41, 6, rankAndTag, 176);
+        }
+        if (statusLine != null && !statusLine.isEmpty()) {
+            b.segments(20, 8, statusLine, 164);
+        }
+
+        // 8 KPI stat tiles (2 cols x 4 rows; baked icon well ends at tx + 18, text starts at tx + 21)
+        int kpiCount = Math.min(8, kpis.size());
+        for (int i = 0; i < kpiCount; i++) {
+            KpiSpec k = kpis.get(i);
+            int col = i % 2;
+            int row = i / 2;
+            int textX = 12 + col * 110 + 21;
+            int lblRow = 11 + row * 4;
+            int valRow = 12 + row * 4;
+            String rawVal = k.value() == null ? "-" : k.value();
+            String fitVal = fit(rawVal, 79, true);
+            HoverEvent<Component> kh = fitVal.equals(rawVal)
+                    ? null
+                    : tooltip(k.label(), k.valueColor(), rawVal);
+            b.text(textX, lblRow, fit(k.label(), 79, false), COL_MUTED, false, null, kh);
+            b.text(textX, valRow, fitVal, k.valueColor(), true, null, kh);
+        }
+
+        // Right column label & optional inline pagination (if > 6 profile buttons configured)
+        b.text(234, 4, "AKSI CEPAT", COL_MUTED, true);
+        if (totalPages > 1) {
+            boolean hasPrev = safePage > 0;
+            boolean hasNext = safePage + 1 < totalPages;
+            b.text(344, 4, "<", hasPrev ? COL_BRIGHT : COL_DIM, true,
+                    hasPrev ? onPage.apply(safePage - 1) : null,
+                    hasPrev ? tooltip("Aksi sebelumnya") : null);
+            b.centered(351, 24, 4, (safePage + 1) + "/" + totalPages, COL_MUTED, false, null, null);
+            b.text(376, 4, ">", hasNext ? COL_BRIGHT : COL_DIM, true,
+                    hasNext ? onPage.apply(safePage + 1) : null,
+                    hasNext ? tooltip("Aksi berikutnya") : null);
+        }
+
+        // 2x3 mini banner card text (row 0 -> 9/10, row 1 -> 16/17, row 2 -> 23/24)
+        for (int i = 0; i < slice.size(); i++) {
+            CardSpec c = slice.get(i);
+            int col = i % 2;
+            int row = i / 2;
+            int px = 234 + col * 78;
+            int titleRow = 9 + row * 7;
+            TextColor tCol = accentColor(c.accent());
+            b.centered(px + 4, 64, titleRow, fit(c.title(), 64, true), tCol, true, c.click(), c.hover());
+            if (c.subtitle() != null && !c.subtitle().isBlank()) {
+                b.centered(px + 4, 64, titleRow + 1, fit(c.subtitle(), 64, false), COL_MUTED, false, c.click(), c.hover());
+            }
+        }
+
+        b.centered(0, SPLIT_WIDTH, 26, "Klik kartu aksi di kanan  |  Tab kanan atas pindah menu  |  ESC tutup", COL_DIM, false, null, null);
+        return b.build(SPLIT_WIDTH, PROFILE_HEIGHT);
     }
 
     public static Component renderConfirm(

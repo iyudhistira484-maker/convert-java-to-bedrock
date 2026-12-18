@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministic generator for CelestiaUI v1.4.0 (Obsidian Multi — Modern Dark):
+Deterministic generator for CelestiaUI v1.4.1 (Obsidian Multi — Modern Dark):
   - dist/CelestiaUI-Bedrock.mcpack  (ui/server_form.json + original 9-slice & scenic banners)
   - dist/CelestiaUI-Java-RP.zip     (MC 1.21.11 format 75, flat obsidian widgets + U+E801..U+E80F)
   - dist/CelestiaUI-Java-QuickActions-DP.zip (MC 1.21.9-1.21.11 format 88-94, G key & Pause menu)
@@ -633,6 +633,120 @@ def json_bytes(obj):
 # ---------------------------------------------------------------------------
 # Generate all original sprites
 # ---------------------------------------------------------------------------
+
+def make_banner_profile(w=212, h=35):
+    """Panoramic original twilight Celestial Earth pixel-art banner for /profile hero cards."""
+    import math, random
+    im = Image.new("RGBA", (w, h), rgba("#081224"))
+    px = im.load()
+    horizon = int(h * 0.68)
+    for y in range(h):
+        t = y / max(1, horizon - 1) if y < horizon else (y - horizon) / max(1, h - horizon - 1)
+        if y < horizon:
+            r = int(8 + 14 * t + 6 * (t ** 2))
+            g = int(17 + 34 * t + 14 * (t ** 2))
+            b = int(38 + 52 * t + 18 * (t ** 2))
+        else:
+            r = int(10 - 2 * t)
+            g = int(28 - 10 * t)
+            b = int(52 - 18 * t)
+        for x in range(w):
+            # Subtle emerald-cyan aurora wave on upper-right sky
+            rr, gg, bb = r, g, b
+            if y < horizon - 3 and x > w * 0.34:
+                nx = (x - w * 0.34) / (w * 0.66)
+                ay = int(h * (0.28 + 0.14 * math.sin(nx * 4.2 + 0.5)))
+                dist = abs(y - ay)
+                if dist < 5:
+                    k = (1.0 - dist / 5.0) * math.sin(nx * math.pi) * 0.42
+                    rr = int(rr * (1 - k) + 46 * k)
+                    gg = int(gg * (1 - k) + 214 * k)
+                    bb = int(bb * (1 - k) + 178 * k)
+            # Soft glowing halo around crescent moon (right side)
+            mx, my = int(w * 0.84), max(7, int(h * 0.28))
+            md = math.hypot(x - mx, y - my)
+            if md < 16 and y < horizon:
+                mk = ((1.0 - md / 16.0) ** 2) * 0.45
+                rr = min(255, int(rr + 135 * mk))
+                gg = min(255, int(gg + 150 * mk))
+                bb = min(255, int(bb + 175 * mk))
+            px[x, y] = (rr, gg, bb, 255)
+
+    # Crisp deterministic twinkling stars
+    rng = random.Random(1401)
+    for _ in range(int(w * 0.22)):
+        sx = rng.randint(2, w - 3)
+        sy = rng.randint(2, max(3, horizon - 5))
+        bright = rng.choice([0, 0, 1, 2])
+        col = [(150, 190, 235, 255), (210, 232, 252, 255), (248, 250, 252, 255)][bright]
+        px[sx, sy] = col
+        if bright == 2 and 1 < sx < w - 2 and 1 < sy < horizon - 4:
+            px[sx - 1, sy] = px[sx + 1, sy] = (120, 170, 225, 255)
+
+    # Crescent moon
+    mx, my, mr = int(w * 0.84), max(7, int(h * 0.28)), 4.6
+    for y in range(max(0, my - 6), min(horizon, my + 7)):
+        for x in range(max(0, mx - 6), min(w, mx + 7)):
+            d1 = math.hypot(x - mx, y - my)
+            d2 = math.hypot(x - (mx - 2.1), y - (my - 0.8))
+            if d1 <= mr and d2 >= mr - 1.1:
+                px[x, y] = (248, 240, 206, 255) if d1 < mr - 0.9 else (208, 222, 242, 255)
+
+    # Distant layered island / mountain silhouettes
+    for x in range(w):
+        h1 = int(horizon - 3 - max(0, 6 * math.sin(x * 0.045 - 0.4) + 3 * math.cos(x * 0.11)))
+        for y in range(max(0, h1), horizon):
+            px[x, y] = (12, 32, 54, 255)
+        h2 = int(horizon - max(0, 4 * math.sin(x * 0.075 + 1.8) + 2 * math.sin(x * 0.19)))
+        for y in range(max(0, h2), horizon):
+            px[x, y] = (8, 22, 38, 255)
+
+    # Tiny emerald treeline + golden coastal beacon on right-center island
+    bx = int(w * 0.67)
+    if 6 < bx < w - 6 and horizon > 6:
+        px[bx, horizon - 3] = (250, 204, 21, 255)
+        px[bx - 1, horizon - 3] = px[bx + 1, horizon - 3] = (180, 130, 40, 255)
+        for tx in (bx - 4, bx - 2, bx + 3, bx + 5):
+            px[tx, horizon - 2] = (34, 150, 96, 255)
+
+    # Shimmering moon & beacon reflection on ocean + crisp horizon sheen
+    for x in range(w):
+        if x % 3 == 0:
+            px[x, horizon] = (56, 128, 196, 255)
+        else:
+            px[x, horizon] = (32, 82, 136, 255)
+    for y in range(horizon + 1, h):
+        dy = y - horizon
+        span = max(1, int(4 - dy * 0.35))
+        if dy % 2 == 1:
+            for dx in range(-span, span + 1):
+                if 0 <= mx + dx < w:
+                    px[mx + dx, y] = (140, 195, 232, 255) if abs(dx) <= 1 else (72, 136, 188, 255)
+            if 0 <= bx < w and dy <= 4:
+                px[bx, y] = (196, 158, 72, 255)
+
+    # Left dark readability vignette (keeps white player name & rank razor-sharp) + bottom fade
+    ov = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    opx = ov.load()
+    for y in range(h):
+        bf = max(0.0, (y - (h - 9)) / 9.0) * 0.72
+        for x in range(w):
+            lf = max(0.0, 1.0 - x / (w * 0.76)) * 0.78
+            a = int(min(1.0, lf + bf * (1.0 - lf * 0.35)) * 255)
+            if a > 0:
+                opx[x, y] = (8, 14, 24, a)
+    im = Image.alpha_composite(im, ov)
+    if h >= 40:
+        ImageDraw.Draw(im).rectangle([0, h - 1, w - 1, h - 1], fill=rgba("#1D3354"))
+    return im
+
+
+def make_profile_crest():
+    """Original 18x18 pixel-art explorer globe + star crest for Bedrock /profile hero banner."""
+    base = make_java_canvas_icons()[10][1]  # 9x9 globe icon (original)
+    return base.resize((18, 18), Image.Resampling.NEAREST)
+
+
 sprites = {
     "sheet_obsidian":        make_flat_box(24, 24, OBS_BASE, OBS_BORDER, top_sheen=rgba("#162030", 160), corner_cut=1),
     "surface_dark":          make_flat_box(16, 16, OBS_SURFACE, OBS_BORDER_S, corner_cut=1),
@@ -659,6 +773,12 @@ sprites = {
     "banner_blue":           make_banner_blue(108, 48),
     "banner_amber":          make_banner_amber(108, 48),
     "banner_slate":          make_banner_slate(108, 48),
+    "banner_profile":        make_banner_profile(200, 42),
+    "profile_crest":         Image.new("RGBA", (18, 18), CLEAR),
+    "pbanner_green":         make_banner_green(108, 48).crop((17, 7, 91, 29)),
+    "pbanner_blue":          make_banner_blue(108, 48).crop((17, 7, 91, 29)),
+    "pbanner_amber":         make_banner_amber(108, 48).crop((17, 7, 91, 29)),
+    "pbanner_slate":         make_banner_slate(108, 48).crop((17, 7, 91, 29)),
     "icon_disc":             make_icon_disc(28),
     # Flat Obsidian buttons & inputs (shared with Java RP widget/* overrides)
     "btn_default":           make_flat_box(24, 24, OBS_BTN, OBS_BORDER, top_sheen=OBS_SHEEN, corner_cut=1),
@@ -797,7 +917,8 @@ def _header_bar(subtitle_text, show_tabs=True):
                                         {
                                             "binding_type": "view",
                                             "source_property_name": (
-                                                "(#title_text - '\u00A7b\u00A7c\u00A7e\u00A7p'"
+                                                "(#title_text - '\u00A7b\u00A7c\u00A7e\u00A7p\u00A71'"
+                                                " - '\u00A7b\u00A7c\u00A7e\u00A7p'"
                                                 " - '\u00A7b\u00A7c\u00A7e\u00A7m'"
                                                 " - '\u00A7b\u00A7c\u00A7e\u00A7w'"
                                                 " - '\u00A7b\u00A7c\u00A7e\u00A7k'"
@@ -964,11 +1085,25 @@ def _make_grid_screen(tag, subtitle):
     }
 
 
-def _make_split_screen(tag, subtitle):
+def _make_split_screen(tag, subtitle, exclude_tag=None):
+    if exclude_tag:
+        bindings = [
+            {"binding_name": "#title_text"},
+            {
+                "binding_type": "view",
+                "source_property_name": (
+                    f"((not ((#title_text - '{tag}') = #title_text))"
+                    f" and ((#title_text - '{exclude_tag}') = #title_text))"
+                ),
+                "target_property_name": "#visible",
+            },
+        ]
+    else:
+        bindings = _tag_root_bindings(tag)
     return {
         "type": "panel",
         "size": ["100%", "100%"],
-        "bindings": _tag_root_bindings(tag),
+        "bindings": bindings,
         "controls": [
             _backdrop(),
             {
@@ -1031,6 +1166,137 @@ def _make_split_screen(tag, subtitle):
                             "footer_hint": {
                                 "type": "label",
                                 "text": "Ketuk aksi di kanan   |   Tab kanan atas pindah menu   |   ESC tutup",
+                                "color": [0.36, 0.42, 0.51],
+                                "font_scale_factor": 0.62,
+                                "shadow": False,
+                                "text_alignment": "center",
+                                "anchor_from": "bottom_middle",
+                                "anchor_to": "bottom_middle",
+                                "offset": [0, -6],
+                                "size": ["100% - 20px", 9],
+                                "layer": 2,
+                            }
+                        },
+                    ],
+                }
+            },
+        ],
+    }
+
+
+
+def _make_profile_passport_screen(tag, subtitle):
+    """Dedicated Bedrock /profile Passport screen: scenic hero banner + structured stats + 2-col mini banner cards."""
+    return {
+        "type": "panel",
+        "size": ["100%", "100%"],
+        "bindings": _tag_root_bindings(tag),
+        "controls": [
+            _backdrop(),
+            {
+                "sheet": {
+                    "type": "image",
+                    "texture": "textures/celestiaui/sheet_obsidian",
+                    "size": ["94%", "90%"],
+                    "max_size": [412, 224],
+                    "min_size": [284, 172],
+                    "anchor_from": "center",
+                    "anchor_to": "center",
+                    "layer": 2,
+                    "controls": [
+                        _header_bar(subtitle, show_tabs=True),
+                        {
+                            "passport_body": {
+                                "type": "stack_panel",
+                                "orientation": "horizontal",
+                                "size": ["100% - 20px", "100% - 60px"],
+                                "offset": [0, 39],
+                                "anchor_from": "top_middle",
+                                "anchor_to": "top_middle",
+                                "layer": 2,
+                                "controls": [
+                                    {
+                                        "left_passport": {
+                                            "type": "image",
+                                            "texture": "textures/celestiaui/card_blue",
+                                            "size": ["52%", "100%"],
+                                            "controls": [
+                                                {
+                                                    "hero_banner": {
+                                                        "type": "image",
+                                                        "texture": "textures/celestiaui/banner_profile",
+                                                        "size": ["100% - 2px", 40],
+                                                        "anchor_from": "top_middle",
+                                                        "anchor_to": "top_middle",
+                                                        "offset": [0, 1],
+                                                        "bilinear": False,
+                                                        "layer": 1,
+                                                    }
+                                                },
+                                                {
+                                                    "hero_crest_wrap": {
+                                                        "type": "panel",
+                                                        "size": [24, 24],
+                                                        "anchor_from": "top_right",
+                                                        "anchor_to": "top_right",
+                                                        "offset": [-7, 9],
+                                                        "layer": 2,
+                                                        "controls": [
+                                                            {
+                                                                "disc": {
+                                                                    "type": "image",
+                                                                    "texture": "textures/celestiaui/icon_disc",
+                                                                    "size": [24, 24],
+                                                                    "bilinear": False,
+                                                                    "layer": 1,
+                                                                }
+                                                            },
+                                                            {
+                                                                "crest": {
+                                                                    "type": "image",
+                                                                    "texture": "textures/celestiaui/profile_crest",
+                                                                    "size": [14, 14],
+                                                                    "anchor_from": "center",
+                                                                    "anchor_to": "center",
+                                                                    "bilinear": False,
+                                                                    "layer": 2,
+                                                                }
+                                                            },
+                                                        ],
+                                                    }
+                                                },
+                                                _scroll_panel(
+                                                    "passport_scroll",
+                                                    "server_form.celestia_profile_text_content",
+                                                    ["100% - 14px", "100% - 10px"],
+                                                    anchor="center",
+                                                    scroll_w=3,
+                                                ),
+                                            ],
+                                        }
+                                    },
+                                    {"col_gap": {"type": "panel", "size": [8, "100%"]}},
+                                    {
+                                        "right_cards": {
+                                            "type": "panel",
+                                            "size": ["fill", "100%"],
+                                            "controls": [
+                                                _scroll_panel(
+                                                    "pcard_scroll",
+                                                    "server_form.celestia_profile_grid_wrap",
+                                                    ["100%", "100%"],
+                                                    scroll_w=3,
+                                                )
+                                            ],
+                                        }
+                                    },
+                                ],
+                            }
+                        },
+                        {
+                            "footer_hint": {
+                                "type": "label",
+                                "text": "Ketuk kartu aksi di kanan   |   Tab kanan atas pindah menu   |   ESC tutup",
                                 "color": [0.36, 0.42, 0.51],
                                 "font_scale_factor": 0.62,
                                 "shadow": False,
@@ -1158,14 +1424,14 @@ def build_bedrock_mcpack():
             "name": "CelestiaUI - Obsidian Multi",
             "description": "Skin UI modern gelap terisolasi (server_form.json) untuk CelestiaEarth. Font asli Mojangles.",
             "uuid": "9c4b2e81-6a1f-4d73-8b52-3e90a1f7c412",
-            "version": [2, 0, 0],
+            "version": [2, 0, 1],
             "min_engine_version": [1, 21, 70],
         },
         "modules": [
             {
                 "type": "resources",
                 "uuid": "5f18d402-3c7b-49e5-a164-7d23b8e9053a",
-                "version": [2, 0, 0],
+                "version": [2, 0, 1],
             }
         ],
     }
@@ -1210,7 +1476,8 @@ def build_bedrock_mcpack():
                         {
                             "binding_type": "view",
                             "source_property_name": (
-                                "((#title_text - '\u00A7b\u00A7c\u00A7e\u00A7p'"
+                                "((#title_text - '\u00A7b\u00A7c\u00A7e\u00A7p\u00A71'"
+                                " - '\u00A7b\u00A7c\u00A7e\u00A7p'"
                                 " - '\u00A7b\u00A7c\u00A7e\u00A7m'"
                                 " - '\u00A7b\u00A7c\u00A7e\u00A7w'"
                                 " - '\u00A7b\u00A7c\u00A7e\u00A7k') = #title_text)"
@@ -1804,14 +2071,181 @@ def build_bedrock_mcpack():
                 }
             ],
         },
-        # 4 isolated long_form layouts
+
+        # Dedicated Passport /profile text + 2-col mini banner-card grid
+        "celestia_profile_text_content": {
+            "type": "panel",
+            "size": ["100%", "100%c"],
+            "layer": 4,
+            "controls": [
+                {
+                    "pbody_lbl": {
+                        "type": "label",
+                        "text": "#form_text",
+                        "color": [0.91, 0.94, 0.98],
+                        "font_scale_factor": 0.74,
+                        "line_padding": 1.6,
+                        "shadow": True,
+                        "text_alignment": "left",
+                        "anchor_from": "top_left",
+                        "anchor_to": "top_left",
+                        "offset": [1, 2],
+                        "size": ["100% - 2px", "default"],
+                        "enable_profanity_filter": False,
+                        "bindings": [{"binding_name": "#form_text"}],
+                    }
+                }
+            ],
+        },
+        "celestia_profile_grid_wrap": {
+            "type": "stack_panel",
+            "orientation": "vertical",
+            "size": ["100%", "100%c"],
+            "controls": [
+                {
+                    "pgrid_holder": {
+                        "type": "panel",
+                        "size": ["100%", "100%c"],
+                        "controls": [
+                            {
+                                "pcard_grid": {
+                                    "type": "grid",
+                                    "grid_rescaling_type": "horizontal",
+                                    "anchor_from": "top_left",
+                                    "anchor_to": "top_left",
+                                    "size": ["100%", "default"],
+                                    "collection_name": "form_buttons",
+                                    "grid_item_template": "server_form.celestia_pcard_slot",
+                                    "bindings": [
+                                        {"binding_name": "#form_button_length"},
+                                        {
+                                            "binding_type": "view",
+                                            "source_property_name": "(#form_button_length - 4)",
+                                            "target_property_name": "#maximum_grid_items",
+                                        },
+                                    ],
+                                }
+                            }
+                        ],
+                    }
+                },
+                {"ppad_bottom": {"type": "panel", "size": ["100%", 2]}},
+            ],
+        },
+        "celestia_pcard_slot": {
+            "type": "panel",
+            "size": [86, 54],
+            "controls": [
+                {
+                    "pcard_body": {
+                        "type": "panel",
+                        "size": [80, 50],
+                        "anchor_from": "top_left",
+                        "anchor_to": "top_left",
+                        "offset": [3, 2],
+                        "bindings": [
+                            {"binding_type": "collection", "binding_collection_name": "form_buttons", "binding_name": "#form_button_text"},
+                            {"binding_type": "view", "source_property_name": "((#form_button_text - '\u00A71\u00A79') = #form_button_text)", "target_property_name": "#visible"},
+                        ],
+                        "controls": (
+                            _stacked_accent_images("card", ["100%", "100%"], layer=1)
+                            + _stacked_accent_images("pbanner", [74, 22], layer=2, offset=[0, 3], anchor="top_middle", bilinear=False)
+                            + [
+                                {
+                                    "picon_wrap": {
+                                        "type": "panel",
+                                        "size": [20, 20],
+                                        "anchor_from": "top_middle",
+                                        "anchor_to": "top_middle",
+                                        "offset": [0, 4],
+                                        "layer": 3,
+                                        "bindings": [
+                                            {"binding_type": "collection", "binding_collection_name": "form_buttons", "binding_name": "#form_button_texture"},
+                                            {"binding_type": "view", "source_property_name": "(not ((#form_button_texture = '') or (#form_button_texture = 'loading')))", "target_property_name": "#visible"},
+                                        ],
+                                        "controls": [
+                                            {"disc": {"type": "image", "texture": "textures/celestiaui/icon_disc", "size": [20, 20], "bilinear": False, "layer": 1}},
+                                            {
+                                                "item_icon": {
+                                                    "type": "image",
+                                                    "size": [14, 14],
+                                                    "anchor_from": "center",
+                                                    "anchor_to": "center",
+                                                    "bilinear": False,
+                                                    "layer": 2,
+                                                    "bindings": [
+                                                        {"binding_name": "#form_button_texture", "binding_name_override": "#texture", "binding_type": "collection", "binding_collection_name": "form_buttons"},
+                                                        {"binding_name": "#form_button_texture_file_system", "binding_name_override": "#texture_file_system", "binding_type": "collection", "binding_collection_name": "form_buttons"},
+                                                        {"binding_type": "view", "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))", "target_property_name": "#visible"},
+                                                    ],
+                                                }
+                                            },
+                                        ],
+                                    }
+                                },
+                                {
+                                    "ptext_clip": {
+                                        "type": "panel",
+                                        "size": ["100% - 8px", 20],
+                                        "anchor_from": "bottom_middle",
+                                        "anchor_to": "bottom_middle",
+                                        "offset": [0, -3],
+                                        "clip_children": True,
+                                        "layer": 4,
+                                        "controls": [
+                                            {
+                                                "pcard_lbl": {
+                                                    "type": "label",
+                                                    "text": "#celestia_pcard_text",
+                                                    "color": [0.92, 0.94, 0.98],
+                                                    "font_scale_factor": 0.68,
+                                                    "line_padding": 0.5,
+                                                    "shadow": False,
+                                                    "text_alignment": "center",
+                                                    "anchor_from": "center",
+                                                    "anchor_to": "center",
+                                                    "size": ["100%", "default"],
+                                                    "enable_profanity_filter": False,
+                                                    "bindings": [
+                                                        {"binding_type": "collection", "binding_collection_name": "form_buttons", "binding_name": "#form_button_text"},
+                                                        {"binding_type": "view", "source_property_name": strip_btn_tags, "target_property_name": "#celestia_pcard_text"},
+                                                    ],
+                                                }
+                                            }
+                                        ],
+                                    }
+                                },
+                                {
+                                    "pcard_click@common.button": {
+                                        "size": ["100%", "100%"],
+                                        "layer": 5,
+                                        "default_control": "default",
+                                        "hover_control": "hover",
+                                        "pressed_control": "pressed",
+                                        "button_mappings": _form_click_mappings(),
+                                        "bindings": [{"binding_type": "collection_details", "binding_collection_name": "form_buttons"}],
+                                        "controls": [
+                                            {"default": {"type": "panel"}},
+                                            {"hover": {"type": "panel", "size": ["100%", "100%"], "controls": _stacked_accent_images("card_hover_rim", ["100%", "100%"], layer=1)}},
+                                            {"pressed": {"type": "panel", "size": ["100%", "100%"], "controls": _stacked_accent_images("card_press_rim", ["100%", "100%"], layer=1)}},
+                                        ],
+                                    }
+                                },
+                            ]
+                        ),
+                    }
+                }
+            ],
+        },
+        # 5 isolated long_form layouts
         "celestia_long_form_root": {
             "type": "panel",
             "size": ["100%", "100%"],
             "controls": [
                 {"grid_menu": _make_grid_screen("\u00A7b\u00A7c\u00A7e\u00A7m", "Pilih kartu untuk membuka fitur CelestiaEarth")},
                 {"grid_map": _make_grid_screen("\u00A7b\u00A7c\u00A7e\u00A7w", "Peta web Squaremap, waypoint server, dan titik pribadi")},
-                {"split_profile": _make_split_screen("\u00A7b\u00A7c\u00A7e\u00A7p", "Ringkasan informasi dan pintasan aksi CelestiaEarth")},
+                {"profile_passport": _make_profile_passport_screen("\u00A7b\u00A7c\u00A7e\u00A7p\u00A71", "Statistik, ekonomi, dan pintasan aksi CelestiaEarth")},
+                {"split_profile": _make_split_screen("\u00A7b\u00A7c\u00A7e\u00A7p", "Ringkasan informasi dan pintasan aksi CelestiaEarth", exclude_tag="\u00A7b\u00A7c\u00A7e\u00A7p\u00A71")},
                 {"confirm_modal": _make_confirm_screen("\u00A7b\u00A7c\u00A7e\u00A7k")},
             ],
         },
@@ -1926,8 +2360,11 @@ def build_bedrock_mcpack():
         "scroll_track":         {"nineslice_size": 1, "base_size": [4, 12]},
         "scroll_box":           {"nineslice_size": 1, "base_size": [4, 12]},
     }
+    sprites["profile_crest"] = make_profile_crest()
     plain_tex = [
         "banner_green", "banner_blue", "banner_amber", "banner_slate",
+        "banner_profile", "profile_crest",
+        "pbanner_green", "pbanner_blue", "pbanner_amber", "pbanner_slate",
         "icon_disc", "btn_close_default", "btn_close_hover", "btn_close_pressed",
         "accent_line_amber", "dim_backdrop",
     ]
@@ -2078,6 +2515,92 @@ def _make_java_card(accent):
     return _pin_right(im)
 
 
+
+def _make_java_pcard(accent):
+    """Pre-baked 72x56 mini Obsidian banner card for Java /profile 2x3 action grid."""
+    w, h = 72, 56
+    bg_map = {"green": GRN_BG, "blue": BLU_BG, "amber": AMB_BG, "slate": OBS_CARD}
+    bd_map = {"green": GRN_BORDER, "blue": BLU_BORDER, "amber": AMB_BORDER, "slate": SLT_BORDER}
+    bar_map = {"green": GRN_MID, "blue": BLU_MID, "amber": AMB_MID, "slate": rgba("#3A4D6B")}
+    fn_map = {"green": make_banner_green, "blue": make_banner_blue,
+              "amber": make_banner_amber, "slate": make_banner_slate}
+    im = make_flat_box(w, h, bg_map[accent], bd_map[accent], corner_cut=1)
+    # 1:1 pixel-art center crop from the 108x48 scenic banner (zero distortion)
+    banner = fn_map[accent](108, 48).crop((22, 6, 86, 30))
+    im.alpha_composite(banner, (4, 4))
+    disc = make_icon_disc(24)
+    im.alpha_composite(disc, ((w - 24) // 2, 4))
+    # Subtle 1px bottom accent bar for crisp visual finish
+    ImageDraw.Draw(im).rectangle([8, h - 3, w - 9, h - 3], fill=bar_map[accent])
+    return _pin_right(im)
+
+
+def _make_java_status_dot(online):
+    """4x4 glowing status indicator dot placed at bottom-right of /profile avatar crest."""
+    im = Image.new("RGBA", (4, 4), rgba("#090F19"))
+    d = ImageDraw.Draw(im)
+    core = GRN_HI if online else TEXT_DIM
+    rim = rgba("#15803D") if online else rgba("#334155")
+    d.rectangle([0, 0, 3, 3], fill=rgba("#090F19"))
+    d.rectangle([1, 1, 2, 2], fill=core)
+    im.putpixel((1, 0), rim); im.putpixel((2, 0), rim)
+    im.putpixel((0, 1), rim); im.putpixel((3, 1), rim)
+    im.putpixel((0, 2), rim); im.putpixel((3, 2), rim)
+    im.putpixel((1, 3), rim); im.putpixel((2, 3), rim)
+    return _pin_right(im)
+
+
+def _make_java_profile_sheet(canvas_icons_dict):
+    """396x250 Obsidian Passport sheet: scenic hero banner + avatar frame + 8 color-coded KPI stat tiles."""
+    pf = make_flat_box(396, 250, rgba("#0B1018", 244), OBS_BORDER, top_sheen=OBS_SHEEN, corner_cut=1)
+    d = ImageDraw.Draw(pf)
+    d.rectangle([12, 28, 383, 28], fill=OBS_BORDER_S)
+
+    # Left Hero Passport Card (214x55 at x=12, y=32..86)
+    hero = make_flat_box(214, 55, rgba("#0D1522", 252), rgba("#2B5B9E"), top_sheen=rgba("#4B8CE8"), corner_cut=1)
+    hero.alpha_composite(make_banner_profile(212, 35), (1, 1))
+    hd = ImageDraw.Draw(hero)
+    hd.rectangle([1, 36, 212, 36], fill=rgba("#1D3354"))
+    hd.rectangle([1, 37, 212, 53], fill=rgba("#0C131F", 246))
+    # Ornate 16x16 obsidian avatar crest (holds live 8x8 playerHead at (24, 44) = row 5)
+    frame = make_flat_box(16, 16, rgba("#09101C"), rgba("#60A5FA"), top_sheen=rgba("#93C5FD"), corner_cut=0)
+    hero.alpha_composite(frame, (8, 8))
+    # Tiny glowing status dot inside bottom bar next to Online/Offline text (decorative tick at right)
+    hd.rectangle([176, 44, 204, 44], fill=rgba("#1D3354"))
+    pf.alpha_composite(hero, (12, 32))
+
+    # 8 KPI Stat Tiles (104x26 each, 2 cols x 4 rows at x=12/122, y=95/131/167/203)
+    kpis = [
+        (0, 0, "coin",   rgba("#16A34A"), rgba("#0D1A17"), rgba("#1B3B2B")),  # Saldo
+        (1, 0, "gem",    rgba("#3B82F6"), rgba("#0D1624"), rgba("#1D3557")),  # Koin
+        (0, 1, "shield", rgba("#38BDF8"), rgba("#0D1724"), rgba("#1D3856")),  # Tim
+        (1, 1, "flag",   rgba("#F59E0B"), rgba("#1A1610"), rgba("#453219")),  # Klaim
+        (0, 2, "sword",  rgba("#60A5FA"), rgba("#0D1624"), rgba("#1E3658")),  # Daya Skill
+        (1, 2, "pick",   rgba("#64748B"), rgba("#0E1520"), rgba("#222E40")),  # Pekerjaan
+        (0, 3, "vote",   rgba("#4ADE80"), rgba("#0D1A17"), rgba("#1B3B2B")),  # Total Vote
+        (1, 3, "kd",     rgba("#FB923C"), rgba("#1A1511"), rgba("#442E1B")),  # Kill / Death
+    ]
+    for col, row, ic_name, bar_col, bg_col, bd_col in kpis:
+        tx = 12 + col * 110
+        ty = 95 + row * 36
+        tile = make_flat_box(104, 26, bg_col, bd_col, corner_cut=1)
+        td = ImageDraw.Draw(tile)
+        td.rectangle([0, 2, 1, 23], fill=bar_col)
+        well = make_flat_box(13, 13, rgba("#080D15", 220), bd_col, corner_cut=0)
+        well.alpha_composite(canvas_icons_dict[ic_name], (2, 2))
+        tile.alpha_composite(well, (5, 6))
+        pf.alpha_composite(tile, (tx, ty))
+
+    # Subtle Economy / Progress hairline divider with tiny center diamond (y=161)
+    d.rectangle([16, 161, 113, 161], fill=rgba("#1A2638"))
+    d.rectangle([124, 161, 221, 161], fill=rgba("#1A2638"))
+    d.polygon([(118, 159), (120, 161), (118, 163), (116, 161)], fill=rgba("#3A5278"))
+
+    # Right column subtle header hairline accent (next to "AKSI CEPAT")
+    d.rectangle([296, 39, 383, 39], fill=rgba("#1A2638"))
+    return pf
+
+
 def _add_java_canvas_pack(entries):
     """Generate celestiaearth:space & celestiaearth:canvas bitmap fonts for Java 1.21.11 Dialog UI."""
     # 1. Power-of-two space font (U+E000..E009 = +1..+512, U+E010..E019 = -1..-512)
@@ -2148,8 +2671,16 @@ def _add_java_canvas_pack(entries):
 
     # 4. 24 crisp 9x9 canvas icons
     canvas_icons = make_java_canvas_icons()
+    canvas_icons_dict = dict(canvas_icons)
     for name, img in canvas_icons:
         entries[f"assets/celestiaearth/textures/font/canvas/ic_{name}.png"] = png_bytes(img)
+
+    # 4b. Dedicated /profile Passport sheet, status dots, and 2x3 mini banner action cards
+    put_sheet("sheet_profile", _make_java_profile_sheet(canvas_icons_dict))
+    entries["assets/celestiaearth/textures/font/canvas/dot_online.png"] = png_bytes(_make_java_status_dot(True))
+    entries["assets/celestiaearth/textures/font/canvas/dot_offline.png"] = png_bytes(_make_java_status_dot(False))
+    for acc in accents:
+        entries[f"assets/celestiaearth/textures/font/canvas/pcard_{acc}.png"] = png_bytes(_make_java_pcard(acc))
 
     # 5. Build celestiaearth:canvas font providers (exact ascent = 7 - y_top on line 0)
     c_prov = []
@@ -2173,6 +2704,10 @@ def _add_java_canvas_pack(entries):
     add_glyph(0xE105, "sheet_split_r", 222, 0)
     add_glyph(0xE106, "sheet_confirm_l", 120, 0)
     add_glyph(0xE107, "sheet_confirm_r", 120, 0)
+    add_glyph(0xE108, "sheet_profile_l", 250, 0)
+    add_glyph(0xE109, "sheet_profile_r", 250, 0)
+    add_glyph(0xE113, "dot_online", 4, 53)
+    add_glyph(0xE114, "dot_offline", 4, 53)
 
     # Header tabs & close at y = 5 (text centered at row 1, y = 9)
     add_glyph(0xE110, "tab_idle", 16, 5)
@@ -2198,6 +2733,11 @@ def _add_java_canvas_pack(entries):
     add_glyph(0xE170, "confirm_green", 18, 85)
     add_glyph(0xE171, "confirm_slate", 18, 85)
 
+    # Profile mini banner cards 72x56 for rows 0..2 (y = 47, 110, 173; stride = 63 = 7 text rows)
+    for pr, py in enumerate((47, 110, 173)):
+        for ai, acc in enumerate(accents):
+            add_glyph(0xE180 + pr * 4 + ai, f"pcard_{acc}", 56, py)
+
     # 24 card icons at 18x18 (2x of 9x9), centered inside 26x26 disc (row 0 y=44, row 1 y=134)
     for idx, (name, _) in enumerate(canvas_icons):
         add_glyph(0xE200 + idx, f"ic_{name}", 18, 44)
@@ -2208,6 +2748,11 @@ def _add_java_canvas_pack(entries):
         y_top = 36 + r * 18
         for idx, (name, _) in enumerate(canvas_icons):
             add_glyph(0xE240 + r * 32 + idx, f"ic_{name}", 9, y_top)
+
+    # 24 profile-card icons at 18x18 centered inside 24x24 disc (y = 54, 117, 180)
+    for pr, iy in enumerate((54, 117, 180)):
+        for idx, (name, _) in enumerate(canvas_icons):
+            add_glyph(0xE360 + pr * 32 + idx, f"ic_{name}", 18, iy)
 
     entries["assets/celestiaearth/font/canvas.json"] = json_bytes({"providers": c_prov})
     return len(c_prov)
@@ -2220,7 +2765,7 @@ def build_java_rp():
             "pack_format": 75,
             "min_format": 75,
             "max_format": 75,
-            "description": "CelestiaUI v1.4 - Obsidian Multi Card-Canvas (Font Asli MC)",
+            "description": "CelestiaUI v1.4.1 - Obsidian Multi Card-Canvas + Paspor Profil",
         }
     }
 
@@ -2524,7 +3069,7 @@ def build_preview():
     stext(draw, (104, 28), "CELESTIAUI", f_hero, TEXT_BRIGHT)
     stext(draw, (342, 30), "OBSIDIAN MULTI  |  MODERN DARK", f_tag, BLU_HI)
     stext(draw, (104, 54), "Non-Inventory  |  Paper 1.21.11 + Floodgate  |  100% Aset Orisinal CelestiaEarth", f_sm, TEXT_MUTED)
-    stext(draw, (W - 44, 28), "MOCKUP ILUSTRATIF V1.4", f_tag, AMB_HI, anchor="rm")
+    stext(draw, (W - 44, 28), "MOCKUP ILUSTRATIF V1.4.1", f_tag, AMB_HI, anchor="rm")
     stext(draw, (W - 44, 52), "Bukan screenshot asli  |  Font in-game: Mojangles / minecraft:default", f_xs, TEXT_MUTED, anchor="rm")
 
     # -----------------------------------------------------------------------
@@ -2625,117 +3170,128 @@ def build_preview():
     stext(draw, (hx + hw // 2, hy + hh - 16), "Ketuk kartu untuk membuka   |   Tab kanan atas pindah menu   |   ESC tutup", f_xs, TEXT_DIM, anchor="mm")
 
     # -----------------------------------------------------------------------
-    # BOTTOM-LEFT: Java 1.21.11 /profile — Card-Canvas Split Dashboard (396x222)
+    # BOTTOM-LEFT: Java 1.21.11 /profile — Obsidian Passport (Hero + KPI + 2x3)
     # -----------------------------------------------------------------------
     jx2, jy2, jw2, jh2 = 52, 616, 892, 378
-    stext(draw, (jx2, jy2 - 18), "JAVA 1.21.11  |  /profile (Card-Canvas Split Dashboard  -  Identik dengan Bedrock)", f_tag, BLU_HI)
+    stext(draw, (jx2, jy2 - 18), "JAVA 1.21.11  |  /profile (Paspor: Hero Banner + 8 KPI Tile + Kartu Aksi 2x3)", f_tag, BLU_HI)
     jq2 = Image.new("RGBA", (jw2, jh2), rgba("#070B12", 186))
     jd2 = ImageDraw.Draw(jq2)
     jd2.rectangle([0, 0, jw2 - 1, jh2 - 1], outline=OBS_BORDER, width=1)
-    stext(jd2, (jw2 // 2, 16), "CelestiaEarth  |  PASPOR PEMAIN", f_xs, TEXT_PRI, anchor="mm")
-    jq2.alpha_composite(make_warning_button("default").resize((20, 20), Image.Resampling.NEAREST), (jw2 - 34, 6))
-    sp = Image.new("RGBA", (396, 222), CLEAR)
-    sp.alpha_composite(make_flat_box(396, 222, rgba("#0B1018", 244), OBS_BORDER, top_sheen=OBS_SHEEN, corner_cut=1), (0, 0))
-    ImageDraw.Draw(sp).rectangle([12, 28, 383, 28], fill=OBS_BORDER_S)
-    sp.alpha_composite(make_flat_box(204, 168, rgba("#0E1520", 248), OBS_BORDER_S, corner_cut=1), (12, 32))
+    stext(jd2, (jw2 // 2, 15), "CelestiaEarth  |  PASPOR PEMAIN", f_xs, TEXT_PRI, anchor="mm")
+    jq2.alpha_composite(make_warning_button("default").resize((20, 20), Image.Resampling.NEAREST), (jw2 - 34, 5))
+    pf = _make_java_profile_sheet(c_icons)
     for ti, tx in enumerate((204, 245, 286, 327)):
-        sp.alpha_composite(tab_act if ti == 1 else tab_idle, (tx, 5))
-    sp.alpha_composite(make_close_button("default").resize((16, 16), Image.Resampling.NEAREST), (368, 5))
-    sp.alpha_composite(make_player_head_art(8), (20, 35))
-    j_rows = [
-        ("Keahlian", "sword", "slate"),
-        ("Pekerjaan", "pick", "slate"),
-        ("Misi Aktif", "book", "blue"),
-        ("Tas Tambahan", "bag", "slate"),
-        ("Kelola Tim", "shield", "blue"),
-        ("Peta Dunia", "globe", "green"),
+        pf.alpha_composite(tab_act if ti == 1 else tab_idle, (tx, 5))
+    pf.alpha_composite(make_close_button("default").resize((16, 16), Image.Resampling.NEAREST), (368, 5))
+    pf.alpha_composite(make_player_head_art(8), (24, 44))
+    pf.alpha_composite(_make_java_status_dot(True), (33, 53))
+    jp_cards = [
+        ("slate", "sword", "Keahlian", "AuraSkills"),
+        ("amber", "pick", "Pekerjaan", "Daftar kerja"),
+        ("blue", "book", "Misi", "Misi aktif"),
+        ("slate", "bag", "Tas", "Tas ekstra"),
+        ("blue", "shield", "Tim", "Kelola tim"),
+        ("green", "globe", "Peta Dunia", "Squaremap"),
     ]
-    rbg = {"green": GRN_BG, "blue": BLU_BG, "amber": AMB_BG, "slate": OBS_CARD}
-    rbd = {"green": GRN_BORDER, "blue": BLU_BORDER, "amber": AMB_BORDER, "slate": SLT_BORDER}
-    for ri, (rlbl, ricn, racc) in enumerate(j_rows):
-        ry_ = 32 + ri * 18
-        sp.alpha_composite(make_flat_box(160, 16, rbg[racc], rbd[racc], corner_cut=1), (224, ry_))
-        sp.alpha_composite(c_icons[ricn], (230, ry_ + 4))
-    sw_s, sh_s = 540, 303
+    for ci, (acc, icn, ttl, sub) in enumerate(jp_cards):
+        col, row = ci % 2, ci // 2
+        px_, py_ = 234 + col * 78, 47 + row * 63
+        pf.alpha_composite(_make_java_pcard(acc), (px_, py_))
+        pf.alpha_composite(c_icons[icn].resize((18, 18), Image.Resampling.NEAREST), (px_ + 27, py_ + 7))
+    sw_s, sh_s = 492, 310
     ss = sw_s / 396.0
-    ox_s, oy_s = (jw2 - sw_s) // 2, 30
-    jq2.alpha_composite(sp.resize((sw_s, sh_s), Image.Resampling.NEAREST), (ox_s, oy_s))
-    stext(jd2, (ox_s + int(12 * ss), oy_s + int(12 * ss)), "PASPOR PEMAIN", f_jt, TEXT_BRIGHT)
-    stext(jd2, (ox_s + int(12 * ss), oy_s + int(22 * ss)), "Ringkasan info + pintasan aksi", f_js, TEXT_MUTED)
+    ox_s, oy_s = (jw2 - sw_s) // 2, 28
+    jq2.alpha_composite(pf.resize((sw_s, sh_s), Image.Resampling.NEAREST), (ox_s, oy_s))
+    f_jp = load_font(9, bold=False)
+    f_jpb = load_font(9, bold=True)
+    stext(jd2, (ox_s + int(12 * ss), oy_s + int(12 * ss)), "PASPOR PEMAIN", f_jb, TEXT_BRIGHT)
+    stext(jd2, (ox_s + int(12 * ss), oy_s + int(22 * ss)), "Statistik, ekonomi + aksi cepat", f_jp, TEXT_MUTED)
     for ti, (tx, tlbl) in enumerate(zip((204, 245, 286, 327), ("Menu", "Profil", "Peta", "Atur"))):
-        stext(jd2, (ox_s + int((tx + 19) * ss), oy_s + int(13 * ss)), tlbl, f_jb, TEXT_BRIGHT if ti == 1 else TEXT_MUTED, anchor="mm")
-    j_lines = [
-        (31, "[NAKHODA] NusantaraID", TEXT_BRIGHT, f_jb),
-        (20, "Online  |  42j 18m", GRN_HI, f_js),
-        (20, "", TEXT_MUTED, f_js),
-        (20, "EKONOMI + WILAYAH", BLU_HI, f_jb),
-        (20, "Saldo: $128,400", GRN_HI, f_js),
-        (20, "Koin: 2,400", BLU_HI, f_js),
-        (20, "Tim: Majapahit", TEXT_PRI, f_js),
-        (20, "Blok Klaim: 4,850", TEXT_PRI, f_js),
-        (20, "", TEXT_MUTED, f_js),
-        (20, "PROGRES", AMB_HI, f_jb),
-        (20, "Daya Keahlian: 186", BLU_HI, f_js),
-        (20, "Pekerjaan: Miner, Farmer", TEXT_PRI, f_js),
-        (20, "Total Vote: 64", GRN_HI, f_js),
-        (20, "Kill / Death: 12 / 4", TEXT_PRI, f_js),
+        stext(jd2, (ox_s + int((tx + 19) * ss), oy_s + int(13 * ss)), tlbl, f_jpb, TEXT_BRIGHT if ti == 1 else TEXT_MUTED, anchor="mm")
+    stext(jd2, (ox_s + int(41 * ss), oy_s + int(48 * ss)), "NusantaraID", f_jb, TEXT_BRIGHT)
+    stext(jd2, (ox_s + int(41 * ss), oy_s + int(57 * ss)), "[NAKHODA]  Penjelajah", f_jp, BLU_HI)
+    stext(jd2, (ox_s + int(20 * ss), oy_s + int(76 * ss)), "Online  |  Main: 42j 18m", f_jpb, GRN_HI)
+    kpi_vals = [
+        (0, 0, "SALDO", "$128,400", GRN_HI), (1, 0, "KOIN", "2,400", BLU_HI),
+        (0, 1, "TIM", "Majapahit", TEXT_BRIGHT), (1, 1, "KLAIM", "4,850", AMB_HI),
+        (0, 2, "DAYA SKILL", "186", BLU_HI), (1, 2, "PEKERJAAN", "Miner, Farm...", TEXT_PRI),
+        (0, 3, "TOTAL VOTE", "64", GRN_HI), (1, 3, "KILL / DEATH", "12 / 4", AMB_HI),
     ]
-    for li, (lx_o, ltxt, lcol, lfnt) in enumerate(j_lines):
-        if ltxt:
-            stext(jd2, (ox_s + int(lx_o * ss), oy_s + int((4 + li) * 9 * ss + 4)), ltxt, lfnt, lcol)
-    for ri, (rlbl, ricn, racc) in enumerate(j_rows):
-        stext(jd2, (ox_s + int(244 * ss), oy_s + int((40 + ri * 18) * ss)), rlbl, f_jb, TEXT_PRI if racc == "slate" else acc_cols[racc])
-    jq2.alpha_composite(scaled_ns("btn_default", 168, 26, 4, scale=2), ((jw2 - 168) // 2, jh2 - 33))
-    stext(jd2, (jw2 // 2, jh2 - 20), "Tutup", f_jb, TEXT_MUTED, anchor="mm")
+    for col, row, kl, kv, kc in kpi_vals:
+        tx, ty = 34 + col * 110, 95 + row * 36
+        stext(jd2, (ox_s + int(tx * ss), oy_s + int((ty + 7) * ss)), kl, f_jp, TEXT_MUTED)
+        stext(jd2, (ox_s + int(tx * ss), oy_s + int((ty + 16) * ss)), kv, f_jpb, kc)
+    stext(jd2, (ox_s + int(234 * ss), oy_s + int(39 * ss)), "AKSI CEPAT", f_jpb, TEXT_MUTED)
+    for ci, (acc, icn, ttl, sub) in enumerate(jp_cards):
+        col, row = ci % 2, ci // 2
+        px_, py_ = 234 + col * 78, 47 + row * 63
+        stext(jd2, (ox_s + int((px_ + 36) * ss), oy_s + int((py_ + 37) * ss)), ttl, f_jpb, acc_cols[acc], anchor="mm")
+        stext(jd2, (ox_s + int((px_ + 36) * ss), oy_s + int((py_ + 46) * ss)), sub, f_jp, TEXT_MUTED, anchor="mm")
+    jq2.alpha_composite(scaled_ns("btn_default", 156, 24, 4, scale=2), ((jw2 - 156) // 2, jh2 - 30))
+    stext(jd2, (jw2 // 2, jh2 - 18), "Tutup", f_jpb, TEXT_MUTED, anchor="mm")
     canvas.alpha_composite(jq2, (jx2, jy2))
 
     # -----------------------------------------------------------------------
-    # BOTTOM-RIGHT: Bedrock /profile — Obsidian Split Dashboard
+    # BOTTOM-RIGHT: Bedrock /profile — Obsidian Passport (Hero + 2x3 Mini Cards)
     # -----------------------------------------------------------------------
     px_, py_, pw_, ph_ = 976, 616, 892, 378
-    stext(draw, (px_, py_ - 18), "BEDROCK EDITION  |  /profile (Split Dashboard  -  Teks + Aksi Beraksen)", f_tag, AMB_HI)
+    stext(draw, (px_, py_ - 18), "BEDROCK EDITION  |  /profile (Paspor: Hero Banner + Kartu Aksi 2x3)", f_tag, GRN_HI)
     canvas.alpha_composite(scaled_ns("sheet_obsidian", pw_, ph_, 4, scale=2), (px_, py_))
     stext(draw, (px_ + 24, py_ + 24), "PASPOR PEMAIN", f_bval, TEXT_BRIGHT)
-    stext(draw, (px_ + 24, py_ + 44), "Ringkasan info + pintasan aksi", f_xs, TEXT_MUTED)
-    draw_pill_tabs(canvas, draw, px_ + pw_ - 24, py_ + 16, "profile", f_smb)
+    stext(draw, (px_ + 24, py_ + 44), "Statistik, ekonomi + pintasan aksi", f_xs, TEXT_MUTED)
+    draw_pill_tabs(canvas, draw, px_ + pw_ - 24, py_ + 16, "profile", f_jb)
 
-    lx_, ly_, lw_, lh_ = px_ + 24, py_ + 68, 466, 272
-    canvas.alpha_composite(scaled_ns("surface_dark", lw_, lh_, 3, scale=2), (lx_, ly_))
-    lines = [
-        ("[NAKHODA] NusantaraID", TEXT_BRIGHT, f_bval),
-        ("Online  |  Waktu Main: 42j 18m", GRN_HI, f_sm),
+    lx_, ly_, lw_, lh_ = px_ + 24, py_ + 68, 434, 272
+    canvas.alpha_composite(scaled_ns("card_blue", lw_, lh_, 3, scale=2), (lx_, ly_))
+    hb = make_banner_profile(200, 42).resize((lw_ - 4, 80), Image.Resampling.NEAREST)
+    canvas.alpha_composite(hb, (lx_ + 2, ly_ + 2))
+    canvas.alpha_composite(sprites["icon_disc"].resize((46, 46), Image.Resampling.NEAREST), (lx_ + lw_ - 62, ly_ + 18))
+    canvas.alpha_composite(make_profile_crest().resize((28, 28), Image.Resampling.NEAREST), (lx_ + lw_ - 53, ly_ + 27))
+    stext(draw, (lx_ + 18, ly_ + 20), "NusantaraID", f_bval, TEXT_BRIGHT)
+    stext(draw, (lx_ + 18, ly_ + 40), "[NAKHODA]  |  Penjelajah", f_xs, BLU_HI)
+    stext(draw, (lx_ + 18, ly_ + 60), "Online  |  Main: 42j 18m", f_xs, GRN_HI)
+    blines = [
         ("EKONOMI + WILAYAH", BLU_HI, f_tag),
-        ("Saldo: $128,400   |   Koin: 2,400", TEXT_PRI, f_sm),
-        ("Tim: Majapahit    |   Klaim: 4,850", TEXT_MUTED, f_sm),
+        ("|  Saldo        $128,400", GRN_HI, f_xs),
+        ("|  Koin         2,400", BLU_HI, f_xs),
+        ("|  Tim          Majapahit", TEXT_PRI, f_xs),
+        ("|  Klaim        4,850", AMB_HI, f_xs),
         ("PROGRES", AMB_HI, f_tag),
-        ("Daya Keahlian: 186", TEXT_PRI, f_sm),
-        ("Pekerjaan: Miner, Farmer", TEXT_MUTED, f_sm),
-        ("Total Vote: 64    |   K/D: 12 / 4", TEXT_MUTED, f_sm),
+        ("|  Daya Skill   186", BLU_HI, f_xs),
+        ("|  Pekerjaan    Miner, Farmer", TEXT_PRI, f_xs),
+        ("|  Total Vote   64", GRN_HI, f_xs),
+        ("|  Kill / Death 12 / 4", TEXT_PRI, f_xs),
     ]
-    cy = ly_ + 22
-    for txt, col, fnt in lines:
+    cy = ly_ + 98
+    for txt, col, fnt in blines:
         stext(draw, (lx_ + 18, cy), txt, fnt, col)
-        cy += 27 if fnt is f_bval else 24
+        cy += 20 if fnt is f_tag else 16
 
     rx_, ry_, rw_ = lx_ + lw_ + 16, ly_, pw_ - 48 - lw_ - 16
-    rows = [
-        ("Keahlian", "diamond_sword", "slate", False),
-        ("Pekerjaan", "diamond_pickaxe", "slate", False),
-        ("Misi Aktif", "book_writable", "blue", True),
-        ("Tas Tambahan", "bundle_brown", "slate", False),
-        ("Kelola Tim", "icon_multiplayer", "blue", False),
-        ("Peta Dunia", "map_filled", "green", False),
+    pcw, pch, pgx, pgy = (rw_ - 12) // 2, 84, 12, 10
+    bpcards = [
+        ("Keahlian", "AuraSkills", "diamond_sword", "slate", False),
+        ("Pekerjaan", "Daftar kerja", "diamond_pickaxe", "amber", False),
+        ("Misi", "Misi aktif", "book_writable", "blue", True),
+        ("Tas", "Tas ekstra", "bundle_brown", "slate", False),
+        ("Tim", "Kelola tim", "icon_multiplayer", "blue", False),
+        ("Peta Dunia", "Squaremap", "map_filled", "green", False),
     ]
-    for i, (lbl, icn, acc, hov) in enumerate(rows):
-        yy = ry_ + i * 44
-        canvas.alpha_composite(scaled_ns(f"card_{acc}", rw_, 38, 3, scale=2), (rx_, yy))
-        ic = load_preview_icon(icn, 24)
+    for i, (lbl, sub, icn, acc, hov) in enumerate(bpcards):
+        c, r = i % 2, i // 2
+        bx, by = rx_ + c * (pcw + pgx), ry_ + r * (pch + pgy)
+        canvas.alpha_composite(scaled_ns(f"card_{acc}", pcw, pch, 3, scale=2), (bx, by))
+        pb = sprites[f"pbanner_{acc}"].resize((pcw - 10, 36), Image.Resampling.NEAREST)
+        canvas.alpha_composite(pb, (bx + 5, by + 5))
+        canvas.alpha_composite(sprites["icon_disc"].resize((32, 32), Image.Resampling.NEAREST), (bx + (pcw - 32) // 2, by + 7))
+        ic = load_preview_icon(icn, 22)
         if ic:
-            canvas.alpha_composite(ic, (rx_ + 12, yy + 7))
-        stext(draw, (rx_ + 46, yy + 19), lbl, f_smb, TEXT_BRIGHT if hov else TEXT_PRI)
+            canvas.alpha_composite(ic, (bx + (pcw - 22) // 2, by + 12))
+        stext(draw, (bx + pcw // 2, by + 54), lbl, f_jb, acc_cols[acc], anchor="mm")
+        stext(draw, (bx + pcw // 2, by + 70), sub, f_jp, TEXT_MUTED, anchor="mm")
         if hov:
-            canvas.alpha_composite(scaled_ns(f"card_hover_rim_{acc}", rw_, 38, 3, scale=2), (rx_, yy))
-    stext(draw, (px_ + pw_ // 2, py_ + ph_ - 16), "Ketuk aksi di kanan   |   Tab kanan atas pindah menu   |   ESC tutup", f_xs, TEXT_DIM, anchor="mm")
+            canvas.alpha_composite(scaled_ns(f"card_hover_rim_{acc}", pcw, pch, 3, scale=2), (bx, by))
+    stext(draw, (px_ + pw_ // 2, py_ + ph_ - 16), "Ketuk kartu aksi di kanan   |   Tab kanan atas pindah menu   |   ESC tutup", f_xs, TEXT_DIM, anchor="mm")
 
     # Footer swatches + Java bitmap icon strip
     swatches = [

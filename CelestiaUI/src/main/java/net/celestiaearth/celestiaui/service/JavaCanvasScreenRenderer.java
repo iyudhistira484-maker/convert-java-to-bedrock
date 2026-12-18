@@ -15,6 +15,7 @@ import net.celestiaearth.celestiaui.config.RankTierConfig;
 import net.celestiaearth.celestiaui.config.VoteLinkConfig;
 import net.celestiaearth.celestiaui.config.WaypointConfig;
 import net.celestiaearth.celestiaui.service.JavaCanvasBuilder.CardSpec;
+import net.celestiaearth.celestiaui.service.JavaCanvasBuilder.KpiSpec;
 import net.celestiaearth.celestiaui.service.JavaCanvasBuilder.RowSpec;
 import net.celestiaearth.celestiaui.service.JavaCanvasBuilder.Seg;
 import net.celestiaearth.celestiaui.service.JavaCanvasBuilder.TabHooks;
@@ -347,62 +348,55 @@ final class JavaCanvasScreenRenderer {
     // -------------------------------------------------------------------------
 
     void showProfile(Player viewer, ProfileSnapshot snap) {
-        List<List<Seg>> left = new ArrayList<>();
-        List<Seg> headLine = new ArrayList<>(flatten(TextUtil.fromExternal(snap.rank()), COL_BLUE));
-        headLine.add(Seg.bold(" " + snap.name(), COL_BRIGHT));
-        left.add(headLine);
+        showProfile(viewer, snap, 0);
+    }
+
+    private void showProfile(Player viewer, ProfileSnapshot snap, int page) {
+        List<Seg> rankAndTag = new ArrayList<>(flatten(TextUtil.fromExternal(snap.rank()), COL_BLUE));
+        if (!snap.tag().isBlank()) {
+            rankAndTag.add(Seg.of("  ·  ", COL_DIM));
+            rankAndTag.addAll(flatten(TextUtil.fromExternal(snap.tag()), COL_AMBER));
+        }
 
         List<Seg> statusLine = new ArrayList<>();
         statusLine.add(snap.online() ? Seg.bold("Online", COL_GREEN) : Seg.of("Offline", COL_MUTED));
-        statusLine.add(Seg.of("  |  " + snap.playtime(), COL_MUTED));
-        left.add(statusLine);
-
-        if (!snap.tag().isBlank() || !snap.levelBadge().isBlank()) {
-            List<Seg> meta = new ArrayList<>();
-            if (!snap.tag().isBlank()) {
-                meta.addAll(flatten(TextUtil.fromExternal(snap.tag()), COL_AMBER));
-            }
-            if (!snap.levelBadge().isBlank()) {
-                if (!meta.isEmpty()) {
-                    meta.add(Seg.of("  ", COL_DIM));
-                }
-                meta.addAll(flatten(TextUtil.fromExternal(snap.levelBadge()), COL_BLUE));
-            }
-            left.add(meta);
-        } else {
-            left.add(List.of());
+        statusLine.add(Seg.of("  ·  Main: ", COL_DIM));
+        statusLine.add(Seg.of(snap.playtime(), COL_PRI));
+        if (!snap.levelBadge().isBlank()) {
+            statusLine.add(Seg.of("  ·  ", COL_DIM));
+            statusLine.addAll(flatten(TextUtil.fromExternal(snap.levelBadge()), COL_BLUE));
         }
 
-        left.add(List.of(Seg.bold("EKONOMI & WILAYAH", COL_BLUE)));
-        left.add(List.of(Seg.of("Saldo: ", COL_MUTED), Seg.of(plainExt(snap.money()), COL_GREEN)));
-        left.add(List.of(Seg.of("Koin: ", COL_MUTED), Seg.of(plainExt(snap.coins()), COL_BLUE)));
-        left.add(List.of(Seg.of("Tim: ", COL_MUTED), Seg.of(plainExt(snap.team()), COL_PRI)));
-        left.add(List.of(Seg.of("Blok Klaim: ", COL_MUTED), Seg.of(plainExt(snap.claimBlocks()), COL_PRI)));
-        left.add(List.of());
-        left.add(List.of(Seg.bold("PROGRES", COL_AMBER)));
-        left.add(List.of(Seg.of("Daya Keahlian: ", COL_MUTED), Seg.of(plainExt(snap.auraPower()), COL_BLUE)));
-        left.add(List.of(Seg.of("Pekerjaan: ", COL_MUTED), Seg.of(plainExt(snap.jobs()), COL_PRI)));
-        left.add(List.of(Seg.of("Total Vote: ", COL_MUTED), Seg.of(plainExt(snap.votes()), COL_GREEN)));
-        left.add(List.of(Seg.of("Kill / Death: ", COL_MUTED), Seg.of(snap.kills() + " / " + snap.deaths(), COL_PRI)));
+        List<KpiSpec> kpis = List.of(
+                new KpiSpec("SALDO", plainExt(snap.money()), COL_GREEN),
+                new KpiSpec("KOIN", plainExt(snap.coins()), COL_BLUE),
+                new KpiSpec("TIM", plainExt(snap.team()), COL_BRIGHT),
+                new KpiSpec("KLAIM", plainExt(snap.claimBlocks()), COL_AMBER),
+                new KpiSpec("DAYA SKILL", plainExt(snap.auraPower()), TextColor.color(0x93C5FD)),
+                new KpiSpec("PEKERJAAN", plainExt(snap.jobs()), COL_PRI),
+                new KpiSpec("TOTAL VOTE", plainExt(snap.votes()), COL_GREEN),
+                new KpiSpec("KILL / DEATH", snap.kills() + " / " + snap.deaths(), TextColor.color(0xFB923C))
+        );
 
-        List<RowSpec> rows = new ArrayList<>();
+        List<CardSpec> cards = new ArrayList<>();
         for (MenuButtonConfig btn : config.profileButtons()) {
             if (!btn.isVisibleFor(snap.self())) {
                 continue;
             }
             int acc = accentFor(btn.id());
             String lbl = TextUtil.plain(btn.label()).trim();
-            rows.add(new RowSpec(
-                    acc, iconFor(btn.id(), btn.bedrockIcon()), lbl,
+            cards.add(new CardSpec(
+                    acc, iconFor(btn.id(), btn.bedrockIcon()), lbl, shortHint(btn.tooltip(), 12), "",
                     buttonClick(viewer, btn, snap),
                     cardHover(lbl, acc, btn.tooltip())
             ));
         }
 
         String title = TextUtil.plain(config.string("profile.title", "PASPOR PEMAIN")).toUpperCase(Locale.ROOT);
-        Component canvas = renderSplit(
-                title, "Ringkasan info & pintasan aksi", snap.self() ? "profile" : "",
-                snap.target(), left, rows, tabsFor(viewer)
+        Component canvas = renderProfile(
+                title, "Statistik, ekonomi & aksi cepat", snap.self() ? "profile" : "",
+                snap.target(), snap.online(), snap.name(), rankAndTag, statusLine, kpis, cards, page,
+                tabsFor(viewer), nextPage -> switchClick(() -> showProfile(viewer, snap, nextPage))
         );
         open(viewer, title, canvas, SPLIT_WIDTH);
     }
