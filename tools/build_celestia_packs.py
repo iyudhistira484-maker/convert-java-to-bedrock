@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministic generator for CelestiaUI v3.0.7 (Minecraft Ore UI Dark):
+Deterministic generator for CelestiaUI v3.0.8 (Minecraft Ore UI Dark):
   - dist/CelestiaUI-Bedrock.mcpack  (ui/server_form.json + original 9-slice & scenic banners)
   - dist/CelestiaUI-Java-RP.zip     (MC 1.21.11 format 75, flat obsidian widgets + custom bitmap font + canvas)
   - dist/CelestiaUI-Java-QuickActions-DP.zip (MC 1.21.9-1.21.11 format 88-94, G key & Pause menu)
@@ -1099,14 +1099,14 @@ def build_bedrock_mcpack():
             "name": "CelestiaUI - Ore UI Dark",
             "description": "Skin UI Minecraft Ore UI Dark terisolasi (server_form.json) untuk CelestiaEarth. Font asli Mojangles.",
             "uuid": "9c4b2e81-6a1f-4d73-8b52-3e90a1f7c412",
-            "version": [3, 0, 7],
+            "version": [3, 0, 8],
             "min_engine_version": [1, 21, 70],
         },
         "modules": [
             {
                 "type": "resources",
                 "uuid": "5f18d402-3c7b-49e5-a164-7d23b8e9053a",
-                "version": [3, 0, 7],
+                "version": [3, 0, 8],
             }
         ],
     }
@@ -1864,7 +1864,7 @@ def build_bedrock_mcpack():
             "size": ["100%", "100%"],
             "controls": [
                 {"grid_menu": _make_grid_screen("\u00A7b\u00A7c\u00A7e\u00A7m", "Pilih fitur server", exclude_tag="\u00A7b\u00A7c\u00A7e\u00A7m\u00A71")},
-                {"quick_hub_wide": _make_grid_screen("\u00A7b\u00A7c\u00A7e\u00A7m\u00A71", "Pilih pintasan server", max_size=(680, 316))},
+                {"quick_hub_wide": _make_grid_screen("\u00A7b\u00A7c\u00A7e\u00A7m\u00A71", "Pilih pintasan server", max_size=(880, 316))},
                 {"grid_map": _make_grid_screen("\u00A7b\u00A7c\u00A7e\u00A7w", "Peta web Squaremap, waypoint server, dan titik pribadi")},
                 {"profile_passport": _make_profile_passport_screen("\u00A7b\u00A7c\u00A7e\u00A7p\u00A71", "Statistik, ekonomi, dan pintasan aksi CelestiaEarth")},
                 {"split_profile": _make_split_screen("\u00A7b\u00A7c\u00A7e\u00A7p", "Ringkasan informasi dan pintasan aksi CelestiaEarth", exclude_tag="\u00A7b\u00A7c\u00A7e\u00A7p\u00A71")},
@@ -2223,7 +2223,7 @@ def _make_java_profile_sheet(canvas_icons_dict):
 
 
 def _add_java_canvas_pack(entries):
-    """Generate celestiaearth:space & 576px Minecraft Ore UI Dark canvas bitmap font (v3.0.7)."""
+    """Generate celestiaearth:space & 576px Minecraft Ore UI Dark canvas bitmap font (v3.0.8)."""
     # 1. Power-of-two space font (U+E000..E00A = +1..+1024, U+E010..E01A = -1..-1024)
     advances = {}
     for bit in range(11):
@@ -2419,7 +2419,7 @@ def build_java_rp():
             "pack_format": 75,
             "min_format": 75,
             "max_format": 75,
-            "description": "CelestiaUI v3.0.7 - Minecraft Ore UI Dark",
+            "description": "CelestiaUI v3.0.8 - Minecraft Ore UI Dark",
         }
     }
 
@@ -2697,7 +2697,7 @@ def draw_pill_tabs(canvas, draw, right_x, y, active, f_tab):
 
 
 def build_preview():
-    """Render public-safe 100% original CelestiaUI v3.0.7 Ore UI Dark preview images."""
+    """Render public-safe 100% original CelestiaUI v3.0.8 Ore UI Dark preview images."""
     from PIL import ImageFont
 
     def _font(sz, bold=False):
@@ -2715,7 +2715,7 @@ def build_preview():
     f_sm = _font(11, False)
     f_xs = _font(10, False)
 
-    d.text((36, 26), "CELESTIAUI v3.0.7  -  MINECRAFT ORE UI DARK", font=f_h1, fill=rgba("#FFFFFF"))
+    d.text((36, 26), "CELESTIAUI v3.0.8  -  MINECRAFT ORE UI DARK", font=f_h1, fill=rgba("#FFFFFF"))
     d.text((36, 56), "100% original tactile 3D beveled sheets, tiles, buttons & bold-outlined icons (zero external paid assets)", font=f_sm, fill=rgba("#A6A8AB"))
 
     # Left: 1.5x scaled Hub sheet (with clean placeholder emerald/ocean viewport)
