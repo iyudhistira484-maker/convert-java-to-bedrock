@@ -28,6 +28,7 @@ description: Create valid, isolated Minecraft Bedrock Edition JSON UI resource p
 - For `SimpleForm` buttons, bind inside the `form_buttons` collection (`#form_button_text`, `#form_button_texture`, `#form_button_texture_file_system`, and `button.form_button_click`).
 - Keep layouts responsive across phone, tablet, and desktop using percentage/clamped sizes (`"90%"`, `max_size`, `min_size`) and `scrolling_panel` for overflowing content/buttons.
 - Provide `textures/ui/<namespace>/<sprite>.json` sidecars with `nineslice_size` and `base_size` for every stretched panel/button image.
+- Keep all labels on the **native Bedrock font** (*Mojangles*): do not set a custom `font_type` and do not bundle or override vanilla `.ttf` font files (do not include `font/smooth_font.ttf`, `font/default8.png`, etc.).
 
 ## 4. Floodgate Form Behavior
 - `SimpleForm` for menus, profile, welcome, quick hub, rules, vote, changelog.

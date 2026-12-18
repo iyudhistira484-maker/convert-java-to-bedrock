@@ -10,6 +10,7 @@ description: Design and validate crisp, anti-AI-slop Minecraft crossplay GUI ass
 - **Java:** use vanilla `ItemStack` (`Material.*`) or `assets/minecraft/textures/item/*`.
 - **Bedrock:** reference built-in client textures via `FormImage.Type.PATH` (`textures/items/*`, `textures/blocks/*`, `textures/ui/*`) without copying Mojang PNGs into the `.mcpack`. Verify exact filenames against `Mojang/bedrock-samples`.
 - Only draw custom pixel-art sprites for **non-vanilla elements**: 9-slice panels, buttons, header ribbons, 1px dividers, and a small server crest/badge.
+- **Native Minecraft font only (in-game):** keep **Java** text on vanilla `minecraft:default` (do **not** bundle `.ttf` text fonts or override `default.json` text providers; any `assets/celestiaearth/font/ui.json` is strictly for bitmap sprite/icon glyphs, never letters/text) and keep **Bedrock** text on the built-in *Mojangles* font (do **not** set a custom `font_type` or overwrite vanilla `.ttf` files).
 
 ## 2. Strict Pixel Art Rules (Custom Sprites)
 - Integer grid only (`16x16` icons/badges; `18x18`, `20x20`, or `24x24` base for 9-slice panels/buttons).
@@ -26,7 +27,7 @@ description: Design and validate crisp, anti-AI-slop Minecraft crossplay GUI ass
 - **No** web/SaaS dashboard aesthetics: large rounded corners (`border-radius: 16–20px`), neon cyan/purple gradients, glassmorphism, blurred floating card shadows, or excessive pill badges.
 - **No** monotonous grids of identical stat boxes; establish clear hierarchy (1 focal identity header/avatar, 2–3 compact info groups, clear primary vs secondary action buttons).
 - **No** fake UI elements in preview mockups that the target engine cannot render. Explicitly mark optional resource-pack enhancements (and warn when overriding `widget/button.png` because it affects vanilla Pause/Options buttons too).
-- For preview mockups (`PNG`): prefer a pixel font if available, label it clearly as an **illustrative mockup** (not a live client screenshot), and visually inspect it for clipping, overlaps, low contrast, or missing glyphs.
+- For preview mockups (`PNG`): prefer a Minecraft-like pixel font for the **PNG image only** (never copy copyrighted Mojang font files into the resource pack), label it clearly as an **illustrative mockup** (not a live client screenshot), and visually inspect it for clipping, overlaps, low contrast, or missing glyphs.
 
 ## 4. `CelestiaEarth` Collision Guardrails
 Never overwrite existing files from `CelestiaEarth-Java-Nautical-v12-CoOwner.zip` or `PremiumSetup-Bedrock-Nautical-v12-CoOwner.mcpack`:
