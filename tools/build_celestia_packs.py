@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """
-Deterministic generator for CelestiaUI v1.4.2 (Obsidian Multi — Hand-Crafted Pixel Art):
+Deterministic generator for CelestiaUI v1.5.0 (Obsidian Multi — Hand-Crafted Pixel Art):
   - dist/CelestiaUI-Bedrock.mcpack  (ui/server_form.json + original 9-slice & scenic banners)
-  - dist/CelestiaUI-Java-RP.zip     (MC 1.21.11 format 75, flat obsidian widgets + U+E801..U+E80F)
+  - dist/CelestiaUI-Java-RP.zip     (MC 1.21.11 format 75, flat obsidian widgets + custom bitmap font + canvas)
   - dist/CelestiaUI-Java-QuickActions-DP.zip (MC 1.21.9-1.21.11 format 88-94, G key & Pause menu)
   - celestiaui-preview.png          (1920x1080 illustrative showcase; skipped with --packs-only)
 
-100% original CelestiaEarth pixel-art artwork, native Minecraft text fonts (minecraft:default /
-Mojangles), and strict zero-collision compatibility with existing server packs.
+100% original CelestiaEarth pixel-art artwork, isolated celestiaearth:text/text_bold bitmap fonts
+(never overriding minecraft:default, so server pack PUA badges/icons stay intact), and strict
+zero-collision compatibility with existing server packs.
 """
 import io
 import json
@@ -18,6 +19,7 @@ import zipfile
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import celestia_pixel_art as _pa
+import celestia_pixel_font as _pf
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(REPO, "dist")
@@ -1089,14 +1091,14 @@ def build_bedrock_mcpack():
             "name": "CelestiaUI - Obsidian Multi",
             "description": "Skin UI modern gelap terisolasi (server_form.json) untuk CelestiaEarth. Font asli Mojangles.",
             "uuid": "9c4b2e81-6a1f-4d73-8b52-3e90a1f7c412",
-            "version": [2, 0, 2],
+            "version": [2, 1, 0],
             "min_engine_version": [1, 21, 70],
         },
         "modules": [
             {
                 "type": "resources",
                 "uuid": "5f18d402-3c7b-49e5-a164-7d23b8e9053a",
-                "version": [2, 0, 2],
+                "version": [2, 1, 0],
             }
         ],
     }
@@ -2231,11 +2233,9 @@ def _make_java_profile_sheet(canvas_icons_dict):
     hd = ImageDraw.Draw(hero)
     hd.rectangle([1, 36, 212, 36], fill=rgba("#1D3354"))
     hd.rectangle([1, 37, 212, 53], fill=rgba("#0C131F", 246))
-    # Ornate 16x16 obsidian avatar crest (holds live 8x8 playerHead at (24, 44) = row 5)
+    # Ornate 16x16 obsidian avatar crest (centered around live 8x8 playerHead at (24, 45) = row 5)
     frame = make_flat_box(16, 16, rgba("#09101C"), rgba("#60A5FA"), top_sheen=rgba("#93C5FD"), corner_cut=0)
-    hero.alpha_composite(frame, (8, 8))
-    # Tiny glowing status dot inside bottom bar next to Online/Offline text (decorative tick at right)
-    hd.rectangle([176, 44, 204, 44], fill=rgba("#1D3354"))
+    hero.alpha_composite(frame, (8, 9))
     pf.alpha_composite(hero, (12, 32))
 
     # 8 KPI Stat Tiles (104x26 each, 2 cols x 4 rows at x=12/122, y=95/131/167/203)
@@ -2280,6 +2280,13 @@ def _add_java_canvas_pack(entries):
     entries["assets/celestiaearth/font/space.json"] = json_bytes({
         "providers": [{"type": "space", "advances": advances}]
     })
+
+    # 1b. Isolated original proportional pixel UI fonts (regular + hand-tuned bold, zero collision)
+    reg_atlas, reg_json, bold_atlas, bold_json = _pf.build_fonts()
+    entries["assets/celestiaearth/textures/font/celestia_ascii.png"] = png_bytes(reg_atlas)
+    entries["assets/celestiaearth/textures/font/celestia_ascii_bold.png"] = png_bytes(bold_atlas)
+    entries["assets/celestiaearth/font/text.json"] = json_bytes(reg_json)
+    entries["assets/celestiaearth/font/text_bold.json"] = json_bytes(bold_json)
 
     # 2. Pre-baked sheet backgrounds (each split into Left/Right <= 198px, H <= 250px)
     def put_sheet(name, img):
@@ -2378,8 +2385,8 @@ def _add_java_canvas_pack(entries):
     add_glyph(0xE107, "sheet_confirm_r", 120, 0)
     add_glyph(0xE108, "sheet_profile_l", 250, 0)
     add_glyph(0xE109, "sheet_profile_r", 250, 0)
-    add_glyph(0xE113, "dot_online", 4, 53)
-    add_glyph(0xE114, "dot_offline", 4, 53)
+    add_glyph(0xE113, "dot_online", 4, 54)
+    add_glyph(0xE114, "dot_offline", 4, 54)
 
     # Header tabs & close at y = 5 (text centered at row 1, y = 9)
     add_glyph(0xE110, "tab_idle", 16, 5)
@@ -2437,7 +2444,7 @@ def build_java_rp():
             "pack_format": 75,
             "min_format": 75,
             "max_format": 75,
-            "description": "CelestiaUI v1.4.2 - Obsidian Multi Hand-Crafted Pixel Art",
+            "description": "CelestiaUI v1.5.0 - Obsidian Multi + Custom Pixel Font",
         }
     }
 
@@ -2741,7 +2748,7 @@ def build_preview():
     stext(draw, (104, 28), "CELESTIAUI", f_hero, TEXT_BRIGHT)
     stext(draw, (342, 30), "OBSIDIAN MULTI  |  MODERN DARK", f_tag, BLU_HI)
     stext(draw, (104, 54), "Non-Inventory  |  Paper 1.21.11 + Floodgate  |  100% Aset Orisinal CelestiaEarth", f_sm, TEXT_MUTED)
-    stext(draw, (W - 44, 28), "MOCKUP ILUSTRATIF V1.4.2", f_tag, AMB_HI, anchor="rm")
+    stext(draw, (W - 44, 28), "MOCKUP ILUSTRATIF V1.5.0", f_tag, AMB_HI, anchor="rm")
     stext(draw, (W - 44, 52), "Bukan screenshot asli  |  Font in-game: Mojangles / minecraft:default", f_xs, TEXT_MUTED, anchor="rm")
 
     # -----------------------------------------------------------------------

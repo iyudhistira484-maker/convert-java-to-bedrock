@@ -1,8 +1,8 @@
-# CelestiaUI (`v1.4.2`)
+# CelestiaUI (`v1.5.0`)
 
 Plugin UI **100% non-inventory** modular untuk **CelestiaEarth** (Paper `1.21.11`, Java 21):
 - **Java Edition (`1.21.11`):** Paper Dialog API — tanpa `Bukkit.createInventory`, tanpa mod, & tanpa core shader. Saat `use_ui_sprite_icons: true` + `java_canvas_ui: true` (dengan `CelestiaUI-Java-RP.zip` via **ForcePack**), 16 layar menu/info/konfirmasi dirender sebagai **Obsidian Card-Canvas** (`plain_message` + bitmap font `celestiaearth:canvas` + `celestiaearth:space`): bingkai penuh obsidian, kartu **3 kolom ber-banner pixel-art orisinal**, 4 tab pil klik + `[×]` di kanan atas, bilah info bawah + pagination, & *split dashboard* — seluruh teks tetap memakai font asli Minecraft `minecraft:default`. Jika pack belum aktif, otomatis kembali ke tombol datar native (`20px`). 5 layar input (`/pay`, `/msg`, tambah titik, `/csettings`, `/creport`) memakai widget `DialogInput` native.
-- **Bedrock Edition:** Floodgate `SimpleForm` / `CustomForm` + addon `.mcpack` `ui/server_form.json` terisolasi (`2.0.2`, 5 tag, tanpa menyentuh `popup_dialog.json` global) — kartu **3 kolom ber-banner pixel-art orisinal**, 4 tab pil klik + `[×]` di kanan atas, bilah info bawah, & layout *split dashboard* — tetap memakai font bawaan *Mojangles*.
+- **Bedrock Edition:** Floodgate `SimpleForm` / `CustomForm` + addon `.mcpack` `ui/server_form.json` terisolasi (`2.1.0`, 5 tag, tanpa menyentuh `popup_dialog.json` global) — kartu **3 kolom ber-banner pixel-art orisinal**, 4 tab pil klik + `[×]` di kanan atas, bilah info bawah, & layout *split dashboard* — tetap memakai font bawaan *Mojangles*.
 - **Tema:** *Obsidian Multi — Modern Dark* (Obsidian `#0B1018`, Border `#222E40`, aksen multi-warna per kartu: Emerald `#4ADE80`, Sky Blue `#60A5FA`, Amber `#F59E0B`, Slate `#94A3B8` — 100% aset orisinal CelestiaEarth).
 
 ## Modul & Perintah (14 Modul, 16 Perintah)
@@ -29,4 +29,4 @@ cd CelestiaUI
 gradle build
 ```
 
-Hasil `.jar` berada di `CelestiaUI/build/libs/CelestiaUI-1.4.2.jar`. Workflow otomatis juga tersedia di `.github/workflows/build-celestiaui.yml` (menghasilkan artifact `CelestiaUI-jar` dan `CelestiaUI-bundle`). Panduan pemasangan lengkap ada di [`CARA-PASANG.md`](../CARA-PASANG.md).
+Hasil `.jar` berada di `CelestiaUI/build/libs/CelestiaUI-1.5.0.jar`. Workflow otomatis juga tersedia di `.github/workflows/build-celestiaui.yml` (menghasilkan artifact `CelestiaUI-jar` dan `CelestiaUI-bundle`). Panduan pemasangan lengkap ada di [`CARA-PASANG.md`](../CARA-PASANG.md).

@@ -10,6 +10,7 @@ public final class InputValidator {
     private static final Pattern PLAYER_NAME = Pattern.compile("^[._*]?[A-Za-z0-9_ ]{2,20}$");
     private static final Pattern SAFE_COMMAND_TARGET = Pattern.compile("^[._*]?[A-Za-z0-9_]{2,20}$");
     private static final Pattern SAFE_WAYPOINT_NAME = Pattern.compile("^[\\p{L}\\p{N} _-]{1,32}$");
+    private static final Pattern SAFE_MENU_ID = Pattern.compile("^[A-Za-z0-9_-]{1,48}$");
     private static final Pattern CONTROL_CHARS = Pattern.compile("[\\p{Cntrl}\u00A7]");
     private static final Pattern MULTI_SPACE = Pattern.compile("\\s+");
 
@@ -22,6 +23,10 @@ public final class InputValidator {
 
     public static boolean isSafeCommandTarget(String name) {
         return name != null && SAFE_COMMAND_TARGET.matcher(name).matches();
+    }
+
+    public static boolean isSafeMenuId(String id) {
+        return id != null && SAFE_MENU_ID.matcher(id.trim()).matches();
     }
 
     /**

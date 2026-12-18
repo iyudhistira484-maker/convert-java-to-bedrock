@@ -76,7 +76,7 @@ final class JavaCanvasScreenRenderer {
         for (MenuButtonConfig btn : buttons) {
             int acc = accentFor(btn.id());
             String lbl = TextUtil.plain(btn.label()).trim();
-            String sub = shortHint(btn.tooltip(), 19);
+            String sub = cardSubtitle(btn, 24);
             cards.add(new CardSpec(
                     acc, iconFor(btn.id(), btn.bedrockIcon()), lbl, sub, "BUKA",
                     buttonClick(viewer, btn, null),
@@ -92,7 +92,7 @@ final class JavaCanvasScreenRenderer {
         );
         List<Seg> info2 = List.of(
                 Seg.of("Lainnya: ", COL_DIM),
-                Seg.of("/crules  ·  /creport  ·  /changelog  ·  /coords", COL_MUTED)
+                Seg.of("/kits  ·  /tags  ·  /levels  ·  /crules  ·  /creport", COL_MUTED)
         );
         Component canvas = renderCardGrid(
                 title, "Pilih kartu untuk membuka fitur", "menu", cards, page, info1, info2,
@@ -107,7 +107,7 @@ final class JavaCanvasScreenRenderer {
             int acc = accentFor(btn.id());
             String lbl = TextUtil.plain(btn.label()).trim();
             cards.add(new CardSpec(
-                    acc, iconFor(btn.id(), btn.bedrockIcon()), lbl, shortHint(btn.tooltip(), 19), "BUKA",
+                    acc, iconFor(btn.id(), btn.bedrockIcon()), lbl, cardSubtitle(btn, 24), "BUKA",
                     buttonClick(viewer, btn, null),
                     cardHover(lbl, acc, btn.tooltip())
             ));
@@ -289,7 +289,7 @@ final class JavaCanvasScreenRenderer {
             int acc = accentFor(btn.id());
             String lbl = TextUtil.plain(btn.label()).trim();
             cards.add(new CardSpec(
-                    acc, iconFor(btn.id(), btn.bedrockIcon()), lbl, shortHint(btn.tooltip(), 19), "BUKA",
+                    acc, iconFor(btn.id(), btn.bedrockIcon()), lbl, cardSubtitle(btn, 24), "BUKA",
                     buttonClick(viewer, btn, null),
                     cardHover(lbl, acc, btn.tooltip())
             ));
@@ -308,22 +308,21 @@ final class JavaCanvasScreenRenderer {
     }
 
     void showRanks(Player viewer, String currentRank, List<RankTierConfig> tiers, int page) {
-        int[] tierAccents = {ACC_SLATE, ACC_BLUE, ACC_GREEN, ACC_AMBER};
         List<CardSpec> cards = new ArrayList<>();
         for (int i = 0; i < tiers.size(); i++) {
             final int idx = i;
             RankTierConfig tier = tiers.get(i);
-            int acc = tierAccents[Math.min(i, tierAccents.length - 1)];
+            int acc = rankAccentFor(tier.id(), i);
             String lbl = TextUtil.plain(tier.name()).trim();
-            String sub = !tier.price().isBlank() ? tier.price() : tier.summary();
+            String sub = !tier.price().isBlank() ? TextUtil.plain(tier.price()).trim() : shortHint(tier.summary(), 22);
             cards.add(new CardSpec(
-                    acc, iconFor("rank", tier.bedrockIcon()), lbl, shortHint(sub, 19), "DETAIL",
+                    acc, rankIconFor(tier.id(), tier.bedrockIcon()), lbl, sub, "DETAIL",
                     switchClick(() -> router.openRankDetail(viewer, idx)),
                     cardHover(lbl, acc, tier.summary().isBlank() ? "Lihat keuntungan rank" : tier.summary())
             ));
         }
         String store = config.storeUrl();
-        if (config.bool("rank.show_store_button", true) && !store.isBlank()) {
+        if (config.bool("rank.show_store_button", false) && !store.isBlank()) {
             cards.add(new CardSpec(
                     ACC_GREEN, IC_COIN, "Buka Toko Web", "Buka toko di browser", "TOKO",
                     safeUrlClick(viewer, store),
@@ -331,13 +330,17 @@ final class JavaCanvasScreenRenderer {
             ));
         }
         String title = TextUtil.plain(config.string("rank.title", "DAFTAR RANK")).toUpperCase(Locale.ROOT);
-        List<Seg> info1 = List.of(
-                Seg.of("Rank Aktifmu: ", COL_MUTED),
-                Seg.bold(TextUtil.plain(TextUtil.fromExternal(currentRank)).trim(), COL_AMBER)
+        // Place the 13px-tall rank prefix badge on row 25 (single line) so it stays centered
+        // inside the bottom info strip (y=212..241) with zero overlap against adjacent rows.
+        List<Seg> info1 = List.of();
+        List<Seg> info2 = List.of(
+                Seg.of("Rank Aktif: ", COL_MUTED),
+                Seg.bold(plainExt(currentRank), COL_AMBER),
+                Seg.of("  |  Beli: ", COL_DIM),
+                Seg.of("/coinshopranks · /store", COL_MUTED)
         );
-        List<Seg> info2 = List.of(Seg.of("Pilih kartu rank di atas untuk melihat rincian keuntungan lengkap.", COL_MUTED));
         Component canvas = renderCardGrid(
-                title, "Tier & keuntungan supporter", "", cards, page, info1, info2,
+                title, "Pilih rank permanen (Coins)", "", cards, page, info1, info2,
                 tabsFor(viewer), nextPage -> switchClick(() -> showRanks(viewer, currentRank, tiers, nextPage))
         );
         open(viewer, title, canvas, GRID_WIDTH);
@@ -352,10 +355,11 @@ final class JavaCanvasScreenRenderer {
     }
 
     private void showProfile(Player viewer, ProfileSnapshot snap, int page) {
-        List<Seg> rankAndTag = new ArrayList<>(flatten(TextUtil.fromExternal(snap.rank()), COL_BLUE));
-        if (!snap.tag().isBlank()) {
-            rankAndTag.add(Seg.of("  ·  ", COL_DIM));
-            rankAndTag.addAll(flatten(TextUtil.fromExternal(snap.tag()), COL_AMBER));
+        List<Seg> rankAndTag = new ArrayList<>(flatten(TextUtil.fromExternal(snap.rank().trim()), COL_BLUE));
+        String cleanTag = snap.tag() == null ? "" : snap.tag().trim();
+        if (!cleanTag.isBlank()) {
+            rankAndTag.add(Seg.of("  ", COL_DIM));
+            rankAndTag.addAll(flatten(TextUtil.fromExternal(cleanTag), COL_AMBER));
         }
 
         List<Seg> statusLine = new ArrayList<>();
@@ -386,7 +390,7 @@ final class JavaCanvasScreenRenderer {
             int acc = accentFor(btn.id());
             String lbl = TextUtil.plain(btn.label()).trim();
             cards.add(new CardSpec(
-                    acc, iconFor(btn.id(), btn.bedrockIcon()), lbl, shortHint(btn.tooltip(), 12), "",
+                    acc, iconFor(btn.id(), btn.bedrockIcon()), lbl, cardSubtitle(btn, 14), "",
                     buttonClick(viewer, btn, snap),
                     cardHover(lbl, acc, btn.tooltip())
             ));
@@ -573,6 +577,11 @@ final class JavaCanvasScreenRenderer {
             ));
         }
 
+        rows.add(new RowSpec(
+                ACC_SLATE, IC_BOOK, "GUI Lengkap",
+                closeAndRunClick(viewer, () -> router.executePlayerCommand(viewer, "leaderboards")),
+                cardHover("GUI Lengkap", ACC_BLUE, "Buka semua kategori di /leaderboards")
+        ));
         String title = TextUtil.plain(config.string("top.title", "PAPAN PERINGKAT")).toUpperCase(Locale.ROOT);
         open(viewer, title, renderSplit(title, "Peringkat terbaik " + config.serverName(), "", null, left, rows, tabsFor(viewer)), SPLIT_WIDTH);
     }
@@ -585,6 +594,7 @@ final class JavaCanvasScreenRenderer {
             hdr.add(Seg.bold(TextUtil.plain(tier.price()), COL_GREEN));
         }
         left.add(hdr);
+        left.add(List.of()); // 1 blank row keeps two 13px-tall rank prefix badges separated
         left.add(List.of(Seg.of("Rank Aktif: ", COL_MUTED), Seg.of(plainExt(currentRank), COL_PRI)));
         left.add(List.of());
         left.add(List.of(Seg.bold("KEUNTUNGAN", COL_AMBER)));
@@ -612,8 +622,13 @@ final class JavaCanvasScreenRenderer {
             rows.add(new RowSpec(ACC_GREEN, IC_COIN, lbl,
                     simpleActionClick(viewer, tier.actionType(), tier.actionValue()),
                     tooltip("Lanjutkan ke " + lbl)));
+            if (!tier.actionValue().equalsIgnoreCase("store")) {
+                rows.add(new RowSpec(ACC_BLUE, IC_GEM, "Beli Coins",
+                        closeAndRunClick(viewer, () -> router.executePlayerCommand(viewer, "store")),
+                        cardHover("Beli Coins", ACC_BLUE, "Buka info toko resmi (/store)")));
+            }
         }
-        rows.add(new RowSpec(ACC_BLUE, IC_CROWN, "Kembali ke Rank",
+        rows.add(new RowSpec(ACC_SLATE, IC_CROWN, "Kembali ke Rank",
                 switchClick(() -> router.openRanks(viewer)), tooltip("Kembali ke daftar rank")));
 
         String title = ("RANK " + TextUtil.plain(tier.name())).toUpperCase(Locale.ROOT);
@@ -646,18 +661,21 @@ final class JavaCanvasScreenRenderer {
     // -------------------------------------------------------------------------
 
     private void open(Player viewer, String headerTitle, Component canvas, int width) {
-        ActionButton exit = ActionButton.builder(TextUtil.mm("<#94A3B8>Tutup</#94A3B8>"))
+        ActionButton exit = ActionButton.builder(styledText("Tutup", COL_MUTED, false))
                 .width(EXIT_WIDTH)
                 .action(DialogAction.customClick((view, audience) -> audience.closeDialog(), SINGLE_USE))
                 .build();
-        Component titleComp = TextUtil.mm("<#8C9CB3>" + TextUtil.escapeTags(config.serverName())
-                + "  <#3A4D6B>·</#3A4D6B>  <#E6EDF7>" + TextUtil.escapeTags(headerTitle) + "</#E6EDF7></#8C9CB3>");
+        Component titleComp = Component.text()
+                .append(styledText(config.serverName(), COL_MUTED, false))
+                .append(styledText("  ·  ", COL_DIM, false))
+                .append(styledText(headerTitle, COL_PRI, true))
+                .build();
         Dialog dialog = Dialog.create(factory -> factory.empty()
                 .base(DialogBase.builder(titleComp)
                         .canCloseWithEscape(true)
                         .pause(false)
                         .afterAction(DialogBase.DialogAfterAction.NONE)
-                        .body(List.of(DialogBody.plainMessage(canvas, Math.min(1024, width + 24))))
+                        .body(List.of(DialogBody.plainMessage(canvas, Math.min(1024, width + 120))))
                         .build())
                 .type(DialogType.notice(exit)));
         viewer.showDialog(dialog);
@@ -697,7 +715,7 @@ final class JavaCanvasScreenRenderer {
                     if (p.isOnline()) {
                         task.run();
                     }
-                }, 1L);
+                }, 2L);
             }
         }, SINGLE_USE);
     }
@@ -777,11 +795,49 @@ final class JavaCanvasScreenRenderer {
             return ACC_SLATE;
         }
         return switch (id.toLowerCase(Locale.ROOT)) {
-            case "map", "shop", "vote", "pay", "home", "start", "money" -> ACC_GREEN;
-            case "profile", "quests", "team", "team_info", "team_home", "teleport", "tpa", "discord", "votes" -> ACC_BLUE;
-            case "rtp", "jobs", "crates", "ah", "top", "rank", "spawn", "guide", "kills" -> ACC_AMBER;
+            case "map", "shop", "rewards", "vote", "pay", "home", "start", "money", "levels" -> ACC_GREEN;
+            case "profile", "quests", "team", "team_info", "team_home", "teleport", "tpa", "discord", "votes", "kits", "tags" -> ACC_BLUE;
+            case "rtp", "jobs", "crates", "coinshop", "coins", "ah", "top", "rank", "spawn", "guide", "kills", "lottery" -> ACC_AMBER;
             default -> ACC_SLATE;
         };
+    }
+
+    private static int rankAccentFor(String id, int index) {
+        if (id != null) {
+            return switch (id.toLowerCase(Locale.ROOT)) {
+                case "member", "default" -> ACC_SLATE;
+                case "knight", "duke", "king" -> ACC_AMBER;
+                case "lord" -> ACC_GREEN;
+                case "paladin" -> ACC_BLUE;
+                default -> new int[]{ACC_SLATE, ACC_AMBER, ACC_GREEN, ACC_BLUE}[index % 4];
+            };
+        }
+        return new int[]{ACC_SLATE, ACC_AMBER, ACC_GREEN, ACC_BLUE}[index % 4];
+    }
+
+    private static int rankIconFor(String id, String bedrockIcon) {
+        if (id != null) {
+            int mapped = switch (id.toLowerCase(Locale.ROOT)) {
+                case "member", "default" -> IC_USER;
+                case "knight" -> IC_SHIELD;
+                case "lord" -> IC_SWORD;
+                case "paladin" -> IC_GEM;
+                case "duke" -> IC_STAR;
+                case "king" -> IC_CROWN;
+                default -> -1;
+            };
+            if (mapped >= 0) {
+                return mapped;
+            }
+        }
+        return iconFor("rank", bedrockIcon);
+    }
+
+    private static String cardSubtitle(MenuButtonConfig btn, int fallbackMaxLen) {
+        if (btn.subtitle() != null && !btn.subtitle().isBlank()) {
+            return TextUtil.plain(btn.subtitle()).trim();
+        }
+        return shortHint(btn.tooltip(), fallbackMaxLen);
     }
 
     private static int iconFor(String id, String bedrockIcon) {
@@ -791,17 +847,19 @@ final class JavaCanvasScreenRenderer {
                 case "map", "pw" -> IC_GLOBE;
                 case "rtp", "spawn", "teleport" -> IC_COMPASS;
                 case "skills" -> IC_SWORD;
-                case "jobs" -> IC_PICK;
+                case "jobs", "mined" -> IC_PICK;
                 case "quests", "guide", "rules", "start", "commands" -> IC_BOOK;
-                case "backpack" -> IC_BAG;
+                case "backpack", "kits" -> IC_BAG;
                 case "team", "team_info", "claim" -> IC_SHIELD;
                 case "team_home", "home" -> IC_HOME;
-                case "pay", "shop", "ah", "economy", "money", "store" -> IC_COIN;
+                case "pay", "shop", "coinshop", "coins", "ah", "economy", "money", "store" -> IC_COIN;
                 case "tpa", "tpa_list" -> IC_PEARL;
                 case "msg", "discord" -> IC_MAIL;
-                case "crates" -> IC_CHEST;
+                case "crates", "rewards" -> IC_CHEST;
                 case "vote", "votes", "top", "leaderboard" -> IC_VOTE;
-                case "warps" -> IC_FLAG;
+                case "warps", "tags" -> IC_FLAG;
+                case "lottery" -> IC_GEM;
+                case "levels" -> IC_STAR;
                 case "settings" -> IC_GEAR;
                 case "report", "bug" -> IC_PIN;
                 case "rank", "ranks" -> IC_CROWN;

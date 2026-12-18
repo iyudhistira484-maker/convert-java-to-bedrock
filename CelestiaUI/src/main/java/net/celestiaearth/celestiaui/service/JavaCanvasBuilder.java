@@ -77,8 +77,8 @@ public final class JavaCanvasBuilder {
 
     public static final TextColor COL_BRIGHT = TextColor.color(0xF8FAFC);
     public static final TextColor COL_PRI = TextColor.color(0xE6EDF7);
-    public static final TextColor COL_MUTED = TextColor.color(0x8C9CB3);
-    public static final TextColor COL_DIM = TextColor.color(0x5B6B82);
+    public static final TextColor COL_MUTED = TextColor.color(0xA3B3C9);
+    public static final TextColor COL_DIM = TextColor.color(0x6E8099);
     public static final TextColor COL_BAR_TXT = TextColor.color(0xE2ECF8);
     public static final TextColor COL_GREEN = TextColor.color(0x4ADE80);
     public static final TextColor COL_BLUE = TextColor.color(0x60A5FA);
@@ -86,9 +86,23 @@ public final class JavaCanvasBuilder {
     public static final TextColor COL_SLATE = TextColor.color(0xF1F5F9);
     public static final TextColor COL_ROSE = TextColor.color(0xF87171);
 
+    private static final ShadowColor TEXT_SHADOW = ShadowColor.shadowColor(0xB8070B12);
+
     private static final Key FONT_DEFAULT = Key.key("minecraft", "default");
     private static final Key FONT_SPACE = Key.key("celestiaearth", "space");
     private static final Key FONT_CANVAS = Key.key("celestiaearth", "canvas");
+    private static final Key FONT_TEXT = Key.key("celestiaearth", "text");
+    private static final Key FONT_TEXT_BOLD = Key.key("celestiaearth", "text_bold");
+
+    private static volatile boolean customFontEnabled = true;
+
+    public static void setCustomFontEnabled(boolean enabled) {
+        customFontEnabled = enabled;
+    }
+
+    public static boolean isCustomFontEnabled() {
+        return customFontEnabled;
+    }
 
     private static final char CP_GRID2_L = '\uE100';
     private static final char CP_GRID2_R = '\uE101';
@@ -478,16 +492,19 @@ public final class JavaCanvasBuilder {
         b.text(12, 1, fit(title, 186, true), COL_BRIGHT, true);
         b.text(12, 2, fit(subtitle, 186, false), COL_MUTED, false);
 
-        // Hero banner: live 8x8 player head (row 5, x=24 -> centered in 16x16 frame at (20,40))
+        // Hero banner: live 8x8 player head (row 5, x=24 -> centered in 16x16 frame at (20,41))
         b.playerHead(24, 5, target);
+        // When a 13px-tall Nautical rank prefix badge sits on row 6 (ascent=10 -> y=51..64),
+        // lift playerName to row 4 (y=36..42) so it never touches the top edge of the badge.
+        int nameRow = hasTallPrefix(rankAndTag) ? 4 : 5;
         String fitName = fit(playerName, 176, true);
         HoverEvent<Component> nameHover = fitName.equals(playerName) ? null : tooltip(playerName);
-        b.text(41, 5, fitName, COL_BRIGHT, true, null, nameHover);
+        b.text(41, nameRow, fitName, COL_BRIGHT, true, null, nameHover);
         if (rankAndTag != null && !rankAndTag.isEmpty()) {
             b.segments(41, 6, rankAndTag, 176);
         }
         if (statusLine != null && !statusLine.isEmpty()) {
-            b.segments(20, 8, statusLine, 164);
+            b.segments(20, 8, statusLine, 194);
         }
 
         // 8 KPI stat tiles (2 cols x 4 rows; baked icon well ends at tx + 18, text starts at tx + 21)
@@ -597,16 +614,62 @@ public final class JavaCanvasBuilder {
         if (text == null || text.isBlank()) {
             return null;
         }
-        return HoverEvent.showText(Component.text(text, COL_PRI).font(FONT_DEFAULT));
+        return HoverEvent.showText(styledText(text, COL_PRI, false));
     }
 
     public static HoverEvent<Component> tooltip(String title, TextColor titleColor, String detail) {
-        TextComponent.Builder tb = Component.text().font(FONT_DEFAULT);
-        tb.append(Component.text(title, titleColor).decoration(TextDecoration.BOLD, true));
+        TextComponent.Builder tb = Component.text();
+        tb.append(styledText(title, titleColor, true));
         if (detail != null && !detail.isBlank()) {
-            tb.append(Component.newline()).append(Component.text(detail, COL_MUTED).decoration(TextDecoration.BOLD, false));
+            tb.append(Component.newline()).append(styledText(detail, COL_MUTED, false));
         }
         return HoverEvent.showText(tb.build());
+    }
+
+    /**
+     * Builds a cohesive UI text component using the isolated celestiaearth:text / text_bold
+     * bitmap font (when enabled) while routing PUA glyphs & non-ASCII characters outside our
+     * bitmap charset to minecraft:default (PUA glyphs are kept WHITE + unbolded + unshadowed).
+     */
+    public static Component styledText(String text, TextColor color, boolean bold) {
+        if (text == null || text.isEmpty()) {
+            return Component.empty();
+        }
+        boolean useCustom = customFontEnabled;
+        TextComponent.Builder out = Component.text();
+        int i = 0;
+        while (i < text.length()) {
+            int cp = text.codePointAt(i);
+            int kind = charKind(cp, useCustom);
+            int j = i + Character.charCount(cp);
+            while (j < text.length() && charKind(text.codePointAt(j), useCustom) == kind) {
+                j += Character.charCount(text.codePointAt(j));
+            }
+            String run = text.substring(i, j);
+            out.append(buildRun(run, kind, color, bold, null, null));
+            i = j;
+        }
+        return out.build();
+    }
+
+    private static boolean hasTallPrefix(List<Seg> segs) {
+        if (segs == null) {
+            return false;
+        }
+        for (Seg seg : segs) {
+            String s = seg.text();
+            if (s == null) {
+                continue;
+            }
+            for (int i = 0; i < s.length(); ) {
+                int cp = s.codePointAt(i);
+                if ((cp >= 0xE400 && cp <= 0xE40F) || cp == 0xE440) {
+                    return true;
+                }
+                i += Character.charCount(cp);
+            }
+        }
+        return false;
     }
 
     public static TextColor accentColor(int accent) {
@@ -743,10 +806,150 @@ public final class JavaCanvasBuilder {
         return w;
     }
 
-    /** Exact minecraft:default advance (visible width + 1px gap). Spaces are emitted unbolded via space font (4px). */
+    private static final int KIND_SPACE = 0;
+    private static final int KIND_CUSTOM = 1;
+    private static final int KIND_PUA = 2;
+    private static final int KIND_DEFAULT = 3;
+
+    // Exact celestiaearth:text (regular) & celestiaearth:text_bold (bold) advances for ASCII 0x21..0x7E
+    // Synced with tools/celestia_pixel_font.py (verified against rendered PNG opaque rightmost pixel + 2).
+    private static final byte[] REG_ASCII_ADV = {
+            2,4,6,6,6,6,2,3,3,4,4,3,4,2,5,5,4,5,5,5,5,5,5,5,5,2,3,4,4,4,5,6,
+            6,6,6,6,5,5,6,6,4,6,6,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,3,5,3,4,5,3,
+            5,5,5,5,5,4,5,5,2,3,5,3,6,5,5,5,5,4,5,4,5,6,6,5,5,5,4,2,4,5
+    };
+    private static final byte[] BOLD_ASCII_ADV = {
+            3,5,7,6,6,6,3,4,4,5,5,4,5,3,6,6,5,6,6,6,6,6,6,6,6,3,4,5,5,5,6,7,
+            7,7,7,7,6,6,7,7,5,7,7,6,8,7,7,7,7,7,7,7,7,7,8,7,7,7,4,6,4,5,6,4,
+            6,6,6,6,6,5,6,6,3,4,6,4,8,6,6,6,6,5,6,5,6,7,8,6,6,6,5,3,5,6
+    };
+
+    // Exact Nautical v12 minecraft:default advances (last-wins in default.json, round(actualW*h/pngH)+1)
+    private static final byte[] NAUTICAL_E2_ADV = {
+            17,11,7,8,8,8,16,17,16,16,15,17,16,17,7,16,
+            17,9,17,7,16,16,17,16,21,8,18,8,17,17,17,17,
+            16,17,16,17,17,8,8,17,8,17,16,8,8,9,8,16,
+            17,16,8
+    };
+    private static final byte[] NAUTICAL_PREFIX_ADV = {
+            59,57,47,63,47,45,71,71,59,63,41,53,51,41,65,53
+    };
+
+    private static int spaceAdvance(boolean bold) {
+        return customFontEnabled ? (bold ? 4 : 3) : 4;
+    }
+
+    private static int customExtraAdvance(int cp, boolean bold) {
+        return switch (cp) {
+            case 0x00B7 -> bold ? 3 : 2;
+            case 0x00D7, 0x25B8 -> bold ? 5 : 4;
+            case 0x00E1, 0x00E8, 0x00E9, 0x00EA, 0x00F3, 0x00FA, 0x2013, 0x25CB, 0x25CF -> bold ? 6 : 5;
+            case 0x00ED, 0x2039, 0x203A -> bold ? 4 : 3;
+            case 0x2014, 0x2500, 0x2713 -> bold ? 7 : 6;
+            case 0x2022, 0x25AA -> 3;
+            case 0x2026 -> 6;
+            default -> -1;
+        };
+    }
+
+    private static int customAdvance(int cp, boolean bold) {
+        if (cp >= 0x21 && cp <= 0x7E) {
+            return bold ? BOLD_ASCII_ADV[cp - 0x21] : REG_ASCII_ADV[cp - 0x21];
+        }
+        return customExtraAdvance(cp, bold);
+    }
+
+    private static boolean isPuaGlyph(int cp) {
+        return cp >= 0xE000 && cp <= 0xF8FF;
+    }
+
+    private static int nauticalPuaAdvance(int cp) {
+        if (cp == 0xE710) return 0; // Nautical zero-width space glyph
+        if (cp == 0xE440) return 69; // coowner.png
+        if (cp >= 0xE400 && cp <= 0xE40F) return NAUTICAL_PREFIX_ADV[cp - 0xE400];
+        if (cp >= 0xE410 && cp <= 0xE418) return 9;
+        if (cp >= 0xE419 && cp <= 0xE422) return 11;
+        if (cp >= 0xE423 && cp <= 0xE427) return 12;
+        if (cp >= 0xE300 && cp <= 0xE396) return 10; // 151 nation flags
+        if (cp >= 0xE200 && cp <= 0xE232) return NAUTICAL_E2_ADV[cp - 0xE200];
+        if (cp >= 0xE100 && cp <= 0xE116) return cp == 0xE104 ? 8 : 9; // emotes
+        if (cp >= 0xE500 && cp <= 0xE564) {
+            return switch (cp) {
+                case 0xE536, 0xE560 -> 7;
+                case 0xE503, 0xE509, 0xE513, 0xE514, 0xE51E, 0xE525, 0xE52A, 0xE52D,
+                        0xE53D, 0xE544, 0xE549, 0xE54F, 0xE55C -> 8;
+                default -> 9;
+            };
+        }
+        if (cp >= 0xE600 && cp <= 0xE60B) return (cp & 1) == 0 ? 120 : 110;
+        if (cp >= 0xE620 && cp <= 0xE62D) return 47;
+        if (cp >= 0xE660 && cp <= 0xE663) return 17;
+        if (cp == 0xE664 || cp == 0xE666) return 8;
+        if (cp == 0xE700 || cp == 0xE701) return 121;
+        if (cp == 0xE711 || cp == 0xE713) return 10;
+        if (cp == 0xE712) return 11;
+        if (cp == 0xE714) return 8;
+        return 9;
+    }
+
+    private static int charKind(int cp, boolean useCustom) {
+        if (cp == ' ' || cp == '\u00A0') return KIND_SPACE;
+        if (isPuaGlyph(cp)) return KIND_PUA;
+        if (useCustom && customAdvance(cp, false) > 0) return KIND_CUSTOM;
+        return KIND_DEFAULT;
+    }
+
+    private static Component buildRun(
+            String text,
+            int kind,
+            TextColor color,
+            boolean bold,
+            ClickEvent click,
+            HoverEvent<Component> hover
+    ) {
+        TextComponent.Builder c = Component.text()
+                .content(text)
+                .decoration(TextDecoration.ITALIC, false);
+        switch (kind) {
+            case KIND_PUA -> c.font(FONT_DEFAULT)
+                    .color(NamedTextColor.WHITE)
+                    .shadowColor(ShadowColor.none())
+                    .decoration(TextDecoration.BOLD, false);
+            case KIND_CUSTOM -> c.font(bold ? FONT_TEXT_BOLD : FONT_TEXT)
+                    .color(color)
+                    .shadowColor(TEXT_SHADOW)
+                    .decoration(TextDecoration.BOLD, false);
+            case KIND_SPACE -> c.font(customFontEnabled ? (bold ? FONT_TEXT_BOLD : FONT_TEXT) : FONT_DEFAULT)
+                    .color(color)
+                    .shadowColor(ShadowColor.none())
+                    .decoration(TextDecoration.BOLD, false);
+            default -> c.font(FONT_DEFAULT)
+                    .color(color)
+                    .shadowColor(TEXT_SHADOW)
+                    .decoration(TextDecoration.BOLD, bold);
+        }
+        if (click != null) {
+            c.clickEvent(click);
+        }
+        if (hover != null) {
+            c.hoverEvent(hover);
+        }
+        return c.build();
+    }
+
+    /** Exact advance matching addText (celestiaearth:text/text_bold, Nautical PUA, or minecraft:default). */
     public static int charAdvance(int cp, boolean bold) {
         if (cp == ' ' || cp == '\u00A0') {
-            return 4;
+            return spaceAdvance(bold);
+        }
+        if (isPuaGlyph(cp)) {
+            return nauticalPuaAdvance(cp);
+        }
+        if (customFontEnabled) {
+            int ca = customAdvance(cp, bold);
+            if (ca > 0) {
+                return ca;
+            }
         }
         int base = switch (cp) {
             case '!', '\'', ',', '.', ':', ';', 'i', '|', '\u00B7' -> 2;
@@ -833,37 +1036,32 @@ public final class JavaCanvasBuilder {
         void addText(int x, String s, TextColor color, boolean bold, ClickEvent click, HoverEvent<Component> hover) {
             used = true;
             moveTo(x);
-            // Split on spaces and emit spaces via FONT_SPACE (+4px unbolded) so StringSplitter never wraps
+            boolean useCustom = customFontEnabled;
+            int spAdv = spaceAdvance(bold);
             int i = 0;
             while (i < s.length()) {
-                if (s.charAt(i) == ' ' || s.charAt(i) == '\u00A0') {
+                int cp = s.codePointAt(i);
+                int kind = charKind(cp, useCustom);
+                if (kind == KIND_SPACE) {
                     int count = 0;
-                    while (i < s.length() && (s.charAt(i) == ' ' || s.charAt(i) == '\u00A0')) {
+                    while (i < s.length()) {
+                        int ncp = s.codePointAt(i);
+                        if (ncp != ' ' && ncp != '\u00A0') {
+                            break;
+                        }
                         count++;
-                        i++;
+                        i += Character.charCount(ncp);
                     }
-                    moveTo(cursor + count * 4);
+                    // Emit spaces via FONT_SPACE (unbolded, non-clickable) so StringSplitter never wraps
+                    moveTo(cursor + count * spAdv);
                 } else {
-                    int j = i + 1;
-                    while (j < s.length() && s.charAt(j) != ' ' && s.charAt(j) != '\u00A0') {
-                        j++;
+                    int j = i + Character.charCount(cp);
+                    while (j < s.length() && charKind(s.codePointAt(j), useCustom) == kind) {
+                        j += Character.charCount(s.codePointAt(j));
                     }
-                    String word = s.substring(i, j);
-                    TextComponent.Builder c = Component.text()
-                            .content(word)
-                            .font(FONT_DEFAULT)
-                            .color(color)
-                            .shadowColor(ShadowColor.none())
-                            .decoration(TextDecoration.BOLD, bold)
-                            .decoration(TextDecoration.ITALIC, false);
-                    if (click != null) {
-                        c.clickEvent(click);
-                    }
-                    if (hover != null) {
-                        c.hoverEvent(hover);
-                    }
-                    buf.append(c.build());
-                    cursor += advanceWidth(word, bold);
+                    String run = s.substring(i, j);
+                    buf.append(buildRun(run, kind, color, bold, click, hover));
+                    cursor += advanceWidth(run, bold);
                     if (cursor > maxCursor) {
                         maxCursor = cursor;
                     }

@@ -69,7 +69,11 @@ public final class JavaDialogRenderer {
     }
 
     private boolean useCanvas() {
-        return config.useUiSpriteIcons() && config.javaCanvasUi();
+        boolean active = config.useUiSpriteIcons() && config.javaCanvasUi();
+        if (active) {
+            JavaCanvasBuilder.setCustomFontEnabled(config.javaCustomFont());
+        }
+        return active;
     }
 
     private String sprite(char codePoint) {
@@ -899,7 +903,7 @@ public final class JavaDialogRenderer {
             actions.add(ab.build());
         }
         String store = config.storeUrl();
-        if (config.bool("rank.show_store_button", true) && InputValidator.isSafeHttpUrl(store)) {
+        if (config.bool("rank.show_store_button", false) && InputValidator.isSafeHttpUrl(store)) {
             actions.add(ActionButton.builder(TextUtil.mm(sprite('\uE802') + "<#4ADE80><bold>Buka Toko</bold></#4ADE80>"))
                     .tooltip(Component.text("Buka toko resmi " + config.serverName()))
                     .width(width)
@@ -912,10 +916,10 @@ public final class JavaDialogRenderer {
 
     public void showRankDetail(Player viewer, String currentRank, RankTierConfig tier) {
         if (useCanvas()) { canvasRenderer.showRankDetail(viewer, currentRank, tier); return; }
-        Component title = TextUtil.mm(tier.badge());
-        String pricePart = tier.price().isBlank() ? "" : "  <#64748B>·</#64748B>  <#94A3B8>Info:</#94A3B8> <#4ADE80>" + tier.price() + "</#4ADE80>";
+        Component title = TextUtil.mm("<#F1F5F9><bold>RANK " + TextUtil.escapeTags(TextUtil.plain(tier.name()).toUpperCase(java.util.Locale.ROOT)) + "</bold></#F1F5F9>");
+        String pricePart = tier.price().isBlank() ? "" : "  <#64748B>·</#64748B>  <#94A3B8>Harga:</#94A3B8> <#4ADE80>" + tier.price() + "</#4ADE80>";
         Component header = TextUtil.mm(
-                "<#94A3B8>Rank Aktif Kamu:</#94A3B8> <rank>" + pricePart + "\n" + dividerLine("KEUNTUNGAN"),
+                tier.badge() + pricePart + "\n<#94A3B8>Rank Aktif Kamu:</#94A3B8> <rank>\n" + dividerLine("KEUNTUNGAN"),
                 Placeholder.component("rank", TextUtil.fromExternal(currentRank))
         );
         StringBuilder perks = new StringBuilder();
@@ -934,12 +938,19 @@ public final class JavaDialogRenderer {
         ActionButton opt = buildSimpleActionButton(tier.actionLabel(), tier.actionType(), tier.actionValue(), 176);
         if (opt != null) {
             actions.add(opt);
+            if (!tier.actionValue().equalsIgnoreCase("store")) {
+                actions.add(ActionButton.builder(TextUtil.mm("<#60A5FA>Beli Coins (/store)</#60A5FA>"))
+                        .tooltip(Component.text("Buka info store server untuk beli Coins"))
+                        .width(176)
+                        .action(callback(p -> router.executePlayerCommand(p, "store")))
+                        .build());
+            }
         }
         ActionButton back = ActionButton.builder(TextUtil.mm("<#94A3B8>Kembali ke Daftar Rank</#94A3B8>"))
                 .width(176)
                 .action(callback(router::openRanks))
                 .build();
-        openMultiOrNotice(viewer, title, bodies, actions, Math.max(1, actions.size()), back);
+        openMultiOrNotice(viewer, title, bodies, actions, Math.max(1, Math.min(2, actions.size())), back);
     }
 
     private ActionButton buildSimpleActionButton(String label, String actionType, String actionValue, int width) {
@@ -1039,7 +1050,7 @@ public final class JavaDialogRenderer {
                 if (player.isOnline()) {
                     handler.accept(player);
                 }
-            }, 1L);
+            }, 2L);
         }, SINGLE_USE);
     }
 

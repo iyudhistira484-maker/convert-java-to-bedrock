@@ -59,12 +59,13 @@ public final class ConfigManager {
         for (Map<?, ?> entry : raw) {
             String id = str(entry.get("id"), "btn");
             String label = str(entry.get("label"), id);
+            String subtitle = str(entry.get("subtitle"), "");
             String tooltip = str(entry.get("tooltip"), "");
             String actionType = str(entry.get("action_type"), "run");
             String command = str(entry.get("command"), "");
             String visibility = str(entry.get("visibility"), "all");
             String icon = str(entry.get("bedrock_icon"), "");
-            out.add(new MenuButtonConfig(id, label, tooltip, actionType, command, visibility, icon));
+            out.add(new MenuButtonConfig(id, label, subtitle, tooltip, actionType, command, visibility, icon));
         }
         return Collections.unmodifiableList(out);
     }
@@ -141,10 +142,11 @@ public final class ConfigManager {
             String title = str(entry.get("title"), label);
             String icon = str(entry.get("bedrock_icon"), "textures/items/nether_star");
             int entries = Math.max(1, Math.min(15, toInt(entry.get("entries"), 10)));
-            String namePh = str(entry.get("name_placeholder"), "");
-            String valPh = str(entry.get("value_placeholder"), "");
-            String selfRankPh = str(entry.get("self_rank_placeholder"), "");
-            String selfValPh = str(entry.get("self_value_placeholder"), "");
+            String currency = coinsCurrency();
+            String namePh = str(entry.get("name_placeholder"), "").replace("{coins_currency}", currency);
+            String valPh = str(entry.get("value_placeholder"), "").replace("{coins_currency}", currency);
+            String selfRankPh = str(entry.get("self_rank_placeholder"), "").replace("{coins_currency}", currency);
+            String selfValPh = str(entry.get("self_value_placeholder"), "").replace("{coins_currency}", currency);
             out.add(new LeaderboardConfig(id, label, tooltip, title, icon, entries, namePh, valPh, selfRankPh, selfValPh));
         }
         return Collections.unmodifiableList(out);
@@ -241,6 +243,10 @@ public final class ConfigManager {
 
     public boolean javaCanvasUi() {
         return cfg.getBoolean("general.java_canvas_ui", true);
+    }
+
+    public boolean javaCustomFont() {
+        return cfg.getBoolean("general.java_custom_font", true);
     }
 
     public String logoGlyph() {

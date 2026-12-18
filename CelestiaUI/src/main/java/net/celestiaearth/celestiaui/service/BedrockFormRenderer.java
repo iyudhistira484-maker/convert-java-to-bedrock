@@ -78,7 +78,7 @@ public final class BedrockFormRenderer {
                 continue;
             }
             String acc = accentFor(btn.id());
-            specs.add(new BedrockBridge.FormButtonSpec(cardLabel(acc, btn.label(), btn.tooltip()), btn.bedrockIcon()));
+            specs.add(new BedrockBridge.FormButtonSpec(cardLabel(acc, btn.label(), btn.displaySubtitle()), btn.bedrockIcon()));
             actions.add(() -> router.handleButton(viewer, btn, snap));
         }
 
@@ -96,7 +96,7 @@ public final class BedrockFormRenderer {
         List<Runnable> actions = new ArrayList<>();
         for (MenuButtonConfig btn : config.welcomeButtons()) {
             String acc = accentFor(btn.id());
-            specs.add(new BedrockBridge.FormButtonSpec(cardLabel(acc, btn.label(), btn.tooltip()), btn.bedrockIcon()));
+            specs.add(new BedrockBridge.FormButtonSpec(cardLabel(acc, btn.label(), btn.displaySubtitle()), btn.bedrockIcon()));
             actions.add(() -> router.handleButton(viewer, btn, null));
         }
         specs.add(new BedrockBridge.FormButtonSpec(
@@ -121,7 +121,7 @@ public final class BedrockFormRenderer {
         List<Runnable> actions = new ArrayList<>();
         for (MenuButtonConfig btn : buttons) {
             String acc = accentFor(btn.id());
-            specs.add(new BedrockBridge.FormButtonSpec(cardLabel(acc, btn.label(), btn.tooltip()), btn.bedrockIcon()));
+            specs.add(new BedrockBridge.FormButtonSpec(cardLabel(acc, btn.label(), btn.displaySubtitle()), btn.bedrockIcon()));
             actions.add(() -> router.handleButton(viewer, btn, null));
         }
 
@@ -434,7 +434,7 @@ public final class BedrockFormRenderer {
 
         for (MenuButtonConfig btn : config.teleportShortcuts()) {
             specs.add(new BedrockBridge.FormButtonSpec(
-                    cardLabel(accentFor(btn.id()), btn.label(), btn.tooltip()),
+                    cardLabel(accentFor(btn.id()), btn.label(), btn.displaySubtitle()),
                     btn.bedrockIcon()));
             actions.add(() -> router.handleButton(viewer, btn, null));
         }
@@ -518,6 +518,8 @@ public final class BedrockFormRenderer {
             actions.add(() -> router.openTop(viewer, idx));
         }
 
+        specs.add(new BedrockBridge.FormButtonSpec(rowLabel(ACC_SLATE, "GUI Lengkap (/leaderboards)"), "textures/items/book_normal"));
+        actions.add(() -> router.executePlayerCommand(viewer, "leaderboards"));
         appendNavTabs(viewer, specs, actions, "");
         send(viewer, title, sb.toString(), specs, actions);
     }
@@ -525,21 +527,20 @@ public final class BedrockFormRenderer {
     public void showRanks(Player viewer, String currentRank, List<RankTierConfig> tiers) {
         String title = config.bedrockMenuTag() + config.string("rank.bedrock_title", "\u00A7r\u00A7lDAFTAR RANK");
         String content = "\u00A77Rank Aktifmu: " + TextUtil.externalToBedrock(currentRank) + "\u00A7r\n"
-                + "\u00A77Pilih kartu rank di atas untuk melihat rincian keuntungan lengkap.";
+                + "\u00A77Beli rank permanen di \u00A7e/coinshopranks \u00A78· \u00A77Beli Coins di \u00A7b/store";
 
-        String[] tierAccents = {ACC_SLATE, ACC_BLUE, ACC_GREEN, ACC_AMBER};
         List<BedrockBridge.FormButtonSpec> specs = new ArrayList<>();
         List<Runnable> actions = new ArrayList<>();
         for (int i = 0; i < tiers.size(); i++) {
             final int idx = i;
             RankTierConfig tier = tiers.get(i);
-            String acc = tierAccents[Math.min(i, tierAccents.length - 1)];
+            String acc = rankAccentFor(tier.id(), i);
             String sub = !tier.price().isBlank() ? tier.price() : tier.summary();
             specs.add(new BedrockBridge.FormButtonSpec(cardLabel(acc, tier.name(), sub), tier.bedrockIcon()));
             actions.add(() -> router.openRankDetail(viewer, idx));
         }
         String store = config.storeUrl();
-        if (config.bool("rank.show_store_button", true) && !store.isBlank()) {
+        if (config.bool("rank.show_store_button", false) && !store.isBlank()) {
             specs.add(new BedrockBridge.FormButtonSpec(
                     cardLabel(ACC_GREEN, "Buka Toko Web", "Dapatkan tautan toko"),
                     "textures/items/emerald"));
@@ -571,8 +572,12 @@ public final class BedrockFormRenderer {
         if (hasAction) {
             specs.add(new BedrockBridge.FormButtonSpec(rowLabel(ACC_GREEN, tier.actionLabel()), "textures/items/emerald"));
             actions.add(() -> router.executeSimpleAction(viewer, tier.actionType(), tier.actionValue()));
+            if (!tier.actionValue().equalsIgnoreCase("store")) {
+                specs.add(new BedrockBridge.FormButtonSpec(rowLabel(ACC_BLUE, "Beli Coins (/store)"), "textures/items/gold_ingot"));
+                actions.add(() -> router.executePlayerCommand(viewer, "store"));
+            }
         }
-        specs.add(new BedrockBridge.FormButtonSpec(rowLabel(ACC_BLUE, "Kembali ke Rank"), "textures/items/nether_star"));
+        specs.add(new BedrockBridge.FormButtonSpec(rowLabel(ACC_SLATE, "Kembali ke Rank"), "textures/items/nether_star"));
         actions.add(() -> router.openRanks(viewer));
 
         appendNavTabs(viewer, specs, actions, "");
@@ -626,11 +631,24 @@ public final class BedrockFormRenderer {
             return ACC_SLATE;
         }
         return switch (id.toLowerCase(Locale.ROOT)) {
-            case "map", "shop", "vote", "pay", "home", "start", "money" -> ACC_GREEN;
-            case "profile", "quests", "team", "team_info", "team_home", "teleport", "tpa", "discord", "votes" -> ACC_BLUE;
-            case "rtp", "jobs", "crates", "ah", "top", "rank", "spawn", "guide", "kills" -> ACC_AMBER;
+            case "map", "shop", "rewards", "vote", "pay", "home", "start", "money", "levels" -> ACC_GREEN;
+            case "profile", "quests", "team", "team_info", "team_home", "teleport", "tpa", "discord", "votes", "kits", "tags" -> ACC_BLUE;
+            case "rtp", "jobs", "crates", "coinshop", "coins", "ah", "top", "rank", "spawn", "guide", "kills", "lottery" -> ACC_AMBER;
             default -> ACC_SLATE;
         };
+    }
+
+    private static String rankAccentFor(String id, int index) {
+        if (id != null) {
+            return switch (id.toLowerCase(Locale.ROOT)) {
+                case "member", "default" -> ACC_SLATE;
+                case "knight", "duke", "king" -> ACC_AMBER;
+                case "lord" -> ACC_GREEN;
+                case "paladin" -> ACC_BLUE;
+                default -> new String[]{ACC_SLATE, ACC_AMBER, ACC_GREEN, ACC_BLUE}[index % 4];
+            };
+        }
+        return new String[]{ACC_SLATE, ACC_AMBER, ACC_GREEN, ACC_BLUE}[index % 4];
     }
 
     private static String cardLabel(String accent, String title, String subtitle) {

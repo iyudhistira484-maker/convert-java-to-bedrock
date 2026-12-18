@@ -23,10 +23,12 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.plugin.Plugin;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 
@@ -104,8 +106,8 @@ public final class UIRouter {
         String fb = config.placeholderFallback();
 
         String rank = resolvePlayerRank(target);
-        String tag = papi.resolve(target, config.profilePlaceholder("tag", "%deluxetags_tag%"), "");
-        String levelBadge = papi.resolve(target, config.profilePlaceholder("level_badge", ""), "");
+        String tag = papi.resolve(target, config.profilePlaceholder("tag", "%deluxetags_tag%"), "").trim();
+        String levelBadge = formatLevelBadge(papi.resolve(target, config.profilePlaceholder("level_badge", ""), ""));
         String playtime = papi.resolve(target, config.profilePlaceholder("playtime", "%statistic_time_played%"), fb);
         String money = papi.resolve(target, config.profilePlaceholder("money", "%vault_eco_balance_formatted%"), fb);
         String coins = papi.resolve(target, config.profilePlaceholder("coins", "%coinsengine_balance_coins%"), fb);
@@ -517,11 +519,26 @@ public final class UIRouter {
 
     private String resolvePlayerRank(OfflinePlayer target) {
         String fb = config.placeholderFallback();
-        String rank = papi.resolve(target, config.profilePlaceholder("rank_prefix", "%luckperms_prefix%"), "");
+        String rank = papi.resolve(target, config.profilePlaceholder("rank_prefix", "%luckperms_prefix%"), "").trim();
         if (TextUtil.plain(rank).isBlank()) {
-            rank = papi.resolve(target, config.profilePlaceholder("rank_fallback", "%luckperms_primary_group_name%"), fb);
+            rank = papi.resolve(target, config.profilePlaceholder("rank_fallback", "%luckperms_primary_group_name%"), fb).trim();
         }
         return rank;
+    }
+
+    private static String formatLevelBadge(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        String trimmed = raw.trim();
+        String plain = TextUtil.plain(TextUtil.fromExternal(trimmed)).trim();
+        if (plain.isEmpty() || plain.equals("-") || plain.equalsIgnoreCase("none") || plain.equalsIgnoreCase("null")) {
+            return "";
+        }
+        if (plain.matches("^\\d+$")) {
+            return "Lv. " + plain;
+        }
+        return trimmed;
     }
 
     public void toggleCoords(Player viewer) {
@@ -545,6 +562,7 @@ public final class UIRouter {
         switch (type) {
             case "open_module" -> openModuleByName(viewer, btn.command());
             case "open_url" -> sendBedrockLink(viewer, resolveConfiguredUrl(btn.command()));
+            case "dm_open" -> openDeluxeMenu(viewer, btn.command());
             case "dialog_pay" -> {
                 if (InputValidator.isSafeCommandTarget(targetName)) {
                     playSound(viewer, "open");
@@ -612,6 +630,7 @@ public final class UIRouter {
         switch (type) {
             case "open_module" -> openModuleByName(viewer, actionValue);
             case "open_url" -> sendBedrockLink(viewer, resolveConfiguredUrl(actionValue));
+            case "dm_open" -> openDeluxeMenu(viewer, actionValue);
             case "run" -> executePlayerCommand(viewer, actionValue);
             default -> {
             }
@@ -815,7 +834,37 @@ public final class UIRouter {
         if (playClickSound) {
             playSound(player, "click");
         }
-        player.performCommand(cleaned);
+        // Fire PlayerCommandPreprocessEvent first so DeluxeMenus open_command listeners
+        // (e.g. /jobs, /rtp, /warps, /teams, /kits, /rewards, /coinshop) and command blockers
+        // intercept the command just like when a player types it in chat.
+        // Paper's player.performCommand skips PlayerCommandPreprocessEvent directly.
+        PlayerCommandPreprocessEvent event = new PlayerCommandPreprocessEvent(
+                player, "/" + cleaned, new HashSet<>(Bukkit.getOnlinePlayers()));
+        Bukkit.getPluginManager().callEvent(event);
+        if (event.isCancelled()) {
+            return;
+        }
+        String finalCmd = InputValidator.sanitizeConfigCommand(event.getMessage());
+        if (!finalCmd.isEmpty()) {
+            player.performCommand(finalCmd);
+        }
+    }
+
+    /**
+     * Opens a specific DeluxeMenus menu by its configured ID (strictly alphanumeric/_/-),
+     * falling back to running the ID as a player command if DeluxeMenus is absent.
+     */
+    public void openDeluxeMenu(Player player, String rawMenuId) {
+        if (rawMenuId == null || !InputValidator.isSafeMenuId(rawMenuId)) {
+            return;
+        }
+        String menuId = rawMenuId.trim();
+        playSound(player, "click");
+        if (Bukkit.getPluginManager().isPluginEnabled("DeluxeMenus")) {
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "dm open " + menuId + " " + player.getName());
+        } else {
+            executePlayerCommand(player, menuId, false);
+        }
     }
 
     public String resolveConfiguredUrl(String raw) {

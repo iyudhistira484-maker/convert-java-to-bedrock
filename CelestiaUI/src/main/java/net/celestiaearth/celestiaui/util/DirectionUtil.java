@@ -56,9 +56,11 @@ public final class DirectionUtil {
             return "-";
         }
         return switch (worldName.toLowerCase(Locale.ROOT)) {
-            case "world" -> "Bumi (Overworld)";
-            case "world_nether" -> "Nether";
-            case "world_the_end" -> "The End";
+            case "world", "playworld" -> "Bumi (Earth)";
+            case "world_nether", "playworld_nether" -> "Nether";
+            case "world_the_end", "playworld_the_end" -> "The End";
+            case "mining" -> "Mining";
+            case "spawn" -> "Spawn";
             default -> worldName;
         };
     }
