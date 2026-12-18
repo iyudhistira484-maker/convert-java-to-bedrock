@@ -25,7 +25,7 @@ import java.util.Locale;
  * using the Obsidian Multi modern dark layout in ui/server_form.json.
  *
  * Invisible 4-char title tags isolate CelestiaUI forms so other plugins stay vanilla:
- *   - menu/map tags: responsive full-width single-column card grid + 4 top-right pill tabs + bottom info strip
+ *   - menu/map tags: responsive full-width card list + 4 top-right pill tabs + bottom info strip
  *   - profile tag:   passport (scrollable compact stats + one-column action list) + 4 tabs
  *   - confirm tag:   compact modal (no tabs) with side-by-side buttons
  *   - form tag:      obsidian-styled CustomForm
