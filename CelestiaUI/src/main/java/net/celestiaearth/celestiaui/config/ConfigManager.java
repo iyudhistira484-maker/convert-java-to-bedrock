@@ -25,6 +25,7 @@ public final class ConfigManager {
     private List<MenuButtonConfig> teleportShortcuts = List.of();
     private List<LeaderboardConfig> leaderboards = List.of();
     private List<RankTierConfig> rankTiers = List.of();
+    private List<EarthRtpDestination> earthRtpDestinations = List.of();
     private List<String> reportCategories = List.of();
 
     public ConfigManager(JavaPlugin plugin) {
@@ -47,6 +48,7 @@ public final class ConfigManager {
         this.teleportShortcuts = readButtons("teleport.shortcuts");
         this.leaderboards = readLeaderboards("top.boards");
         this.rankTiers = readRankTiers("rank.tiers");
+        this.earthRtpDestinations = readEarthRtpDestinations("earth_rtp.destinations");
         List<String> cats = cfg.getStringList("report.categories");
         this.reportCategories = cats.isEmpty()
                 ? List.of("Pemain / Cheat", "Grief / Pencurian", "Bug / Error", "Chat / Toxic", "Lainnya")
@@ -392,6 +394,49 @@ public final class ConfigManager {
 
     public List<RankTierConfig> rankTiers() {
         return rankTiers;
+    }
+
+    public List<EarthRtpDestination> earthRtpDestinations() {
+        return earthRtpDestinations;
+    }
+
+    private List<EarthRtpDestination> readEarthRtpDestinations(String path) {
+        List<Map<?, ?>> raw = cfg.getMapList(path);
+        if (raw.isEmpty()) {
+            return defaultEarthRtpDestinations();
+        }
+        List<EarthRtpDestination> out = new ArrayList<>(raw.size());
+        for (Map<?, ?> entry : raw) {
+            String id = str(entry.get("id"), "dest");
+            String label = str(entry.get("label"), id);
+            String subtitle = str(entry.get("subtitle"), "Siap · BetterRTP");
+            String tooltip = str(entry.get("tooltip"), "");
+            String location = str(entry.get("location"), "");
+            String perm = str(entry.get("cooldown_permission"), "");
+            String dur = str(entry.get("cooldown_duration"), "1m");
+            String actionType = str(entry.get("action_type"), "rtp");
+            String command = str(entry.get("command"), "");
+            String accent = str(entry.get("accent"), "earth");
+            String icon = str(entry.get("bedrock_icon"), "textures/items/map_filled");
+            out.add(new EarthRtpDestination(id, label, subtitle, tooltip, location, perm, dur, actionType, command, accent, icon));
+        }
+        return Collections.unmodifiableList(out);
+    }
+
+    private static List<EarthRtpDestination> defaultEarthRtpDestinations() {
+        return List.of(
+                new EarthRtpDestination("northamerica", "Amerika Utara", "Siap · BetterRTP", "Teleport acak ke benua Amerika Utara (Earth World)", "northamerica", "rtp.northamerica", "1m", "rtp", "", "earth", "textures/items/map_filled"),
+                new EarthRtpDestination("southamerica", "Amerika Selatan", "Siap · BetterRTP", "Teleport acak ke benua Amerika Selatan (Earth World)", "southamerica", "rtp.southamerica", "1m", "rtp", "", "earth", "textures/items/map_filled"),
+                new EarthRtpDestination("europe", "Eropa", "Siap · BetterRTP", "Teleport acak ke benua Eropa (Earth World)", "europe", "rtp.europe", "1m", "rtp", "", "earth", "textures/items/map_filled"),
+                new EarthRtpDestination("africa", "Afrika", "Siap · BetterRTP", "Teleport acak ke benua Afrika (Earth World)", "africa", "rtp.africa", "1m", "rtp", "", "earth", "textures/items/map_filled"),
+                new EarthRtpDestination("asia", "Asia", "Siap · BetterRTP", "Teleport acak ke benua Asia (Earth World)", "asia", "rtp.asia", "1m", "rtp", "", "amber", "textures/items/compass_item"),
+                new EarthRtpDestination("australia", "Australia", "Siap · BetterRTP", "Teleport acak ke benua Australia (Earth World)", "australia", "rtp.australia", "1m", "rtp", "", "earth", "textures/items/map_filled"),
+                new EarthRtpDestination("mining", "Mining World", "5.000 x 5.000", "Teleport acak ke dunia Mining untuk menambang", "mining", "rtp.mining", "1m", "rtp", "", "slate", "textures/items/iron_pickaxe"),
+                new EarthRtpDestination("nether", "The Nether", "10.000 x 10.000", "Teleport acak ke dimensi Nether", "nether", "rtp.nether", "1m", "rtp", "", "amber", "textures/items/blaze_powder"),
+                new EarthRtpDestination("the_end", "The End", "5.000 x 5.000", "Teleport acak ke dimensi The End", "the_end", "rtp.the_end", "1m", "rtp", "", "blue", "textures/items/ender_eye"),
+                new EarthRtpDestination("earthrtp_gui", "GUI /earthrtp", "Peta DeluxeMenus asli", "Buka menu GUI /earthrtp bawaan server", "", "", "", "run", "earthrtp", "earth", "textures/items/map_filled"),
+                new EarthRtpDestination("rtp_gui", "GUI /rtp", "Semua dunia (/rtp)", "Buka menu GUI /rtp bawaan server", "", "", "", "run", "rtp", "green", "textures/items/ender_pearl")
+        );
     }
 
     public int maxPersonalWaypoints() {

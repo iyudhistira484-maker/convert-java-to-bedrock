@@ -11,6 +11,7 @@ import io.papermc.paper.registry.data.dialog.input.SingleOptionDialogInput;
 import io.papermc.paper.registry.data.dialog.input.TextDialogInput;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.celestiaearth.celestiaui.config.ConfigManager;
+import net.celestiaearth.celestiaui.config.EarthRtpDestination;
 import net.celestiaearth.celestiaui.config.GuideTopicConfig;
 import net.celestiaearth.celestiaui.config.LeaderboardConfig;
 import net.celestiaearth.celestiaui.config.MenuButtonConfig;
@@ -85,10 +86,10 @@ public final class JavaDialogRenderer {
 
     private String dividerLine(String label) {
         if (config.useUiSpriteIcons()) {
-            return "<#94A3B8><bold>" + label + "</bold></#94A3B8>\n"
+            return "<#9A9184><bold>" + label + "</bold></#9A9184>\n"
                     + "<font:celestiaearth:ui><white>\uE80F</white></font>";
         }
-        return "<#2A3A52>──────────</#2A3A52>  <#94A3B8><bold>" + label + "</bold></#94A3B8>  <#2A3A52>──────────</#2A3A52>";
+        return "<#2E2923>──────────</#2E2923>  <#9A9184><bold>" + label + "</bold></#9A9184>  <#2E2923>──────────</#2E2923>";
     }
 
     private DialogBody navBarBody(String activeKey) {
@@ -182,8 +183,8 @@ public final class JavaDialogRenderer {
         head.editMeta(SkullMeta.class, meta -> meta.setOwningPlayer(snap.target()));
 
         Component status = TextUtil.mm(snap.online()
-                ? config.string("profile.status_online", "<#4ADE80>● Online</#4ADE80>")
-                : config.string("profile.status_offline", "<#94A3B8>○ Offline</#94A3B8>"));
+                ? config.string("profile.status_online", "<#82B088>● Online</#82B088>")
+                : config.string("profile.status_offline", "<#9A9184>○ Offline</#9A9184>"));
         Component rankComp = TextUtil.fromExternal(snap.rank());
         Component tagComp = snap.tag().isBlank()
                 ? Component.empty()
@@ -193,8 +194,8 @@ public final class JavaDialogRenderer {
                 : Component.text(" ").append(TextUtil.fromExternal(snap.levelBadge()));
 
         Component headerText = TextUtil.mm(
-                "<rank> <#F1F5F9><bold><name></bold></#F1F5F9><tag><badge>\n"
-                        + "<status>  <#475569>|</#475569>  <#94A3B8>Waktu Main:</#94A3B8> <#F1F5F9><playtime></#F1F5F9>",
+                "<rank> <#F3EFE8><bold><name></bold></#F3EFE8><tag><badge>\n"
+                        + "<status>  <#635C52>|</#635C52>  <#9A9184>Waktu Main:</#9A9184> <#F3EFE8><playtime></#F3EFE8>",
                 Placeholder.component("rank", rankComp),
                 Placeholder.unparsed("name", snap.name()),
                 Placeholder.component("tag", tagComp),
@@ -208,10 +209,10 @@ public final class JavaDialogRenderer {
         // Compact horizontal landscape groups separated by sleek obsidian hairline dividers
         Component econGroup = TextUtil.mm(
                 dividerLine("EKONOMI & WILAYAH") + "\n"
-                        + sprite('\uE802') + "<#94A3B8>Saldo:</#94A3B8> <#4ADE80><money></#4ADE80>  <#64748B>·</#64748B>  "
-                        + sprite('\uE803') + "<#94A3B8>Koin:</#94A3B8> <#60A5FA><coins></#60A5FA>  <#64748B>·</#64748B>  "
-                        + sprite('\uE804') + "<#94A3B8>Tim:</#94A3B8> <#F1F5F9><team></#F1F5F9>  <#64748B>·</#64748B>  "
-                        + sprite('\uE805') + "<#94A3B8>Klaim:</#94A3B8> <#F1F5F9><claim></#F1F5F9>",
+                        + sprite('\uE802') + "<#9A9184>Saldo:</#9A9184> <#82B088><money></#82B088>  <#635C52>·</#635C52>  "
+                        + sprite('\uE803') + "<#9A9184>Koin:</#9A9184> <#89A8C2><coins></#89A8C2>  <#635C52>·</#635C52>  "
+                        + sprite('\uE804') + "<#9A9184>Tim:</#9A9184> <#F3EFE8><team></#F3EFE8>  <#635C52>·</#635C52>  "
+                        + sprite('\uE805') + "<#9A9184>Klaim:</#9A9184> <#F3EFE8><claim></#F3EFE8>",
                 Placeholder.component("money", TextUtil.fromExternal(snap.money())),
                 Placeholder.component("coins", TextUtil.fromExternal(snap.coins())),
                 Placeholder.component("team", TextUtil.fromExternal(snap.team())),
@@ -221,10 +222,10 @@ public final class JavaDialogRenderer {
 
         Component progGroup = TextUtil.mm(
                 dividerLine("PROGRES") + "\n"
-                        + sprite('\uE806') + "<#94A3B8>Daya Keahlian:</#94A3B8> <#93C5FD><power></#93C5FD>  <#64748B>·</#64748B>  "
-                        + sprite('\uE807') + "<#94A3B8>Pekerjaan:</#94A3B8> <#F1F5F9><jobs></#F1F5F9>  <#64748B>·</#64748B>  "
-                        + sprite('\uE808') + "<#94A3B8>Vote:</#94A3B8> <#4ADE80><votes></#4ADE80>  <#64748B>·</#64748B>  "
-                        + sprite('\uE809') + "<#94A3B8>K/D:</#94A3B8> <#F1F5F9><kills></#F1F5F9><#94A3B8>/</#94A3B8><#F1F5F9><deaths></#F1F5F9>",
+                        + sprite('\uE806') + "<#9A9184>Daya Keahlian:</#9A9184> <#89A8C2><power></#89A8C2>  <#635C52>·</#635C52>  "
+                        + sprite('\uE807') + "<#9A9184>Pekerjaan:</#9A9184> <#F3EFE8><jobs></#F3EFE8>  <#635C52>·</#635C52>  "
+                        + sprite('\uE808') + "<#9A9184>Vote:</#9A9184> <#82B088><votes></#82B088>  <#635C52>·</#635C52>  "
+                        + sprite('\uE809') + "<#9A9184>K/D:</#9A9184> <#F3EFE8><kills></#F3EFE8><#9A9184>/</#9A9184><#F3EFE8><deaths></#F3EFE8>",
                 Placeholder.component("power", TextUtil.fromExternal(snap.auraPower())),
                 Placeholder.component("votes", TextUtil.fromExternal(snap.votes())),
                 Placeholder.component("jobs", TextUtil.fromExternal(snap.jobs())),
@@ -243,8 +244,8 @@ public final class JavaDialogRenderer {
             actions.add(buildMenuButton(btn, width, snap));
         }
 
-        Component title = TextUtil.mm(config.string("profile.title", "<#F1F5F9><bold>PASPOR PEMAIN</bold></#F1F5F9>"));
-        ActionButton exit = closeButton(config.string("profile.exit_label", "<#94A3B8>Tutup</#94A3B8>"), EXIT_WIDTH);
+        Component title = TextUtil.mm(config.string("profile.title", "<#F3EFE8><bold>PASPOR PEMAIN</bold></#F3EFE8>"));
+        ActionButton exit = closeButton(config.string("profile.exit_label", "<#9A9184>Tutup</#9A9184>"), EXIT_WIDTH);
         openMultiOrNotice(viewer, title, bodies, actions, cols, exit, snap.self() ? "profile" : "");
     }
 
@@ -270,8 +271,8 @@ public final class JavaDialogRenderer {
             actions.add(buildMenuButton(btn, width, null));
         }
 
-        Component title = TextUtil.mm(config.string("welcome.title", "<#F1F5F9><bold>SELAMAT DATANG</bold></#F1F5F9>"));
-        ActionButton exit = closeButton(config.string("welcome.exit_label", "<#4ADE80><bold>Mulai Main</bold></#4ADE80>"), 200);
+        Component title = TextUtil.mm(config.string("welcome.title", "<#F3EFE8><bold>SELAMAT DATANG</bold></#F3EFE8>"));
+        ActionButton exit = closeButton(config.string("welcome.exit_label", "<#82B088><bold>Mulai Main</bold></#82B088>"), 200);
         openMultiOrNotice(viewer, title, bodies, actions, cols, exit);
     }
 
@@ -279,7 +280,7 @@ public final class JavaDialogRenderer {
         if (useCanvas()) { canvasRenderer.showQuickHub(viewer, 0); return; }
         List<DialogBody> bodies = new ArrayList<>();
         Component sub = TextUtil.mm(config.string("quick_hub.subtitle",
-                "<#94A3B8>Pilih pintasan menuju fitur utama CelestiaEarth.</#94A3B8>"));
+                "<#9A9184>Pilih pintasan menuju fitur utama CelestiaEarth.</#9A9184>"));
         bodies.add(DialogBody.plainMessage(sub, BODY_WIDTH));
 
         int width = clampBtnWidth(config.integer("quick_hub.button_width", 108));
@@ -289,23 +290,23 @@ public final class JavaDialogRenderer {
             actions.add(buildMenuButton(btn, width, null));
         }
 
-        Component title = TextUtil.mm(config.string("quick_hub.title", "<#F1F5F9><bold>MENU CEPAT</bold></#F1F5F9>"));
-        ActionButton exit = closeButton(config.string("quick_hub.exit_label", "<#94A3B8>Tutup</#94A3B8>"), EXIT_WIDTH);
+        Component title = TextUtil.mm(config.string("quick_hub.title", "<#F3EFE8><bold>MENU CEPAT</bold></#F3EFE8>"));
+        ActionButton exit = closeButton(config.string("quick_hub.exit_label", "<#9A9184>Tutup</#9A9184>"), EXIT_WIDTH);
         openMultiOrNotice(viewer, title, bodies, actions, cols, exit, "menu");
     }
 
     public void showRules(Player viewer) {
         if (useCanvas()) { canvasRenderer.showRules(viewer); return; }
         Component body = joinLines(config.stringList("rules.lines"));
-        Component title = TextUtil.mm(config.string("rules.title", "<#F1F5F9><bold>ATURAN SERVER</bold></#F1F5F9>"));
+        Component title = TextUtil.mm(config.string("rules.title", "<#F3EFE8><bold>ATURAN SERVER</bold></#F3EFE8>"));
 
         ActionButton agree = ActionButton.builder(
-                        TextUtil.mm(config.string("rules.agree_label", "<#4ADE80><bold>Saya Setuju</bold></#4ADE80>")))
+                        TextUtil.mm(config.string("rules.agree_label", "<#82B088><bold>Saya Setuju</bold></#82B088>")))
                 .tooltip(Component.text("Konfirmasi bahwa kamu menyetujui aturan server"))
                 .width(156)
                 .action(callback(p -> router.handleAgreeRules(p)))
                 .build();
-        ActionButton exit = closeButton(config.string("rules.exit_label", "<#94A3B8>Tutup</#94A3B8>"), 156);
+        ActionButton exit = closeButton(config.string("rules.exit_label", "<#9A9184>Tutup</#9A9184>"), 156);
 
         openMultiOrNotice(viewer, title, List.of(DialogBody.plainMessage(body, BODY_WIDTH)), List.of(agree), 1, exit);
     }
@@ -320,14 +321,14 @@ public final class JavaDialogRenderer {
             sb.append(line.replace("{votes}", TextUtil.escapeTags(totalVotes)));
         }
         Component body = TextUtil.mm(sb.toString());
-        Component title = TextUtil.mm(config.string("vote.title", "<#F1F5F9><bold>VOTE SERVER</bold></#F1F5F9>"));
+        Component title = TextUtil.mm(config.string("vote.title", "<#F3EFE8><bold>VOTE SERVER</bold></#F3EFE8>"));
 
         List<ActionButton> actions = new ArrayList<>();
         for (VoteLinkConfig link : config.voteLinks()) {
             if (!InputValidator.isSafeHttpUrl(link.url())) {
                 continue;
             }
-            ActionButton.Builder b = ActionButton.builder(TextUtil.mm("<#F1F5F9>" + link.label() + "</#F1F5F9>"))
+            ActionButton.Builder b = ActionButton.builder(TextUtil.mm("<#F3EFE8>" + link.label() + "</#F3EFE8>"))
                     .width(156)
                     .action(DialogAction.staticAction(ClickEvent.openUrl(link.url())));
             if (!link.tooltip().isBlank()) {
@@ -335,19 +336,19 @@ public final class JavaDialogRenderer {
             }
             actions.add(b.build());
         }
-        ActionButton exit = closeButton(config.string("vote.exit_label", "<#94A3B8>Tutup</#94A3B8>"), EXIT_WIDTH);
+        ActionButton exit = closeButton(config.string("vote.exit_label", "<#9A9184>Tutup</#9A9184>"), EXIT_WIDTH);
         openMultiOrNotice(viewer, title, List.of(DialogBody.plainMessage(body, BODY_WIDTH)), actions, 2, exit);
     }
 
     public void showChangelog(Player viewer) {
         if (useCanvas()) { canvasRenderer.showChangelog(viewer); return; }
         Component body = joinLines(config.stringList("changelog.lines"));
-        Component title = TextUtil.mm(config.string("changelog.title", "<#F1F5F9><bold>CATATAN PEMBARUAN</bold></#F1F5F9>"));
+        Component title = TextUtil.mm(config.string("changelog.title", "<#F3EFE8><bold>CATATAN PEMBARUAN</bold></#F3EFE8>"));
 
         List<ActionButton> actions = new ArrayList<>();
         String discord = config.discordUrl();
         if (InputValidator.isSafeHttpUrl(discord)) {
-            actions.add(ActionButton.builder(TextUtil.mm(config.string("changelog.discord_label", "<#60A5FA>Discord</#60A5FA>")))
+            actions.add(ActionButton.builder(TextUtil.mm(config.string("changelog.discord_label", "<#89A8C2>Discord</#89A8C2>")))
                     .tooltip(Component.text("Buka Discord CelestiaEarth"))
                     .width(156)
                     .action(DialogAction.staticAction(ClickEvent.openUrl(discord)))
@@ -355,13 +356,13 @@ public final class JavaDialogRenderer {
         }
         String store = config.storeUrl();
         if (InputValidator.isSafeHttpUrl(store)) {
-            actions.add(ActionButton.builder(TextUtil.mm(config.string("changelog.store_label", "<#4ADE80>Toko</#4ADE80>")))
+            actions.add(ActionButton.builder(TextUtil.mm(config.string("changelog.store_label", "<#82B088>Toko</#82B088>")))
                     .tooltip(Component.text("Buka Toko Web CelestiaEarth"))
                     .width(156)
                     .action(DialogAction.staticAction(ClickEvent.openUrl(store)))
                     .build());
         }
-        ActionButton exit = closeButton(config.string("changelog.exit_label", "<#94A3B8>Tutup</#94A3B8>"), EXIT_WIDTH);
+        ActionButton exit = closeButton(config.string("changelog.exit_label", "<#9A9184>Tutup</#9A9184>"), EXIT_WIDTH);
         openMultiOrNotice(viewer, title, List.of(DialogBody.plainMessage(body, BODY_WIDTH)), actions, 2, exit);
     }
 
@@ -374,10 +375,10 @@ public final class JavaDialogRenderer {
         List<DialogBody> bodies = new ArrayList<>();
         Component pos = TextUtil.mm(
                 dividerLine("POSISI SAAT INI") + "\n"
-                        + sprite('\uE80A') + "<#94A3B8>Koordinat:</#94A3B8> <#F1F5F9><bold>X <x> · Y <y> · Z <z></bold></#F1F5F9>  <#64748B>·</#64748B>  "
-                        + sprite('\uE80B') + "<#94A3B8>Dunia:</#94A3B8> <#F1F5F9><world></#F1F5F9>  <#64748B>·</#64748B>  "
-                        + "<#94A3B8>Arah:</#94A3B8> <#60A5FA><facing></#60A5FA>  <#64748B>·</#64748B>  "
-                        + sprite('\uE80C') + "<#94A3B8>Bioma:</#94A3B8> <#4ADE80><biome></#4ADE80>",
+                        + sprite('\uE80A') + "<#9A9184>Koordinat:</#9A9184> <#F3EFE8><bold>X <x> · Y <y> · Z <z></bold></#F3EFE8>  <#635C52>·</#635C52>  "
+                        + sprite('\uE80B') + "<#9A9184>Dunia:</#9A9184> <#F3EFE8><world></#F3EFE8>  <#635C52>·</#635C52>  "
+                        + "<#9A9184>Arah:</#9A9184> <#89A8C2><facing></#89A8C2>  <#635C52>·</#635C52>  "
+                        + sprite('\uE80C') + "<#9A9184>Bioma:</#9A9184> <#82B088><biome></#82B088>",
                 Placeholder.unparsed("x", String.valueOf(loc.getBlockX())),
                 Placeholder.unparsed("y", String.valueOf(loc.getBlockY())),
                 Placeholder.unparsed("z", String.valueOf(loc.getBlockZ())),
@@ -394,11 +395,11 @@ public final class JavaDialogRenderer {
                 String dist = wp.world().equals(worldName)
                         ? " (" + DirectionUtil.horizontalDistance(loc, wp.x(), wp.z()) + " blok)"
                         : " (" + DirectionUtil.formatWorld(wp.world()) + ")";
-                wpLines.append("\n<#60A5FA>•</#60A5FA> <#F1F5F9>")
+                wpLines.append("\n<#89A8C2>•</#89A8C2> <#F3EFE8>")
                         .append(wp.name())
-                        .append("</#F1F5F9> <#94A3B8>X ")
+                        .append("</#F3EFE8> <#9A9184>X ")
                         .append(wp.x()).append(", Y ").append(wp.y()).append(", Z ").append(wp.z())
-                        .append(dist).append("</#94A3B8>");
+                        .append(dist).append("</#9A9184>");
             }
             bodies.add(DialogBody.plainMessage(TextUtil.mm(wpLines.toString()), BODY_WIDTH));
         }
@@ -408,7 +409,7 @@ public final class JavaDialogRenderer {
         List<ActionButton> actions = new ArrayList<>();
 
         if (InputValidator.isSafeHttpUrl(mapUrl)) {
-            actions.add(ActionButton.builder(TextUtil.mm(sprite('\uE80B') + "<#4ADE80><bold>Buka Peta Web</bold></#4ADE80>"))
+            actions.add(ActionButton.builder(TextUtil.mm(sprite('\uE80B') + "<#82B088><bold>Buka Peta Web</bold></#82B088>"))
                     .tooltip(Component.text("Buka Squaremap di browser (" + mapUrl + ")"))
                     .width(width)
                     .action(DialogAction.staticAction(ClickEvent.openUrl(mapUrl)))
@@ -416,7 +417,7 @@ public final class JavaDialogRenderer {
         }
 
         String shareMsg = router.formatShareCoords(viewer);
-        actions.add(ActionButton.builder(TextUtil.mm(sprite('\uE80A') + "<#60A5FA>Bagikan Koordinat</#60A5FA>"))
+        actions.add(ActionButton.builder(TextUtil.mm(sprite('\uE80A') + "<#89A8C2>Bagikan Koordinat</#89A8C2>"))
                 .tooltip(Component.text("Siapkan pesan koordinatmu di chat (opsional)"))
                 .width(width)
                 .action(DialogAction.staticAction(ClickEvent.suggestCommand(shareMsg)))
@@ -426,7 +427,7 @@ public final class JavaDialogRenderer {
             String labelText = buttonSpriteFor(wp.id()) + wp.label();
             if (wp.showDistance() && !wp.world().isBlank() && wp.world().equalsIgnoreCase(worldName)) {
                 int dist = DirectionUtil.horizontalDistance(loc, wp.x(), wp.z());
-                labelText = labelText + " <#94A3B8>(" + dist + "m)</#94A3B8>";
+                labelText = labelText + " <#9A9184>(" + dist + "m)</#9A9184>";
             }
             ActionButton.Builder b = ActionButton.builder(TextUtil.mm(labelText))
                     .width(width)
@@ -438,13 +439,13 @@ public final class JavaDialogRenderer {
         }
 
         if (config.maxPersonalWaypoints() > 0) {
-            actions.add(ActionButton.builder(TextUtil.mm(sprite('\uE80D') + "<#F1F5F9>Simpan Lokasi Ini</#F1F5F9>"))
+            actions.add(ActionButton.builder(TextUtil.mm(sprite('\uE80D') + "<#F3EFE8>Simpan Lokasi Ini</#F3EFE8>"))
                     .tooltip(Component.text("Simpan koordinat sekarang sebagai catatan pribadi (tanpa teleport)"))
                     .width(width)
                     .action(callback(router::openAddWaypoint))
                     .build());
             if (!personalWaypoints.isEmpty()) {
-                actions.add(ActionButton.builder(TextUtil.mm("<#94A3B8>Hapus Titik Pribadi</#94A3B8>"))
+                actions.add(ActionButton.builder(TextUtil.mm("<#9A9184>Hapus Titik Pribadi</#9A9184>"))
                         .tooltip(Component.text("Kelola atau hapus titik lokasi pribadi yang tersimpan"))
                         .width(width)
                         .action(callback(router::openManageWaypoints))
@@ -452,44 +453,44 @@ public final class JavaDialogRenderer {
             }
         }
 
-        Component title = TextUtil.mm(config.string("map.title", "<#F1F5F9><bold>PETA DUNIA & LOKASI</bold></#F1F5F9>"));
-        ActionButton exit = closeButton(config.string("map.exit_label", "<#94A3B8>Tutup</#94A3B8>"), EXIT_WIDTH);
+        Component title = TextUtil.mm(config.string("map.title", "<#F3EFE8><bold>PETA DUNIA & LOKASI</bold></#F3EFE8>"));
+        ActionButton exit = closeButton(config.string("map.exit_label", "<#9A9184>Tutup</#9A9184>"), EXIT_WIDTH);
         openMultiOrNotice(viewer, title, bodies, actions, cols, exit, "map");
     }
 
     public void showManageWaypoints(Player viewer, List<PersonalWaypoint> waypoints) {
         if (useCanvas()) { canvasRenderer.showManageWaypoints(viewer, waypoints); return; }
         List<DialogBody> bodies = List.of(DialogBody.plainMessage(
-                TextUtil.mm("<#94A3B8>Pilih titik lokasi pribadi yang ingin dihapus. (Hanya catatan, tanpa teleport.)</#94A3B8>"),
+                TextUtil.mm("<#9A9184>Pilih titik lokasi pribadi yang ingin dihapus. (Hanya catatan, tanpa teleport.)</#9A9184>"),
                 BODY_WIDTH));
         List<ActionButton> actions = new ArrayList<>();
         for (int i = 0; i < waypoints.size(); i++) {
             final int index = i;
             PersonalWaypoint wp = waypoints.get(i);
-            actions.add(ActionButton.builder(TextUtil.mm("<#F87171>Hapus: </#F87171><#F1F5F9>" + wp.name() + "</#F1F5F9>"))
+            actions.add(ActionButton.builder(TextUtil.mm("<#C98270>Hapus: </#C98270><#F3EFE8>" + wp.name() + "</#F3EFE8>"))
                     .tooltip(Component.text("X " + wp.x() + ", Y " + wp.y() + ", Z " + wp.z()))
                     .width(220)
                     .action(callback(p -> router.deleteWaypoint(p, index)))
                     .build());
         }
-        ActionButton back = ActionButton.builder(TextUtil.mm("<#94A3B8>Kembali</#94A3B8>"))
+        ActionButton back = ActionButton.builder(TextUtil.mm("<#9A9184>Kembali</#9A9184>"))
                 .width(156)
                 .action(callback(router::openMap))
                 .build();
-        openMultiOrNotice(viewer, TextUtil.mm("<#F1F5F9><bold>KELOLA TITIK PRIBADI</bold></#F1F5F9>"), bodies, actions, 1, back);
+        openMultiOrNotice(viewer, TextUtil.mm("<#F3EFE8><bold>KELOLA TITIK PRIBADI</bold></#F3EFE8>"), bodies, actions, 1, back);
     }
 
     public void showPayDialog(Player viewer, String targetName) {
         showTextInputDialog(
                 viewer,
-                TextUtil.mm("<#F1F5F9><bold>KIRIM SALDO</bold></#F1F5F9>"),
-                TextUtil.mm("<#94A3B8>Masukkan nominal saldo yang ingin dikirim ke <#F1F5F9><bold><target></bold></#F1F5F9>.</#94A3B8>",
+                TextUtil.mm("<#F3EFE8><bold>KIRIM SALDO</bold></#F3EFE8>"),
+                TextUtil.mm("<#9A9184>Masukkan nominal saldo yang ingin dikirim ke <#F3EFE8><bold><target></bold></#F3EFE8>.</#9A9184>",
                         Placeholder.unparsed("target", targetName)),
                 "amount",
                 Component.text("Nominal (angka positif)"),
                 "",
                 20,
-                TextUtil.mm("<#4ADE80><bold>Kirim</bold></#4ADE80>"),
+                TextUtil.mm("<#82B088><bold>Kirim</bold></#82B088>"),
                 (player, value) -> router.submitPay(player, targetName, value)
         );
     }
@@ -497,14 +498,14 @@ public final class JavaDialogRenderer {
     public void showMessageDialog(Player viewer, String targetName) {
         showTextInputDialog(
                 viewer,
-                TextUtil.mm("<#F1F5F9><bold>KIRIM PESAN</bold></#F1F5F9>"),
-                TextUtil.mm("<#94A3B8>Tulis pesan pribadi untuk <#F1F5F9><bold><target></bold></#F1F5F9>.</#94A3B8>",
+                TextUtil.mm("<#F3EFE8><bold>KIRIM PESAN</bold></#F3EFE8>"),
+                TextUtil.mm("<#9A9184>Tulis pesan pribadi untuk <#F3EFE8><bold><target></bold></#F3EFE8>.</#9A9184>",
                         Placeholder.unparsed("target", targetName)),
                 "message",
                 Component.text("Isi pesan"),
                 "",
                 config.messageMaxLength(),
-                TextUtil.mm("<#60A5FA><bold>Kirim</bold></#60A5FA>"),
+                TextUtil.mm("<#89A8C2><bold>Kirim</bold></#89A8C2>"),
                 (player, value) -> router.submitMessage(player, targetName, value)
         );
     }
@@ -513,8 +514,8 @@ public final class JavaDialogRenderer {
         Location loc = viewer.getLocation();
         showTextInputDialog(
                 viewer,
-                TextUtil.mm("<#F1F5F9><bold>SIMPAN TITIK LOKASI</bold></#F1F5F9>"),
-                TextUtil.mm("<#94A3B8>Lokasi: <#F1F5F9>X <x>, Y <y>, Z <z></#F1F5F9>. Catatan ini hanya untuk penunjuk jarak (tanpa teleport gratis).</#94A3B8>",
+                TextUtil.mm("<#F3EFE8><bold>SIMPAN TITIK LOKASI</bold></#F3EFE8>"),
+                TextUtil.mm("<#9A9184>Lokasi: <#F3EFE8>X <x>, Y <y>, Z <z></#F3EFE8>. Catatan ini hanya untuk penunjuk jarak (tanpa teleport gratis).</#9A9184>",
                         Placeholder.unparsed("x", String.valueOf(loc.getBlockX())),
                         Placeholder.unparsed("y", String.valueOf(loc.getBlockY())),
                         Placeholder.unparsed("z", String.valueOf(loc.getBlockZ()))),
@@ -522,25 +523,25 @@ public final class JavaDialogRenderer {
                 Component.text("Nama lokasi (contoh: Rumah Utama)"),
                 "",
                 config.waypointMaxNameLength(),
-                TextUtil.mm("<#4ADE80><bold>Simpan</bold></#4ADE80>"),
+                TextUtil.mm("<#82B088><bold>Simpan</bold></#82B088>"),
                 router::submitAddWaypoint
         );
     }
 
     public void showSettingsDialog(Player viewer, PlayerDataStore.PlayerSettings settings) {
-        Component title = TextUtil.mm(config.string("settings.title", "<#F1F5F9><bold>PENGATURAN PRIBADI</bold></#F1F5F9>"));
+        Component title = TextUtil.mm(config.string("settings.title", "<#F3EFE8><bold>PENGATURAN PRIBADI</bold></#F3EFE8>"));
         Component body = TextUtil.mm(
                 dividerLine("PREFERENSI & PRIVASI") + "\n"
-                        + "<#94A3B8>Centang fitur yang ingin kamu aktifkan, lalu tekan <#4ADE80>Simpan</#4ADE80>.</#94A3B8>");
+                        + "<#9A9184>Centang fitur yang ingin kamu aktifkan, lalu tekan <#82B088>Simpan</#82B088>.</#9A9184>");
 
         List<DialogInput> inputs = List.of(
-                DialogInput.bool("coords", TextUtil.mm("<#F1F5F9>Bilah Koordinat (/coords)</#F1F5F9>"), settings.coords(), "true", "false"),
-                DialogInput.bool("sound", TextUtil.mm("<#F1F5F9>Efek Suara UI (buka menu & aksi)</#F1F5F9>"), settings.sound(), "true", "false"),
-                DialogInput.bool("inspect", TextUtil.mm("<#F1F5F9>Izinkan Pemain Lain Inspect Profil</#F1F5F9>"), settings.allowInspect(), "true", "false"),
-                DialogInput.bool("tpa", TextUtil.mm("<#F1F5F9>Izinkan Pintasan TPA dari Profil</#F1F5F9>"), settings.allowTpaShortcut(), "true", "false")
+                DialogInput.bool("coords", TextUtil.mm("<#F3EFE8>Bilah Koordinat (/coords)</#F3EFE8>"), settings.coords(), "true", "false"),
+                DialogInput.bool("sound", TextUtil.mm("<#F3EFE8>Efek Suara UI (buka menu & aksi)</#F3EFE8>"), settings.sound(), "true", "false"),
+                DialogInput.bool("inspect", TextUtil.mm("<#F3EFE8>Izinkan Pemain Lain Inspect Profil</#F3EFE8>"), settings.allowInspect(), "true", "false"),
+                DialogInput.bool("tpa", TextUtil.mm("<#F3EFE8>Izinkan Pintasan TPA dari Profil</#F3EFE8>"), settings.allowTpaShortcut(), "true", "false")
         );
 
-        ActionButton save = ActionButton.builder(TextUtil.mm("<#4ADE80><bold>Simpan</bold></#4ADE80>"))
+        ActionButton save = ActionButton.builder(TextUtil.mm("<#82B088><bold>Simpan</bold></#82B088>"))
                 .width(136)
                 .action(DialogAction.customClick((view, audience) -> {
                     if (!(audience instanceof Player player)) {
@@ -557,7 +558,7 @@ public final class JavaDialogRenderer {
                     }, 1L);
                 }, SINGLE_USE))
                 .build();
-        ActionButton cancel = ActionButton.builder(TextUtil.mm("<#94A3B8>Batal</#94A3B8>"))
+        ActionButton cancel = ActionButton.builder(TextUtil.mm("<#9A9184>Batal</#9A9184>"))
                 .width(136)
                 .build();
 
@@ -574,17 +575,17 @@ public final class JavaDialogRenderer {
 
     public void showTpaConfirm(Player viewer, String targetName) {
         if (useCanvas()) { canvasRenderer.showTpaConfirm(viewer, targetName); return; }
-        Component title = TextUtil.mm("<#F1F5F9><bold>KONFIRMASI TPA</bold></#F1F5F9>");
+        Component title = TextUtil.mm("<#F3EFE8><bold>KONFIRMASI TPA</bold></#F3EFE8>");
         Component body = TextUtil.mm(
-                "<#F1F5F9>Kirim permintaan teleport ke <#60A5FA><bold><target></bold></#60A5FA>?</#F1F5F9>\n"
-                        + "<#94A3B8>Pemain tersebut harus menyetujui permintaanmu terlebih dahulu.</#94A3B8>",
+                "<#F3EFE8>Kirim permintaan teleport ke <#89A8C2><bold><target></bold></#89A8C2>?</#F3EFE8>\n"
+                        + "<#9A9184>Pemain tersebut harus menyetujui permintaanmu terlebih dahulu.</#9A9184>",
                 Placeholder.unparsed("target", targetName));
 
-        ActionButton yes = ActionButton.builder(TextUtil.mm("<#4ADE80><bold>Ya, Kirim</bold></#4ADE80>"))
+        ActionButton yes = ActionButton.builder(TextUtil.mm("<#82B088><bold>Ya, Kirim</bold></#82B088>"))
                 .width(130)
                 .action(callback(p -> router.submitTpa(p, targetName)))
                 .build();
-        ActionButton no = ActionButton.builder(TextUtil.mm("<#94A3B8>Batal</#94A3B8>"))
+        ActionButton no = ActionButton.builder(TextUtil.mm("<#9A9184>Batal</#9A9184>"))
                 .width(130)
                 .build();
 
@@ -600,11 +601,11 @@ public final class JavaDialogRenderer {
 
     public void showGuideMenu(Player viewer, List<GuideTopicConfig> topics) {
         if (useCanvas()) { canvasRenderer.showGuideMenu(viewer, topics, 0); return; }
-        Component title = TextUtil.mm(config.string("guide.title", "<#F1F5F9><bold>PANDUAN SERVER</bold></#F1F5F9>"));
+        Component title = TextUtil.mm(config.string("guide.title", "<#F3EFE8><bold>PANDUAN SERVER</bold></#F3EFE8>"));
         Component sub = TextUtil.mm(
                 dividerLine("PILIH TOPIK") + "\n"
                         + config.string("guide.subtitle",
-                        "<#94A3B8>Pilih topik panduan untuk membaca penjelasan singkat cara bermain.</#94A3B8>"));
+                        "<#9A9184>Pilih topik panduan untuk membaca penjelasan singkat cara bermain.</#9A9184>"));
 
         int width = clampBtnWidth(config.integer("guide.button_width", 146));
         int cols = clampCols(config.integer("guide.columns", 3));
@@ -624,7 +625,7 @@ public final class JavaDialogRenderer {
             }
             actions.add(b.build());
         }
-        ActionButton exit = closeButton(config.string("guide.exit_label", "<#94A3B8>Tutup</#94A3B8>"), EXIT_WIDTH);
+        ActionButton exit = closeButton(config.string("guide.exit_label", "<#9A9184>Tutup</#9A9184>"), EXIT_WIDTH);
         openMultiOrNotice(viewer, title, List.of(DialogBody.plainMessage(sub, BODY_WIDTH)), actions, cols, exit);
     }
 
@@ -645,7 +646,7 @@ public final class JavaDialogRenderer {
         if (opt != null) {
             actions.add(opt);
         }
-        ActionButton back = ActionButton.builder(TextUtil.mm("<#94A3B8>Kembali ke Panduan</#94A3B8>"))
+        ActionButton back = ActionButton.builder(TextUtil.mm("<#9A9184>Kembali ke Panduan</#9A9184>"))
                 .width(176)
                 .action(callback(router::openGuide))
                 .build();
@@ -654,28 +655,28 @@ public final class JavaDialogRenderer {
 
     public void showTeleportHub(Player viewer) {
         if (useCanvas()) { canvasRenderer.showTeleportHub(viewer, 0); return; }
-        Component title = TextUtil.mm(config.string("teleport.title", "<#F1F5F9><bold>HUB TELEPORT & TPA</bold></#F1F5F9>"));
+        Component title = TextUtil.mm(config.string("teleport.title", "<#F3EFE8><bold>HUB TELEPORT & TPA</bold></#F3EFE8>"));
         Component body = TextUtil.mm(
                 dividerLine("NAVIGASI CEPAT") + "\n"
                         + config.string("teleport.subtitle",
-                        "<#94A3B8>Pilih tujuan teleport atau kelola permintaan TPA pemain.</#94A3B8>")
-                        + "\n<#F59E0B>Tip:</#F59E0B> <#94A3B8>Ketik <#F1F5F9>/ctpa \\<nama></#F1F5F9> untuk langsung kirim TPA.</#94A3B8>");
+                        "<#9A9184>Pilih tujuan teleport atau kelola permintaan TPA pemain.</#9A9184>")
+                        + "\n<#DDA654>Tip:</#DDA654> <#9A9184>Ketik <#F3EFE8>/ctpa \\<nama></#F3EFE8> untuk langsung kirim TPA.</#9A9184>");
 
         int width = clampBtnWidth(config.integer("teleport.button_width", 146));
         int cols = clampCols(config.integer("teleport.columns", 3));
         List<ActionButton> actions = new ArrayList<>();
 
-        actions.add(ActionButton.builder(TextUtil.mm(sprite('\uE80A') + "<#60A5FA><bold>Minta TPA Pemain</bold></#60A5FA>"))
+        actions.add(ActionButton.builder(TextUtil.mm(sprite('\uE80A') + "<#89A8C2><bold>Minta TPA Pemain</bold></#89A8C2>"))
                 .tooltip(Component.text("Pilih pemain online untuk dikirim permintaan TPA"))
                 .width(width)
                 .action(callback(p -> router.openTpaPlayerList(p, 0)))
                 .build());
-        actions.add(ActionButton.builder(TextUtil.mm(sprite('\uE808') + "<#4ADE80>Terima TPA</#4ADE80>"))
+        actions.add(ActionButton.builder(TextUtil.mm(sprite('\uE808') + "<#82B088>Terima TPA</#82B088>"))
                 .tooltip(Component.text("Terima permintaan teleport masuk"))
                 .width(width)
                 .action(callback(p -> router.executePlayerCommand(p, config.string("teleport.accept_command", "tpaccept"))))
                 .build());
-        actions.add(ActionButton.builder(TextUtil.mm(sprite('\uE809') + "<#F87171>Tolak TPA</#F87171>"))
+        actions.add(ActionButton.builder(TextUtil.mm(sprite('\uE809') + "<#C98270>Tolak TPA</#C98270>"))
                 .tooltip(Component.text("Tolak permintaan teleport masuk"))
                 .width(width)
                 .action(callback(p -> router.executePlayerCommand(p, config.string("teleport.deny_command", "tpdeny"))))
@@ -685,24 +686,24 @@ public final class JavaDialogRenderer {
             actions.add(buildMenuButton(btn, width, null));
         }
 
-        ActionButton exit = closeButton(config.string("teleport.exit_label", "<#94A3B8>Tutup</#94A3B8>"), EXIT_WIDTH);
+        ActionButton exit = closeButton(config.string("teleport.exit_label", "<#9A9184>Tutup</#9A9184>"), EXIT_WIDTH);
         openMultiOrNotice(viewer, title, List.of(DialogBody.plainMessage(body, BODY_WIDTH)), actions, cols, exit);
     }
 
     public void showTpaPlayerList(Player viewer, List<String> names, int page, int totalPages, int totalOnline) {
         if (useCanvas()) { canvasRenderer.showTpaPlayerList(viewer, names, page, totalPages, totalOnline); return; }
-        Component title = TextUtil.mm("<#F1F5F9><bold>PILIH PEMAIN TPA</bold></#F1F5F9>");
+        Component title = TextUtil.mm("<#F3EFE8><bold>PILIH PEMAIN TPA</bold></#F3EFE8>");
         String info = dividerLine("PEMAIN ONLINE (" + totalOnline + ")") + "\n"
                 + (names.isEmpty()
-                ? "<#94A3B8>Tidak ada pemain online lain yang bisa dikirimi TPA saat ini.</#94A3B8>"
-                : "<#94A3B8>Halaman <#60A5FA>" + (page + 1) + "/" + totalPages
-                + "</#60A5FA> — klik nama pemain untuk membuka konfirmasi TPA.</#94A3B8>");
+                ? "<#9A9184>Tidak ada pemain online lain yang bisa dikirimi TPA saat ini.</#9A9184>"
+                : "<#9A9184>Halaman <#89A8C2>" + (page + 1) + "/" + totalPages
+                + "</#89A8C2> — klik nama pemain untuk membuka konfirmasi TPA.</#9A9184>");
 
         int width = 146;
         List<ActionButton> actions = new ArrayList<>();
         for (String name : names) {
             actions.add(ActionButton.builder(TextUtil.mm(
-                            sprite('\uE80A') + "<#F1F5F9><p></#F1F5F9>",
+                            sprite('\uE80A') + "<#F3EFE8><p></#F3EFE8>",
                             Placeholder.unparsed("p", name)))
                     .tooltip(Component.text("Kirim permintaan TPA ke " + name))
                     .width(width)
@@ -710,18 +711,18 @@ public final class JavaDialogRenderer {
                     .build());
         }
         if (page > 0) {
-            actions.add(ActionButton.builder(TextUtil.mm("<#94A3B8>« Sebelumnya</#94A3B8>"))
+            actions.add(ActionButton.builder(TextUtil.mm("<#9A9184>« Sebelumnya</#9A9184>"))
                     .width(width)
                     .action(callback(p -> router.openTpaPlayerList(p, page - 1)))
                     .build());
         }
         if (page + 1 < totalPages) {
-            actions.add(ActionButton.builder(TextUtil.mm("<#60A5FA>Berikutnya »</#60A5FA>"))
+            actions.add(ActionButton.builder(TextUtil.mm("<#89A8C2>Berikutnya »</#89A8C2>"))
                     .width(width)
                     .action(callback(p -> router.openTpaPlayerList(p, page + 1)))
                     .build());
         }
-        ActionButton back = ActionButton.builder(TextUtil.mm("<#94A3B8>Kembali</#94A3B8>"))
+        ActionButton back = ActionButton.builder(TextUtil.mm("<#9A9184>Kembali</#9A9184>"))
                 .width(EXIT_WIDTH)
                 .action(callback(router::openTeleportHub))
                 .build();
@@ -751,13 +752,13 @@ public final class JavaDialogRenderer {
                         "", maxLen, TextDialogInput.MultilineOptions.create(4, 72))
         );
 
-        Component title = TextUtil.mm(config.string("report.title", "<#F1F5F9><bold>LAPORAN & BUG</bold></#F1F5F9>"));
+        Component title = TextUtil.mm(config.string("report.title", "<#F3EFE8><bold>LAPORAN & BUG</bold></#F3EFE8>"));
         Component body = TextUtil.mm(
                 dividerLine("FORMULIR LAPORAN") + "\n"
-                        + "<#94A3B8>Isi laporan dengan jelas dan jujur. Laporan palsu dapat dikenai sanksi.</#94A3B8>");
+                        + "<#9A9184>Isi laporan dengan jelas dan jujur. Laporan palsu dapat dikenai sanksi.</#9A9184>");
 
         final int fallbackIdx = defIdx;
-        ActionButton send = ActionButton.builder(TextUtil.mm("<#4ADE80><bold>Kirim Laporan</bold></#4ADE80>"))
+        ActionButton send = ActionButton.builder(TextUtil.mm("<#82B088><bold>Kirim Laporan</bold></#82B088>"))
                 .width(140)
                 .action(DialogAction.customClick((view, audience) -> {
                     if (!(audience instanceof Player player)) {
@@ -781,7 +782,7 @@ public final class JavaDialogRenderer {
                     }, 1L);
                 }, SINGLE_USE))
                 .build();
-        ActionButton cancel = ActionButton.builder(TextUtil.mm("<#94A3B8>Batal</#94A3B8>"))
+        ActionButton cancel = ActionButton.builder(TextUtil.mm("<#9A9184>Batal</#9A9184>"))
                 .width(140)
                 .build();
 
@@ -798,7 +799,7 @@ public final class JavaDialogRenderer {
 
     public void showTop(Player viewer, LeaderboardSnapshot snap, List<LeaderboardConfig> boards, int activeIndex) {
         if (useCanvas()) { canvasRenderer.showTop(viewer, snap, boards, activeIndex); return; }
-        Component title = TextUtil.mm(config.string("top.title", "<#F1F5F9><bold>PAPAN PERINGKAT</bold></#F1F5F9>"));
+        Component title = TextUtil.mm(config.string("top.title", "<#F3EFE8><bold>PAPAN PERINGKAT</bold></#F3EFE8>"));
         List<DialogBody> bodies = new ArrayList<>();
         bodies.add(DialogBody.plainMessage(TextUtil.mm(dividerLine(TextUtil.plain(snap.board().title()).toUpperCase(java.util.Locale.ROOT))), BODY_WIDTH));
 
@@ -806,19 +807,19 @@ public final class JavaDialogRenderer {
         for (int i = 0; i < snap.rows().size(); i++) {
             LeaderboardSnapshot.Row row = snap.rows().get(i);
             String rankColor = switch (row.rank()) {
-                case 1 -> "<#F59E0B><bold>";
-                case 2 -> "<#F1F5F9><bold>";
-                case 3 -> "<#FB923C><bold>";
-                default -> "<#94A3B8>";
+                case 1 -> "<#DDA654><bold>";
+                case 2 -> "<#F3EFE8><bold>";
+                case 3 -> "<#D49B4B><bold>";
+                default -> "<#9A9184>";
             };
-            String rankClose = row.rank() <= 3 ? "</bold></#F59E0B>" : "</#94A3B8>";
+            String rankClose = row.rank() <= 3 ? "</bold></#DDA654>" : "</#9A9184>";
             if (row.rank() == 2) {
-                rankClose = "</bold></#F1F5F9>";
+                rankClose = "</bold></#F3EFE8>";
             } else if (row.rank() == 3) {
-                rankClose = "</bold></#FB923C>";
+                rankClose = "</bold></#D49B4B>";
             }
             Component line = TextUtil.mm(
-                    rankColor + "#" + row.rank() + rankClose + "  <#F1F5F9><name></#F1F5F9>  <#64748B>—</#64748B>  <#4ADE80><val></#4ADE80>",
+                    rankColor + "#" + row.rank() + rankClose + "  <#F3EFE8><name></#F3EFE8>  <#635C52>—</#635C52>  <#82B088><val></#82B088>",
                     Placeholder.component("name", TextUtil.fromExternal(row.name())),
                     Placeholder.component("val", TextUtil.fromExternal(row.value()))
             );
@@ -827,14 +828,14 @@ public final class JavaDialogRenderer {
         String selfRankDisplay = snap.selfRank().equals("-") || snap.selfRank().isBlank() || snap.selfRank().startsWith("#")
                 ? snap.selfRank() : "#" + snap.selfRank();
         listComp = listComp.appendNewline().append(TextUtil.mm(
-                "<#2A3A52>────────────────────────</#2A3A52>\n"
-                        + "<#94A3B8>Posisi Kamu:</#94A3B8> <#60A5FA><bold><sr></bold></#60A5FA>  <#64748B>·</#64748B>  <#F1F5F9><sv></#F1F5F9>",
+                "<#2E2923>────────────────────────</#2E2923>\n"
+                        + "<#9A9184>Posisi Kamu:</#9A9184> <#89A8C2><bold><sr></bold></#89A8C2>  <#635C52>·</#635C52>  <#F3EFE8><sv></#F3EFE8>",
                 Placeholder.component("sr", TextUtil.fromExternal(selfRankDisplay)),
                 Placeholder.component("sv", TextUtil.fromExternal(snap.selfValue()))
         ));
         if (!snap.hasAnyData()) {
             String hint = config.string("top.empty_hint",
-                    "<#94A3B8>Belum ada data peringkat (pasang ajLeaderboards atau atur placeholder di config.yml).</#94A3B8>");
+                    "<#9A9184>Belum ada data peringkat (pasang ajLeaderboards atau atur placeholder di config.yml).</#9A9184>");
             if (!hint.isBlank()) {
                 listComp = listComp.appendNewline().append(TextUtil.mm(hint));
             }
@@ -847,7 +848,7 @@ public final class JavaDialogRenderer {
         for (int i = 0; i < boards.size(); i++) {
             final int idx = i;
             LeaderboardConfig b = boards.get(i);
-            String prefix = (i == activeIndex) ? "<#60A5FA>▸ </#60A5FA>" : "";
+            String prefix = (i == activeIndex) ? "<#89A8C2>▸ </#89A8C2>" : "";
             ActionButton.Builder ab = ActionButton.builder(TextUtil.mm(prefix + b.label()))
                     .width(width)
                     .action(callback(p -> router.openTop(p, idx)));
@@ -856,18 +857,56 @@ public final class JavaDialogRenderer {
             }
             actions.add(ab.build());
         }
-        ActionButton exit = closeButton(config.string("top.exit_label", "<#94A3B8>Tutup</#94A3B8>"), EXIT_WIDTH);
+        ActionButton exit = closeButton(config.string("top.exit_label", "<#9A9184>Tutup</#9A9184>"), EXIT_WIDTH);
         openMultiOrNotice(viewer, title, bodies, actions, cols, exit);
+    }
+
+    public void showEarthRtp(Player viewer, List<EarthRtpDestination> dests, int page) {
+        if (useCanvas()) {
+            canvasRenderer.showEarthRtp(viewer, dests, page);
+            return;
+        }
+        Component title = TextUtil.mm(config.string("earth_rtp.title", "<#F3EFE8><bold>EARTH RTP</bold></#F3EFE8>"));
+        Component header = TextUtil.mm(
+                config.string("earth_rtp.subtitle",
+                        "<#9A9184>Pilih benua di <#F3EFE8>Earth World</#F3EFE8> (24.000 x 12.000) atau dimensi lain.</#9A9184>")
+                        + "\n<#635C52>Cooldown 1 menit per lokasi (LuckPerms · BetterRTP).</#635C52>"
+        );
+        List<DialogBody> bodies = List.of(DialogBody.plainMessage(header, BODY_WIDTH));
+        List<ActionButton> actions = new ArrayList<>(dests.size());
+        for (EarthRtpDestination dest : dests) {
+            String rem = router.earthRtpCooldownRemaining(viewer, dest);
+            String plainLbl = TextUtil.plain(dest.label()).trim();
+            String labelMm;
+            String tip;
+            if (!rem.isEmpty()) {
+                labelMm = "<#9A9184>" + TextUtil.escapeTags(plainLbl) + " (" + TextUtil.escapeTags(rem) + ")</#9A9184>";
+                tip = "Cooldown masih aktif: " + rem;
+            } else if ("amber".equalsIgnoreCase(dest.accent())) {
+                labelMm = sprite('\uE80A') + "<#DDA654><bold>" + TextUtil.escapeTags(plainLbl) + "</bold></#DDA654>";
+                tip = dest.tooltip().isBlank() ? dest.subtitle() : dest.tooltip();
+            } else {
+                labelMm = sprite('\uE80A') + "<#F3EFE8>" + TextUtil.escapeTags(plainLbl) + "</#F3EFE8>";
+                tip = dest.tooltip().isBlank() ? dest.subtitle() : dest.tooltip();
+            }
+            actions.add(ActionButton.builder(TextUtil.mm(labelMm))
+                    .tooltip(Component.text(TextUtil.plain(tip)))
+                    .width(146)
+                    .action(callback(p -> router.executeEarthRtp(p, dest)))
+                    .build());
+        }
+        ActionButton exit = closeButton(config.string("earth_rtp.exit_label", "<#9A9184>Tutup</#9A9184>"), EXIT_WIDTH);
+        openMultiOrNotice(viewer, title, bodies, actions, 3, exit);
     }
 
     public void showRanks(Player viewer, String currentRank, List<RankTierConfig> tiers) {
         if (useCanvas()) { canvasRenderer.showRanks(viewer, currentRank, tiers, 0); return; }
-        Component title = TextUtil.mm(config.string("rank.title", "<#F1F5F9><bold>DAFTAR RANK & KEUNTUNGAN</bold></#F1F5F9>"));
+        Component title = TextUtil.mm(config.string("rank.title", "<#F3EFE8><bold>DAFTAR RANK & KEUNTUNGAN</bold></#F3EFE8>"));
         Component header = TextUtil.mm(
-                "<#94A3B8>Rank Aktif Kamu:</#94A3B8> <rank>\n"
+                "<#9A9184>Rank Aktif Kamu:</#9A9184> <rank>\n"
                         + dividerLine("PILIH TINGKAT RANK") + "\n"
                         + config.string("rank.subtitle",
-                        "<#94A3B8>Klik salah satu rank di bawah untuk melihat keuntungan lengkapnya.</#94A3B8>"),
+                        "<#9A9184>Klik salah satu rank di bawah untuk melihat keuntungan lengkapnya.</#9A9184>"),
                 Placeholder.component("rank", TextUtil.fromExternal(currentRank))
         );
         List<DialogBody> bodies = new ArrayList<>();
@@ -879,12 +918,12 @@ public final class JavaDialogRenderer {
                 if (ov.length() > 0) {
                     ov.append('\n');
                 }
-                ov.append("<#60A5FA>•</#60A5FA> ").append(tier.badge());
+                ov.append("<#89A8C2>•</#89A8C2> ").append(tier.badge());
                 if (!tier.price().isBlank()) {
-                    ov.append(" <#94A3B8>(</#94A3B8><#4ADE80>").append(tier.price()).append("</#4ADE80><#94A3B8>)</#94A3B8>");
+                    ov.append(" <#9A9184>(</#9A9184><#82B088>").append(tier.price()).append("</#82B088><#9A9184>)</#9A9184>");
                 }
                 if (!tier.summary().isBlank()) {
-                    ov.append(" <#64748B>—</#64748B> <#94A3B8>").append(tier.summary()).append("</#94A3B8>");
+                    ov.append(" <#635C52>—</#635C52> <#9A9184>").append(tier.summary()).append("</#9A9184>");
                 }
             }
             bodies.add(DialogBody.plainMessage(TextUtil.mm(ov.toString()), BODY_WIDTH));
@@ -904,22 +943,22 @@ public final class JavaDialogRenderer {
         }
         String store = config.storeUrl();
         if (config.bool("rank.show_store_button", false) && InputValidator.isSafeHttpUrl(store)) {
-            actions.add(ActionButton.builder(TextUtil.mm(sprite('\uE802') + "<#4ADE80><bold>Buka Toko</bold></#4ADE80>"))
+            actions.add(ActionButton.builder(TextUtil.mm(sprite('\uE802') + "<#82B088><bold>Buka Toko</bold></#82B088>"))
                     .tooltip(Component.text("Buka toko resmi " + config.serverName()))
                     .width(width)
                     .action(DialogAction.staticAction(ClickEvent.openUrl(store)))
                     .build());
         }
-        ActionButton exit = closeButton(config.string("rank.exit_label", "<#94A3B8>Tutup</#94A3B8>"), EXIT_WIDTH);
+        ActionButton exit = closeButton(config.string("rank.exit_label", "<#9A9184>Tutup</#9A9184>"), EXIT_WIDTH);
         openMultiOrNotice(viewer, title, bodies, actions, cols, exit);
     }
 
     public void showRankDetail(Player viewer, String currentRank, RankTierConfig tier) {
         if (useCanvas()) { canvasRenderer.showRankDetail(viewer, currentRank, tier); return; }
-        Component title = TextUtil.mm("<#F1F5F9><bold>RANK " + TextUtil.escapeTags(TextUtil.plain(tier.name()).toUpperCase(java.util.Locale.ROOT)) + "</bold></#F1F5F9>");
-        String pricePart = tier.price().isBlank() ? "" : "  <#64748B>·</#64748B>  <#94A3B8>Harga:</#94A3B8> <#4ADE80>" + tier.price() + "</#4ADE80>";
+        Component title = TextUtil.mm("<#F3EFE8><bold>RANK " + TextUtil.escapeTags(TextUtil.plain(tier.name()).toUpperCase(java.util.Locale.ROOT)) + "</bold></#F3EFE8>");
+        String pricePart = tier.price().isBlank() ? "" : "  <#635C52>·</#635C52>  <#9A9184>Harga:</#9A9184> <#82B088>" + tier.price() + "</#82B088>";
         Component header = TextUtil.mm(
-                tier.badge() + pricePart + "\n<#94A3B8>Rank Aktif Kamu:</#94A3B8> <rank>\n" + dividerLine("KEUNTUNGAN"),
+                tier.badge() + pricePart + "\n<#9A9184>Rank Aktif Kamu:</#9A9184> <rank>\n" + dividerLine("KEUNTUNGAN"),
                 Placeholder.component("rank", TextUtil.fromExternal(currentRank))
         );
         StringBuilder perks = new StringBuilder();
@@ -927,7 +966,7 @@ public final class JavaDialogRenderer {
             if (perks.length() > 0) {
                 perks.append('\n');
             }
-            perks.append("<#4ADE80>✓</#4ADE80> ").append(perk);
+            perks.append("<#82B088>✓</#82B088> ").append(perk);
         }
         List<DialogBody> bodies = List.of(
                 DialogBody.plainMessage(header, BODY_WIDTH),
@@ -939,14 +978,14 @@ public final class JavaDialogRenderer {
         if (opt != null) {
             actions.add(opt);
             if (!tier.actionValue().equalsIgnoreCase("store")) {
-                actions.add(ActionButton.builder(TextUtil.mm("<#60A5FA>Beli Coins (/store)</#60A5FA>"))
+                actions.add(ActionButton.builder(TextUtil.mm("<#89A8C2>Beli Coins (/store)</#89A8C2>"))
                         .tooltip(Component.text("Buka info store server untuk beli Coins"))
                         .width(176)
                         .action(callback(p -> router.executePlayerCommand(p, "store")))
                         .build());
             }
         }
-        ActionButton back = ActionButton.builder(TextUtil.mm("<#94A3B8>Kembali ke Daftar Rank</#94A3B8>"))
+        ActionButton back = ActionButton.builder(TextUtil.mm("<#9A9184>Kembali ke Daftar Rank</#9A9184>"))
                 .width(176)
                 .action(callback(router::openRanks))
                 .build();
@@ -1007,7 +1046,7 @@ public final class JavaDialogRenderer {
                     }, 1L);
                 }, SINGLE_USE))
                 .build();
-        ActionButton cancel = ActionButton.builder(TextUtil.mm("<#94A3B8>Batal</#94A3B8>"))
+        ActionButton cancel = ActionButton.builder(TextUtil.mm("<#9A9184>Batal</#9A9184>"))
                 .width(130)
                 .build();
 

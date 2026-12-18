@@ -21,6 +21,7 @@ softdepend:
   - SuperbVote
   - squaremap
   - ajLeaderboards
+  - BetterRTP
 
 commands:
   celestiaui:
@@ -102,6 +103,11 @@ commands:
     usage: /crank
     permission: celestiaui.rank
     aliases: [pangkat, cranks]
+  cearthrtp:
+    description: Buka menu Earth RTP native (6 benua & dimensi lain)
+    usage: /cearthrtp
+    permission: celestiaui.earthrtp
+    aliases: [ertp, earthwarp]
 
 permissions:
   celestiaui.admin:
@@ -154,4 +160,7 @@ permissions:
     default: true
   celestiaui.rank:
     description: Membuka daftar rank & keuntungan (/crank)
+    default: true
+  celestiaui.earthrtp:
+    description: Membuka menu Earth RTP (/cearthrtp, /ertp, /earthwarp)
     default: true

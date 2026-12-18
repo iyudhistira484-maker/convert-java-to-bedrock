@@ -1,6 +1,7 @@
 package net.celestiaearth.celestiaui.service;
 
 import net.celestiaearth.celestiaui.config.ConfigManager;
+import net.celestiaearth.celestiaui.config.EarthRtpDestination;
 import net.celestiaearth.celestiaui.config.GuideTopicConfig;
 import net.celestiaearth.celestiaui.config.LeaderboardConfig;
 import net.celestiaearth.celestiaui.config.MenuButtonConfig;
@@ -524,6 +525,36 @@ public final class BedrockFormRenderer {
         send(viewer, title, sb.toString(), specs, actions);
     }
 
+    public void showEarthRtp(Player viewer, List<EarthRtpDestination> dests) {
+        String title = config.bedrockMenuTag() + config.string("earth_rtp.bedrock_title", "\u00A7r\u00A7lEARTH RTP");
+        String content = "\u00A7fEarth World \u00A78(24.000 x 12.000) \u00A77· Cooldown 1m per lokasi\n"
+                + "\u00A77Pilih benua, dimensi lain, atau buka GUI \u00A7e/earthrtp \u00A77/ \u00A7e/rtp";
+
+        List<BedrockBridge.FormButtonSpec> specs = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        for (EarthRtpDestination dest : dests) {
+            String rem = router.earthRtpCooldownRemaining(viewer, dest);
+            String acc = bedrockAccentFor(dest.accent());
+            String sub = rem.isEmpty() ? dest.subtitle() : ("Cooldown " + rem);
+            specs.add(new BedrockBridge.FormButtonSpec(cardLabel(acc, dest.label(), sub), dest.bedrockIcon()));
+            actions.add(() -> router.executeEarthRtp(viewer, dest));
+        }
+        appendNavTabs(viewer, specs, actions, "");
+        send(viewer, title, content, specs, actions);
+    }
+
+    private static String bedrockAccentFor(String raw) {
+        if (raw == null) {
+            return ACC_SLATE;
+        }
+        return switch (raw.trim().toLowerCase(Locale.ROOT)) {
+            case "amber", "brass" -> ACC_AMBER;
+            case "green", "earth" -> ACC_GREEN;
+            case "blue" -> ACC_BLUE;
+            default -> ACC_SLATE;
+        };
+    }
+
     public void showRanks(Player viewer, String currentRank, List<RankTierConfig> tiers) {
         String title = config.bedrockMenuTag() + config.string("rank.bedrock_title", "\u00A7r\u00A7lDAFTAR RANK");
         String content = "\u00A77Rank Aktifmu: " + TextUtil.externalToBedrock(currentRank) + "\u00A7r\n"
@@ -631,9 +662,10 @@ public final class BedrockFormRenderer {
             return ACC_SLATE;
         }
         return switch (id.toLowerCase(Locale.ROOT)) {
-            case "map", "shop", "rewards", "vote", "pay", "home", "start", "money", "levels" -> ACC_GREEN;
-            case "profile", "quests", "team", "team_info", "team_home", "teleport", "tpa", "discord", "votes", "kits", "tags" -> ACC_BLUE;
-            case "rtp", "jobs", "crates", "coinshop", "coins", "ah", "top", "rank", "spawn", "guide", "kills", "lottery" -> ACC_AMBER;
+            // Only 1 featured brass card per page; all others share quiet uniform Warm Charcoal frames
+            case "rtp", "earthrtp", "earth_rtp", "coinshop", "rank" -> ACC_AMBER;
+            case "skills", "shop", "rewards", "guide", "home", "start", "money", "levels", "vote", "pay" -> ACC_GREEN;
+            case "map", "quests", "crates", "team", "team_info", "team_home", "top", "discord", "votes", "kits", "tags", "tpa" -> ACC_BLUE;
             default -> ACC_SLATE;
         };
     }
@@ -641,25 +673,21 @@ public final class BedrockFormRenderer {
     private static String rankAccentFor(String id, int index) {
         if (id != null) {
             return switch (id.toLowerCase(Locale.ROOT)) {
-                case "member", "default" -> ACC_SLATE;
-                case "knight", "duke", "king" -> ACC_AMBER;
+                case "member", "default", "duke" -> ACC_SLATE;
+                case "king" -> ACC_AMBER;
                 case "lord" -> ACC_GREEN;
-                case "paladin" -> ACC_BLUE;
-                default -> new String[]{ACC_SLATE, ACC_AMBER, ACC_GREEN, ACC_BLUE}[index % 4];
+                case "knight", "paladin" -> ACC_BLUE;
+                default -> new String[]{ACC_SLATE, ACC_BLUE, ACC_GREEN, ACC_SLATE}[index % 4];
             };
         }
-        return new String[]{ACC_SLATE, ACC_AMBER, ACC_GREEN, ACC_BLUE}[index % 4];
+        return new String[]{ACC_SLATE, ACC_BLUE, ACC_GREEN, ACC_SLATE}[index % 4];
     }
 
     private static String cardLabel(String accent, String title, String subtitle) {
-        String color = switch (accent) {
-            case ACC_GREEN -> "\u00A7a\u00A7l";
-            case ACC_BLUE  -> "\u00A7b\u00A7l";
-            case ACC_AMBER -> "\u00A76\u00A7l";
-            default        -> "\u00A7f\u00A7l";
-        };
+        // Warm Charcoal & Brass: crisp ivory titles on all standard cards, restrained gold on featured
+        String color = ACC_AMBER.equals(accent) ? "\u00A76\u00A7l" : "\u00A7f\u00A7l";
         String cleanTitle = TextUtil.plain(title == null ? "" : title).trim();
-        String cleanSub = shortHint(subtitle, 22);
+        String cleanSub = shortHint(subtitle, 26);
         if (cleanSub.isEmpty()) {
             return accent + "\u00A7r" + color + cleanTitle;
         }
@@ -667,12 +695,7 @@ public final class BedrockFormRenderer {
     }
 
     private static String rowLabel(String accent, String title) {
-        String color = switch (accent) {
-            case ACC_GREEN -> "\u00A7a";
-            case ACC_BLUE  -> "\u00A7b";
-            case ACC_AMBER -> "\u00A76";
-            default        -> "\u00A7f";
-        };
+        String color = ACC_AMBER.equals(accent) ? "\u00A76\u00A7l" : "\u00A7f";
         return accent + "\u00A7r" + color + TextUtil.plain(title == null ? "" : title).trim();
     }
 

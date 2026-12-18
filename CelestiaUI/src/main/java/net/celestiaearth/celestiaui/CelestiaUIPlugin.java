@@ -120,6 +120,7 @@ public final class CelestiaUIPlugin extends JavaPlugin {
 
         bind("ctop", new ModuleCommand(configManager, router, "top", p -> router.openTop(p, 0)), null);
         bind("crank", new ModuleCommand(configManager, router, "rank", router::openRanks), null);
+        bind("cearthrtp", new ModuleCommand(configManager, router, "earth_rtp", router::openEarthRtp), null);
     }
 
     private void bind(String name, CommandExecutor executor, TabCompleter completer) {

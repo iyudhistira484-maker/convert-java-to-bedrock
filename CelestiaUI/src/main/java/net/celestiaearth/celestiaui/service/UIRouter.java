@@ -1,6 +1,7 @@
 package net.celestiaearth.celestiaui.service;
 
 import net.celestiaearth.celestiaui.config.ConfigManager;
+import net.celestiaearth.celestiaui.config.EarthRtpDestination;
 import net.celestiaearth.celestiaui.config.GuideTopicConfig;
 import net.celestiaearth.celestiaui.config.LeaderboardConfig;
 import net.celestiaearth.celestiaui.config.MenuButtonConfig;
@@ -81,11 +82,11 @@ public final class UIRouter {
 
     public boolean checkModuleAndCooldown(Player player, String moduleKey) {
         if (!config.isModuleEnabled(moduleKey)) {
-            sendPrefixed(player, config.message("module_disabled", "<#94A3B8>Fitur ini sedang dinonaktifkan.</#94A3B8>"));
+            sendPrefixed(player, config.message("module_disabled", "<#9A9184>Fitur ini sedang dinonaktifkan.</#9A9184>"));
             return false;
         }
         if (!cooldowns.tryAcquire(player.getUniqueId(), config.cooldownMs())) {
-            sendPrefixed(player, config.message("cooldown", "<#94A3B8>Tunggu sebentar sebelum membuka menu lagi.</#94A3B8>"));
+            sendPrefixed(player, config.message("cooldown", "<#9A9184>Tunggu sebentar sebelum membuka menu lagi.</#9A9184>"));
             return false;
         }
         return true;
@@ -99,7 +100,7 @@ public final class UIRouter {
                 && !dataStore.isInspectAllowed(onlineTarget)) {
             playSound(viewer, "deny");
             sendPrefixed(viewer, config.message("profile_private",
-                            "<#94A3B8>Profil <bold>{target}</bold> diatur menjadi privat.</#94A3B8>")
+                            "<#9A9184>Profil <bold>{target}</bold> diatur menjadi privat.</#9A9184>")
                     .replace("{target}", name));
             return;
         }
@@ -213,7 +214,7 @@ public final class UIRouter {
 
         playSound(viewer, "success");
         sendPrefixed(viewer, config.message("settings_saved",
-                "<#4ADE80>Pengaturan pribadimu berhasil disimpan.</#4ADE80>"));
+                "<#82B088>Pengaturan pribadimu berhasil disimpan.</#82B088>"));
     }
 
     public void openAddWaypoint(Player viewer) {
@@ -225,7 +226,7 @@ public final class UIRouter {
         if (current.size() >= max) {
             playSound(viewer, "deny");
             sendPrefixed(viewer, config.message("waypoint_limit",
-                    "<#94A3B8>Titik lokasi pribadi sudah mencapai batas ({max}).</#94A3B8>")
+                    "<#9A9184>Titik lokasi pribadi sudah mencapai batas ({max}).</#9A9184>")
                     .replace("{max}", String.valueOf(max)));
             return;
         }
@@ -258,6 +259,83 @@ public final class UIRouter {
             bedrockRenderer.showGuideMenu(viewer, topics);
         } else {
             javaRenderer.showGuideMenu(viewer, topics);
+        }
+    }
+
+    public void openEarthRtp(Player viewer) {
+        openEarthRtp(viewer, 0);
+    }
+
+    public void openEarthRtp(Player viewer, int page) {
+        List<EarthRtpDestination> dests = config.earthRtpDestinations();
+        playSound(viewer, "open");
+        if (isBedrock(viewer)) {
+            bedrockRenderer.showEarthRtp(viewer, dests);
+        } else {
+            javaRenderer.showEarthRtp(viewer, dests, page);
+        }
+    }
+
+    /**
+     * Checks LuckPerms temporary cooldown permission matching DeluxeMenus earthrtp.yml
+     * (%luckperms_inherits_permission_<perm>% & %luckperms_inherited_expiry_time_<perm>%).
+     * Returns empty string when ready.
+     */
+    public String earthRtpCooldownRemaining(Player player, EarthRtpDestination dest) {
+        if (player == null || dest == null || !dest.isRtpAction()) {
+            return "";
+        }
+        String perm = dest.cooldownPerm();
+        if (perm == null || perm.isBlank() || !perm.matches("^[a-z0-9._-]+$")) {
+            return "";
+        }
+        String inherits = papi.resolve(player, "%luckperms_inherits_permission_" + perm + "%", "")
+                .trim().toLowerCase(Locale.ROOT);
+        if (inherits.equals("yes") || inherits.equals("true")) {
+            String expiry = papi.resolve(player, "%luckperms_inherited_expiry_time_" + perm + "%", "").trim();
+            if (expiry.isEmpty() || expiry.startsWith("%") || expiry.equals("-")) {
+                String dur = dest.cooldownDuration();
+                return (dur == null || dur.isBlank()) ? "1m" : dur.trim();
+            }
+            return expiry;
+        }
+        return "";
+    }
+
+    public void executeEarthRtp(Player viewer, EarthRtpDestination dest) {
+        if (viewer == null || !viewer.isOnline() || dest == null) {
+            return;
+        }
+        if (!dest.isRtpAction()) {
+            executeSimpleAction(viewer, dest.actionType(), dest.command());
+            return;
+        }
+        String loc = dest.location() == null ? "" : dest.location().trim();
+        if (!InputValidator.isSafeMenuId(loc)) {
+            playSound(viewer, "deny");
+            sendPrefixed(viewer, "<#C98270>Lokasi Earth RTP tidak valid.</#C98270>");
+            return;
+        }
+        String remaining = earthRtpCooldownRemaining(viewer, dest);
+        if (!remaining.isEmpty()) {
+            playSound(viewer, "deny");
+            String msg = config.string("earth_rtp.cooldown_message",
+                            "<#C98270>Cooldown <bold>{label}</bold> masih aktif ({remaining}).</#C98270>")
+                    .replace("{label}", TextUtil.escapeTags(TextUtil.plain(dest.label())))
+                    .replace("{remaining}", TextUtil.escapeTags(remaining));
+            sendPrefixed(viewer, msg);
+            return;
+        }
+        executePlayerCommand(viewer, "betterrtp location " + loc);
+        String perm = dest.cooldownPerm() == null ? "" : dest.cooldownPerm().trim();
+        String dur = dest.cooldownDuration() == null ? "1m" : dest.cooldownDuration().trim();
+        if (!dur.matches("^[0-9]{1,4}[smhdw]$")) {
+            dur = "1m";
+        }
+        if (!perm.isEmpty() && perm.matches("^[a-z0-9._-]+$")
+                && Bukkit.getPluginManager().isPluginEnabled("LuckPerms")) {
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
+                    "lp user " + viewer.getUniqueId() + " permission settemp " + perm + " true " + dur);
         }
     }
 
@@ -322,21 +400,21 @@ public final class UIRouter {
     public void openTpaDirect(Player viewer, String rawTarget) {
         if (!InputValidator.isSafeCommandTarget(rawTarget)) {
             playSound(viewer, "deny");
-            sendPrefixed(viewer, config.message("invalid_player_name", "<#F87171>Nama pemain tidak valid.</#F87171>"));
+            sendPrefixed(viewer, config.message("invalid_player_name", "<#C98270>Nama pemain tidak valid.</#C98270>"));
             return;
         }
         Player target = Bukkit.getPlayerExact(rawTarget);
         if (target == null || !target.isOnline() || target.hasMetadata("NPC") || !viewer.canSee(target)) {
             playSound(viewer, "deny");
             sendPrefixed(viewer, config.message("player_not_online",
-                            "<#F87171>Pemain <bold>{target}</bold> sedang tidak online.</#F87171>")
+                            "<#C98270>Pemain <bold>{target}</bold> sedang tidak online.</#C98270>")
                     .replace("{target}", TextUtil.escapeTags(rawTarget)));
             return;
         }
         if (target.getUniqueId().equals(viewer.getUniqueId())) {
             playSound(viewer, "deny");
             sendPrefixed(viewer, config.message("tpa_self",
-                    "<#94A3B8>Kamu tidak bisa mengirim TPA ke dirimu sendiri.</#94A3B8>"));
+                    "<#9A9184>Kamu tidak bisa mengirim TPA ke dirimu sendiri.</#9A9184>"));
             return;
         }
         if (!canUseTpaShortcut(viewer, target.getName())) {
@@ -356,7 +434,7 @@ public final class UIRouter {
             if (waitSec > 0L) {
                 playSound(viewer, "deny");
                 sendPrefixed(viewer, config.message("report_cooldown",
-                                "<#94A3B8>Tunggu <bold>{seconds} detik</bold> sebelum mengirim laporan lagi.</#94A3B8>")
+                                "<#9A9184>Tunggu <bold>{seconds} detik</bold> sebelum mengirim laporan lagi.</#9A9184>")
                         .replace("{seconds}", String.valueOf(waitSec)));
                 return;
             }
@@ -386,7 +464,7 @@ public final class UIRouter {
             if (waitSec > 0L) {
                 playSound(reporter, "deny");
                 sendPrefixed(reporter, config.message("report_cooldown",
-                                "<#94A3B8>Tunggu <bold>{seconds} detik</bold> sebelum mengirim laporan lagi.</#94A3B8>")
+                                "<#9A9184>Tunggu <bold>{seconds} detik</bold> sebelum mengirim laporan lagi.</#9A9184>")
                         .replace("{seconds}", String.valueOf(waitSec)));
                 return;
             }
@@ -397,7 +475,7 @@ public final class UIRouter {
         if (detail == null || detail.length() < minLen) {
             playSound(reporter, "deny");
             sendPrefixed(reporter, config.message("report_invalid_detail",
-                            "<#F87171>Detail laporan minimal {min} dan maksimal {max} karakter.</#F87171>")
+                            "<#C98270>Detail laporan minimal {min} dan maksimal {max} karakter.</#C98270>")
                     .replace("{min}", String.valueOf(minLen))
                     .replace("{max}", String.valueOf(maxLen)));
             return;
@@ -415,9 +493,9 @@ public final class UIRouter {
         String displayTarget = target.isEmpty() ? "-" : target;
 
         Component staffAlert = TextUtil.mm(config.chatPrefix()).append(TextUtil.mm(
-                "<#F87171><bold>[LAPORAN <id>]</bold></#F87171> "
-                        + "<#F1F5F9><reporter></#F1F5F9> <#94A3B8>(</#94A3B8><#60A5FA><category></#60A5FA><#94A3B8>)</#94A3B8> "
-                        + "<#94A3B8>→</#94A3B8> <#F1F5F9><target></#F1F5F9><#94A3B8>:</#94A3B8> <#F1F5F9><detail></#F1F5F9>",
+                "<#C98270><bold>[LAPORAN <id>]</bold></#C98270> "
+                        + "<#F3EFE8><reporter></#F3EFE8> <#9A9184>(</#9A9184><#89A8C2><category></#89A8C2><#9A9184>)</#9A9184> "
+                        + "<#9A9184>→</#9A9184> <#F3EFE8><target></#F3EFE8><#9A9184>:</#9A9184> <#F3EFE8><detail></#F3EFE8>",
                 Placeholder.unparsed("id", reportId),
                 Placeholder.unparsed("reporter", reporter.getName()),
                 Placeholder.unparsed("category", category),
@@ -437,7 +515,7 @@ public final class UIRouter {
 
         playSound(reporter, "success");
         sendPrefixed(reporter, config.message("report_submitted",
-                        "<#4ADE80>Laporan <bold>{id}</bold> berhasil dikirim ke staf. Terima kasih!</#4ADE80>")
+                        "<#82B088>Laporan <bold>{id}</bold> berhasil dikirim ke staf. Terima kasih!</#82B088>")
                 .replace("{id}", reportId));
     }
 
@@ -445,7 +523,7 @@ public final class UIRouter {
         List<LeaderboardConfig> boards = config.leaderboards();
         if (boards.isEmpty()) {
             sendPrefixed(viewer, config.message("top_empty",
-                    "<#94A3B8>Belum ada papan peringkat yang dikonfigurasi.</#94A3B8>"));
+                    "<#9A9184>Belum ada papan peringkat yang dikonfigurasi.</#9A9184>"));
             return;
         }
         int clamped = Math.max(0, Math.min(boardIndex, boards.size() - 1));
@@ -547,11 +625,11 @@ public final class UIRouter {
         dataStore.setCoordsEnabled(viewer, next);
         if (next) {
             playSound(viewer, "toggle_on");
-            sendPrefixed(viewer, config.message("coords_enabled", "<#4ADE80>Bilah koordinat dinyalakan.</#4ADE80>"));
+            sendPrefixed(viewer, config.message("coords_enabled", "<#82B088>Bilah koordinat dinyalakan.</#82B088>"));
         } else {
             viewer.sendActionBar(Component.empty());
             playSound(viewer, "toggle_off");
-            sendPrefixed(viewer, config.message("coords_disabled", "<#94A3B8>Bilah koordinat dimatikan.</#94A3B8>"));
+            sendPrefixed(viewer, config.message("coords_disabled", "<#9A9184>Bilah koordinat dimatikan.</#9A9184>"));
         }
     }
 
@@ -573,7 +651,7 @@ public final class UIRouter {
                     }
                 } else {
                     playSound(viewer, "deny");
-                    sendPrefixed(viewer, config.message("invalid_player_name", "<#F87171>Nama pemain tidak valid.</#F87171>"));
+                    sendPrefixed(viewer, config.message("invalid_player_name", "<#C98270>Nama pemain tidak valid.</#C98270>"));
                 }
             }
             case "dialog_msg" -> {
@@ -586,7 +664,7 @@ public final class UIRouter {
                     }
                 } else {
                     playSound(viewer, "deny");
-                    sendPrefixed(viewer, config.message("invalid_player_name", "<#F87171>Nama pemain tidak valid.</#F87171>"));
+                    sendPrefixed(viewer, config.message("invalid_player_name", "<#C98270>Nama pemain tidak valid.</#C98270>"));
                 }
             }
             case "confirm_tpa" -> {
@@ -602,7 +680,7 @@ public final class UIRouter {
                     }
                 } else {
                     playSound(viewer, "deny");
-                    sendPrefixed(viewer, config.message("invalid_player_name", "<#F87171>Nama pemain tidak valid.</#F87171>"));
+                    sendPrefixed(viewer, config.message("invalid_player_name", "<#C98270>Nama pemain tidak valid.</#C98270>"));
                 }
             }
             default -> {
@@ -610,7 +688,7 @@ public final class UIRouter {
                 if (snap != null) {
                     if (cmd.contains("{team_or_empty}") && snap.teamToken().isEmpty()) {
                         sendPrefixed(viewer, config.message("no_team_found",
-                                "<#94A3B8>Pemain <bold>{target}</bold> belum tergabung dalam tim.</#94A3B8>")
+                                "<#9A9184>Pemain <bold>{target}</bold> belum tergabung dalam tim.</#9A9184>")
                                 .replace("{target}", snap.name()));
                         return;
                     }
@@ -684,6 +762,9 @@ public final class UIRouter {
             case "rank", "ranks" -> {
                 if (config.isModuleEnabled("rank") && viewer.hasPermission("celestiaui.rank")) openRanks(viewer);
             }
+            case "earthrtp", "earth_rtp" -> {
+                if (config.isModuleEnabled("earth_rtp") && viewer.hasPermission("celestiaui.earthrtp")) openEarthRtp(viewer);
+            }
             default -> {
             }
         }
@@ -695,7 +776,7 @@ public final class UIRouter {
         if (first) {
             playSound(player, "success");
             sendPrefixed(player, config.string("rules.agree_message",
-                    "<#4ADE80>Terima kasih telah menyetujui aturan server.</#4ADE80>"));
+                    "<#82B088>Terima kasih telah menyetujui aturan server.</#82B088>"));
             String consoleCmd = InputValidator.sanitizeConfigCommand(
                     config.string("rules.agree_console_command_once", ""));
             if (!consoleCmd.isEmpty() && InputValidator.isSafeCommandTarget(player.getName())) {
@@ -703,13 +784,13 @@ public final class UIRouter {
             }
         } else {
             sendPrefixed(player, config.string("rules.already_agreed_message",
-                    "<#94A3B8>Kamu sudah menyetujui aturan server sebelumnya.</#94A3B8>"));
+                    "<#9A9184>Kamu sudah menyetujui aturan server sebelumnya.</#9A9184>"));
         }
     }
 
     public void submitPay(Player sender, String targetName, String rawAmount) {
         if (!InputValidator.isSafeCommandTarget(targetName)) {
-            sendPrefixed(sender, config.message("invalid_player_name", "<#F87171>Nama pemain tidak valid.</#F87171>"));
+            sendPrefixed(sender, config.message("invalid_player_name", "<#C98270>Nama pemain tidak valid.</#C98270>"));
             return;
         }
         BigDecimal min = config.payMinAmount();
@@ -718,7 +799,7 @@ public final class UIRouter {
         if (parsed == null) {
             playSound(sender, "deny");
             sendPrefixed(sender, config.message("invalid_amount",
-                            "<#F87171>Nominal tidak valid. Masukkan angka positif antara {min} dan {max}.</#F87171>")
+                            "<#C98270>Nominal tidak valid. Masukkan angka positif antara {min} dan {max}.</#C98270>")
                     .replace("{min}", InputValidator.formatPlainAmount(min))
                     .replace("{max}", InputValidator.formatPlainAmount(max)));
             return;
@@ -728,7 +809,7 @@ public final class UIRouter {
 
     public void submitMessage(Player sender, String targetName, String rawMessage) {
         if (!InputValidator.isSafeCommandTarget(targetName)) {
-            sendPrefixed(sender, config.message("invalid_player_name", "<#F87171>Nama pemain tidak valid.</#F87171>"));
+            sendPrefixed(sender, config.message("invalid_player_name", "<#C98270>Nama pemain tidak valid.</#C98270>"));
             return;
         }
         int maxLen = config.messageMaxLength();
@@ -736,7 +817,7 @@ public final class UIRouter {
         if (sanitized == null) {
             playSound(sender, "deny");
             sendPrefixed(sender, config.message("invalid_message",
-                            "<#F87171>Pesan tidak boleh kosong dan maksimal {max} karakter.</#F87171>")
+                            "<#C98270>Pesan tidak boleh kosong dan maksimal {max} karakter.</#C98270>")
                     .replace("{max}", String.valueOf(maxLen)));
             return;
         }
@@ -746,7 +827,7 @@ public final class UIRouter {
     public void submitTpa(Player sender, String targetName) {
         if (!InputValidator.isSafeCommandTarget(targetName)) {
             playSound(sender, "deny");
-            sendPrefixed(sender, config.message("invalid_player_name", "<#F87171>Nama pemain tidak valid.</#F87171>"));
+            sendPrefixed(sender, config.message("invalid_player_name", "<#C98270>Nama pemain tidak valid.</#C98270>"));
             return;
         }
         if (!canUseTpaShortcut(sender, targetName)) {
@@ -764,7 +845,7 @@ public final class UIRouter {
         if (onlineTarget != null && !dataStore.isTpaShortcutAllowed(onlineTarget)) {
             playSound(sender, "deny");
             sendPrefixed(sender, config.message("tpa_shortcut_disabled",
-                            "<#94A3B8>Pemain <bold>{target}</bold> menonaktifkan pintasan TPA dari profil.</#94A3B8>")
+                            "<#9A9184>Pemain <bold>{target}</bold> menonaktifkan pintasan TPA dari profil.</#9A9184>")
                     .replace("{target}", onlineTarget.getName()));
             return false;
         }
@@ -778,7 +859,7 @@ public final class UIRouter {
         if (current.size() >= max) {
             playSound(player, "deny");
             sendPrefixed(player, config.message("waypoint_limit",
-                            "<#94A3B8>Titik lokasi pribadi sudah mencapai batas ({max}).</#94A3B8>")
+                            "<#9A9184>Titik lokasi pribadi sudah mencapai batas ({max}).</#9A9184>")
                     .replace("{max}", String.valueOf(max)));
             return;
         }
@@ -786,7 +867,7 @@ public final class UIRouter {
         if (name == null) {
             playSound(player, "deny");
             sendPrefixed(player, config.message("waypoint_invalid_name",
-                            "<#F87171>Nama lokasi tidak valid (1-{max} karakter).</#F87171>")
+                            "<#C98270>Nama lokasi tidak valid (1-{max} karakter).</#C98270>")
                     .replace("{max}", String.valueOf(maxLen)));
             return;
         }
@@ -797,7 +878,7 @@ public final class UIRouter {
         dataStore.saveWaypoints(player, current);
         playSound(player, "success");
         sendPrefixed(player, config.message("waypoint_saved",
-                        "<#4ADE80>Titik lokasi <bold>{name}</bold> disimpan di X {x}, Y {y}, Z {z}.</#4ADE80>")
+                        "<#82B088>Titik lokasi <bold>{name}</bold> disimpan di X {x}, Y {y}, Z {z}.</#82B088>")
                 .replace("{name}", name)
                 .replace("{x}", String.valueOf(wp.x()))
                 .replace("{y}", String.valueOf(wp.y()))
@@ -813,7 +894,7 @@ public final class UIRouter {
         dataStore.saveWaypoints(player, current);
         playSound(player, "toggle_off");
         sendPrefixed(player, config.message("waypoint_deleted",
-                        "<#94A3B8>Titik lokasi <bold>{name}</bold> dihapus.</#94A3B8>")
+                        "<#9A9184>Titik lokasi <bold>{name}</bold> dihapus.</#9A9184>")
                 .replace("{name}", removed.name()));
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (player.isOnline()) {
@@ -879,7 +960,7 @@ public final class UIRouter {
 
     public void sendBedrockLink(Player player, String url) {
         if (!InputValidator.isSafeHttpUrl(url)) {
-            sendPrefixed(player, config.message("invalid_url", "<#F87171>Tautan tidak valid.</#F87171>"));
+            sendPrefixed(player, config.message("invalid_url", "<#C98270>Tautan tidak valid.</#C98270>"));
             return;
         }
         Component link = Component.text(url, NamedTextColor.AQUA, TextDecoration.UNDERLINED)

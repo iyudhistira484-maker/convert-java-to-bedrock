@@ -35,19 +35,20 @@ import java.util.function.IntFunction;
  */
 public final class JavaCanvasBuilder {
     public static final int LINE_HEIGHT = 9;
-    public static final int GRID_WIDTH = 396;
-    public static final int GRID2_HEIGHT = 250;
-    public static final int GRID1_HEIGHT = 160;
-    public static final int SPLIT_WIDTH = 396;
-    public static final int SPLIT_HEIGHT = 222;
-    public static final int PROFILE_HEIGHT = 250;
-    public static final int CONFIRM_WIDTH = 300;
-    public static final int CONFIRM_HEIGHT = 120;
+    public static final int GRID_WIDTH = 576;
+    public static final int GRID2_HEIGHT = 302;
+    public static final int GRID1_HEIGHT = 194;
+    public static final int SPLIT_WIDTH = 576;
+    public static final int SPLIT_HEIGHT = 300;
+    public static final int PROFILE_HEIGHT = 288;
+    public static final int CONFIRM_WIDTH = 408;
+    public static final int CONFIRM_HEIGHT = 148;
 
     public static final int ACC_GREEN = 0;
     public static final int ACC_BLUE = 1;
     public static final int ACC_AMBER = 2;
     public static final int ACC_SLATE = 3;
+    public static final int ACC_EARTH = 4;
 
     // 24 icon indices matching assets/celestiaearth/textures/font/canvas/ic_*.png
     public static final int IC_STAR = 0;
@@ -75,18 +76,18 @@ public final class JavaCanvasBuilder {
     public static final int IC_PAPER = 22;
     public static final int IC_CROWN = 23;
 
-    public static final TextColor COL_BRIGHT = TextColor.color(0xF8FAFC);
-    public static final TextColor COL_PRI = TextColor.color(0xE6EDF7);
-    public static final TextColor COL_MUTED = TextColor.color(0xA3B3C9);
-    public static final TextColor COL_DIM = TextColor.color(0x6E8099);
-    public static final TextColor COL_BAR_TXT = TextColor.color(0xE2ECF8);
-    public static final TextColor COL_GREEN = TextColor.color(0x4ADE80);
-    public static final TextColor COL_BLUE = TextColor.color(0x60A5FA);
-    public static final TextColor COL_AMBER = TextColor.color(0xF59E0B);
-    public static final TextColor COL_SLATE = TextColor.color(0xF1F5F9);
-    public static final TextColor COL_ROSE = TextColor.color(0xF87171);
+    public static final TextColor COL_BRIGHT = TextColor.color(0xF3EFE8);
+    public static final TextColor COL_PRI = TextColor.color(0xDDD6C9);
+    public static final TextColor COL_MUTED = TextColor.color(0x9A9184);
+    public static final TextColor COL_DIM = TextColor.color(0x635C52);
+    public static final TextColor COL_BAR_TXT = TextColor.color(0xDDD6C9);
+    public static final TextColor COL_GREEN = TextColor.color(0x82B088);
+    public static final TextColor COL_BLUE = TextColor.color(0x89A8C2);
+    public static final TextColor COL_AMBER = TextColor.color(0xDDA654);
+    public static final TextColor COL_SLATE = TextColor.color(0xF3EFE8);
+    public static final TextColor COL_ROSE = TextColor.color(0xC98270);
 
-    private static final ShadowColor TEXT_SHADOW = ShadowColor.shadowColor(0xB8070B12);
+    private static final ShadowColor TEXT_SHADOW = ShadowColor.shadowColor(0xC4080706);
 
     private static final Key FONT_DEFAULT = Key.key("minecraft", "default");
     private static final Key FONT_SPACE = Key.key("celestiaearth", "space");
@@ -104,16 +105,11 @@ public final class JavaCanvasBuilder {
         return customFontEnabled;
     }
 
-    private static final char CP_GRID2_L = '\uE100';
-    private static final char CP_GRID2_R = '\uE101';
-    private static final char CP_GRID1_L = '\uE102';
-    private static final char CP_GRID1_R = '\uE103';
-    private static final char CP_SPLIT_L = '\uE104';
-    private static final char CP_SPLIT_R = '\uE105';
-    private static final char CP_CONFIRM_L = '\uE106';
-    private static final char CP_CONFIRM_R = '\uE107';
-    private static final char CP_PROFILE_L = '\uE108';
-    private static final char CP_PROFILE_R = '\uE109';
+    private static final char CP_GRID2_BASE = '\uE100';   // 3x2 tiles (192x151)
+    private static final char CP_GRID1_BASE = '\uE106';   // 3x1 tiles (192x194)
+    private static final char CP_SPLIT_BASE = '\uE109';   // 3x2 tiles (192x150)
+    private static final char CP_PROFILE_BASE = '\uE400'; // 3x2 tiles (192x144)
+    private static final char CP_CONFIRM_BASE = '\uE406'; // 2x1 tiles (204x148)
     private static final char CP_DOT_ONLINE = '\uE113';
     private static final char CP_DOT_OFFLINE = '\uE114';
     private static final char CP_TAB_IDLE = '\uE110';
@@ -124,7 +120,7 @@ public final class JavaCanvasBuilder {
     private static final char CP_CONFIRM_GREEN = '\uE170';
     private static final char CP_CONFIRM_SLATE = '\uE171';
 
-    private static final int[] TAB_X = {204, 245, 286, 327};
+    private static final int[] TAB_X = {322, 375, 428, 481};
     private static final String[] TAB_KEYS = {"menu", "profile", "map", "settings"};
     private static final String[] TAB_LABELS = {"Menu", "Profil", "Peta", "Atur"};
     private static final String[] TAB_TIPS = {
@@ -133,7 +129,7 @@ public final class JavaCanvasBuilder {
             "Buka Peta Dunia (/cmap)",
             "Buka Pengaturan UI (/csettings)"
     };
-    private static final int[] CARD_X = {12, 139, 266};
+    private static final int[] CARD_X = {20, 203, 386};
 
     public record Seg(String text, TextColor color, boolean bold) {
         public static Seg of(String text, TextColor color) {
@@ -150,10 +146,22 @@ public final class JavaCanvasBuilder {
             int icon,
             String title,
             String subtitle,
+            TextColor subtitleColor,
             String buttonLabel,
             ClickEvent click,
             HoverEvent<Component> hover
     ) {
+        public CardSpec(
+                int accent,
+                int icon,
+                String title,
+                String subtitle,
+                String buttonLabel,
+                ClickEvent click,
+                HoverEvent<Component> hover
+        ) {
+            this(accent, icon, title, subtitle, null, buttonLabel, click, hover);
+        }
     }
 
     public record KpiSpec(String label, String value, TextColor valueColor) {
@@ -278,8 +286,16 @@ public final class JavaCanvasBuilder {
     }
 
     // -------------------------------------------------------------------------
-    // High-level Obsidian Multi layouts
+    // High-level Warm Charcoal & Brass layouts (v2.0.0, 576px tiled sheets)
     // -------------------------------------------------------------------------
+
+    private void drawTiledSheet(char baseCp, int cols, int rows, int tileW) {
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                sprite((char) (baseCp + r * cols + c), tileW + 1, c * tileW, null, null);
+            }
+        }
+    }
 
     public static Component renderCardGrid(
             String title,
@@ -302,22 +318,24 @@ public final class JavaCanvasBuilder {
         int height = twoRow ? GRID2_HEIGHT : GRID1_HEIGHT;
 
         JavaCanvasBuilder b = new JavaCanvasBuilder();
-        // Sheet halves (198xH each, advance 199)
-        b.sprite(twoRow ? CP_GRID2_L : CP_GRID1_L, 199, 0, null, null);
-        b.sprite(twoRow ? CP_GRID2_R : CP_GRID1_R, 199, 198, null, null);
+        if (twoRow) {
+            b.drawTiledSheet(CP_GRID2_BASE, 3, 2, 192);
+        } else {
+            b.drawTiledSheet(CP_GRID1_BASE, 3, 1, 192);
+        }
         b.drawHeaderTabs(activeTab, tabs);
 
-        // Card sprites on line 0
+        // Card sprites (170x96, advance 171) on line 0
         for (int i = 0; i < slice.size(); i++) {
             CardSpec c = slice.get(i);
             int col = i % 3;
             int row = i / 3;
             int cx = CARD_X[col];
             int acc = clampAccent(c.accent());
-            char cardCp = (char) (0xE120 + row * 4 + acc);
-            b.sprite(cardCp, 119, cx, c.click(), c.hover());
+            char cardCp = (char) (0xE120 + row * 8 + acc);
+            b.sprite(cardCp, 171, cx, c.click(), c.hover());
         }
-        // Card 18x18 icons on line 0 (painted above banners/discs, below text)
+        // 16x16 native icons centered inside 24x24 basalt medallion (cx + 77)
         for (int i = 0; i < slice.size(); i++) {
             CardSpec c = slice.get(i);
             int col = i % 3;
@@ -325,10 +343,10 @@ public final class JavaCanvasBuilder {
             int cx = CARD_X[col];
             int icon = clampIcon(c.icon());
             char icCp = (char) ((row == 0 ? 0xE200 : 0xE220) + icon);
-            b.sprite(icCp, 17, cx + 51, c.click(), c.hover());
+            b.sprite(icCp, 17, cx + 77, c.click(), c.hover());
         }
 
-        // Pagination sprites on line 0 (two-row sheets only when > 1 page)
+        // Pagination sprites (22x16 at y=265, text on row 30) on two-row sheets with > 1 page
         if (twoRow && totalPages > 1) {
             boolean hasPrev = safePage > 0;
             boolean hasNext = safePage + 1 < totalPages;
@@ -336,41 +354,43 @@ public final class JavaCanvasBuilder {
             ClickEvent nextClick = hasNext ? onPage.apply(safePage + 1) : null;
             HoverEvent<Component> prevHover = hasPrev ? tooltip("Halaman sebelumnya") : null;
             HoverEvent<Component> nextHover = hasNext ? tooltip("Halaman berikutnya") : null;
-            b.sprite(hasPrev ? CP_PG_BTN : CP_PG_DIM, 19, 310, prevClick, prevHover);
-            b.sprite(hasNext ? CP_PG_BTN : CP_PG_DIM, 19, 358, nextClick, nextHover);
-            b.centered(310, 18, 25, "<", hasPrev ? COL_BRIGHT : COL_DIM, true, prevClick, prevHover);
-            b.centered(328, 30, 25, (safePage + 1) + "/" + totalPages, COL_MUTED, false, null, null);
-            b.centered(358, 18, 25, ">", hasNext ? COL_BRIGHT : COL_DIM, true, nextClick, nextHover);
+            b.sprite(hasPrev ? CP_PG_BTN : CP_PG_DIM, 23, 452, prevClick, prevHover);
+            b.sprite(hasNext ? CP_PG_BTN : CP_PG_DIM, 23, 522, nextClick, nextHover);
+            b.centered(452, 22, 30, "\u2039", hasPrev ? COL_BRIGHT : COL_DIM, true, prevClick, prevHover);
+            b.centered(474, 48, 30, (safePage + 1) + " / " + totalPages, COL_MUTED, true, null, null);
+            b.centered(522, 22, 30, "\u203A", hasNext ? COL_BRIGHT : COL_DIM, true, nextClick, nextHover);
         }
 
-        // Header text (rows 1 & 2)
-        b.text(12, 1, fit(title, 186, true), COL_BRIGHT, true);
-        b.text(12, 2, fit(subtitle, 186, false), COL_MUTED, false);
+        // Clean single-line executive header title (row 1, tabs at x=322..529)
+        b.text(20, 1, fit(title, 290, true), COL_BRIGHT, true);
 
-        // Card text (row 0 -> 8/9/11, row 1 -> 18/19/21)
+        // Card text (row 0 -> 10/11/13, row 1 -> 22/23/25)
         for (int i = 0; i < slice.size(); i++) {
             CardSpec c = slice.get(i);
             int col = i % 3;
             int row = i / 3;
             int cx = CARD_X[col];
-            int baseRow = row == 0 ? 8 : 18;
-            TextColor tCol = accentColor(c.accent());
-            b.text(cx + 7, baseRow, fit(c.title(), 104, true), tCol, true, c.click(), c.hover());
+            int baseRow = row == 0 ? 10 : 22;
+            boolean featured = c.accent() == ACC_AMBER;
+            b.centered(cx + 8, 154, baseRow, fit(c.title(), 152, true), COL_BRIGHT, true, c.click(), c.hover());
             if (c.subtitle() != null && !c.subtitle().isBlank()) {
-                b.text(cx + 7, baseRow + 1, fit(c.subtitle(), 104, false), COL_MUTED, false, c.click(), c.hover());
+                TextColor subCol = c.subtitleColor() != null ? c.subtitleColor() : COL_MUTED;
+                b.centered(cx + 8, 154, baseRow + 1, fit(c.subtitle(), 152, false), subCol, false, c.click(), c.hover());
             }
             String btnLbl = (c.buttonLabel() == null || c.buttonLabel().isBlank()) ? "BUKA" : c.buttonLabel();
-            b.centered(cx + 6, 106, baseRow + 3, btnLbl, COL_BAR_TXT, true, c.click(), c.hover());
+            boolean disabledCta = "TUNGGU".equalsIgnoreCase(btnLbl);
+            TextColor btnCol = disabledCta ? COL_DIM : (featured ? COL_AMBER : COL_BAR_TXT);
+            b.centered(cx + 8, 154, baseRow + 3, btnLbl, btnCol, featured, c.click(), c.hover());
         }
 
         // Bottom info strip text
-        int infoRow = twoRow ? 24 : 14;
-        int infoMaxW = (twoRow && totalPages > 1) ? 284 : 356;
+        int infoRow = twoRow ? 29 : 17;
+        int infoMaxW = (twoRow && totalPages > 1) ? 406 : 512;
         if (infoLine1 != null && !infoLine1.isEmpty()) {
-            b.segments(20, infoRow, infoLine1, infoMaxW);
+            b.segments(32, infoRow, infoLine1, infoMaxW);
         }
         if (infoLine2 != null && !infoLine2.isEmpty()) {
-            b.segments(20, infoRow + 1, infoLine2, infoMaxW);
+            b.segments(32, infoRow + 1, infoLine2, infoMaxW);
         }
 
         return b.build(GRID_WIDTH, height);
@@ -386,56 +406,54 @@ public final class JavaCanvasBuilder {
             TabHooks tabs
     ) {
         JavaCanvasBuilder b = new JavaCanvasBuilder();
-        b.sprite(CP_SPLIT_L, 199, 0, null, null);
-        b.sprite(CP_SPLIT_R, 199, 198, null, null);
+        b.drawTiledSheet(CP_SPLIT_BASE, 3, 2, 192);
         b.drawHeaderTabs(activeTab, tabs);
 
         int count = Math.min(9, rows.size());
         for (int r = 0; r < count; r++) {
             RowSpec row = rows.get(r);
-            int acc = clampAccent(row.accent());
+            int acc = clampRowAccent(row.accent());
             char rowCp = (char) (0xE140 + r * 4 + acc);
-            b.sprite(rowCp, 161, 224, row.click(), row.hover());
+            b.sprite(rowCp, 189, 368, row.click(), row.hover());
         }
         for (int r = 0; r < count; r++) {
             RowSpec row = rows.get(r);
             int icon = clampIcon(row.icon());
             char icCp = (char) (0xE240 + r * 32 + icon);
-            b.sprite(icCp, 10, 230, row.click(), row.hover());
+            b.sprite(icCp, 10, 376, row.click(), row.hover());
         }
 
-        b.text(12, 1, fit(title, 186, true), COL_BRIGHT, true);
-        b.text(12, 2, fit(subtitle, 186, false), COL_MUTED, false);
+        b.text(20, 1, fit(title, 290, true), COL_BRIGHT, true);
 
-        // Left scrollable-safe fixed panel (rows 4..20 = 17 lines)
-        int maxLines = Math.min(17, leftLines.size());
+        // Left scrollable-safe fixed panel (x=20..355, y=44..283 -> 24 lines on rows 6..29)
+        int maxLines = Math.min(24, leftLines.size());
         if (headerHead != null) {
-            b.playerHead(20, 4, headerHead);
+            b.playerHead(32, 6, headerHead);
         }
         for (int i = 0; i < maxLines; i++) {
-            int lx = (i == 0 && headerHead != null) ? 31 : 20;
-            int lw = (i == 0 && headerHead != null) ? 177 : 188;
+            int lx = (i == 0 && headerHead != null) ? 43 : 32;
+            int lw = (i == 0 && headerHead != null) ? 301 : 312;
             List<Seg> segs = leftLines.get(i);
             if (segs != null && !segs.isEmpty()) {
-                b.segments(lx, 4 + i, segs, lw);
+                b.segments(lx, 6 + i, segs, lw);
             }
         }
 
-        // Right action row labels
+        // Right action row labels (row 6 + r * 3)
         for (int r = 0; r < count; r++) {
             RowSpec row = rows.get(r);
-            TextColor col = row.accent() == ACC_SLATE ? COL_PRI : accentColor(row.accent());
-            b.text(244, 4 + r * 2, fit(row.label(), 134, false), col, false, row.click(), row.hover());
+            boolean active = row.accent() == ACC_AMBER;
+            TextColor col = active ? COL_BRIGHT : COL_PRI;
+            b.text(391, 6 + r * 3, fit(row.label(), 156, active), col, active, row.click(), row.hover());
         }
 
-        b.centered(0, SPLIT_WIDTH, 23, "Klik aksi di kanan  |  Tab kanan atas pindah menu  |  ESC tutup", COL_DIM, false, null, null);
+        b.centered(0, SPLIT_WIDTH, 32, "Klik aksi di kanan  ·  Tab kanan atas pindah menu  ·  ESC tutup", COL_DIM, false, null, null);
         return b.build(SPLIT_WIDTH, SPLIT_HEIGHT);
     }
 
-
     /**
-     * Dedicated /profile Passport layout (396x250): scenic hero banner + 8x8 live player head
-     * crest + online dot + 8 pre-baked color-coded KPI stat tiles + 2x3 mini banner action cards.
+     * Dedicated /profile Passport layout (576x288): panoramic hero banner + 8x8 live player head
+     * brass crest + status dot + 8 uniform recessed KPI wells + 2x3 pixel-flush mini action cards.
      */
     public static Component renderProfile(
             String title,
@@ -460,100 +478,95 @@ public final class JavaCanvasBuilder {
         List<CardSpec> slice = allCards.subList(from, to);
 
         JavaCanvasBuilder b = new JavaCanvasBuilder();
-        b.sprite(CP_PROFILE_L, 199, 0, null, null);
-        b.sprite(CP_PROFILE_R, 199, 198, null, null);
+        b.drawTiledSheet(CP_PROFILE_BASE, 3, 2, 192);
         b.drawHeaderTabs(activeTab, tabs);
 
-        // Online/offline 4x4 indicator dot at bottom-right of avatar crest (33, 53)
-        b.sprite(online ? CP_DOT_ONLINE : CP_DOT_OFFLINE, 5, 33, null, null);
+        // Online/offline 4x4 indicator dot at bottom-right of 18x18 brass avatar frame (47, 73)
+        b.sprite(online ? CP_DOT_ONLINE : CP_DOT_OFFLINE, 5, 47, null, null);
 
-        // 2x3 mini banner action cards on line 0
+        // 2x3 mini banner action cards (93x65, advance 94) on line 0
         for (int i = 0; i < slice.size(); i++) {
             CardSpec c = slice.get(i);
             int col = i % 2;
             int row = i / 2;
-            int px = 234 + col * 78;
+            int px = 362 + col * 101;
             int acc = clampAccent(c.accent());
-            char cardCp = (char) (0xE180 + row * 4 + acc);
-            b.sprite(cardCp, 73, px, c.click(), c.hover());
+            char cardCp = (char) (0xE180 + row * 8 + acc);
+            b.sprite(cardCp, 94, px, c.click(), c.hover());
         }
-        // 16x16 native card icons on line 0 (centered inside 24x24 disc at px + 28)
+        // 16x16 native card icons centered inside 22x22 medallion (px + 38)
         for (int i = 0; i < slice.size(); i++) {
             CardSpec c = slice.get(i);
             int col = i % 2;
             int row = i / 2;
-            int px = 234 + col * 78;
+            int px = 362 + col * 101;
             int icon = clampIcon(c.icon());
             char icCp = (char) (0xE360 + row * 32 + icon);
-            b.sprite(icCp, 17, px + 28, c.click(), c.hover());
+            b.sprite(icCp, 17, px + 38, c.click(), c.hover());
         }
 
-        // Header text (rows 1 & 2)
-        b.text(12, 1, fit(title, 186, true), COL_BRIGHT, true);
-        b.text(12, 2, fit(subtitle, 186, false), COL_MUTED, false);
+        // Clean single-line header title
+        b.text(20, 1, fit(title, 290, true), COL_BRIGHT, true);
 
-        // Hero banner: live 8x8 player head (row 5, x=24 -> centered in 16x16 frame at (20,41))
-        b.playerHead(24, 5, target);
-        // When a 13px-tall Nautical rank prefix badge sits on row 6 (ascent=10 -> y=51..64),
-        // lift playerName to row 4 (y=36..42) so it never touches the top edge of the badge.
-        int nameRow = hasTallPrefix(rankAndTag) ? 4 : 5;
-        String fitName = fit(playerName, 176, true);
+        // Hero banner: live 8x8 player head (row 7, x=37 -> centered in 18x18 frame at (32, 58))
+        b.playerHead(37, 7, target);
+        // Player name on row 6 (y=54..60) & rank badge on row 8 (y=72..82, 13px badge draws 69..81 -> 8px gap!)
+        String fitName = fit(playerName, 274, true);
         HoverEvent<Component> nameHover = fitName.equals(playerName) ? null : tooltip(playerName);
-        b.text(41, nameRow, fitName, COL_BRIGHT, true, null, nameHover);
+        b.text(58, 6, fitName, COL_BRIGHT, true, null, nameHover);
         if (rankAndTag != null && !rankAndTag.isEmpty()) {
-            b.segments(41, 6, rankAndTag, 176);
+            b.segments(58, 8, rankAndTag, 274);
         }
         if (statusLine != null && !statusLine.isEmpty()) {
-            b.segments(20, 8, statusLine, 194);
+            b.segments(32, 11, statusLine, 302);
         }
 
-        // 8 KPI stat tiles (2 cols x 4 rows; baked icon well ends at tx + 18, text starts at tx + 21)
+        // 8 uniform recessed KPI wells (158x32, 2 cols x 4 rows; text starts at tx + 31)
         int kpiCount = Math.min(8, kpis.size());
         for (int i = 0; i < kpiCount; i++) {
             KpiSpec k = kpis.get(i);
             int col = i % 2;
             int row = i / 2;
-            int textX = 12 + col * 110 + 21;
-            int lblRow = 11 + row * 4;
-            int valRow = 12 + row * 4;
+            int textX = 20 + col * 168 + 31;
+            int lblRow = 15 + row * 4;
+            int valRow = 16 + row * 4;
             String rawVal = k.value() == null ? "-" : k.value();
-            String fitVal = fit(rawVal, 79, true);
+            String fitVal = fit(rawVal, 120, true);
             HoverEvent<Component> kh = fitVal.equals(rawVal)
                     ? null
                     : tooltip(k.label(), k.valueColor(), rawVal);
-            b.text(textX, lblRow, fit(k.label(), 79, false), COL_MUTED, false, null, kh);
+            b.text(textX, lblRow, fit(k.label(), 120, false), COL_MUTED, false, null, kh);
             b.text(textX, valRow, fitVal, k.valueColor(), true, null, kh);
         }
 
-        // Right column label & optional inline pagination (if > 6 profile buttons configured)
-        b.text(234, 4, "AKSI CEPAT", COL_MUTED, true);
+        // Right column label & optional inline pagination (row 5)
+        b.text(362, 5, "AKSI CEPAT", COL_MUTED, true);
         if (totalPages > 1) {
             boolean hasPrev = safePage > 0;
             boolean hasNext = safePage + 1 < totalPages;
-            b.text(344, 4, "<", hasPrev ? COL_BRIGHT : COL_DIM, true,
+            b.text(516, 5, "\u2039", hasPrev ? COL_BRIGHT : COL_DIM, true,
                     hasPrev ? onPage.apply(safePage - 1) : null,
                     hasPrev ? tooltip("Aksi sebelumnya") : null);
-            b.centered(351, 24, 4, (safePage + 1) + "/" + totalPages, COL_MUTED, false, null, null);
-            b.text(376, 4, ">", hasNext ? COL_BRIGHT : COL_DIM, true,
+            b.centered(523, 24, 5, (safePage + 1) + "/" + totalPages, COL_MUTED, false, null, null);
+            b.text(548, 5, "\u203A", hasNext ? COL_BRIGHT : COL_DIM, true,
                     hasNext ? onPage.apply(safePage + 1) : null,
                     hasNext ? tooltip("Aksi berikutnya") : null);
         }
 
-        // 2x3 mini banner card text (row 0 -> 9/10, row 1 -> 16/17, row 2 -> 23/24)
+        // 2x3 mini banner card text (row 0 -> 11/12, row 1 -> 19/20, row 2 -> 27/28)
         for (int i = 0; i < slice.size(); i++) {
             CardSpec c = slice.get(i);
             int col = i % 2;
             int row = i / 2;
-            int px = 234 + col * 78;
-            int titleRow = 9 + row * 7;
-            TextColor tCol = accentColor(c.accent());
-            b.centered(px + 4, 64, titleRow, fit(c.title(), 64, true), tCol, true, c.click(), c.hover());
+            int px = 362 + col * 101;
+            int titleRow = 11 + row * 8;
+            b.centered(px + 4, 85, titleRow, fit(c.title(), 85, true), COL_BRIGHT, true, c.click(), c.hover());
             if (c.subtitle() != null && !c.subtitle().isBlank()) {
-                b.centered(px + 4, 64, titleRow + 1, fit(c.subtitle(), 64, false), COL_MUTED, false, c.click(), c.hover());
+                b.centered(px + 4, 85, titleRow + 1, fit(c.subtitle(), 85, false), COL_MUTED, false, c.click(), c.hover());
             }
         }
 
-        b.centered(0, SPLIT_WIDTH, 26, "Klik kartu aksi di kanan  |  Tab kanan atas pindah menu  |  ESC tutup", COL_DIM, false, null, null);
+        b.centered(0, SPLIT_WIDTH, 30, "Klik kartu aksi di kanan  ·  Tab kanan atas pindah menu  ·  ESC tutup", COL_DIM, false, null, null);
         return b.build(SPLIT_WIDTH, PROFILE_HEIGHT);
     }
 
@@ -568,29 +581,27 @@ public final class JavaCanvasBuilder {
             ClickEvent onNo
     ) {
         JavaCanvasBuilder b = new JavaCanvasBuilder();
-        b.sprite(CP_CONFIRM_L, 151, 0, null, null);
-        b.sprite(CP_CONFIRM_R, 151, 150, null, null);
+        b.drawTiledSheet(CP_CONFIRM_BASE, 2, 1, 204);
 
         HoverEvent<Component> closeHover = tooltip("Tutup (ESC)");
-        b.sprite(CP_CLOSE, 17, 272, onNo, closeHover);
+        b.sprite(CP_CLOSE, 19, 370, onNo, closeHover);
 
         HoverEvent<Component> yesHover = tooltip("Konfirmasi tindakan");
         HoverEvent<Component> noHover = tooltip("Batalkan");
-        b.sprite(CP_CONFIRM_GREEN, 135, 12, onYes, yesHover);
-        b.sprite(CP_CONFIRM_SLATE, 135, 154, onNo, noHover);
+        b.sprite(CP_CONFIRM_GREEN, 179, 20, onYes, yesHover);
+        b.sprite(CP_CONFIRM_SLATE, 179, 210, onNo, noHover);
 
-        b.text(12, 1, fit(title, 252, true), COL_BRIGHT, true);
-        b.text(12, 2, fit(subtitle, 252, false), COL_MUTED, false);
+        b.text(20, 1, fit(title, 342, true), COL_BRIGHT, true);
 
         if (bodyLine1 != null && !bodyLine1.isEmpty()) {
-            b.segments(20, 5, bodyLine1, 260);
+            b.segments(32, 6, bodyLine1, 344);
         }
         if (bodyLine2 != null && !bodyLine2.isEmpty()) {
-            b.segments(20, 6, bodyLine2, 260);
+            b.segments(32, 7, bodyLine2, 344);
         }
 
-        b.centered(12, 134, 10, fit(yesLabel, 122, true), COL_GREEN, true, onYes, yesHover);
-        b.centered(154, 134, 10, fit(noLabel, 122, false), COL_PRI, false, onNo, noHover);
+        b.centered(20, 178, 13, fit(yesLabel, 166, true), COL_AMBER, true, onYes, yesHover);
+        b.centered(210, 178, 13, fit(noLabel, 166, false), COL_PRI, false, onNo, noHover);
         return b.build(CONFIRM_WIDTH, CONFIRM_HEIGHT);
     }
 
@@ -599,11 +610,11 @@ public final class JavaCanvasBuilder {
             boolean active = TAB_KEYS[i].equals(activeTab);
             ClickEvent click = active ? null : tabs.forIndex(i);
             HoverEvent<Component> hover = active ? null : tooltip(TAB_TIPS[i]);
-            sprite(active ? CP_TAB_ACTIVE : CP_TAB_IDLE, 39, TAB_X[i], click, hover);
-            centered(TAB_X[i], 38, 1, TAB_LABELS[i], active ? COL_BRIGHT : COL_MUTED, active, click, hover);
+            sprite(active ? CP_TAB_ACTIVE : CP_TAB_IDLE, 49, TAB_X[i], click, hover);
+            centered(TAB_X[i], 48, 1, TAB_LABELS[i], active ? COL_BRIGHT : COL_MUTED, active, click, hover);
         }
         HoverEvent<Component> closeHover = tooltip("Tutup menu (ESC)");
-        sprite(CP_CLOSE, 17, 368, tabs.close(), closeHover);
+        sprite(CP_CLOSE, 19, 538, tabs.close(), closeHover);
     }
 
     // -------------------------------------------------------------------------
@@ -652,37 +663,21 @@ public final class JavaCanvasBuilder {
         return out.build();
     }
 
-    private static boolean hasTallPrefix(List<Seg> segs) {
-        if (segs == null) {
-            return false;
-        }
-        for (Seg seg : segs) {
-            String s = seg.text();
-            if (s == null) {
-                continue;
-            }
-            for (int i = 0; i < s.length(); ) {
-                int cp = s.codePointAt(i);
-                if ((cp >= 0xE400 && cp <= 0xE40F) || cp == 0xE440) {
-                    return true;
-                }
-                i += Character.charCount(cp);
-            }
-        }
-        return false;
-    }
-
     public static TextColor accentColor(int accent) {
         return switch (accent) {
-            case ACC_GREEN -> COL_GREEN;
-            case ACC_BLUE -> COL_BLUE;
             case ACC_AMBER -> COL_AMBER;
+            case ACC_GREEN -> COL_GREEN;
+            case ACC_BLUE, ACC_EARTH -> COL_BLUE;
             default -> COL_SLATE;
         };
     }
 
     private static int clampAccent(int acc) {
-        return (acc >= 0 && acc <= 3) ? acc : ACC_SLATE;
+        return (acc >= 0 && acc <= 4) ? acc : ACC_SLATE;
+    }
+
+    private static int clampRowAccent(int acc) {
+        return acc == ACC_AMBER ? ACC_AMBER : ACC_SLATE;
     }
 
     private static int clampIcon(int icon) {
@@ -978,7 +973,7 @@ public final class JavaCanvasBuilder {
         StringBuilder sb = new StringBuilder();
         int rem = Math.abs(dx);
         char base = dx > 0 ? '\uE000' : '\uE010';
-        for (int bit = 9; bit >= 0; bit--) {
+        for (int bit = 10; bit >= 0; bit--) {
             int step = 1 << bit;
             while (rem >= step) {
                 sb.append((char) (base + bit));

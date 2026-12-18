@@ -7,6 +7,7 @@ import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.celestiaearth.celestiaui.config.ConfigManager;
+import net.celestiaearth.celestiaui.config.EarthRtpDestination;
 import net.celestiaearth.celestiaui.config.GuideTopicConfig;
 import net.celestiaearth.celestiaui.config.LeaderboardConfig;
 import net.celestiaearth.celestiaui.config.MenuButtonConfig;
@@ -50,7 +51,7 @@ import static net.celestiaearth.celestiaui.service.JavaCanvasBuilder.*;
 @SuppressWarnings("UnstableApiUsage")
 final class JavaCanvasScreenRenderer {
     private static final int EXIT_WIDTH = 132;
-    private static final int SPLIT_TEXT_WIDTH = 188;
+    private static final int SPLIT_TEXT_WIDTH = 312;
     private static final ClickCallback.Options SINGLE_USE = ClickCallback.Options.builder()
             .uses(1)
             .lifetime(Duration.ofMinutes(15))
@@ -76,19 +77,20 @@ final class JavaCanvasScreenRenderer {
         for (MenuButtonConfig btn : buttons) {
             int acc = accentFor(btn.id());
             String lbl = TextUtil.plain(btn.label()).trim();
-            String sub = cardSubtitle(btn, 24);
+            String sub = cardSubtitle(btn, 34);
+            boolean isRtp = "rtp".equalsIgnoreCase(btn.id()) || "earthrtp".equalsIgnoreCase(btn.id());
             cards.add(new CardSpec(
-                    acc, iconFor(btn.id(), btn.bedrockIcon()), lbl, sub, "BUKA",
+                    acc, iconFor(btn.id(), btn.bedrockIcon()), lbl, sub, isRtp ? "JELAJAHI" : "BUKA",
                     buttonClick(viewer, btn, null),
                     cardHover(lbl, acc, btn.tooltip())
             ));
         }
         String title = TextUtil.plain(config.string("quick_hub.title", "MENU CEPAT")).toUpperCase(Locale.ROOT);
         List<Seg> info1 = List.of(
-                Seg.bold(config.serverName(), COL_BLUE),
-                Seg.of("  |  Halo, ", COL_MUTED),
+                Seg.bold(config.serverName(), COL_AMBER),
+                Seg.of("  ·  Halo, ", COL_MUTED),
                 Seg.of(viewer.getName(), COL_PRI),
-                Seg.of("  |  " + buttons.size() + " pintasan", COL_MUTED)
+                Seg.of("  ·  " + buttons.size() + " pintasan", COL_MUTED)
         );
         List<Seg> info2 = List.of(
                 Seg.of("Lainnya: ", COL_DIM),
@@ -120,8 +122,8 @@ final class JavaCanvasScreenRenderer {
         ));
         String title = TextUtil.plain(config.string("welcome.title", "SELAMAT DATANG")).toUpperCase(Locale.ROOT);
         List<Seg> info1 = List.of(
-                Seg.bold(config.serverName().toUpperCase(Locale.ROOT), COL_BLUE),
-                Seg.of("  |  Halo, ", COL_MUTED),
+                Seg.bold(config.serverName().toUpperCase(Locale.ROOT), COL_AMBER),
+                Seg.of("  ·  Halo, ", COL_MUTED),
                 Seg.bold(viewer.getName() + "!", COL_PRI)
         );
         List<Seg> info2 = List.of(
@@ -152,7 +154,7 @@ final class JavaCanvasScreenRenderer {
         String title = TextUtil.plain(config.string("vote.title", "VOTE SERVER")).toUpperCase(Locale.ROOT);
         List<Seg> info1 = List.of(
                 Seg.bold("VOTE HARIAN", COL_GREEN),
-                Seg.of("  |  Total Vote Kamu: ", COL_MUTED),
+                Seg.of("  ·  Total Vote Kamu: ", COL_MUTED),
                 Seg.bold(totalVotes, COL_GREEN)
         );
         List<Seg> info2 = List.of(
@@ -172,7 +174,7 @@ final class JavaCanvasScreenRenderer {
 
         List<CardSpec> cards = new ArrayList<>();
         cards.add(new CardSpec(
-                ACC_GREEN, IC_GLOBE, "Buka Peta Web", "Squaremap interaktif", "BUKA",
+                ACC_EARTH, IC_GLOBE, "Buka Peta Web", "Squaremap interaktif", "BUKA",
                 safeUrlClick(viewer, mapUrl),
                 cardHover("Buka Peta Web", ACC_GREEN, "Buka Squaremap di posisi kamu sekarang")
         ));
@@ -212,9 +214,9 @@ final class JavaCanvasScreenRenderer {
 
         List<Seg> info1 = List.of(
                 Seg.bold("X " + loc.getBlockX() + "  Y " + loc.getBlockY() + "  Z " + loc.getBlockZ(), COL_GREEN),
-                Seg.of("  |  " + DirectionUtil.formatWorld(worldName), COL_PRI),
-                Seg.of("  |  " + DirectionUtil.shortFacing(loc.getYaw()), COL_BLUE),
-                Seg.of("  |  " + DirectionUtil.formatBiome(loc), COL_MUTED)
+                Seg.of("  ·  " + DirectionUtil.formatWorld(worldName), COL_PRI),
+                Seg.of("  ·  " + DirectionUtil.shortFacing(loc.getYaw()), COL_BLUE),
+                Seg.of("  ·  " + DirectionUtil.formatBiome(loc), COL_MUTED)
         );
         List<Seg> info2 = new ArrayList<>();
         if (!personalWaypoints.isEmpty()) {
@@ -257,8 +259,8 @@ final class JavaCanvasScreenRenderer {
         }
         String title = TextUtil.plain(config.string("guide.title", "PANDUAN SERVER")).toUpperCase(Locale.ROOT);
         List<Seg> info1 = List.of(
-                Seg.bold("PANDUAN " + config.serverName().toUpperCase(Locale.ROOT), COL_BLUE),
-                Seg.of("  |  " + topics.size() + " topik tersedia", COL_MUTED)
+                Seg.bold("PANDUAN " + config.serverName().toUpperCase(Locale.ROOT), COL_AMBER),
+                Seg.of("  ·  " + topics.size() + " topik tersedia", COL_MUTED)
         );
         List<Seg> info2 = List.of(Seg.of("Pilih kartu topik di atas untuk membaca ringkasan cara bermain.", COL_MUTED));
         Component canvas = renderCardGrid(
@@ -296,8 +298,8 @@ final class JavaCanvasScreenRenderer {
         }
         String title = TextUtil.plain(config.string("teleport.title", "HUB TELEPORT")).toUpperCase(Locale.ROOT);
         List<Seg> info1 = List.of(
-                Seg.bold("NAVIGASI & TPA", COL_BLUE),
-                Seg.of("  |  Ketik /ctpa <nama> untuk TPA langsung", COL_MUTED)
+                Seg.bold("NAVIGASI & TPA", COL_AMBER),
+                Seg.of("  ·  Ketik /ctpa <nama> untuk TPA langsung", COL_MUTED)
         );
         List<Seg> info2 = List.of(Seg.of("Pilih tujuan cepat atau kelola permintaan teleport di atas.", COL_MUTED));
         Component canvas = renderCardGrid(
@@ -305,6 +307,79 @@ final class JavaCanvasScreenRenderer {
                 tabsFor(viewer), nextPage -> switchClick(() -> showTeleportHub(viewer, nextPage))
         );
         open(viewer, title, canvas, GRID_WIDTH);
+    }
+
+    void showEarthRtp(Player viewer, List<EarthRtpDestination> dests, int page) {
+        List<CardSpec> cards = new ArrayList<>(dests.size());
+        for (EarthRtpDestination dest : dests) {
+            int acc = parseAccent(dest.accent());
+            String lbl = TextUtil.plain(dest.label()).trim();
+            String rem = dest.isRtpAction() ? router.earthRtpCooldownRemaining(viewer, dest) : "";
+            boolean onCd = !rem.isEmpty();
+            String sub;
+            TextColor subCol;
+            String cta;
+            String tip;
+            if (onCd) {
+                sub = "Cooldown " + rem;
+                subCol = COL_ROSE;
+                cta = "TUNGGU";
+                tip = "Cooldown " + lbl + " masih aktif (" + rem + ")";
+            } else if (dest.isRtpAction()) {
+                sub = dest.subtitle().isBlank() ? "Siap · BetterRTP" : TextUtil.plain(dest.subtitle()).trim();
+                subCol = COL_GREEN;
+                cta = "TELEPORT";
+                tip = dest.tooltip().isBlank() ? ("Teleport acak ke " + lbl) : dest.tooltip();
+            } else {
+                sub = dest.subtitle().isBlank() ? "Buka menu bawaan" : TextUtil.plain(dest.subtitle()).trim();
+                subCol = COL_MUTED;
+                cta = "BUKA";
+                tip = dest.tooltip().isBlank() ? lbl : dest.tooltip();
+            }
+            int icon = switch (dest.id().toLowerCase(Locale.ROOT)) {
+                case "asia", "rtp_gui" -> IC_COMPASS;
+                case "mining" -> IC_PICK;
+                case "nether" -> IC_STAR;
+                case "the_end" -> IC_PEARL;
+                default -> IC_GLOBE;
+            };
+            ClickEvent click = onCd
+                    ? switchClick(() -> {
+                        router.executeEarthRtp(viewer, dest);
+                        showEarthRtp(viewer, dests, page);
+                    })
+                    : closeAndRunClick(viewer, () -> router.executeEarthRtp(viewer, dest));
+            cards.add(new CardSpec(
+                    onCd ? ACC_SLATE : acc, icon, lbl, sub, subCol, cta,
+                    click, cardHover(lbl, onCd ? ACC_SLATE : acc, tip)
+            ));
+        }
+        String title = TextUtil.plain(config.string("earth_rtp.title", "EARTH RTP")).toUpperCase(Locale.ROOT);
+        List<Seg> info1 = List.of(
+                Seg.bold("Earth World", COL_AMBER),
+                Seg.of(" (24.000 x 12.000)  ·  Cooldown 1m per lokasi (LuckPerms)", COL_MUTED)
+        );
+        List<Seg> info2 = List.of(
+                Seg.of("Halaman 2: Mining, Nether, The End  ·  pintasan /earthrtp & /rtp", COL_DIM)
+        );
+        Component canvas = renderCardGrid(
+                title, "Pilih benua atau dimensi", "", cards, page, info1, info2,
+                tabsFor(viewer), nextPage -> switchClick(() -> showEarthRtp(viewer, dests, nextPage))
+        );
+        open(viewer, title, canvas, GRID_WIDTH);
+    }
+
+    private static int parseAccent(String raw) {
+        if (raw == null) {
+            return ACC_SLATE;
+        }
+        return switch (raw.trim().toLowerCase(Locale.ROOT)) {
+            case "earth" -> ACC_EARTH;
+            case "amber", "brass" -> ACC_AMBER;
+            case "green" -> ACC_GREEN;
+            case "blue" -> ACC_BLUE;
+            default -> ACC_SLATE;
+        };
     }
 
     void showRanks(Player viewer, String currentRank, List<RankTierConfig> tiers, int page) {
@@ -336,8 +411,8 @@ final class JavaCanvasScreenRenderer {
         List<Seg> info2 = List.of(
                 Seg.of("Rank Aktif: ", COL_MUTED),
                 Seg.bold(plainExt(currentRank), COL_AMBER),
-                Seg.of("  |  Beli: ", COL_DIM),
-                Seg.of("/coinshopranks · /store", COL_MUTED)
+                Seg.of("  ·  Beli: ", COL_DIM),
+                Seg.of("/coinshopranks · /store", COL_PRI)
         );
         Component canvas = renderCardGrid(
                 title, "Pilih rank permanen (Coins)", "", cards, page, info1, info2,
@@ -373,13 +448,13 @@ final class JavaCanvasScreenRenderer {
 
         List<KpiSpec> kpis = List.of(
                 new KpiSpec("SALDO", plainExt(snap.money()), COL_GREEN),
-                new KpiSpec("KOIN", plainExt(snap.coins()), COL_BLUE),
+                new KpiSpec("KOIN", plainExt(snap.coins()), COL_AMBER),
                 new KpiSpec("TIM", plainExt(snap.team()), COL_BRIGHT),
-                new KpiSpec("KLAIM", plainExt(snap.claimBlocks()), COL_AMBER),
-                new KpiSpec("DAYA SKILL", plainExt(snap.auraPower()), TextColor.color(0x93C5FD)),
+                new KpiSpec("KLAIM", plainExt(snap.claimBlocks()), COL_PRI),
+                new KpiSpec("DAYA SKILL", plainExt(snap.auraPower()), COL_BLUE),
                 new KpiSpec("PEKERJAAN", plainExt(snap.jobs()), COL_PRI),
-                new KpiSpec("TOTAL VOTE", plainExt(snap.votes()), COL_GREEN),
-                new KpiSpec("KILL / DEATH", snap.kills() + " / " + snap.deaths(), TextColor.color(0xFB923C))
+                new KpiSpec("TOTAL VOTE", plainExt(snap.votes()), COL_BRIGHT),
+                new KpiSpec("KILL / DEATH", snap.kills() + " / " + snap.deaths(), COL_ROSE)
         );
 
         List<CardSpec> cards = new ArrayList<>();
@@ -390,7 +465,7 @@ final class JavaCanvasScreenRenderer {
             int acc = accentFor(btn.id());
             String lbl = TextUtil.plain(btn.label()).trim();
             cards.add(new CardSpec(
-                    acc, iconFor(btn.id(), btn.bedrockIcon()), lbl, cardSubtitle(btn, 14), "",
+                    acc, iconFor(btn.id(), btn.bedrockIcon()), lbl, cardSubtitle(btn, 22), "",
                     buttonClick(viewer, btn, snap),
                     cardHover(lbl, acc, btn.tooltip())
             ));
@@ -407,14 +482,14 @@ final class JavaCanvasScreenRenderer {
 
     void showRules(Player viewer) {
         List<List<Seg>> left = new ArrayList<>();
-        left.add(List.of(Seg.bold("ATURAN " + config.serverName().toUpperCase(Locale.ROOT), COL_BLUE)));
+        left.add(List.of(Seg.bold("ATURAN " + config.serverName().toUpperCase(Locale.ROOT), COL_AMBER)));
         left.add(List.of());
-        appendWrappedMmLines(left, config.stringList("rules.lines"), viewer, 17);
+        appendWrappedMmLines(left, config.stringList("rules.lines"), viewer, 24);
 
         String agree = TextUtil.plain(config.string("rules.agree_label", "Saya Setuju")).trim();
         String exit = TextUtil.plain(config.string("rules.exit_label", "Tutup")).trim();
         List<RowSpec> rows = List.of(
-                new RowSpec(ACC_GREEN, IC_LEAF, agree,
+                new RowSpec(ACC_AMBER, IC_LEAF, agree,
                         closeAndRunClick(viewer, () -> router.handleAgreeRules(viewer)),
                         cardHover(agree, ACC_GREEN, "Konfirmasi bahwa kamu menyetujui aturan server")),
                 new RowSpec(ACC_SLATE, IC_PAPER, exit, closeClick(viewer), tooltip("Tutup menu (ESC)"))
@@ -425,7 +500,7 @@ final class JavaCanvasScreenRenderer {
 
     void showChangelog(Player viewer) {
         List<List<Seg>> left = new ArrayList<>();
-        appendWrappedMmLines(left, config.stringList("changelog.lines"), viewer, 17);
+        appendWrappedMmLines(left, config.stringList("changelog.lines"), viewer, 24);
 
         String disc = TextUtil.plain(config.string("changelog.discord_label", "Discord")).trim();
         String store = TextUtil.plain(config.string("changelog.store_label", "Toko")).trim();
@@ -443,7 +518,7 @@ final class JavaCanvasScreenRenderer {
 
     void showManageWaypoints(Player viewer, List<PersonalWaypoint> waypoints) {
         List<List<Seg>> left = new ArrayList<>();
-        left.add(List.of(Seg.bold("TITIK PRIBADI", COL_BLUE)));
+        left.add(List.of(Seg.bold("TITIK PRIBADI", COL_AMBER)));
         left.add(List.of(Seg.of("Pilih titik di kanan untuk hapus.", COL_MUTED)));
         left.add(List.of(Seg.of("(Tanpa teleport gratis)", COL_DIM)));
         left.add(List.of());
@@ -473,7 +548,7 @@ final class JavaCanvasScreenRenderer {
         List<List<Seg>> left = new ArrayList<>();
         left.add(flatten(TextUtil.mm(topic.title()), COL_BLUE));
         left.add(List.of());
-        appendWrappedMmLines(left, topic.lines(), viewer, 17);
+        appendWrappedMmLines(left, topic.lines(), viewer, 24);
 
         List<RowSpec> rows = new ArrayList<>();
         boolean hasAction = !topic.actionLabel().isBlank()
@@ -493,9 +568,9 @@ final class JavaCanvasScreenRenderer {
 
     void showTpaPlayerList(Player viewer, List<String> names, int page, int totalPages, int totalOnline) {
         List<List<Seg>> left = new ArrayList<>();
-        left.add(List.of(Seg.bold("PEMAIN ONLINE", COL_BLUE)));
+        left.add(List.of(Seg.bold("PEMAIN ONLINE", COL_AMBER)));
         left.add(List.of(Seg.of("Tersedia: ", COL_MUTED), Seg.of(String.valueOf(totalOnline), COL_PRI)));
-        left.add(List.of(Seg.of("Halaman: ", COL_MUTED), Seg.of((page + 1) + " / " + totalPages, COL_BLUE)));
+        left.add(List.of(Seg.of("Halaman: ", COL_MUTED), Seg.of((page + 1) + " / " + totalPages, COL_AMBER)));
         left.add(List.of());
         if (names.isEmpty()) {
             left.add(List.of(Seg.of("Tidak ada pemain online lain", COL_MUTED)));
@@ -535,7 +610,7 @@ final class JavaCanvasScreenRenderer {
             TextColor medalCol = switch (row.rank()) {
                 case 1 -> COL_AMBER;
                 case 2 -> COL_BRIGHT;
-                case 3 -> TextColor.color(0xFB923C);
+                case 3 -> COL_ROSE;
                 default -> COL_MUTED;
             };
             left.add(List.of(
@@ -551,14 +626,14 @@ final class JavaCanvasScreenRenderer {
         left.add(List.of(
                 Seg.of("Posisimu: ", COL_MUTED),
                 Seg.bold(plainExt(selfRank), COL_BLUE),
-                Seg.of("  |  " + plainExt(snap.selfValue()), COL_PRI)
+                Seg.of("  ·  " + plainExt(snap.selfValue()), COL_PRI)
         ));
         if (!snap.hasAnyData()) {
             String hint = config.string("top.empty_hint",
                     "<#94A3B8>Belum ada data peringkat (pasang ajLeaderboards).</#94A3B8>");
             if (!hint.isBlank()) {
                 left.add(List.of());
-                appendWrappedMmLines(left, List.of(hint), viewer, 17);
+                appendWrappedMmLines(left, List.of(hint), viewer, 24);
             }
         }
 
@@ -642,7 +717,7 @@ final class JavaCanvasScreenRenderer {
     void showTpaConfirm(Player viewer, String targetName) {
         List<Seg> line1 = List.of(
                 Seg.of("Kirim permintaan teleport ke ", COL_PRI),
-                Seg.bold(targetName + "?", COL_BLUE)
+                Seg.bold(targetName + "?", COL_AMBER)
         );
         List<Seg> line2 = List.of(Seg.of("Pemain harus menyetujui terlebih dahulu.", COL_MUTED));
         Component canvas = renderConfirm(
@@ -795,9 +870,11 @@ final class JavaCanvasScreenRenderer {
             return ACC_SLATE;
         }
         return switch (id.toLowerCase(Locale.ROOT)) {
-            case "map", "shop", "rewards", "vote", "pay", "home", "start", "money", "levels" -> ACC_GREEN;
-            case "profile", "quests", "team", "team_info", "team_home", "teleport", "tpa", "discord", "votes", "kits", "tags" -> ACC_BLUE;
-            case "rtp", "jobs", "crates", "coinshop", "coins", "ah", "top", "rank", "spawn", "guide", "kills", "lottery" -> ACC_AMBER;
+            // Only 1 featured brass-trimmed card per page; all others use quiet uniform charcoal frames
+            case "rtp", "earthrtp", "earth_rtp", "coinshop", "rank" -> ACC_AMBER;
+            case "map" -> ACC_EARTH;
+            case "skills", "shop", "rewards", "guide", "home", "start", "money", "levels", "vote", "pay" -> ACC_GREEN;
+            case "quests", "crates", "team", "team_info", "team_home", "top", "discord", "votes", "kits", "tags", "tpa" -> ACC_BLUE;
             default -> ACC_SLATE;
         };
     }
@@ -805,14 +882,14 @@ final class JavaCanvasScreenRenderer {
     private static int rankAccentFor(String id, int index) {
         if (id != null) {
             return switch (id.toLowerCase(Locale.ROOT)) {
-                case "member", "default" -> ACC_SLATE;
-                case "knight", "duke", "king" -> ACC_AMBER;
+                case "member", "default", "duke" -> ACC_SLATE;
+                case "king" -> ACC_AMBER;
                 case "lord" -> ACC_GREEN;
-                case "paladin" -> ACC_BLUE;
-                default -> new int[]{ACC_SLATE, ACC_AMBER, ACC_GREEN, ACC_BLUE}[index % 4];
+                case "knight", "paladin" -> ACC_BLUE;
+                default -> new int[]{ACC_SLATE, ACC_BLUE, ACC_GREEN, ACC_SLATE}[index % 4];
             };
         }
-        return new int[]{ACC_SLATE, ACC_AMBER, ACC_GREEN, ACC_BLUE}[index % 4];
+        return new int[]{ACC_SLATE, ACC_BLUE, ACC_GREEN, ACC_SLATE}[index % 4];
     }
 
     private static int rankIconFor(String id, String bedrockIcon) {
@@ -845,7 +922,7 @@ final class JavaCanvasScreenRenderer {
             int mapped = switch (id.toLowerCase(Locale.ROOT)) {
                 case "profile" -> IC_USER;
                 case "map", "pw" -> IC_GLOBE;
-                case "rtp", "spawn", "teleport" -> IC_COMPASS;
+                case "rtp", "earthrtp", "earth_rtp", "spawn", "teleport" -> IC_COMPASS;
                 case "skills" -> IC_SWORD;
                 case "jobs", "mined" -> IC_PICK;
                 case "quests", "guide", "rules", "start", "commands" -> IC_BOOK;
