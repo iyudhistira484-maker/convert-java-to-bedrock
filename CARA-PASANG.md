@@ -2,8 +2,12 @@
 
 ## Status penyerahan — baca dahulu
 
-**Source dan kedua resource pack tersedia. JAR belum dikompilasi di sandbox ini.**
-`java`, `javac`, dan `gradle` tidak ditemukan. Workflow GitHub Actions disediakan, tetapi belum dijalankan dari sesi ini. Jangan memasang source ZIP sebagai plugin atau menganggap ada JAR siap pakai sebelum build berstatus hijau.
+**Build GitHub Actions berhasil pada 18 Desember 2026.** Compile Java 21, pengujian Gradle, validasi aset, dan unggah artifact semuanya sukses pada commit `a5ba14e3f69e27d78677e2032fdf12c28526bae5`.
+
+- [Build berhasil](https://github.com/iyudhistira484-maker/convert-java-to-bedrock/actions/runs/50219339161)
+- [Unduh artifact CelestiaUI berisi JAR](https://github.com/iyudhistira484-maker/convert-java-to-bedrock/actions/runs/50219339161/artifacts/17192991146) — login GitHub mungkin diperlukan; ekstrak artifact dan ambil `CelestiaUI/build/libs/CelestiaUI.jar`.
+
+`java`, `javac`, dan `gradle` tetap tidak tersedia secara lokal. Unduhan artifact ke sandbox dibatasi jaringan, sehingga `CelestiaUI-Suite.zip` di repo **tetap paket source/pack tanpa JAR**. Ambil JAR dari artifact GitHub, bukan dari suite source. Uji live belum dilakukan.
 
 Validasi lokal memeriksa sintaks, berkas, referensi aset, batas anti-bentrok, dan arsip. Ini **bukan** uji server Paper atau renderer Bedrock. Dua pack Nautical asli tidak tersedia dalam checkout; audit bentrok mengikuti daftar berkas yang diberikan, bukan perbandingan byte dengan pack asli.
 
@@ -27,7 +31,7 @@ Validasi lokal memeriksa sintaks, berkas, referensi aset, batas anti-bentrok, da
 2. Buka **Actions → Build CelestiaUI**. Bisa memakai **Run workflow** dan memilih branch yang berisi perubahan ini.
 3. Pastikan langkah `gradle -p CelestiaUI clean build --no-daemon` dan validasi Python berhasil.
 4. Unduh artifact bernama **CelestiaUI**, ekstrak, ambil `CelestiaUI.jar`.
-5. Bila build gagal, **jangan lanjut ke produksi**. Baca log dependency/compile/test terlebih dahulu. Dependency Maven belum dapat di-resolve dalam sandbox ini karena runtime Java tidak tersedia dan akses jaringan dibatasi.
+5. Bila build gagal, **jangan lanjut ke produksi**. Baca log dependency/compile/test terlebih dahulu. Dependency Maven telah berhasil di-resolve dalam build CI di atas; resolusi lokal sandbox tetap tidak tersedia.
 
 Build manual di mesin yang punya Java 21 dan Gradle 8.14.3:
 

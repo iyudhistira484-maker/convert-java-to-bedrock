@@ -2,7 +2,7 @@
 
 Suite non-inventory modular untuk **CelestiaEarth**, Paper **1.21.11**, **Java 21**, dengan Dialog Paper dan form Floodgate. Bahasa UI Indonesia, tema **Astral Sea & Warm Oak Atlas**.
 
-> Status: source + pack disiapkan; belum dikompilasi/diuji live dalam sandbox. Java/javac/Gradle tidak tersedia. Gunakan workflow build dan server staging sebelum produksi.
+> Status: [build GitHub Actions berhasil](https://github.com/iyudhistira484-maker/convert-java-to-bedrock/actions/runs/50219339161) — compile, pengujian Gradle, dan validasi aset lulus. [Unduh artifact JAR](https://github.com/iyudhistira484-maker/convert-java-to-bedrock/actions/runs/50219339161/artifacts/17192991146). Java/javac/Gradle tidak tersedia di sandbox; suite ZIP lokal tetap source/pack tanpa JAR. Belum diuji live: gunakan server staging sebelum produksi.
 
 ## Build
 

@@ -1,6 +1,19 @@
 # Catatan verifikasi CelestiaUI
 
-Tanggal pengerjaan: 18 Desember 2026. Dokumen ini membedakan pemeriksaan source/struktur dari pengujian runtime. **Tidak ada hasil build JAR atau uji klien yang diklaim.**
+Tanggal pengerjaan: 18 Desember 2026. Dokumen ini membedakan pemeriksaan source/struktur dari pengujian runtime. **Build JAR sudah berhasil di GitHub Actions; uji klien/server live belum dilakukan.**
+
+## Hasil CI lanjutan
+
+Run [50219339161](https://github.com/iyudhistira484-maker/convert-java-to-bedrock/actions/runs/50219339161) pada commit `a5ba14e3f69e27d78677e2032fdf12c28526bae5`, selesai 18 Desember 2026 pukul 03:44:52 UTC:
+
+- `gradle -p CelestiaUI clean build --no-daemon`: sukses (compile dan test task).
+- `python tools/validate.py`: sukses.
+- `actions/upload-artifact@v4`: sukses; artifact `CelestiaUI`, ID `17192991146`, 70.103 byte.
+- [Unduh artifact](https://github.com/iyudhistira484-maker/convert-java-to-bedrock/actions/runs/50219339161/artifacts/17192991146).
+
+Status step/run dan metadata artifact diperiksa melalui GitHub API. Isi artifact dan log mentah belum diunduh ke sandbox karena endpoint penyimpanannya terhalang pembatasan jaringan. Karena itu tidak diklaim inspeksi byte JAR lokal atau jumlah test dari laporan XML. Suite ZIP lokal berisi source/pack, bukan JAR CI.
+
+Catatan runner: action versi v4 yang diminta memberi peringatan deprecation Node/setup-java; ini tidak menggagalkan build.
 
 ## Yang sudah dilakukan
 
@@ -32,7 +45,7 @@ Pemeriksaan source menggunakan branch `ver/1.21.11`, commit `55000b168182ade302b
 
 Signature yang dipakai: `Dialog.create(Consumer)`, builder `.empty().base(...).type(...)`, `DialogBody.item(ItemStack, PlainMessageDialogBody, boolean, boolean, int, int)`, `DialogBody.plainMessage(Component, int)`, `DialogInput.text(String, Component).maxLength(...).build()`, `DialogType.multiAction(List<ActionButton>, ActionButton, int)`, `DialogType.confirmation(ActionButton, ActionButton)`, `DialogAction.staticAction(ClickEvent)`, dan callback `customClick(DialogActionCallback, ClickCallback.Options)`. Callback menerima `(DialogResponseView, Audience)`; input dibaca dengan `getText(key)`.
 
-**Batas:** signature source sudah diaudit; dependency Maven dan kompilasi bersama artifact aktual belum berjalan. API Dialog eksperimental, sehingga CI tetap merupakan gerbang wajib.
+**Hasil lanjutan:** dependency Maven, kompilasi bersama artifact aktual, dan task test berhasil di CI. API Dialog eksperimental; pengujian live tetap merupakan gerbang berikutnya.
 
 ### Format Java resource pack
 
@@ -78,7 +91,7 @@ Tidak ada panggilan API internal squaremap, minimap, live drag/zoom, atau publik
 
 Placeholder dipanggil melalui bridge PAPI terisolasi. Integrasi Vault/Essentials, LuckPerms, tim, klaim, pekerjaan, dan vote tidak menambahkan dependensi API langsung atau logic ekonomi sendiri. Badge 1–24 kosong karena placeholder level khusus server tidak disebutkan. Nama tim/gelar adalah konten pemain/server dan tidak diterjemahkan otomatis.
 
-## Pengujian yang disediakan namun belum dijalankan
+## Pengujian otomatis yang dijalankan melalui CI
 
 `CelestiaUI/src/test/java/net/celestiaearth/ui/SafetyTest.java` mencakup:
 
@@ -88,11 +101,12 @@ Placeholder dipanggil melalui bridge PAPI terisolasi. Integrasi Vault/Essentials
 - URL non-HTTP(S)/userinfo tidak sah.
 - Arah yaw utama dan rotasi 360°.
 
-JUnit dijalankan oleh Gradle di CI. Lulus syntax parse **tidak berarti JUnit sudah lulus**.
+Gradle `clean build` dengan JUnit berhasil pada run di atas. Jumlah test persis belum diverifikasi dari laporan XML; tidak ada klaim uji integrasi Bukkit/klien.
 
-## Checklist penerimaan live — semua masih belum diuji
+## Checklist penerimaan — build lulus, runtime masih belum diuji
 
-- [ ] GitHub Actions build hijau; JAR dapat dimuat pada Paper 1.21.11 / Java 21.
+- [x] GitHub Actions build hijau, artifact JAR berhasil diunggah.
+- [ ] JAR dapat dimuat pada server nyata Paper 1.21.11 / Java 21.
 - [ ] Tanpa PAPI/Floodgate plugin tetap enable tanpa NoClassDefFoundError; fallback teks muncul.
 - [ ] Jalur Bedrock terdeteksi; native SimpleForm, CustomForm, konfirmasi dapat ditutup dan dikirim.
 - [ ] Addon Bedrock menampilkan satu form saja, tombol cocok indeks, scroll bekerja pada ponsel/gamepad.
