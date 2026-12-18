@@ -10,6 +10,7 @@ Panduan aturan wajib untuk membuat UI non-inventory **Java (Paper Dialog API)** 
 - **Bedrock Edition:** gunakan path tekstur vanilla bawaan client lewat `FormImage.Type.PATH` (`textures/items/*`, `textures/blocks/*`, `textures/ui/*`) tanpa menyalin file PNG milik Mojang ke dalam `.mcpack`.
 - **Verifikasi path resmi** (nama file tekstur & struktur `server_form.json`) ke repo `Mojang/bedrock-samples` sebelum menulis kode — jangan menebak nama file (beberapa item berbeda antara Java dan Bedrock, mis. compass/clock/bundle/shield).
 - Hanya buat sprite pixel-art custom untuk elemen yang **tidak ada di vanilla**: panel 9-slice, tombol, frame header/ribbon, divider tipis, dan badge/crest server.
+- **Wajib font asli Minecraft (in-game):** seluruh teks **Java** tetap memakai `minecraft:default` bawaan (jangan memasukkan `.ttf` font teks custom atau menimpa provider teks di `default.json`; file `assets/celestiaearth/font/ui.json` jika dibuat hanya boleh untuk sprite/ikon bitmap, bukan huruf/teks), dan seluruh teks **Bedrock** tetap memakai font bawaan *Mojangles* (tanpa `font_type` custom dan tanpa menimpa `.ttf` vanilla).
 
 ## 2. Aturan Pixel Art Strict (Sprite Custom)
 - Gunakan **grid integer konsisten**: `16x16` untuk ikon custom kecil, `18x18` atau `24x24` (atau `20x20`) untuk base panel/tombol 9-slice.
@@ -35,7 +36,7 @@ Panduan aturan wajib untuk membuat UI non-inventory **Java (Paper Dialog API)** 
 - **DILARANG** mengisi layout dengan grid kartu stat identik yang monoton; bangun **hierarki visual jelas**: 1 focal area (header + avatar/identitas), kelompok data ringkas (maks. 2–3 grup), serta pembedaan jelas antara tombol aksi primer dan sekunder.
 - **DILARANG** menggambar elemen palsu di mockup preview yang tidak benar-benar bisa dirender oleh engine target (Paper Dialog API / Bedrock `server_form`). Jika elemen visual membutuhkan resource pack opsional (mis. tombol gelap Java atau kotak card via bitmap font), tandai secara eksplisit dan tetap sediakan tampilan fallback tanpa RP.
 - **Mockup preview (`PNG`):**
-  - Gunakan font pixel (jika tersedia) dan nyatakan dengan jelas bahwa gambar adalah **mockup ilustratif**, bukan screenshot live client.
+  - Khusus untuk **gambar preview PNG**, gunakan font pixel yang menyerupai font Minecraft (jika tersedia) tanpa menyalin/menyertakan file font berhak cipta Mojang ke dalam resource pack, dan nyatakan dengan jelas bahwa gambar adalah **mockup ilustratif**, bukan screenshot live client.
   - Tampilkan perbandingan jujur **Java vs Bedrock** (tanpa menyembunyikan struktur vertikal Paper Dialog atau keterbatasan layout).
   - Selalu periksa visual hasil render akhir untuk memastikan tidak ada teks terpotong, tumpang tindih, kontras rendah, atau glyph kotak.
 
