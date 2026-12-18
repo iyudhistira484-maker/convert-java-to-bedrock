@@ -11,8 +11,10 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.plugin.Plugin;
 
 import java.util.Locale;
@@ -68,6 +70,35 @@ public final class PlayerSessionListener implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         cooldowns.remove(event.getPlayer().getUniqueId());
         coordsBarTask.remove(event.getPlayer().getUniqueId());
+    }
+
+    /**
+     * Shift + Right-Click another online non-NPC player to inspect their /profile.
+     * Respects profile.shift_right_click_inspect, cooldown, permission, and target privacy.
+     */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onInteractEntity(PlayerInteractEntityEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND) {
+            return;
+        }
+        if (!(event.getRightClicked() instanceof Player target)) {
+            return;
+        }
+        Player player = event.getPlayer();
+        if (!player.isSneaking()
+                || player.getUniqueId().equals(target.getUniqueId())
+                || target.hasMetadata("NPC")) {
+            return;
+        }
+        if (!config.isModuleEnabled("profile")
+                || !config.bool("profile.shift_right_click_inspect", true)
+                || !player.hasPermission("celestiaui.profile.others")) {
+            return;
+        }
+        event.setCancelled(true);
+        if (router.checkModuleAndCooldown(player, "profile")) {
+            router.openProfile(player, target);
+        }
     }
 
     /**

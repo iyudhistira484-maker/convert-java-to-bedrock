@@ -106,6 +106,45 @@ public final class FloodgateBedrockBridge implements BedrockBridge {
     }
 
     @Override
+    public void sendToggleForm(
+            Player player,
+            String title,
+            String infoLabel,
+            List<ToggleSpec> toggles,
+            Consumer<boolean[]> onSubmit
+    ) {
+        FloodgateApi api = FloodgateApi.getInstance();
+        if (api == null) {
+            return;
+        }
+        CustomForm.Builder builder = CustomForm.builder().title(title);
+        final int offset;
+        if (infoLabel != null && !infoLabel.isBlank()) {
+            builder.label(infoLabel);
+            offset = 1;
+        } else {
+            offset = 0;
+        }
+        for (ToggleSpec spec : toggles) {
+            builder.toggle(spec.label(), spec.defaultValue());
+        }
+        final int count = toggles.size();
+        builder.validResultHandler(response -> {
+            boolean[] values = new boolean[count];
+            for (int i = 0; i < count; i++) {
+                values[i] = response.asToggle(offset + i);
+            }
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (player.isOnline()) {
+                    onSubmit.accept(values);
+                }
+            });
+        });
+
+        api.sendForm(player.getUniqueId(), builder.build());
+    }
+
+    @Override
     public void sendModalForm(
             Player player,
             String title,

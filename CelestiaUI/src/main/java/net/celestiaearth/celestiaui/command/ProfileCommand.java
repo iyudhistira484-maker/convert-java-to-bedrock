@@ -40,12 +40,12 @@ public final class ProfileCommand implements CommandExecutor, TabCompleter {
             return true;
         }
         if (!player.hasPermission("celestiaui.profile.others")) {
-            router.sendPrefixed(player, config.message("no_permission", "<#F28B82>Tidak ada izin.</#F28B82>"));
+            router.sendPrefixed(player, config.message("no_permission", "<#E8929B>Tidak ada izin.</#E8929B>"));
             return true;
         }
         String rawTarget = args[0].trim();
         if (!InputValidator.isValidPlayerLookup(rawTarget)) {
-            router.sendPrefixed(player, config.message("invalid_player_name", "<#F28B82>Nama pemain tidak valid.</#F28B82>"));
+            router.sendPrefixed(player, config.message("invalid_player_name", "<#E8929B>Nama pemain tidak valid.</#E8929B>"));
             return true;
         }
 
@@ -55,7 +55,7 @@ public final class ProfileCommand implements CommandExecutor, TabCompleter {
         }
         if (target == null || (!target.isOnline() && !target.hasPlayedBefore())) {
             router.sendPrefixed(player, config.message("player_not_found",
-                            "<#F28B82>Pemain <bold>{target}</bold> tidak ditemukan.</#F28B82>")
+                            "<#E8929B>Pemain <bold>{target}</bold> tidak ditemukan.</#E8929B>")
                     .replace("{target}", rawTarget));
             return true;
         }

@@ -175,6 +175,30 @@ public final class ConfigManager {
         return cfg.getString("general.bedrock_tags.map", "\u00A7b\u00A7c\u00A7e\u00A7w");
     }
 
+    public String bedrockFormTag() {
+        return cfg.getString("general.bedrock_tags.form", "\u00A7b\u00A7c\u00A7e\u00A7f");
+    }
+
+    public String bedrockConfirmTag() {
+        return cfg.getString("general.bedrock_tags.confirm", "\u00A7b\u00A7c\u00A7e\u00A7k");
+    }
+
+    public boolean soundsEnabled() {
+        return cfg.getBoolean("sounds.enabled", true);
+    }
+
+    public String soundKey(String name, String def) {
+        return cfg.getString("sounds." + name + ".key", def);
+    }
+
+    public float soundVolume(String name, float def) {
+        return (float) cfg.getDouble("sounds." + name + ".volume", def);
+    }
+
+    public float soundPitch(String name, float def) {
+        return (float) cfg.getDouble("sounds." + name + ".pitch", def);
+    }
+
     public String squaremapUrl() {
         return cfg.getString("links.squaremap", "https://map.celestiaearth.net").replaceAll("/+$", "");
     }

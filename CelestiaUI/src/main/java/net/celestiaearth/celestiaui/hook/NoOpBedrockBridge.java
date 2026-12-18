@@ -26,6 +26,10 @@ public final class NoOpBedrockBridge implements BedrockBridge {
     }
 
     @Override
+    public void sendToggleForm(Player player, String title, String infoLabel, List<ToggleSpec> toggles, Consumer<boolean[]> onSubmit) {
+    }
+
+    @Override
     public void sendModalForm(Player player, String title, String content, String buttonYes, String buttonNo, Runnable onYes, Runnable onNo) {
     }
 }

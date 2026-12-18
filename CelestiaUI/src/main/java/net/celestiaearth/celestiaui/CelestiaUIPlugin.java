@@ -101,6 +101,7 @@ public final class CelestiaUIPlugin extends JavaPlugin {
         bind("changelog", new ModuleCommand(configManager, router, "changelog", router::openChangelog), null);
         bind("cmap", new ModuleCommand(configManager, router, "map", router::openMap), null);
         bind("coords", new ModuleCommand(configManager, router, "coords_bar", router::toggleCoords), null);
+        bind("csettings", new ModuleCommand(configManager, router, "settings", router::openSettings), null);
     }
 
     private void bind(String name, CommandExecutor executor, TabCompleter completer) {

@@ -65,6 +65,11 @@ commands:
     usage: /coords
     permission: celestiaui.coords
     aliases: [koordinat]
+  csettings:
+    description: Buka pengaturan pribadi CelestiaUI (koordinat, suara, privasi)
+    usage: /csettings
+    permission: celestiaui.settings
+    aliases: [pengaturan, cset]
 
 permissions:
   celestiaui.admin:
@@ -96,4 +101,7 @@ permissions:
     default: true
   celestiaui.coords:
     description: Menyalakan atau mematikan bilah koordinat
+    default: true
+  celestiaui.settings:
+    description: Membuka pengaturan pribadi CelestiaUI (/csettings)
     default: true

@@ -17,16 +17,25 @@ import java.util.List;
  * Atomic per-player persistence backed by Bukkit PersistentDataContainer.
  */
 public final class PlayerDataStore {
+    public record PlayerSettings(boolean coords, boolean sound, boolean allowInspect, boolean allowTpaShortcut) {
+    }
+
     private final NamespacedKey keyWelcomed;
     private final NamespacedKey keyRulesAgreed;
     private final NamespacedKey keyCoordsEnabled;
     private final NamespacedKey keyWaypoints;
+    private final NamespacedKey keySoundMuted;
+    private final NamespacedKey keyInspectDenied;
+    private final NamespacedKey keyTpaDenied;
 
     public PlayerDataStore(Plugin plugin) {
         this.keyWelcomed = new NamespacedKey(plugin, "welcomed");
         this.keyRulesAgreed = new NamespacedKey(plugin, "rules_agreed_at");
         this.keyCoordsEnabled = new NamespacedKey(plugin, "coords_enabled");
         this.keyWaypoints = new NamespacedKey(plugin, "personal_waypoints");
+        this.keySoundMuted = new NamespacedKey(plugin, "sound_muted");
+        this.keyInspectDenied = new NamespacedKey(plugin, "inspect_denied");
+        this.keyTpaDenied = new NamespacedKey(plugin, "tpa_shortcut_denied");
     }
 
     public boolean hasBeenWelcomed(Player player) {
@@ -52,11 +61,53 @@ public final class PlayerDataStore {
     }
 
     public void setCoordsEnabled(Player player, boolean enabled) {
+        setFlag(player, keyCoordsEnabled, enabled);
+    }
+
+    public boolean isSoundEnabled(Player player) {
+        return !hasFlag(player, keySoundMuted);
+    }
+
+    public void setSoundEnabled(Player player, boolean enabled) {
+        setFlag(player, keySoundMuted, !enabled);
+    }
+
+    public boolean isInspectAllowed(Player player) {
+        return !hasFlag(player, keyInspectDenied);
+    }
+
+    public void setInspectAllowed(Player player, boolean allowed) {
+        setFlag(player, keyInspectDenied, !allowed);
+    }
+
+    public boolean isTpaShortcutAllowed(Player player) {
+        return !hasFlag(player, keyTpaDenied);
+    }
+
+    public void setTpaShortcutAllowed(Player player, boolean allowed) {
+        setFlag(player, keyTpaDenied, !allowed);
+    }
+
+    public PlayerSettings getSettings(Player player) {
+        return new PlayerSettings(
+                isCoordsEnabled(player),
+                isSoundEnabled(player),
+                isInspectAllowed(player),
+                isTpaShortcutAllowed(player)
+        );
+    }
+
+    private static boolean hasFlag(Player player, NamespacedKey key) {
+        Byte val = player.getPersistentDataContainer().get(key, PersistentDataType.BYTE);
+        return val != null && val == (byte) 1;
+    }
+
+    private static void setFlag(Player player, NamespacedKey key, boolean present) {
         PersistentDataContainer pdc = player.getPersistentDataContainer();
-        if (enabled) {
-            pdc.set(keyCoordsEnabled, PersistentDataType.BYTE, (byte) 1);
+        if (present) {
+            pdc.set(key, PersistentDataType.BYTE, (byte) 1);
         } else {
-            pdc.remove(keyCoordsEnabled);
+            pdc.remove(key);
         }
     }
 

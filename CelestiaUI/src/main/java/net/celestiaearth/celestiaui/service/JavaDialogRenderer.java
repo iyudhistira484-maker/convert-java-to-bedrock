@@ -13,6 +13,7 @@ import net.celestiaearth.celestiaui.config.MenuButtonConfig;
 import net.celestiaearth.celestiaui.config.PersonalWaypoint;
 import net.celestiaearth.celestiaui.config.VoteLinkConfig;
 import net.celestiaearth.celestiaui.config.WaypointConfig;
+import net.celestiaearth.celestiaui.data.PlayerDataStore;
 import net.celestiaearth.celestiaui.util.DirectionUtil;
 import net.celestiaearth.celestiaui.util.InputValidator;
 import net.celestiaearth.celestiaui.util.TextUtil;
@@ -89,8 +90,10 @@ public final class JavaDialogRenderer {
             case "pay", "shop", "ah" -> sprite('\uE802');
             case "tpa" -> sprite('\uE80A');
             case "msg", "discord" -> sprite('\uE801');
-            case "crates" -> sprite('\uE808');
+            case "crates", "vote" -> sprite('\uE808');
             case "warps" -> sprite('\uE805');
+            case "rules" -> sprite('\uE80E');
+            case "settings" -> sprite('\uE801');
             default -> "";
         };
     }
@@ -439,6 +442,51 @@ public final class JavaDialogRenderer {
                 TextUtil.mm("<#48C76E><bold>Simpan</bold></#48C76E>"),
                 router::submitAddWaypoint
         );
+    }
+
+    public void showSettingsDialog(Player viewer, PlayerDataStore.PlayerSettings settings) {
+        Component title = TextUtil.mm(config.string("settings.title", "<#F3ECDC><bold>PENGATURAN PRIBADI</bold></#F3ECDC>"));
+        Component body = TextUtil.mm(
+                dividerLine("PREFERENSI & PRIVASI") + "\n"
+                        + "<#90BFB1>Centang fitur yang ingin kamu aktifkan, lalu tekan <#48C76E>Simpan</#48C76E>.</#90BFB1>");
+
+        List<DialogInput> inputs = List.of(
+                DialogInput.bool("coords", TextUtil.mm("<#F3ECDC>Bilah Koordinat (/coords)</#F3ECDC>"), settings.coords(), "true", "false"),
+                DialogInput.bool("sound", TextUtil.mm("<#F3ECDC>Efek Suara Atlas (buka menu & aksi)</#F3ECDC>"), settings.sound(), "true", "false"),
+                DialogInput.bool("inspect", TextUtil.mm("<#F3ECDC>Izinkan Pemain Lain Inspect Profil</#F3ECDC>"), settings.allowInspect(), "true", "false"),
+                DialogInput.bool("tpa", TextUtil.mm("<#F3ECDC>Izinkan Pintasan TPA dari Profil</#F3ECDC>"), settings.allowTpaShortcut(), "true", "false")
+        );
+
+        ActionButton save = ActionButton.builder(TextUtil.mm("<#48C76E><bold>Simpan</bold></#48C76E>"))
+                .width(136)
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (!(audience instanceof Player player)) {
+                        return;
+                    }
+                    boolean coords = Boolean.TRUE.equals(view.getBoolean("coords"));
+                    boolean sound = Boolean.TRUE.equals(view.getBoolean("sound"));
+                    boolean inspect = Boolean.TRUE.equals(view.getBoolean("inspect"));
+                    boolean tpa = Boolean.TRUE.equals(view.getBoolean("tpa"));
+                    Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                        if (player.isOnline()) {
+                            router.applySettings(player, coords, sound, inspect, tpa);
+                        }
+                    }, 1L);
+                }, SINGLE_USE))
+                .build();
+        ActionButton cancel = ActionButton.builder(TextUtil.mm("<#C9BC9C>Batal</#C9BC9C>"))
+                .width(136)
+                .build();
+
+        Dialog dialog = Dialog.create(builder -> builder.empty()
+                .base(DialogBase.builder(title)
+                        .canCloseWithEscape(true)
+                        .afterAction(DialogBase.DialogAfterAction.CLOSE)
+                        .body(List.of(DialogBody.plainMessage(body, 360)))
+                        .inputs(inputs)
+                        .build())
+                .type(DialogType.confirmation(save, cancel)));
+        viewer.showDialog(dialog);
     }
 
     public void showTpaConfirm(Player viewer, String targetName) {

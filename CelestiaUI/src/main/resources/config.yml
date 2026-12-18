@@ -26,6 +26,8 @@ general:
     profile: "§b§c§e§p"
     menu: "§b§c§e§m"
     map: "§b§c§e§w"
+    form: "§b§c§e§f"
+    confirm: "§b§c§e§k"
 
 links:
   squaremap: "https://map.celestiaearth.net"
@@ -49,6 +51,35 @@ modules:
   changelog: true
   map: true
   coords_bar: true
+  settings: true
+
+# Efek suara vanilla halus saat membuka menu / klik / menyimpan (pemain bisa mematikan di /csettings)
+sounds:
+  enabled: true
+  open:
+    key: "minecraft:item.book.page_turn"
+    volume: 0.65
+    pitch: 1.05
+  click:
+    key: "minecraft:ui.button.click"
+    volume: 0.45
+    pitch: 1.15
+  success:
+    key: "minecraft:block.note_block.chime"
+    volume: 0.60
+    pitch: 1.35
+  deny:
+    key: "minecraft:entity.villager.no"
+    volume: 0.55
+    pitch: 1.00
+  toggle_on:
+    key: "minecraft:block.note_block.pling"
+    volume: 0.50
+    pitch: 1.40
+  toggle_off:
+    key: "minecraft:block.note_block.pling"
+    volume: 0.45
+    pitch: 0.85
 
 # Opsi ambil alih perintah dasar (default FALSE agar tidak bentrok dengan Essentials,
 # SuperbVote, DeluxeMenus, atau squaremap). Ubah ke true hanya jika yakin.
@@ -72,6 +103,8 @@ security:
 profile:
   title: "<#F3ECDC><bold>PASPOR PEMAIN</bold></#F3ECDC>"
   bedrock_title: "§r§lPASPOR PEMAIN"
+  # Jika true, Shift + Klik Kanan pemain lain langsung membuka /profile mereka (tetap patuh privasi /csettings)
+  shift_right_click_inspect: true
   columns: 3
   button_width: 146
   exit_label: "<#C9BC9C>Tutup</#C9BC9C>"
@@ -247,6 +280,7 @@ quick_hub:
     - "<#90BFB1>• <#F3ECDC>/cvote</#F3ECDC> — Vote server</#90BFB1>"
     - "<#90BFB1>• <#F3ECDC>/changelog</#F3ECDC> — Pembaruan</#90BFB1>"
     - "<#90BFB1>• <#F3ECDC>/coords</#F3ECDC> — Bilah koordinat</#90BFB1>"
+    - "<#90BFB1>• <#F3ECDC>/csettings</#F3ECDC> — Pengaturan UI</#90BFB1>"
   columns: 4
   button_width: 108
   exit_label: "<#C9BC9C>Tutup</#C9BC9C>"
@@ -299,6 +333,30 @@ quick_hub:
       action_type: "run"
       command: "crates"
       bedrock_icon: "textures/items/nether_star"
+    - id: "team"
+      label: "<#F3ECDC>Tim</#F3ECDC>"
+      tooltip: "Kelola tim EarthSMP (/team)"
+      action_type: "run"
+      command: "team"
+      bedrock_icon: "textures/ui/icon_multiplayer"
+    - id: "ah"
+      label: "<#F3ECDC>Lelang</#F3ECDC>"
+      tooltip: "Buka balai lelang pemain (/ah)"
+      action_type: "run"
+      command: "ah"
+      bedrock_icon: "textures/items/gold_ingot"
+    - id: "vote"
+      label: "<#F3ECDC>Vote</#F3ECDC>"
+      tooltip: "Buka halaman tautan vote server"
+      action_type: "open_module"
+      command: "vote"
+      bedrock_icon: "textures/items/nether_star"
+    - id: "settings"
+      label: "<#6CE5C7>Pengaturan</#6CE5C7>"
+      tooltip: "Atur koordinat, suara UI, dan privasi"
+      action_type: "open_module"
+      command: "settings"
+      bedrock_icon: "textures/ui/icon_setting"
 
 # ==============================================================================
 # MODUL 4: Aturan (/crules), Vote (/cvote), Pembaruan (/changelog)
@@ -339,11 +397,13 @@ changelog:
   store_label: "<#48C76E>Toko</#48C76E>"
   lines:
     - "<#C9BC9C>◇ ───────────────── ◇</#C9BC9C>"
-    - "<#6CE5C7><bold>Pembaruan v1.0.0</bold></#6CE5C7> <#90BFB1>(Terbaru)</#90BFB1>"
-    - "<#F3ECDC>• Hadirkan Paspor Pemain non-inventory lewat <#6CE5C7>/profile</#6CE5C7>.</#F3ECDC>"
-    - "<#F3ECDC>• Tambahan Menu Cepat (<#6CE5C7>/cmenu</#6CE5C7>), Sambutan, Aturan, dan Vote.</#F3ECDC>"
-    - "<#F3ECDC>• Integrasi Peta Dunia Squaremap & Titik Lokasi (<#6CE5C7>/cmap</#6CE5C7>).</#F3ECDC>"
-    - "<#F3ECDC>• Bilah koordinat opsional via <#6CE5C7>/coords</#6CE5C7> (default mati).</#F3ECDC>"
+    - "<#6CE5C7><bold>Pembaruan v1.1.0</bold></#6CE5C7> <#90BFB1>(Terbaru)</#90BFB1>"
+    - "<#F3ECDC>• Tema baru <#6CE5C7>Deep Jade & Cedar Atlas</#6CE5C7> (landscape 2 halaman).</#F3ECDC>"
+    - "<#F3ECDC>• Tambah <#6CE5C7>/csettings</#6CE5C7> (koordinat, suara Atlas, & privasi).</#F3ECDC>"
+    - "<#F3ECDC>• <#6CE5C7>Shift + Klik Kanan</#6CE5C7> pemain lain untuk lihat profil cepat.</#F3ECDC>"
+    - "<#F3ECDC>• Skin form input & konfirmasi Bedrock + datapack tombol <#6CE5C7>G</#6CE5C7> Java.</#F3ECDC>"
+    - ""
+    - "<#90BFB1><bold>v1.0.0</bold> — Rilis awal /profile, /cmenu, /cmap, /crules, /cvote, /coords.</#90BFB1>"
 
 # ==============================================================================
 # MODUL 6: Peta Dunia (Squaremap) & Titik Lokasi (/cmap)
@@ -414,6 +474,13 @@ coords_bar:
   format: "<#90BFB1>X</#90BFB1> <#F3ECDC>{x}</#F3ECDC> <#C9BC9C>·</#C9BC9C> <#90BFB1>Y</#90BFB1> <#F3ECDC>{y}</#F3ECDC> <#C9BC9C>·</#C9BC9C> <#90BFB1>Z</#90BFB1> <#F3ECDC>{z}</#F3ECDC> <#6CE5C7>◇</#6CE5C7> <#F3ECDC><bold>{facing}</bold></#F3ECDC>"
 
 # ==============================================================================
+# MODUL 8: Pengaturan Pribadi (/csettings)
+# ==============================================================================
+settings:
+  title: "<#F3ECDC><bold>PENGATURAN PRIBADI</bold></#F3ECDC>"
+  bedrock_title: "§r§lPENGATURAN UI"
+
+# ==============================================================================
 # PESAN UMUM (100% Bahasa Indonesia)
 # ==============================================================================
 messages:
@@ -436,3 +503,6 @@ messages:
   waypoint_invalid_name: "<#E8929B>Nama lokasi tidak valid (1-{max} huruf/angka/spasi).</#E8929B>"
   waypoint_saved: "<#48C76E>Titik lokasi <bold>{name}</bold> berhasil disimpan di X {x}, Y {y}, Z {z}.</#48C76E>"
   waypoint_deleted: "<#C9BC9C>Titik lokasi <bold>{name}</bold> berhasil dihapus.</#C9BC9C>"
+  settings_saved: "<#48C76E>Pengaturan pribadimu berhasil disimpan.</#48C76E>"
+  profile_private: "<#C9BC9C>Profil <bold>{target}</bold> diatur menjadi privat.</#C9BC9C>"
+  tpa_shortcut_disabled: "<#C9BC9C>Pemain <bold>{target}</bold> menonaktifkan pintasan TPA dari profil.</#C9BC9C>"

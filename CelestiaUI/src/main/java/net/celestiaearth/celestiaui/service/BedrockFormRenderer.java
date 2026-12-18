@@ -5,6 +5,7 @@ import net.celestiaearth.celestiaui.config.MenuButtonConfig;
 import net.celestiaearth.celestiaui.config.PersonalWaypoint;
 import net.celestiaearth.celestiaui.config.VoteLinkConfig;
 import net.celestiaearth.celestiaui.config.WaypointConfig;
+import net.celestiaearth.celestiaui.data.PlayerDataStore;
 import net.celestiaearth.celestiaui.hook.BedrockBridge;
 import net.celestiaearth.celestiaui.util.DirectionUtil;
 import net.celestiaearth.celestiaui.util.TextUtil;
@@ -256,7 +257,7 @@ public final class BedrockFormRenderer {
     public void showPayForm(Player viewer, String targetName) {
         bridge.sendInputForm(
                 viewer,
-                "KIRIM SALDO",
+                config.bedrockFormTag() + "\u00A7r\u00A7lKIRIM SALDO",
                 "\u00A77Kirim saldo uang ke \u00A7f" + targetName,
                 "Nominal (angka positif)",
                 "Contoh: 500",
@@ -268,7 +269,7 @@ public final class BedrockFormRenderer {
     public void showMessageForm(Player viewer, String targetName) {
         bridge.sendInputForm(
                 viewer,
-                "KIRIM PESAN",
+                config.bedrockFormTag() + "\u00A7r\u00A7lKIRIM PESAN",
                 "\u00A77Pesan pribadi untuk \u00A7f" + targetName,
                 "Isi pesan",
                 "Tulis pesanmu di sini...",
@@ -281,7 +282,7 @@ public final class BedrockFormRenderer {
         Location loc = viewer.getLocation();
         bridge.sendInputForm(
                 viewer,
-                "SIMPAN TITIK LOKASI",
+                config.bedrockFormTag() + "\u00A7r\u00A7lSIMPAN LOKASI",
                 "\u00A77X " + loc.getBlockX() + ", Y " + loc.getBlockY() + ", Z " + loc.getBlockZ() + " (tanpa teleport gratis)",
                 "Nama lokasi",
                 "Contoh: Rumah Utama",
@@ -290,16 +291,37 @@ public final class BedrockFormRenderer {
         );
     }
 
-    public void showTpaConfirm(Player viewer, String targetName) {
-        bridge.sendModalForm(
-                viewer,
-                "KONFIRMASI TPA",
-                "\u00A7fKirim permintaan teleport ke \u00A7b" + targetName + "\u00A7f?\n\u00A77Pemain harus menyetujui terlebih dahulu.",
-                "Ya, Kirim",
-                "Batal",
-                () -> router.submitTpa(viewer, targetName),
-                null
+    public void showSettingsForm(Player viewer, PlayerDataStore.PlayerSettings settings) {
+        String title = config.bedrockFormTag() + config.string("settings.bedrock_title", "\u00A7r\u00A7lPENGATURAN UI");
+        String info = "\u00A77Sesuaikan preferensi tampilan, suara, dan privasi \u00A7fCelestiaUI\u00A77:";
+        List<BedrockBridge.ToggleSpec> toggles = List.of(
+                new BedrockBridge.ToggleSpec("Bilah Koordinat (/coords)", settings.coords()),
+                new BedrockBridge.ToggleSpec("Efek Suara Atlas", settings.sound()),
+                new BedrockBridge.ToggleSpec("Izinkan Pemain Lain Inspect Profil", settings.allowInspect()),
+                new BedrockBridge.ToggleSpec("Izinkan Pintasan TPA dari Profil", settings.allowTpaShortcut())
         );
+        bridge.sendToggleForm(viewer, title, info, toggles, values -> {
+            if (values.length == 4) {
+                router.applySettings(viewer, values[0], values[1], values[2], values[3]);
+            }
+        });
+    }
+
+    public void showTpaConfirm(Player viewer, String targetName) {
+        // Routed through isolated ui/server_form.json confirm tag (§b§c§e§k) so
+        // Bedrock's global popup_dialog.json (system popups) remains untouched.
+        String title = config.bedrockConfirmTag() + "\u00A7r\u00A7lKONFIRMASI TPA";
+        String content = "\u00A7fKirim permintaan teleport ke \u00A7b\u00A7l" + targetName
+                + "\u00A7r\u00A7f?\n\n\u00A77Pemain harus menyetujui permintaanmu terlebih dahulu.";
+        List<BedrockBridge.FormButtonSpec> specs = List.of(
+                new BedrockBridge.FormButtonSpec("Ya, Kirim", "textures/items/emerald"),
+                new BedrockBridge.FormButtonSpec("Batal", "textures/items/paper")
+        );
+        bridge.sendSimpleForm(viewer, title, content, specs, idx -> {
+            if (idx == 0) {
+                router.submitTpa(viewer, targetName);
+            }
+        });
     }
 
     private static String joinBedrock(List<String> lines) {

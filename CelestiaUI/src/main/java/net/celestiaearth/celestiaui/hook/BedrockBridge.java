@@ -10,6 +10,9 @@ public interface BedrockBridge {
     record FormButtonSpec(String label, String texturePath) {
     }
 
+    record ToggleSpec(String label, boolean defaultValue) {
+    }
+
     boolean isAvailable();
 
     boolean isBedrock(Player player);
@@ -30,6 +33,14 @@ public interface BedrockBridge {
             String placeholder,
             String defaultValue,
             Consumer<String> onSubmit
+    );
+
+    void sendToggleForm(
+            Player player,
+            String title,
+            String infoLabel,
+            List<ToggleSpec> toggles,
+            Consumer<boolean[]> onSubmit
     );
 
     void sendModalForm(
