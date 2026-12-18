@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "CelestiaUI - Atlas",
+    "description": "Form CelestiaEarth bertag; font dan HUD vanilla tidak diubah.",
+    "uuid": "b10be867-2985-4323-907f-93ca5f607764",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "f3c98ad6-7f18-418f-b6c3-51624dcf5e1b",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

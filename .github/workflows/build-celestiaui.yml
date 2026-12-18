@@ -1,0 +1,36 @@
+name: Build CelestiaUI
+on:
+  push:
+    paths: ['CelestiaUI/**', 'packs/**', 'tools/**', '.github/workflows/build-celestiaui.yml']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - run: gradle -p CelestiaUI clean build --no-daemon
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow pyyaml
+      - run: python tools/validate.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CelestiaUI
+          if-no-files-found: error
+          path: |
+            CelestiaUI/build/libs/CelestiaUI.jar
+            dist/CelestiaUI-Bedrock.mcpack
+            dist/CelestiaUI-Java-RP.zip
+            CARA-PASANG.md
+            celestiaui-preview.png

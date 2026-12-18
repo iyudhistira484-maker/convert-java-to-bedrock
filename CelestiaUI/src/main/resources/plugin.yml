@@ -1,0 +1,62 @@
+name: CelestiaUI
+version: 1.0.0
+main: net.celestiaearth.ui.CelestiaUI
+api-version: 1.21.11
+description: Atlas non-inventory CelestiaEarth
+softdepend:
+- floodgate
+- PlaceholderAPI
+- SkinsRestorer
+- Vault
+- LuckPerms
+- CoinsEngine
+- BetterTeams
+- GriefPrevention
+- AuraSkills
+- Jobs
+- DeluxeTags
+- SuperbVote
+- squaremap
+commands:
+  celestiaui:
+    description: Kelola CelestiaUI
+    aliases: []
+  profile:
+    description: Buka CelestiaUI
+    aliases:
+    - profil
+    - p
+  welcome:
+    description: Buka CelestiaUI
+    aliases:
+    - sambutan
+  cmenu:
+    description: Buka CelestiaUI
+    aliases: []
+  crules:
+    description: Buka CelestiaUI
+    aliases:
+    - aturan
+  cvote:
+    description: Buka CelestiaUI
+    aliases: []
+  changelog:
+    description: Buka CelestiaUI
+    aliases:
+    - pembaruan
+  cmap:
+    description: Buka CelestiaUI
+    aliases:
+    - lokasi
+    - waypoints
+  coords:
+    description: Buka CelestiaUI
+    aliases:
+    - koordinat
+permissions:
+  celestiaui.use:
+    description: Menggunakan CelestiaUI
+    default: true
+  celestiaui.admin:
+    description: Memuat ulang CelestiaUI
+    default: op

@@ -1,0 +1,257 @@
+# Semua perintah dijalankan sebagai pemain, tidak pernah sebagai konsol.
+# level-badge: isi placeholder badge existing 1–24; kosong berarti fallback.
+# waypoints: tambahkan world, x, y, z untuk jarak; jangan menebak koordinat spawn.
+modules:
+  profile: true
+  welcome: true
+  menu: true
+  rules: true
+  vote: true
+  changelog: true
+  input: true
+  map: true
+  coords: true
+placeholder-fallback: '-'
+currency: coins
+cooldown-ms: 650
+intercept:
+  menu: false
+  rules: false
+  vote: false
+  map: false
+links:
+  map: https://map.celestiaearth.net
+  discord: https://discord.gg/celestiaearth
+  store: https://store.celestiaearth.net
+  vote:
+  - https://vote.celestiaearth.net/1
+  - https://vote.celestiaearth.net/2
+placeholders:
+  rank: '%luckperms_prefix%'
+  tag: '%deluxetags_tag%'
+  balance: '%vault_eco_balance_formatted%'
+  coins: '%coinsengine_balance_raw_{currency}%'
+  team: '%betterteams_name%'
+  claims: '%griefprevention_remainingclaims%'
+  power: '%auraskills_power%'
+  jobs: '%jobsr_user_joinedjobcount%'
+  votes: '%superbvote_votes%'
+  level-badge: ''
+profile:
+  buttons:
+  - label: Keahlian
+    tooltip: Buka Keahlian
+    command: skills
+    action_type: run
+    visibility: self
+  - label: Pekerjaan
+    tooltip: Buka Pekerjaan
+    command: jobs
+    action_type: run
+    visibility: self
+  - label: Misi
+    tooltip: Buka Misi
+    command: quests
+    action_type: run
+    visibility: self
+  - label: Tas
+    tooltip: Buka Tas
+    command: backpack
+    action_type: run
+    visibility: self
+  - label: Tim
+    tooltip: Buka Tim
+    command: team
+    action_type: run
+    visibility: self
+  - label: Peta Dunia
+    tooltip: Buka Peta Dunia
+    command: map
+    action_type: open_module
+    visibility: self
+  - label: Info Tim
+    tooltip: Buka Info Tim
+    command: team info {team}
+    action_type: run
+    visibility: other
+  - label: Kirim Saldo
+    tooltip: Buka Kirim Saldo
+    command: ''
+    action_type: dialog_pay
+    visibility: other
+  - label: Minta TPA
+    tooltip: Buka Minta TPA
+    command: ''
+    action_type: confirm_tpa
+    visibility: other
+  - label: Kirim Pesan
+    tooltip: Buka Kirim Pesan
+    command: ''
+    action_type: dialog_msg
+    visibility: other
+  - label: Warp Pemain
+    tooltip: Buka Warp Pemain
+    command: pw
+    action_type: run
+    visibility: other
+  - label: Lelang
+    tooltip: Buka Lelang
+    command: ah
+    action_type: run
+    visibility: other
+welcome:
+  delay-ticks: 160
+  existing-logo: false
+  text: 'Jelajahi bumi, bangun rumah, dan temukan teman.
+
+    Lindungi wilayahmu dengan klaim sebelum membangun.
+
+    Pilih perjalanan pertamamu di bawah ini.'
+menu:
+  buttons:
+  - label: Profil
+    tooltip: Buka Profil
+    command: profile
+    action_type: open_module
+    visibility: all
+  - label: Peta Dunia
+    tooltip: Buka Peta Dunia
+    command: map
+    action_type: open_module
+    visibility: all
+  - label: Teleport Acak
+    tooltip: Buka Teleport Acak
+    command: rtp
+    action_type: run
+    visibility: all
+  - label: Keahlian
+    tooltip: Buka Keahlian
+    command: skills
+    action_type: run
+    visibility: all
+  - label: Pekerjaan
+    tooltip: Buka Pekerjaan
+    command: jobs
+    action_type: run
+    visibility: all
+  - label: Misi
+    tooltip: Buka Misi
+    command: quests
+    action_type: run
+    visibility: all
+  - label: Toko
+    tooltip: Buka Toko
+    command: shop
+    action_type: run
+    visibility: all
+  - label: Peti Hadiah
+    tooltip: Buka Peti Hadiah
+    command: crates
+    action_type: run
+    visibility: all
+information:
+  rules:
+  - 1. Hormati pemain lain dan hindari ujaran kebencian.
+  - 2. Dilarang memakai cheat, duplikasi, atau eksploitasi.
+  - 3. Patuhi aturan klaim dan pertempuran server.
+  - 4. Jangan membagikan data pribadi orang lain.
+  vote: Dukung CelestiaEarth dengan vote. Hadiah diproses oleh plugin vote server.
+  changelog:
+  - Atlas CelestiaUI kini tersedia untuk Java dan Bedrock.
+  - Buka /cmenu untuk menemukan pintasan server.
+input:
+  max-pay: '1000000'
+  message-limit: 200
+map:
+  coordinate-link: false
+  url-template: '{base}/?world={world}&zoom={zoom}&x={x}&z={z}'
+  zoom: 3
+  world-ids:
+    world: world
+  world-labels:
+    world: Bumi
+    world_nether: Dunia Bawah
+    world_the_end: Dunia Akhir
+  biomes:
+    plains: Dataran
+    sunflower_plains: Dataran bunga matahari
+    forest: Hutan
+    flower_forest: Hutan bunga
+    birch_forest: Hutan birch
+    dark_forest: Hutan gelap
+    old_growth_birch_forest: Hutan birch tua
+    taiga: Taiga
+    snowy_taiga: Taiga bersalju
+    old_growth_pine_taiga: Taiga pinus tua
+    old_growth_spruce_taiga: Taiga cemara tua
+    desert: Gurun
+    savanna: Sabana
+    savanna_plateau: Dataran tinggi sabana
+    windswept_savanna: Sabana berangin
+    jungle: Rimba
+    sparse_jungle: Rimba jarang
+    bamboo_jungle: Rimba bambu
+    swamp: Rawa
+    mangrove_swamp: Rawa bakau
+    ocean: Samudra
+    deep_ocean: Samudra dalam
+    warm_ocean: Samudra hangat
+    lukewarm_ocean: Samudra suam
+    deep_lukewarm_ocean: Samudra suam dalam
+    cold_ocean: Samudra dingin
+    deep_cold_ocean: Samudra dingin dalam
+    frozen_ocean: Samudra beku
+    deep_frozen_ocean: Samudra beku dalam
+    river: Sungai
+    frozen_river: Sungai beku
+    beach: Pantai
+    snowy_beach: Pantai bersalju
+    stony_shore: Pesisir berbatu
+    meadow: Padang rumput
+    cherry_grove: Hutan sakura
+    grove: Rumpun bersalju
+    snowy_slopes: Lereng bersalju
+    jagged_peaks: Puncak terjal
+    frozen_peaks: Puncak beku
+    stony_peaks: Puncak batu
+    snowy_plains: Dataran bersalju
+    ice_spikes: Duri es
+    windswept_hills: Bukit berangin
+    windswept_forest: Hutan berangin
+    windswept_gravelly_hills: Bukit kerikil berangin
+    badlands: Tanah tandus
+    wooded_badlands: Tanah tandus berhutan
+    eroded_badlands: Tanah tandus terkikis
+    mushroom_fields: Ladang jamur
+    dripstone_caves: Gua batu tetes
+    lush_caves: Gua rimbun
+    deep_dark: Kegelapan dalam
+    nether_wastes: Limbah dunia bawah
+    soul_sand_valley: Lembah pasir jiwa
+    crimson_forest: Hutan merah
+    warped_forest: Hutan menyimpang
+    basalt_deltas: Delta basal
+    the_end: Dunia akhir
+    end_highlands: Dataran tinggi akhir
+    end_midlands: Dataran tengah akhir
+    small_end_islands: Pulau kecil akhir
+    end_barrens: Tanah gersang akhir
+    the_void: Kehampaan
+    pale_garden: Taman pucat
+  waypoints:
+    spawn:
+      label: Spawn
+      command: spawn
+    team:
+      label: Markas Tim
+      command: team home
+    warps:
+      label: Daftar Warp
+      command: warps
+    player-warps:
+      label: Warp Pemain
+      command: pw
+coords:
+  interval-ticks: 10
+  format: <#EFE6D2>X <#7AA7FF>{x} <#8EB2C9>· <#EFE6D2>Y <#7AA7FF>{y} <#8EB2C9>· <#EFE6D2>Z <#7AA7FF>{z} <#8EB2C9>◇
+    {direction}
