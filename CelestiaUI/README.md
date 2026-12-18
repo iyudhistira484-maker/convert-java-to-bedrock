@@ -1,9 +1,9 @@
-# CelestiaUI (`v1.2.0`)
+# CelestiaUI (`v1.3.0`)
 
 Plugin UI **100% non-inventory** modular untuk **CelestiaEarth** (Paper `1.21.11`, Java 21):
-- **Java Edition:** Paper Dialog API (`1.21.7+`) — tanpa `Bukkit.createInventory`, tetap memakai font asli Minecraft `minecraft:default`.
-- **Bedrock Edition:** Floodgate `SimpleForm` / `CustomForm` + addon `.mcpack` `ui/server_form.json` terisolasi (5 tag, tanpa menyentuh `popup_dialog.json` global) — tetap memakai font bawaan *Mojangles*.
-- **Tema:** *Deep Jade & Cedar Atlas* (Deep Jade `#0E241E`, Cedar `#6B3F2E`, Warm Cream `#F3ECDC`, Sage-Brass `#C9BC9C`, Mint-Aqua `#6CE5C7`, Emerald CTA `#48C76E`).
+- **Java Edition:** Paper Dialog API (`1.21.7+`) — tanpa `Bukkit.createInventory`, tetap memakai font asli Minecraft `minecraft:default`, plus **bilah tab navigasi klik** (`Menu | Profil | Peta | Atur`) di bagian atas dialog.
+- **Bedrock Edition:** Floodgate `SimpleForm` / `CustomForm` + addon `.mcpack` `ui/server_form.json` terisolasi (`2.0.0`, 5 tag, tanpa menyentuh `popup_dialog.json` global) — kartu **3 kolom ber-banner pixel-art orisinal**, 4 tab pil klik + `[×]` di kanan atas, bilah info bawah, & layout *split dashboard* — tetap memakai font bawaan *Mojangles*.
+- **Tema:** *Obsidian Multi — Modern Dark* (Obsidian `#0B1018`, Border `#222E40`, aksen multi-warna per kartu: Emerald `#4ADE80`, Sky Blue `#60A5FA`, Amber `#F59E0B`, Slate `#94A3B8` — 100% aset orisinal CelestiaEarth).
 
 ## Modul & Perintah (14 Modul, 16 Perintah)
 1. **Paspor Pemain** — `/profile [nama]` (`/profil`, `/p`) + `Shift + Klik Kanan` pemain
@@ -13,7 +13,7 @@ Plugin UI **100% non-inventory** modular untuk **CelestiaEarth** (Paper `1.21.11
 5. **Input & Konfirmasi Cepat** — Kirim Saldo (`/pay`), Kirim Pesan (`/msg`), Minta TPA (`/tpa`)
 6. **Peta Dunia (`squaremap`) & Titik Lokasi** — `/cmap` (`/lokasi`, `/waypoints`, maks 3 catatan pribadi)
 7. **Bilah Koordinat Opsional** — `/coords` (`/koordinat`, default **MATI** per pemain)
-8. **Pengaturan Pribadi** — `/csettings` (`/pengaturan`, `/cset` — koordinat, suara Atlas, privasi)
+8. **Pengaturan Pribadi** — `/csettings` (`/pengaturan`, `/cset` — koordinat, suara UI, privasi)
 9. **Panduan & Wiki Cepat** — `/cguide` (`/panduan`, `/cwiki`, multi-topik)
 10. **Hub Teleportasi & TPA** — `/cteleport [nama]` (`/ctpa`, `/tphub`, daftar pemain online berhalaman)
 11. **Laporan Pemain & Bug** — `/creport [nama]` (`/lapor`), `/cbug` (`/laporbug`, log `reports.log` + opsional Discord webhook async)
@@ -29,4 +29,4 @@ cd CelestiaUI
 gradle build
 ```
 
-Hasil `.jar` berada di `CelestiaUI/build/libs/CelestiaUI-1.2.0.jar`. Workflow otomatis juga tersedia di `.github/workflows/build-celestiaui.yml` (menghasilkan artifact `CelestiaUI-jar` dan `CelestiaUI-bundle`). Panduan pemasangan lengkap ada di [`CARA-PASANG.md`](../CARA-PASANG.md).
+Hasil `.jar` berada di `CelestiaUI/build/libs/CelestiaUI-1.3.0.jar`. Workflow otomatis juga tersedia di `.github/workflows/build-celestiaui.yml` (menghasilkan artifact `CelestiaUI-jar` dan `CelestiaUI-bundle`). Panduan pemasangan lengkap ada di [`CARA-PASANG.md`](../CARA-PASANG.md).

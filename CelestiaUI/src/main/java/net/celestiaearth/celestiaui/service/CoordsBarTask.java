@@ -71,7 +71,7 @@ public final class CoordsBarTask {
         }
         String template = config.string(
                 "coords_bar.format",
-                "<#90BFB1>X</#90BFB1> <#F3ECDC>{x}</#F3ECDC> <#C9BC9C>·</#C9BC9C> <#90BFB1>Y</#90BFB1> <#F3ECDC>{y}</#F3ECDC> <#C9BC9C>·</#C9BC9C> <#90BFB1>Z</#90BFB1> <#F3ECDC>{z}</#F3ECDC> <#6CE5C7>◇</#6CE5C7> <#F3ECDC><bold>{facing}</bold></#F3ECDC>"
+                "<#94A3B8>X</#94A3B8> <#F1F5F9>{x}</#F1F5F9> <#64748B>·</#64748B> <#94A3B8>Y</#94A3B8> <#F1F5F9>{y}</#F1F5F9> <#64748B>·</#64748B> <#94A3B8>Z</#94A3B8> <#F1F5F9>{z}</#F1F5F9> <#60A5FA>◇</#60A5FA> <#F1F5F9><bold>{facing}</bold></#F1F5F9>"
         );
         for (UUID uuid : enabledPlayers) {
             Player player = Bukkit.getPlayer(uuid);

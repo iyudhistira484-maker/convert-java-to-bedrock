@@ -228,7 +228,7 @@ public final class ConfigManager {
     }
 
     public String chatPrefix() {
-        return cfg.getString("general.chat_prefix", "<#6CE5C7><bold>CelestiaEarth</bold></#6CE5C7> <#C9BC9C>◇</#C9BC9C> ");
+        return cfg.getString("general.chat_prefix", "<#60A5FA><bold>CelestiaEarth</bold></#60A5FA> <#475569>|</#475569> ");
     }
 
     public boolean useServerPackLogo() {

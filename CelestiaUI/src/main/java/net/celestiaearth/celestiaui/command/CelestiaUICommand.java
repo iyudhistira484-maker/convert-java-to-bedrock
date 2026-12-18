@@ -24,18 +24,18 @@ public final class CelestiaUICommand implements CommandExecutor, TabCompleter {
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (!sender.hasPermission("celestiaui.admin")) {
             sender.sendMessage(TextUtil.mm(config.chatPrefix())
-                    .append(TextUtil.mm(config.message("no_permission", "<#E8929B>Tidak ada izin.</#E8929B>"))));
+                    .append(TextUtil.mm(config.message("no_permission", "<#F87171>Tidak ada izin.</#F87171>"))));
             return true;
         }
         if (args.length == 1 && args[0].equalsIgnoreCase("reload")) {
             plugin.reloadSuite();
             sender.sendMessage(TextUtil.mm(config.chatPrefix())
-                    .append(TextUtil.mm(config.message("reloaded", "<#48C76E>Konfigurasi dimuat ulang.</#48C76E>"))));
+                    .append(TextUtil.mm(config.message("reloaded", "<#4ADE80>Konfigurasi dimuat ulang.</#4ADE80>"))));
             return true;
         }
         sender.sendMessage(TextUtil.mm(config.chatPrefix()
-                + "<#F3ECDC>CelestiaUI v" + plugin.getPluginMeta().getVersion()
-                + "</#F3ECDC> <#90BFB1>— Gunakan /celestiaui reload</#90BFB1>"));
+                + "<#F1F5F9>CelestiaUI v" + plugin.getPluginMeta().getVersion()
+                + "</#F1F5F9> <#94A3B8>— Gunakan /celestiaui reload</#94A3B8>"));
         return true;
     }
 
