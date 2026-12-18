@@ -28,7 +28,7 @@ general:
   # Gunakan font piksel proporsional terisolasi (celestiaearth:text & text_bold) pada menu Java 1.21.11.
   # Tidak menimpa minecraft:default sehingga badge rank, bendera negara, & ikon resource pack server tetap aman.
   # Ubah ke false jika ingin memakai font bawaan minecraft:default.
-  java_custom_font: true
+  java_custom_font: false
   # Tag judul tak terlihat untuk mengisolasi skin JSON UI Bedrock (JANGAN ubah tanpa edit server_form.json)
   bedrock_tags:
     profile: "§b§c§e§p"

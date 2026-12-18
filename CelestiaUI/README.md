@@ -1,14 +1,14 @@
-# CelestiaUI (`v2.0.0`)
+# CelestiaUI (`v3.0.0`)
 
 Plugin UI **100% non-inventory** modular untuk **CelestiaEarth** (Paper `1.21.11`, Java 21):
-- **Tema `v2.0.0` (*Warm Charcoal & Brass*):** Overhaul visual total — dasar charcoal-obsidian hangat `#11100E`, header `#151311`, kartu `#181613`, border tipis seragam `#2E2923` (tanpa border neon pelangi), teks ivory `#F3EFE8`, muted `#9A9184`, dan **satu** aksen brass/emas lembut `#B8863B`/`#DDA654` khusus tab aktif, kartu unggulan, & CTA utama. Dilengkapi 5 banner pixel-art desaturasi 1:1 (termasuk peta dunia orisinal) yang menyatu mulus ke dasar kartu.
-- **Java Edition (`1.21.11`):** Paper Dialog API — tanpa `Bukkit.createInventory`, tanpa mod, & tanpa core shader. Saat `use_ui_sprite_icons: true` + `java_canvas_ui: true` (dengan `CelestiaUI-Java-RP.zip` via **ForcePack**), seluruh layar menu/info/konfirmasi dirender sebagai **Card-Canvas lebar `576px`** (di-tile `≤256×256`, kartu `170×96`, *split dashboard* 24 baris, paspor `/profile` 8 KPI + 6 aksi *flush*, modal konfirmasi `408×148`). Memakai font bitmap piksel proporsional terisolasi `celestiaearth:text` & `text_bold` (tidak menimpa `minecraft:default`, sehingga badge rank, bendera negara, & ikon pack server tetap utuh). Jika pack belum aktif, otomatis kembali ke tombol datar native.
-- **Bedrock Edition:** Floodgate `SimpleForm` / `CustomForm` + addon `.mcpack` `ui/server_form.json` terisolasi (`2.2.0`, diperlebar menjadi `max_size [540, 316]`, kartu `158×106`, tanpa menyentuh `popup_dialog.json` global) — tetap memakai font bawaan *Mojangles*.
+- **Tema `v3.0.0` (*Minecraft Ore UI Dark*):** Overhaul visual penuh bergaya resmi Mojang / The Hive — panel & tile 3D *beveled* batu gelap (`#0F0F10` ink, `#2B2C2E` canvas, `#313233` header/footer, `#3B3D40` tile dengan *lip* 3px, `#202123` *well*), **satu** tombol CTA emerald `#3C8527` per layar (tanpa tombol `BUKA` berulang atau banner gunung prosedural), tata letak **asymmetric hub** (hero kiri dengan peta asli `earthrtp.png` / logo server + `2×4` tile horizontal kanan) untuk `/cmenu` & `/cearthrtp`, serta **font native `minecraft:default` (Mojangles)** di Java & Bedrock.
+- **Java Edition (`1.21.11`):** Paper Dialog API — tanpa `Bukkit.createInventory`, tanpa mod, & tanpa core shader. Saat `use_ui_sprite_icons: true` + `java_canvas_ui: true` (dengan `CelestiaUI-Java-RP.zip` via **ForcePack**), 17 layar menu/info/konfirmasi dirender sebagai **Ore UI Canvas `576px`** (di-tile `≤256×256`, `638` glyph canvas, masking *backdrop* `#0F0F10` untuk outline putih `FocusableTextWidget`, serta hitbox penuh per baris tile). Ikon & peta Nautical v12 direferensikan langsung via path font `"minecraft:..."` tanpa menyalin PNG berbayar ke repo, dipadukan `10` ikon orisinal `16×16` bergaris tepi `#000000` (termasuk 6 ikon benua unik).
+- **Bedrock Edition:** Floodgate `SimpleForm` / `CustomForm` + addon `.mcpack` `ui/server_form.json` terisolasi (`3.0.0`, *Ore UI Dark* tile horizontal `166×48` dengan chevron, tanpa bar `BUKA` atau banner gunung, tanpa menyentuh `popup_dialog.json` global) — memakai font bawaan *Mojangles*.
 
 ## Modul & Perintah (15 Modul, 17 Perintah)
-1. **Paspor Pemain** — `/profile [nama]` (`/profil`, `/p`) + `Shift + Klik Kanan` pemain
+1. **Profil Pemain** — `/profile [nama]` (`/profil`, `/p`) + `Shift + Klik Kanan` pemain (8 KPI mikro-ikon + 6 tombol aksi horizontal)
 2. **Layar Sambutan** — first-join 1× + `/welcome` (`/sambutan`)
-3. **Menu Cepat (18 Kartu / 3 Halaman)** — `/cmenu` (`/menucepat`)
+3. **Menu Utama (18 Pintasan / 2 Halaman Asimetris `1+8`)** — `/cmenu` (`/menucepat`)
 4. **Aturan, Vote & Pembaruan** — `/crules` (`/aturan`), `/cvote`, `/changelog` (`/pembaruan`)
 5. **Input & Konfirmasi Cepat** — Kirim Saldo (`/pay`), Kirim Pesan (`/msg`), Minta TPA (`/tpa`)
 6. **Peta Dunia (`squaremap`) & Titik Lokasi** — `/cmap` (`/lokasi`, `/waypoints`, maks 3 catatan pribadi)
@@ -30,4 +30,4 @@ cd CelestiaUI
 gradle build
 ```
 
-Hasil `.jar` berada di `CelestiaUI/build/libs/CelestiaUI-2.0.0.jar`. Workflow otomatis tersedia di `.github/workflows/build-celestiaui.yml` (menghasilkan artifact `CelestiaUI-jar` dan `CelestiaUI-bundle`). Panduan pemasangan & pemecahan masalah lengkap (termasuk `ForcePack` + `ItemsAdder`) ada di [`CARA-PASANG.md`](../CARA-PASANG.md).
+Hasil `.jar` berada di `CelestiaUI/build/libs/CelestiaUI-3.0.0.jar`. Workflow otomatis tersedia di `.github/workflows/build-celestiaui.yml` (menghasilkan artifact `CelestiaUI-jar` dan `CelestiaUI-bundle`). Panduan pemasangan & pemecahan masalah lengkap ada di [`CARA-PASANG.md`](../CARA-PASANG.md).

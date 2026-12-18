@@ -248,7 +248,7 @@ public final class ConfigManager {
     }
 
     public boolean javaCustomFont() {
-        return cfg.getBoolean("general.java_custom_font", true);
+        return cfg.getBoolean("general.java_custom_font", false);
     }
 
     public String logoGlyph() {

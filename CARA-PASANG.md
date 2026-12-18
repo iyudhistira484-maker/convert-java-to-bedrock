@@ -1,34 +1,34 @@
-# Panduan Pemasangan & Konfigurasi CelestiaUI (`v2.0.1`)
+# Panduan Pemasangan & Konfigurasi CelestiaUI (`v3.0.0`)
 
 **CelestiaUI** adalah suite UI **100% non-inventory** (tanpa chest GUI / `Bukkit.createInventory`) untuk server **CelestiaEarth** (**Paper `1.21.11`**, Java 21):
-- **Tema `v2.0.0` (*Warm Charcoal & Brass*):** Overhaul visual total — dasar charcoal-obsidian hangat `#11100E`, header `#151311`, kartu `#181613`, border tipis seragam `#2E2923` (tanpa border neon pelangi), teks ivory `#F3EFE8`, muted `#9A9184`, dan **satu** aksen brass/emas lembut `#B8863B`/`#DDA654` khusus tab aktif, kartu unggulan, & CTA utama. Dilengkapi 5 banner pixel-art desaturasi 1:1 (`slate`, `blue`, `green`, `amber`, & peta dunia `earth`) yang menyatu mulus ke `#181613`.
-- **Java Edition (`1.21.11`):** Paper Dialog API — teks **100% Bahasa Indonesia**, tanpa mod & tanpa core shader, memakai **font piksel proporsional terisolasi (`celestiaearth:text` & `text_bold`)** saat `java_custom_font: true` (tanpa menimpa `minecraft:default`, sehingga badge rank, bendera negara, & ikon pack server tetap utuh). Saat `CelestiaUI-Java-RP.zip` aktif via **ForcePack** (`use_ui_sprite_icons: true`, `java_canvas_ui: true`), 17 layar menu/info/konfirmasi dirender sebagai **Card-Canvas lebar `576px`** (di-tile `≤256×256`, kartu `170×96`, *split dashboard* 24 baris, paspor `/profile` 8 KPI + 6 aksi *flush*, modal konfirmasi `408×148`) — otomatis kembali ke tombol datar native jika pack belum aktif.
-- **Bedrock Edition:** Floodgate `SimpleForm` / `CustomForm` + addon `.mcpack` (`ui/server_form.json`, manifest `2.2.0`) terisolasi dan diperlebar (`max_size [540, 316]`, kartu `158×106`, banner `150×46`), tetap memakai **font bawaan *Mojangles***.
+- **Tema `v3.0.0` (*Minecraft Ore UI Dark*):** Overhaul visual penuh bergaya resmi Mojang / The Hive — bingkai & tile 3D *beveled* batu gelap (`#0F0F10` ink, `#2B2C2E` canvas, `#313233` header/footer, `#3B3D40` tile dengan *lip* 3px, `#202123` *well*), **satu** tombol CTA emerald `#3C8527` per layar (tanpa bar `BUKA` berulang atau banner gunung prosedural), tata letak **asymmetric hub** (`1` kartu hero kiri + `2×4` tile horizontal kanan) untuk `/cmenu` & `/cearthrtp`, grid 2 kolom lebar `256×48` untuk layar kartu lain, serta **font native `minecraft:default` (Mojangles)** di Java & Bedrock.
+- **Java Edition (`1.21.11`):** Paper Dialog API — teks **100% Bahasa Indonesia**, tanpa mod & tanpa core shader, memakai **font native `minecraft:default` (Mojangles)** (tanpa menimpa `default.json`, sehingga badge rank, bendera negara, & ikon pack Nautical tetap utuh). Saat `CelestiaUI-Java-RP.zip` aktif via **ForcePack** (`use_ui_sprite_icons: true`, `java_canvas_ui: true`), 17 layar dirender sebagai **Ore UI Canvas `576px`** (di-tile `≤256×256`, `638` glyph canvas, masking *backdrop* `#0F0F10` baris-0 untuk menyembunyikan outline putih `FocusableTextWidget`, serta hitbox penuh per baris tile). `28` ikon, `logo.png`, `earthrtp.png`, `earthminingnetherend.png`, dan mikro-ikon Nautical v12 direferensikan langsung via path font `"minecraft:..."` (tanpa menyalin PNG berbayar ke repo), dipadukan `10` ikon orisinal `16×16` bergaris tepi `#000000` (termasuk 6 ikon benua unik).
+- **Bedrock Edition:** Floodgate `SimpleForm` / `CustomForm` + addon `.mcpack` (`ui/server_form.json`, manifest `3.0.0`) terisolasi (*Ore UI Dark*, tile horizontal `166×48` dengan ikon & chevron, tanpa bar `BUKA` atau banner gunung), memakai **font bawaan *Mojangles***.
 - **Modul Baru — Earth RTP Native (`/cearthrtp`):** Menggantikan kartu RTP di `/cmenu` — Halaman 1 berisi 6 benua (`northamerica`, `southamerica`, `europe`, `africa`, `asia`, `australia`) via `betterrtp location <id>` + cooldown LuckPerms `1m` (`lp user <uuid> permission settemp rtp.<id> true 1m`) sesuai `earthrtp.yml`; Halaman 2 berisi `Mining World`, `The Nether`, `The End`, serta pintasan ke GUI asli `/earthrtp` & `/rtp`.
 - **Aman untuk aset lama:** Tidak memuat `blockstates/`, `models/`, `textures/block/`, atau `atlases/` sama sekali; tidak menimpa `TAB` scoreboard, chest GUI lama, `ItemsAdder`, `font/default.json`, `items/player_head.json`, `items/paper.json`, `boss_bar/white_*`, `container/slot_highlight_*`, maupun `ui/{hud_screen,scoreboards,chest_screen,data_driven_container_screen,popup_dialog}.json`.
 
 ---
 
-## 1. Daftar File Deliverable (`v2.0.1`)
+## 1. Daftar File Deliverable (`v3.0.0`)
 
 | File | Fungsi | Wajib? |
 |---|---|---|
-| `CelestiaUI/` | Source code plugin (Gradle Kotlin DSL, Java 21, Paper `1.21.11`, versi `2.0.1`) | Wajib (di-build jadi `.jar`) |
+| `CelestiaUI/` | Source code plugin (Gradle Kotlin DSL, Java 21, Paper `1.21.11`, versi `3.0.0`) | Wajib (di-build jadi `.jar`) |
 | `.github/workflows/build-celestiaui.yml` | Workflow GitHub Actions untuk compile `.jar` otomatis | Opsional (sangat disarankan) |
-| `dist/CelestiaUI-Bedrock.mcpack` | Skin JSON UI `ui/server_form.json` (`2.2.0`, `Warm Charcoal & Brass`, diperlebar ke `540×316`, kartu `158×106`, banner `150×46`, 4 tab pil klik + `[×]` + *split dashboard* + `CustomForm` + konfirmasi) — `71` entri, `43` PNG, `39.016 B`, SHA-1: `196c82164749b14d2e49a517017db813ba544bed` | Sangat disarankan untuk Bedrock |
-| `dist/CelestiaUI-Java-RP.zip` | Pack MC `1.21.11` (format `75`) berisi engine **Card-Canvas `576px`** (tile `≤256×256`), `celestiaearth:space` (`±1..±1024`), 5 varian kartu (`170×96`) & mini-kartu (`93×65`), 24 ikon mikro `9×9` + 24 ikon `16×16` 1:1, 5 banner desaturasi (termasuk peta dunia), tombol & input *Warm Charcoal & Brass*, `dialog/warning_button*`, 15 ikon `celestiaearth:ui`, & font bitmap `celestiaearth:text{,_bold}` — `144` entri, `433` glyph canvas, `83.403 B`, SHA-1: `221557f2fdd20399efe02a6460efe144c5551567` | **Wajib via ForcePack** untuk mode Card-Canvas (opsional jika pakai mode fallback) |
+| `dist/CelestiaUI-Bedrock.mcpack` | Skin JSON UI `ui/server_form.json` (`3.0.0`, *Minecraft Ore UI Dark*, tile horizontal `166×48` + chevron, header/footer band 3D, tanpa bar `BUKA` / banner gunung, 4 tab klik + `[×]` + *split dashboard* + `CustomForm` + konfirmasi) — `68` entri, `38` PNG, `25.294 B`, SHA-1: `58656c6a8c6a4504a058e585064612008c1f7a20` | Sangat disarankan untuk Bedrock |
+| `dist/CelestiaUI-Java-RP.zip` | Pack MC `1.21.11` (format `75`) berisi engine **Ore UI Dark Canvas `576px`** (tile `≤256×256`), `celestiaearth:space` (`±1..±1024`), 7 sheet (`hub_map`, `hub_logo`, `grid2`, `grid1`, `split`, `profile`, `confirm`), 3 mask `#0F0F10`, 8 hitbox inline penuh, 10 ikon orisinal `16×16` bergaris tepi `#000000` (termasuk 6 ikon benua), referensi path langsung ke aset Nautical v12 (`28` ikon, peta, logo, mikro-ikon), serta override `widget/*` & `dialog/warning_button*` Ore UI — `122` entri, `638` glyph canvas, `53.195 B`, SHA-1: `9adcc66f52cf8a266263c5fdc3cf692d51853f45` | **Wajib via ForcePack** untuk mode Canvas (opsional jika pakai mode fallback) |
 | `dist/CelestiaUI-Java-QuickActions-DP.zip` | Datapack opsional Java `1.21.9–1.21.11` (format `88–94`) untuk pintasan **`3×3` tombol `G` (Quick Actions)** & **Pause Screen** (kini menyertakan **Earth RTP** `/cearthrtp`) — `5` entri, `2.385 B`, SHA-1: `05b013f303fa9c1ed1cdeec883ab71910de93e48` | Opsional (khusus Java `1.21.9+`) |
-| `tools/build_celestia_packs.py` + `tools/celestia_warm_banners.py` | Script Python (Pillow) deterministik untuk mem-build ulang semua `.mcpack`/`.zip` pack & preview | Untuk developer/admin |
-| `celestiaui-preview.png` | Mockup ilustratif `1920×1080` (bukan screenshot server) | Referensi visual |
-| `celestiaui-preview-realistic.png` | Simulasi pixel-exact `1920×1368` memakai PNG & `canvas.json` asli `dist/CelestiaUI-Java-RP.zip` + badge Nautical v12 (bukan screenshot server) | Referensi visual |
+| `tools/build_celestia_packs.py` + `tools/celestia_ore_ui.py` | Script Python (Pillow) deterministik untuk mem-build ulang semua `.mcpack`/`.zip` pack & preview | Untuk developer/admin |
+| `celestiaui-preview.png` | Preview design-system `1280×760` 100% aset orisinal (bukan screenshot server) | Referensi visual |
+| `celestiaui-preview-realistic.png` | Preview komponen & ikon orisinal `1280×760` (tanpa menyalin PNG Nautical v12 ke repo publik) | Referensi visual |
 
-> **Catatan ukuran & GUI Scale (`v2.0.0`):**
-> - **Java `1.21.11`:** `Grid2` `576×302` (`3×2` tile `192×151`), `Grid1` `576×194` (`3×1` tile `192×194`), `Split` `576×300` (`3×2` tile `192×150`, 24 baris teks kiri `312px`), `Profile` `576×288` (`3×2` tile `192×144`), `Confirm` `408×148` (`2×1` tile `204×148`). Pada **1080p GUI Scale 2** (`960×540` scaled px), seluruh panel tampil lapang tanpa scroll; pada **GUI Scale 3** (`640×360` scaled px, area dalam `DialogScreen` `~294px`), panel `302px` hanya butuh gulir tipis `~8px`.
-> - **Bedrock:** `Grid` / `Split` / `Profile` `max_size [540, 316]` (`min_size [284, 172]`, otomatis 2 kolom di layar HP sempit); `Confirm` `[360, 172]`; `CustomForm` `[440, 276]`.
+> **Catatan ukuran & GUI Scale (`v3.0.0`):**
+> - **Java `1.21.11`:** `Hub` / `Grid2` / `Split` / `Profile` `576×296` (`3×2` tile `192×148`), `Grid1` `576×188` (`3×1` tile `192×188`), `Confirm` `408×148` (`2×1` tile `204×148`). Lebar `plain_message` adalah `width + 18` (`594` / `426`) agar mask `#0F0F10` baris-0 menutup outline putih `FocusableTextWidget`.
+> - **Bedrock:** `Grid` / `Split` / `Profile` `max_size [540, 316]` (`min_size [284, 172]`, tile horizontal `166×48`); `Confirm` `[360, 172]`; `CustomForm` `[440, 276]`.
 
 ---
 
-## 2. Langkah 1 — Build & Pasang Plugin (`CelestiaUI-2.0.1.jar`)
+## 2. Langkah 1 — Build & Pasang Plugin (`CelestiaUI-3.0.0.jar`)
 
 ### Opsi A: Lewat GitHub Actions (Otomatis)
 1. Buka tab **Actions** di repository GitHub ini.
@@ -40,22 +40,23 @@
 cd CelestiaUI
 gradle build
 ```
-File hasil build berada di: `CelestiaUI/build/libs/CelestiaUI-2.0.1.jar`.
+File hasil build berada di: `CelestiaUI/build/libs/CelestiaUI-3.0.0.jar`.
 
-### Pemasangan & Upgrade dari `v1.5.0`
-1. Unggah `CelestiaUI-2.0.1.jar` ke folder `plugins/` di server Paper `1.21.11` (hapus `CelestiaUI-1.5.0.jar` atau versi lebih lama).
-2. **WAJIB perbarui ketiga pack** bersamaan karena `v2.0.0` mengubah ukuran kanvas Java dari `396px` → `576px` (tile baru `0xE100..E10E`, `0xE400..E407`) dan menaikkan manifest Bedrock ke `2.2.0`:
-   - `dist/CelestiaUI-Java-RP.zip` (SHA-1 `221557f2fdd20399efe02a6460efe144c5551567`)
-   - `dist/CelestiaUI-Bedrock.mcpack` (manifest `2.2.0`)
-   - `dist/CelestiaUI-Java-QuickActions-DP.zip` (opsional, kini menyertakan `Earth RTP`)
-3. **Update `config.yml`:** Backup `plugins/CelestiaUI/config.yml` lama, lalu regenerasi/salin `config.yml` `v2.0.0` agar mendapat palet warna MiniMessage *Warm Charcoal & Brass*, kartu **Earth RTP** di `/cmenu`, dan bagian `earth_rtp:` (set ulang `use_ui_sprite_icons: true` & tautan server). *(Catatan: jika `earth_rtp.destinations` belum ada di `config.yml` lama, `/cearthrtp` tetap otomatis memuat 11 tujuan bawaan.)*
-4. Restart server (hindari `/reload` bawaan Bukkit).
+### Pemasangan & Upgrade dari `v2.0.x`
+1. Unggah `CelestiaUI-3.0.0.jar` ke folder `plugins/` di server Paper `1.21.11` (hapus `.jar` versi lama).
+2. **Perbarui `.jar` + Java RP + Bedrock `.mcpack` bersamaan** (karena `v3.0.0` mengganti peta glyph `canvas.json` ke Ore UI Dark `638` glyph & manifest Bedrock ke `3.0.0`):
+   - `dist/CelestiaUI-Java-RP.zip` (SHA-1 `9adcc66f52cf8a266263c5fdc3cf692d51853f45`)
+   - `dist/CelestiaUI-Bedrock.mcpack` (manifest `3.0.0`, SHA-1 `58656c6a8c6a4504a058e585064612008c1f7a20`)
+   - **`dist/CelestiaUI-Java-QuickActions-DP.zip` TIDAK BERUBAH** (`05b013f303fa9c1ed1cdeec883ab71910de93e48`) — tidak perlu diganti!
+3. **`config.yml` lama tetap kompatibel:** Biarkan `use_ui_sprite_icons: true` & `java_canvas_ui: true` tetap aktif. Opsi lama `java_custom_font: true` otomatis diabaikan di `v3.0.0` karena Java selalu memakai font native `minecraft:default` (Mojangles).
+4. **Pastikan pack `Nautical v12` tetap terpasang di ForcePack** bersama `CelestiaUI-Java-RP.zip` karena `v3.0.0` mereferensikan ikon & peta Nautical langsung via path `"minecraft:..."`.
+5. Restart server (hindari `/reload` bawaan Bukkit).
 
 ---
 
 ## 3. Langkah 2 — Pasang Addon Resource Pack Bedrock (Geyser)
 
-1. Timpa `plugins/Geyser-Spigot/packs/CelestiaUI-Bedrock.mcpack` dengan versi `2.2.0` (`dist/CelestiaUI-Bedrock.mcpack`).
+1. Timpa `plugins/Geyser-Spigot/packs/CelestiaUI-Bedrock.mcpack` dengan versi `3.0.0` (`dist/CelestiaUI-Bedrock.mcpack`).
 2. Biarkan `PremiumSetup-Bedrock-Nautical-v12-CoOwner.mcpack` tetap di folder yang sama (jangan dihapus/ditimpa).
 3. **Isolasi otomatis (6 tag):** Hanya menambah `ui/server_form.json` (`min_engine_version [1,21,70]`) tanpa menyentuh `popup_dialog.json` global:
    - `§b§c§e§p§1` — Paspor `/profile`
@@ -75,9 +76,9 @@ File hasil build berada di: `CelestiaUI/build/libs/CelestiaUI-2.0.1.jar`.
 > Jika `ItemsAdder` mengelola pack sendiri (`resource-pack.hosting`), pastikan `ForcePack` tidak menonaktifkan/menimpa pack `ItemsAdder`, atau gabungkan semua URL resmi di `ForcePack` multi-pack MC `1.20.3+`.
 
 1. Unggah `dist/CelestiaUI-Java-RP.zip` ke host HTTPS langsung (direct download URL).
-2. Hash **SHA-1** resmi `v2.0.1`:
+2. Hash **SHA-1** resmi `v3.0.0`:
    ```text
-   221557f2fdd20399efe02a6460efe144c5551567
+   9adcc66f52cf8a266263c5fdc3cf692d51853f45
    ```
 3. **Tambahkan** ke akhir daftar `packs.all.urls` & `packs.all.hashes` di `plugins/ForcePack/config.yml` (urutan `hashes` harus sama persis dengan `urls`):
    ```yaml
@@ -92,10 +93,10 @@ File hasil build berada di: `CelestiaUI/build/libs/CelestiaUI-2.0.1.jar`.
          hashes:
            - "<SHA1_NAUTICAL>"
            # - "<SHA1_ITEMSADDER_ATAU_PACK_LAIN>"
-           - "221557f2fdd20399efe02a6460efe144c5551567"
+           - "9adcc66f52cf8a266263c5fdc3cf692d51853f45"
    ```
    *(Catatan: `CelestiaUI-Java-RP.zip` memakai `pack_format: 75`, `min_format: 75`, `max_format: 75` khusus Minecraft Java `1.21.11`.)*
-4. Di `plugins/CelestiaUI/config.yml`, pastikan `general.use_ui_sprite_icons: true`, `general.java_canvas_ui: true`, dan `general.java_custom_font: true`, lalu jalankan `/celestiaui reload`.
+4. Di `plugins/CelestiaUI/config.yml`, pastikan `general.use_ui_sprite_icons: true`, dan `general.java_canvas_ui: true` (`java_custom_font` default `false` — selalu pakai Mojangles native), lalu jalankan `/celestiaui reload`.
 5. **Restart server** (atau reload ForcePack lalu minta pemain **relog / tekan `F3 + T`** di klien Java `1.21.11`).
 
 ### 4b. Pasang Datapack Tombol `G` & Pause Screen Java (Opsional)
@@ -158,7 +159,7 @@ Audit isi `CelestiaUI-Java-RP.zip` (0 file `blockstates/`, `models/`, `textures/
 5. **Uji `ItemsAdder` secara terpisah:** Jalankan `/iazip` bila pack `ItemsAdder` baru diubah, pastikan hosting pack `ItemsAdder` bisa diunduh klien, dan pastikan `ForcePack` tidak menimpa/menolak pack yang dikirim `ItemsAdder`.
 
 ### B. Masalah lain
-- **Muncul kotak `□` atau layout terpotong/bergeser di Java:** Pastikan `CelestiaUI-2.0.1.jar` dipasangkan dengan `CelestiaUI-Java-RP.zip` `v2.0.1` (SHA-1 `221557f2fdd20399efe02a6460efe144c5551567`). Jangan mencampur `.jar` `v2.0.0` dengan `Java-RP.zip` `v1.5.0`!
-- **Bedrock masih menampilkan skin/ukuran lama:** Pastikan `plugins/Geyser-Spigot/packs/CelestiaUI-Bedrock.mcpack` sudah ditimpa versi `2.2.0` (`SHA-1 196c82164749b14d2e49a517017db813ba544bed`), restart Geyser/Paper, dan hapus cache pack di Storage Minecraft Bedrock jika perlu.
+- **Muncul kotak `□` atau layout terpotong/bergeser di Java:** Pastikan `CelestiaUI-3.0.0.jar` dipasangkan dengan `CelestiaUI-Java-RP.zip` `v3.0.0` (SHA-1 `9adcc66f52cf8a266263c5fdc3cf692d51853f45`). Jangan mencampur `.jar` `v3.0.0` dengan `Java-RP.zip` `v2.0.x` atau lebih lama!
+- **Bedrock masih menampilkan skin/ukuran lama:** Pastikan `plugins/Geyser-Spigot/packs/CelestiaUI-Bedrock.mcpack` sudah ditimpa versi `3.0.0` (`SHA-1 58656c6a8c6a4504a058e585064612008c1f7a20`), restart Geyser/Paper, dan hapus cache pack di Storage Minecraft Bedrock jika perlu.
 - **Cooldown `/cearthrtp` tidak tampil:** Pastikan ekspansi PlaceholderAPI **`LuckPerms`** terpasang (`/papi ecloud download LuckPerms` → `/papi reload`) dan plugin `BetterRTP` aktif.
-- **Rollback penuh:** Hapus `plugins/CelestiaUI-2.0.1.jar`, `plugins/Geyser-Spigot/packs/CelestiaUI-Bedrock.mcpack`, `playworld/datapacks/CelestiaUI-Java-QuickActions-DP.zip`, dan hapus baris `CelestiaUI-Java-RP.zip` saja (sisakan pack lama!) dari `ForcePack/config.yml`, lalu restart server.
+- **Rollback penuh:** Hapus `plugins/CelestiaUI-3.0.0.jar`, `plugins/Geyser-Spigot/packs/CelestiaUI-Bedrock.mcpack`, `playworld/datapacks/CelestiaUI-Java-QuickActions-DP.zip`, dan hapus baris `CelestiaUI-Java-RP.zip` saja (sisakan pack lama!) dari `ForcePack/config.yml`, lalu restart server.

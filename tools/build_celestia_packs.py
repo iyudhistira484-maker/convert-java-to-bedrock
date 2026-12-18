@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import celestia_pixel_art as _pa
 import celestia_pixel_font as _pf
 import celestia_warm_banners as _wb
+import celestia_ore_ui as _ore
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(REPO, "dist")
@@ -431,60 +432,8 @@ def make_profile_crest():
     return dict(_pa.make_icons_16())["globe"].copy()
 
 
-sprites = {
-    "sheet_obsidian":        make_flat_box(24, 24, OBS_BASE, OBS_BORDER, top_sheen=OBS_SHEEN, corner_cut=1),
-    "surface_dark":          make_flat_box(16, 16, OBS_SURFACE, OBS_BORDER_S, corner_cut=1),
-    "card_slate":            make_flat_box(16, 16, OBS_CARD, OBS_BORDER, top_sheen=rgba("#38322A"), corner_cut=1),
-    "card_green":            make_flat_box(16, 16, OBS_CARD, OBS_BORDER, top_sheen=rgba("#38322A"), corner_cut=1),
-    "card_blue":             make_flat_box(16, 16, OBS_CARD, OBS_BORDER, top_sheen=rgba("#38322A"), corner_cut=1),
-    "card_amber":            make_flat_box(16, 16, AMB_BG, AMB_BORDER, top_sheen=rgba("#8F6A34"), corner_cut=1),
-    # Single cohesive antique-brass hover/press rim (zero rainbow neon!)
-    "card_hover_rim_slate":  make_hover_rim(16, 16, BRASS_MID, inner_tint=rgba("#DDA654", 36)),
-    "card_hover_rim_green":  make_hover_rim(16, 16, BRASS_MID, inner_tint=rgba("#DDA654", 36)),
-    "card_hover_rim_blue":   make_hover_rim(16, 16, BRASS_MID, inner_tint=rgba("#DDA654", 36)),
-    "card_hover_rim_amber":  make_hover_rim(16, 16, BRASS_HI,  inner_tint=rgba("#DDA654", 54)),
-    "card_press_rim_slate":  make_pressed_rim(16, 16, BRASS_SOFT, rgba("#DDA654", 16)),
-    "card_press_rim_green":  make_pressed_rim(16, 16, BRASS_SOFT, rgba("#DDA654", 16)),
-    "card_press_rim_blue":   make_pressed_rim(16, 16, BRASS_SOFT, rgba("#DDA654", 16)),
-    "card_press_rim_amber":  make_pressed_rim(16, 16, BRASS_HI,   rgba("#DDA654", 24)),
-    "bar_slate":             make_flat_box(16, 12, SLT_BAR, SLT_BAR_BD, corner_cut=1),
-    "bar_green":             make_flat_box(16, 12, GRN_BAR, GRN_BAR_BD, corner_cut=1),
-    "bar_blue":              make_flat_box(16, 12, BLU_BAR, BLU_BAR_BD, corner_cut=1),
-    "bar_amber":             make_flat_box(16, 12, AMB_BAR, AMB_BAR_BD, corner_cut=1),
-    "tab_idle":              make_flat_box(16, 12, rgba("#151311"), OBS_BORDER_S, corner_cut=1),
-    "tab_hover":             make_flat_box(16, 12, rgba("#211C16"), BRASS_BD, corner_cut=1),
-    "tab_active":            make_flat_box(16, 12, rgba("#261F15"), BRASS_MID, top_accent=BRASS_HI, corner_cut=1),
-    "banner_green":          make_banner_green(150, 46),
-    "banner_blue":           make_banner_blue(150, 46),
-    "banner_amber":          make_banner_amber(150, 46),
-    "banner_slate":          make_banner_slate(150, 46),
-    "banner_profile":        make_banner_profile(280, 44),
-    "profile_crest":         Image.new("RGBA", (18, 18), CLEAR),
-    "pbanner_green":         make_banner_green(92, 26),
-    "pbanner_blue":          make_banner_blue(92, 26),
-    "pbanner_amber":         make_banner_amber(92, 26),
-    "pbanner_slate":         make_banner_slate(92, 26),
-    "icon_disc":             make_icon_disc(26),
-    # Warm Charcoal & Brass buttons & inputs (shared with Java RP widget/* overrides)
-    "btn_default":           make_flat_box(24, 24, OBS_BTN, OBS_BORDER, top_sheen=OBS_SHEEN, corner_cut=1),
-    "btn_hover":             make_flat_box(24, 24, OBS_BTN_HI, BRASS_MID, top_sheen=rgba("#4A3A22"), corner_cut=1),
-    "btn_pressed":           make_flat_box(24, 24, OBS_BTN_DN, BRASS_DK, corner_cut=1),
-    "btn_disabled":          make_flat_box(24, 24, OBS_BTN_DIS, rgba("#1D1A16"), corner_cut=1),
-    "btn_cta":               make_flat_box(24, 24, GRN_CTA, BRASS_MID, top_sheen=rgba("#4D3B20"), corner_cut=1),
-    "btn_cta_hover":         make_flat_box(24, 24, GRN_CTA_HI, BRASS_HI, top_sheen=rgba("#634C28"), corner_cut=1),
-    "text_field":            make_flat_box(24, 24, rgba("#0C0B0A"), OBS_BORDER, corner_cut=1),
-    "text_field_hi":         make_flat_box(24, 24, rgba("#14120F"), BRASS_MID, corner_cut=1),
-    "icon_frame":            make_flat_box(20, 20, rgba("#100F0D"), OBS_BORDER_S, corner_cut=1),
-    "btn_close_default":     make_close_button("default"),
-    "btn_close_hover":       make_close_button("hover"),
-    "btn_close_pressed":     make_close_button("pressed"),
-    "accent_line_amber":     Image.new("RGBA", (4, 1), AMB_HI),
-    "divider_line":          make_divider_h(160, 5),
-    "scroll_track":          make_scroll_track(),
-    "scroll_box":            make_scroll_box(),
-    "dim_backdrop":          Image.new("RGBA", (2, 2), INK),
-    "pack_icon":             make_pack_icon(64),
-}
+sprites = _ore.build_shared_ore_sprites()
+sprites["profile_crest"] = _ore.make_pack_icon(16)
 java_icons = make_java_ui_icons()
 
 
@@ -569,9 +518,10 @@ def _header_bar(subtitle_text, show_tabs=True):
     title_width = "100% - 178px" if show_tabs else "100% - 24px"
     return {
         "header": {
-            "type": "panel",
-            "size": ["100% - 20px", 24],
-            "offset": [0, 9],
+            "type": "image",
+            "texture": "textures/celestiaui/header_band",
+            "size": ["100% - 2px", 29],
+            "offset": [0, 1],
             "anchor_from": "top_middle",
             "anchor_to": "top_middle",
             "layer": 2,
@@ -579,18 +529,19 @@ def _header_bar(subtitle_text, show_tabs=True):
                 {
                     "title_col": {
                         "type": "panel",
-                        "size": [title_width, 24],
-                        "anchor_from": "top_left",
-                        "anchor_to": "top_left",
+                        "size": [title_width, 22],
+                        "anchor_from": "left_middle",
+                        "anchor_to": "left_middle",
+                        "offset": [10, 0],
                         "clip_children": True,
                         "controls": [
                             {
                                 "title_lbl": {
                                     "type": "label",
                                     "text": "#celestia_title",
-                                    "color": [0.95, 0.94, 0.91],
+                                    "color": [1.0, 1.0, 1.0],
                                     "font_scale_factor": 1.0,
-                                    "shadow": False,
+                                    "shadow": True,
                                     "text_alignment": "left",
                                     "anchor_from": "top_left",
                                     "anchor_to": "top_left",
@@ -618,9 +569,9 @@ def _header_bar(subtitle_text, show_tabs=True):
                                 "sub_lbl": {
                                     "type": "label",
                                     "text": subtitle_text,
-                                    "color": [0.60, 0.57, 0.52],
-                                    "font_scale_factor": 0.68,
-                                    "shadow": False,
+                                    "color": [0.74, 0.75, 0.77],
+                                    "font_scale_factor": 0.66,
+                                    "shadow": True,
                                     "text_alignment": "left",
                                     "anchor_from": "top_left",
                                     "anchor_to": "top_left",
@@ -636,9 +587,9 @@ def _header_bar(subtitle_text, show_tabs=True):
                         "type": "stack_panel",
                         "orientation": "horizontal",
                         "size": ["100%c", 16],
-                        "anchor_from": "top_right",
-                        "anchor_to": "top_right",
-                        "offset": [0, 2],
+                        "anchor_from": "right_middle",
+                        "anchor_to": "right_middle",
+                        "offset": [-9, 0],
                         "controls": right_controls,
                     }
                 },
@@ -752,7 +703,7 @@ def _make_grid_screen(tag, subtitle):
                             "footer_hint": {
                                 "type": "label",
                                 "text": "Ketuk kartu untuk membuka   |   Tab kanan atas pindah menu   |   ESC tutup",
-                                "color": [0.42, 0.39, 0.35],
+                                "color": [0.58, 0.60, 0.63],
                                 "font_scale_factor": 0.62,
                                 "shadow": False,
                                 "text_alignment": "center",
@@ -851,7 +802,7 @@ def _make_split_screen(tag, subtitle, exclude_tag=None):
                             "footer_hint": {
                                 "type": "label",
                                 "text": "Ketuk aksi di kanan   |   Tab kanan atas pindah menu   |   ESC tutup",
-                                "color": [0.42, 0.39, 0.35],
+                                "color": [0.58, 0.60, 0.63],
                                 "font_scale_factor": 0.62,
                                 "shadow": False,
                                 "text_alignment": "center",
@@ -982,7 +933,7 @@ def _make_profile_passport_screen(tag, subtitle):
                             "footer_hint": {
                                 "type": "label",
                                 "text": "Ketuk kartu aksi di kanan   |   Tab kanan atas pindah menu   |   ESC tutup",
-                                "color": [0.42, 0.39, 0.35],
+                                "color": [0.58, 0.60, 0.63],
                                 "font_scale_factor": 0.62,
                                 "shadow": False,
                                 "text_alignment": "center",
@@ -1106,17 +1057,17 @@ def build_bedrock_mcpack():
     manifest = {
         "format_version": 2,
         "header": {
-            "name": "CelestiaUI - Warm Charcoal & Brass",
-            "description": "Skin UI modern gelap terisolasi (server_form.json) untuk CelestiaEarth. Font asli Mojangles.",
+            "name": "CelestiaUI - Ore UI Dark",
+            "description": "Skin UI Minecraft Ore UI Dark terisolasi (server_form.json) untuk CelestiaEarth. Font asli Mojangles.",
             "uuid": "9c4b2e81-6a1f-4d73-8b52-3e90a1f7c412",
-            "version": [2, 2, 0],
+            "version": [3, 0, 0],
             "min_engine_version": [1, 21, 70],
         },
         "modules": [
             {
                 "type": "resources",
                 "uuid": "5f18d402-3c7b-49e5-a164-7d23b8e9053a",
-                "version": [2, 2, 0],
+                "version": [3, 0, 0],
             }
         ],
     }
@@ -1353,12 +1304,12 @@ def build_bedrock_mcpack():
         },
         "celestia_card_slot": {
             "type": "panel",
-            "size": [166, 114],
+            "size": [166, 48],
             "controls": [
                 {
                     "card_body": {
                         "type": "panel",
-                        "size": [158, 106],
+                        "size": [158, 42],
                         "anchor_from": "top_left",
                         "anchor_to": "top_left",
                         "offset": [3, 2],
@@ -1368,64 +1319,33 @@ def build_bedrock_mcpack():
                         ],
                         "controls": (
                             _stacked_accent_images("card", ["100%", "100%"], layer=1)
-                            + _stacked_accent_images("banner", [150, 46], layer=2, offset=[0, 3], anchor="top_middle", bilinear=False)
                             + [
                                 {
                                     "icon_wrap": {
                                         "type": "panel",
-                                        "size": [28, 28],
-                                        "anchor_from": "top_middle",
-                                        "anchor_to": "top_middle",
-                                        "offset": [0, 14],
+                                        "size": [26, 26],
+                                        "anchor_from": "left_middle",
+                                        "anchor_to": "left_middle",
+                                        "offset": [7, -1],
                                         "layer": 3,
                                         "bindings": [
-                                            {
-                                                "binding_type": "collection",
-                                                "binding_collection_name": "form_buttons",
-                                                "binding_name": "#form_button_texture",
-                                            },
-                                            {
-                                                "binding_type": "view",
-                                                "source_property_name": "(not ((#form_button_texture = '') or (#form_button_texture = 'loading')))",
-                                                "target_property_name": "#visible",
-                                            },
+                                            {"binding_type": "collection", "binding_collection_name": "form_buttons", "binding_name": "#form_button_texture"},
+                                            {"binding_type": "view", "source_property_name": "(not ((#form_button_texture = '') or (#form_button_texture = 'loading')))", "target_property_name": "#visible"},
                                         ],
                                         "controls": [
-                                            {
-                                                "disc": {
-                                                    "type": "image",
-                                                    "texture": "textures/celestiaui/icon_disc",
-                                                    "size": [28, 28],
-                                                    "bilinear": False,
-                                                    "layer": 1,
-                                                }
-                                            },
+                                            {"disc": {"type": "image", "texture": "textures/celestiaui/icon_disc", "size": [26, 26], "bilinear": False, "layer": 1}},
                                             {
                                                 "item_icon": {
                                                     "type": "image",
-                                                    "size": [20, 20],
+                                                    "size": [16, 16],
                                                     "anchor_from": "center",
                                                     "anchor_to": "center",
                                                     "bilinear": False,
                                                     "layer": 2,
                                                     "bindings": [
-                                                        {
-                                                            "binding_name": "#form_button_texture",
-                                                            "binding_name_override": "#texture",
-                                                            "binding_type": "collection",
-                                                            "binding_collection_name": "form_buttons",
-                                                        },
-                                                        {
-                                                            "binding_name": "#form_button_texture_file_system",
-                                                            "binding_name_override": "#texture_file_system",
-                                                            "binding_type": "collection",
-                                                            "binding_collection_name": "form_buttons",
-                                                        },
-                                                        {
-                                                            "binding_type": "view",
-                                                            "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))",
-                                                            "target_property_name": "#visible",
-                                                        },
+                                                        {"binding_name": "#form_button_texture", "binding_name_override": "#texture", "binding_type": "collection", "binding_collection_name": "form_buttons"},
+                                                        {"binding_name": "#form_button_texture_file_system", "binding_name_override": "#texture_file_system", "binding_type": "collection", "binding_collection_name": "form_buttons"},
+                                                        {"binding_type": "view", "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))", "target_property_name": "#visible"},
                                                     ],
                                                 }
                                             },
@@ -1435,10 +1355,10 @@ def build_bedrock_mcpack():
                                 {
                                     "card_text_clip": {
                                         "type": "panel",
-                                        "size": ["100% - 12px", 24],
-                                        "anchor_from": "top_left",
-                                        "anchor_to": "top_left",
-                                        "offset": [6, 55],
+                                        "size": ["100% - 54px", 30],
+                                        "anchor_from": "left_middle",
+                                        "anchor_to": "left_middle",
+                                        "offset": [39, -1],
                                         "clip_children": True,
                                         "layer": 4,
                                         "controls": [
@@ -1446,13 +1366,13 @@ def build_bedrock_mcpack():
                                                 "card_lbl": {
                                                     "type": "label",
                                                     "text": "#celestia_card_text",
-                                                    "color": [0.93, 0.91, 0.87],
+                                                    "color": [0.95, 0.95, 0.96],
                                                     "font_scale_factor": 0.72,
-                                                    "line_padding": 1,
-                                                    "shadow": False,
+                                                    "line_padding": 0.5,
+                                                    "shadow": True,
                                                     "text_alignment": "left",
-                                                    "anchor_from": "top_left",
-                                                    "anchor_to": "top_left",
+                                                    "anchor_from": "left_middle",
+                                                    "anchor_to": "left_middle",
                                                     "size": ["100%", "default"],
                                                     "enable_profanity_filter": False,
                                                     "bindings": [
@@ -1464,21 +1384,15 @@ def build_bedrock_mcpack():
                                         ],
                                     }
                                 },
-                            ]
-                            + _stacked_accent_images("bar", [104, 15], layer=3, offset=[0, -5], anchor="bottom_middle")
-                            + [
                                 {
-                                    "bar_lbl": {
-                                        "type": "label",
-                                        "text": "BUKA",
-                                        "color": [0.87, 0.84, 0.79],
-                                        "font_scale_factor": 0.64,
-                                        "shadow": False,
-                                        "text_alignment": "center",
-                                        "anchor_from": "bottom_middle",
-                                        "anchor_to": "center",
-                                        "offset": [0, -12],
-                                        "size": [104, "default"],
+                                    "chev": {
+                                        "type": "image",
+                                        "texture": "textures/celestiaui/chevron_right",
+                                        "size": [5, 7],
+                                        "anchor_from": "right_middle",
+                                        "anchor_to": "right_middle",
+                                        "offset": [-6, -1],
+                                        "bilinear": False,
                                         "layer": 4,
                                     }
                                 },
@@ -1490,25 +1404,11 @@ def build_bedrock_mcpack():
                                         "hover_control": "hover",
                                         "pressed_control": "pressed",
                                         "button_mappings": _form_click_mappings(),
-                                        "bindings": [
-                                            {"binding_type": "collection_details", "binding_collection_name": "form_buttons"}
-                                        ],
+                                        "bindings": [{"binding_type": "collection_details", "binding_collection_name": "form_buttons"}],
                                         "controls": [
                                             {"default": {"type": "panel"}},
-                                            {
-                                                "hover": {
-                                                    "type": "panel",
-                                                    "size": ["100%", "100%"],
-                                                    "controls": _stacked_accent_images("card_hover_rim", ["100%", "100%"], layer=1),
-                                                }
-                                            },
-                                            {
-                                                "pressed": {
-                                                    "type": "panel",
-                                                    "size": ["100%", "100%"],
-                                                    "controls": _stacked_accent_images("card_press_rim", ["100%", "100%"], layer=1),
-                                                }
-                                            },
+                                            {"hover": {"type": "panel", "size": ["100%", "100%"], "controls": _stacked_accent_images("card_hover_rim", ["100%", "100%"], layer=1)}},
+                                            {"pressed": {"type": "panel", "size": ["100%", "100%"], "controls": _stacked_accent_images("card_press_rim", ["100%", "100%"], layer=1)}},
                                         ],
                                     }
                                 },
@@ -1518,7 +1418,6 @@ def build_bedrock_mcpack():
                 }
             ],
         },
-        # Bottom strip & confirm message content
         "celestia_info_strip_content": {
             "type": "panel",
             "size": ["100%", "100%c"],
@@ -1819,12 +1718,12 @@ def build_bedrock_mcpack():
         },
         "celestia_pcard_slot": {
             "type": "panel",
-            "size": [108, 66],
+            "size": [108, 36],
             "controls": [
                 {
                     "pcard_body": {
                         "type": "panel",
-                        "size": [100, 60],
+                        "size": [100, 31],
                         "anchor_from": "top_left",
                         "anchor_to": "top_left",
                         "offset": [3, 2],
@@ -1834,15 +1733,14 @@ def build_bedrock_mcpack():
                         ],
                         "controls": (
                             _stacked_accent_images("card", ["100%", "100%"], layer=1)
-                            + _stacked_accent_images("pbanner", [92, 26], layer=2, offset=[0, 3], anchor="top_middle", bilinear=False)
                             + [
                                 {
                                     "picon_wrap": {
                                         "type": "panel",
                                         "size": [20, 20],
-                                        "anchor_from": "top_middle",
-                                        "anchor_to": "top_middle",
-                                        "offset": [0, 4],
+                                        "anchor_from": "left_middle",
+                                        "anchor_to": "left_middle",
+                                        "offset": [5, -1],
                                         "layer": 3,
                                         "bindings": [
                                             {"binding_type": "collection", "binding_collection_name": "form_buttons", "binding_name": "#form_button_texture"},
@@ -1871,10 +1769,10 @@ def build_bedrock_mcpack():
                                 {
                                     "ptext_clip": {
                                         "type": "panel",
-                                        "size": ["100% - 8px", 20],
-                                        "anchor_from": "bottom_middle",
-                                        "anchor_to": "bottom_middle",
-                                        "offset": [0, -3],
+                                        "size": ["100% - 33px", 24],
+                                        "anchor_from": "left_middle",
+                                        "anchor_to": "left_middle",
+                                        "offset": [29, -1],
                                         "clip_children": True,
                                         "layer": 4,
                                         "controls": [
@@ -1882,13 +1780,13 @@ def build_bedrock_mcpack():
                                                 "pcard_lbl": {
                                                     "type": "label",
                                                     "text": "#celestia_pcard_text",
-                                                    "color": [0.93, 0.91, 0.87],
-                                                    "font_scale_factor": 0.68,
+                                                    "color": [0.95, 0.95, 0.96],
+                                                    "font_scale_factor": 0.66,
                                                     "line_padding": 0.5,
-                                                    "shadow": False,
-                                                    "text_alignment": "center",
-                                                    "anchor_from": "center",
-                                                    "anchor_to": "center",
+                                                    "shadow": True,
+                                                    "text_alignment": "left",
+                                                    "anchor_from": "left_middle",
+                                                    "anchor_to": "left_middle",
                                                     "size": ["100%", "default"],
                                                     "enable_profanity_filter": False,
                                                     "bindings": [
@@ -2020,37 +1918,36 @@ def build_bedrock_mcpack():
     nineslices = {
         "sheet_obsidian":       {"nineslice_size": 4, "base_size": [24, 24]},
         "surface_dark":         {"nineslice_size": 3, "base_size": [16, 16]},
-        "card_slate":           {"nineslice_size": 3, "base_size": [16, 16]},
-        "card_green":           {"nineslice_size": 3, "base_size": [16, 16]},
-        "card_blue":            {"nineslice_size": 3, "base_size": [16, 16]},
-        "card_amber":           {"nineslice_size": 3, "base_size": [16, 16]},
-        "card_hover_rim_slate": {"nineslice_size": 3, "base_size": [16, 16]},
-        "card_hover_rim_green": {"nineslice_size": 3, "base_size": [16, 16]},
-        "card_hover_rim_blue":  {"nineslice_size": 3, "base_size": [16, 16]},
-        "card_hover_rim_amber": {"nineslice_size": 3, "base_size": [16, 16]},
-        "card_press_rim_slate": {"nineslice_size": 3, "base_size": [16, 16]},
-        "card_press_rim_green": {"nineslice_size": 3, "base_size": [16, 16]},
-        "card_press_rim_blue":  {"nineslice_size": 3, "base_size": [16, 16]},
-        "card_press_rim_amber": {"nineslice_size": 3, "base_size": [16, 16]},
-        "bar_slate":            {"nineslice_size": 3, "base_size": [16, 12]},
-        "bar_green":            {"nineslice_size": 3, "base_size": [16, 12]},
-        "bar_blue":             {"nineslice_size": 3, "base_size": [16, 12]},
-        "bar_amber":            {"nineslice_size": 3, "base_size": [16, 12]},
-        "tab_idle":             {"nineslice_size": 3, "base_size": [16, 12]},
-        "tab_hover":            {"nineslice_size": 3, "base_size": [16, 12]},
-        "tab_active":           {"nineslice_size": 3, "base_size": [16, 12]},
+        "header_band":          {"nineslice_size": 4, "base_size": [24, 24]},
+        "footer_band":          {"nineslice_size": 4, "base_size": [24, 20]},
+        "card_slate":           {"nineslice_size": 4, "base_size": [16, 16]},
+        "card_green":           {"nineslice_size": 4, "base_size": [16, 16]},
+        "card_blue":            {"nineslice_size": 4, "base_size": [16, 16]},
+        "card_amber":           {"nineslice_size": 4, "base_size": [16, 16]},
+        "card_hover_rim_slate": {"nineslice_size": 2, "base_size": [16, 16]},
+        "card_hover_rim_green": {"nineslice_size": 2, "base_size": [16, 16]},
+        "card_hover_rim_blue":  {"nineslice_size": 2, "base_size": [16, 16]},
+        "card_hover_rim_amber": {"nineslice_size": 2, "base_size": [16, 16]},
+        "card_press_rim_slate": {"nineslice_size": 2, "base_size": [16, 16]},
+        "card_press_rim_green": {"nineslice_size": 2, "base_size": [16, 16]},
+        "card_press_rim_blue":  {"nineslice_size": 2, "base_size": [16, 16]},
+        "card_press_rim_amber": {"nineslice_size": 2, "base_size": [16, 16]},
+        "bar_slate":            {"nineslice_size": 4, "base_size": [24, 24]},
+        "bar_green":            {"nineslice_size": 4, "base_size": [24, 24]},
+        "bar_blue":             {"nineslice_size": 4, "base_size": [24, 24]},
+        "bar_amber":            {"nineslice_size": 4, "base_size": [24, 24]},
+        "tab_idle":             {"nineslice_size": 3, "base_size": [16, 16]},
+        "tab_hover":            {"nineslice_size": 3, "base_size": [16, 16]},
+        "tab_active":           {"nineslice_size": [3, 3, 3, 5], "base_size": [16, 16]},
         "btn_cta":              {"nineslice_size": 4, "base_size": [24, 24]},
         "btn_cta_hover":        {"nineslice_size": 4, "base_size": [24, 24]},
         "btn_pressed":          {"nineslice_size": 4, "base_size": [24, 24]},
         "scroll_track":         {"nineslice_size": 1, "base_size": [4, 12]},
         "scroll_box":           {"nineslice_size": 1, "base_size": [4, 12]},
     }
-    sprites["profile_crest"] = make_profile_crest()
     plain_tex = [
-        "banner_green", "banner_blue", "banner_amber", "banner_slate",
-        "banner_profile", "profile_crest",
-        "pbanner_green", "pbanner_blue", "pbanner_amber", "pbanner_slate",
-        "icon_disc", "btn_close_default", "btn_close_hover", "btn_close_pressed",
+        "banner_profile", "profile_crest", "icon_disc", "chevron_right",
+        "btn_close_default", "btn_close_hover", "btn_close_pressed",
         "accent_line_amber", "dim_backdrop",
     ]
 
@@ -2102,20 +1999,7 @@ def _pin_right(img):
 
 
 def make_warning_button(state="default"):
-    """20x20 obsidian-styled dialog info/warning button (preserves Mojang disclosure icon)."""
-    if state == "highlighted":
-        im = make_flat_box(20, 20, OBS_BTN_HI, BRASS_MID, top_sheen=rgba("#4A3A22"), corner_cut=1)
-        col = AMB_HI
-    elif state == "disabled":
-        im = make_flat_box(20, 20, OBS_BTN_DIS, rgba("#1D1A16"), corner_cut=1)
-        col = TEXT_DIM
-    else:
-        im = make_flat_box(20, 20, OBS_BTN, OBS_BORDER, top_sheen=OBS_SHEEN, corner_cut=1)
-        col = GOLD_ICON
-    d = ImageDraw.Draw(im)
-    d.rectangle([9, 4, 10, 11], fill=col)
-    d.rectangle([9, 14, 10, 15], fill=col)
-    return im
+    return _ore.make_warning_btn(state)
 
 
 def make_java_canvas_icons():
@@ -2300,7 +2184,7 @@ def _make_java_profile_sheet(canvas_icons_dict):
 
 
 def _add_java_canvas_pack(entries):
-    """Generate celestiaearth:space, text, & 576px tiled canvas bitmap fonts for Java 1.21.11 Dialog UI."""
+    """Generate celestiaearth:space & 576px Minecraft Ore UI Dark canvas bitmap font (v3.0.0)."""
     # 1. Power-of-two space font (U+E000..E00A = +1..+1024, U+E010..E01A = -1..-1024)
     advances = {}
     for bit in range(11):
@@ -2310,14 +2194,7 @@ def _add_java_canvas_pack(entries):
         "providers": [{"type": "space", "advances": advances}]
     })
 
-    # 1b. Isolated original proportional pixel UI fonts (regular + hand-tuned bold, zero collision)
-    reg_atlas, reg_json, bold_atlas, bold_json = _pf.build_fonts()
-    entries["assets/celestiaearth/textures/font/celestia_ascii.png"] = png_bytes(reg_atlas)
-    entries["assets/celestiaearth/textures/font/celestia_ascii_bold.png"] = png_bytes(bold_atlas)
-    entries["assets/celestiaearth/font/text.json"] = json_bytes(reg_json)
-    entries["assets/celestiaearth/font/text_bold.json"] = json_bytes(bold_json)
-
-    # 2. Pre-baked sheet backgrounds tiled cleanly to <= 256x256 PNGs
+    # 2. Pre-baked Ore UI Dark sheets tiled strictly to <= 256x256 PNGs
     def put_tiled(name, img, cols, rows):
         w, h = img.size
         assert w % cols == 0 and h % rows == 0, f"{name} {w}x{h} not divisible by {cols}x{rows}"
@@ -2325,178 +2202,176 @@ def _add_java_canvas_pack(entries):
         assert tw <= 256 and th <= 256, f"{name} tile {tw}x{th} exceeds 256"
         for r in range(rows):
             for c in range(cols):
-                tile = _pin_right(img.crop((c * tw, r * th, (c + 1) * tw, (r + 1) * th)))
+                tile = _ore.pin_right(img.crop((c * tw, r * th, (c + 1) * tw, (r + 1) * th)))
                 entries[f"assets/celestiaearth/textures/font/canvas/{name}_c{c}r{r}.png"] = png_bytes(tile)
 
-    # Grid 2-row (576x302, 3x2 tiles of 192x151): info strip 536x31 at (20, 256)
-    g2 = _make_base_sheet(576, 302)
-    g2.alpha_composite(make_flat_box(536, 31, rgba("#141210", 248), OBS_BORDER_S, corner_cut=1), (20, 256))
-    put_tiled("sheet_grid2", g2, 3, 2)
+    def put_png(rel_no_ext, img):
+        assert img.width <= 256 and img.height <= 256, f"{rel_no_ext} {img.size} exceeds 256"
+        entries[f"assets/celestiaearth/textures/font/canvas/{rel_no_ext}.png"] = png_bytes(img)
 
-    # Grid 1-row (576x194, 3x1 tiles of 192x194): info strip 536x31 at (20, 148)
-    g1 = _make_base_sheet(576, 194)
-    g1.alpha_composite(make_flat_box(536, 31, rgba("#141210", 248), OBS_BORDER_S, corner_cut=1), (20, 148))
-    put_tiled("sheet_grid1", g1, 3, 1)
+    put_tiled("sheet_hub_map",  _ore.make_hub_sheet(transparent_viewport=True),  3, 2)
+    put_tiled("sheet_hub_logo", _ore.make_hub_sheet(transparent_viewport=False), 3, 2)
+    put_tiled("sheet_grid2",    _ore.make_grid_sheet(two_page_tall=True),        3, 2)
+    put_tiled("sheet_grid1",    _ore.make_grid_sheet(two_page_tall=False),       3, 1)
+    put_tiled("sheet_split",    _ore.make_split_sheet(),                         3, 2)
+    put_tiled("sheet_profile",  _ore.make_profile_sheet(),                       3, 2)
+    put_tiled("sheet_confirm",  _ore.make_confirm_sheet(),                       2, 1)
 
-    # Split dashboard (576x300, 3x2 tiles of 192x150): left surface 336x240 at (20, 44)
-    sp = _make_base_sheet(576, 300)
-    sp.alpha_composite(make_flat_box(336, 240, rgba("#141210", 248), OBS_BORDER_S, top_sheen=rgba("#1E1B17"), corner_cut=1), (20, 44))
-    put_tiled("sheet_split", sp, 3, 2)
-
-    # Confirm modal (408x148, 2x1 tiles of 204x148): brass top hairline, inner surface 368x54 at (20, 42)
-    cf = _make_base_sheet(408, 148, top_brass=True)
-    cf.alpha_composite(make_flat_box(368, 54, rgba("#141210", 248), OBS_BORDER_S, corner_cut=1), (20, 42))
-    put_tiled("sheet_confirm", cf, 2, 1)
-
-    # 2b. Opaque #11100E backdrop masks (<=256x256 PNGs, exact integer scale, square corners).
-    # Placed alone on line 0 (ascent 11) before the canvas sheet to cover Minecraft 1.21.11's
-    # FocusableTextWidget 1px white focus outline when plain_message width = sheet_w + 18.
+    # 3. Opaque #0F0F10 line-0 backdrop masks (integer scale, ascent 11) covering FocusableTextWidget white outline
     mask_specs = [
-        (0xE410, "mask_594x324", 198, 108, 324),  # grid2 & split: 35 lines -> widget_h 323 (3x)
-        (0xE411, "mask_594x216", 198, 72,  216),  # grid1:         23 lines -> widget_h 215 (3x)
-        (0xE412, "mask_594x315", 198, 105, 315),  # profile:       34 lines -> widget_h 314 (3x)
-        (0xE413, "mask_426x170", 213, 85,  170),  # confirm:       18 lines -> widget_h 170 (2x)
+        (0xE140, "mask_594x315", 198, 105, 315),  # hub/grid2/split/profile: 34 lines -> widget_h 314 (3x)
+        (0xE141, "mask_594x207", 198, 69,  207),  # grid1:                   22 lines -> widget_h 206 (3x)
+        (0xE142, "mask_426x170", 213, 85,  170),  # confirm:                 18 lines -> widget_h 170 (2x)
     ]
     for _cp, mname, mpw, mph, _mh in mask_specs:
-        entries[f"assets/celestiaearth/textures/font/canvas/{mname}.png"] = png_bytes(
-            Image.new("RGBA", (mpw, mph), rgba("#11100E", 255))
-        )
+        put_png(mname, _ore.make_mask(mpw, mph))
 
-    # 3. Interactive pill/card/row/button sprites
-    tab_idle = _pin_right(make_flat_box(48, 16, rgba("#151311"), OBS_BORDER_S, corner_cut=1))
-    tab_active = _pin_right(make_flat_box(48, 16, rgba("#261F15"), BRASS_MID, top_accent=BRASS_HI, corner_cut=1))
-    # 18x16 quiet close button
-    btn_close = make_flat_box(18, 16, rgba("#151311"), OBS_BORDER_S, top_sheen=rgba("#26221D"), corner_cut=1)
-    cpx = btn_close.load()
-    for i in range(6):
-        cpx[6 + i, 5 + i] = TEXT_MUTED
-        cpx[11 - i, 5 + i] = TEXT_MUTED
-    btn_close = _pin_right(btn_close)
-    pg_btn = _pin_right(make_flat_box(22, 16, OBS_BTN, OBS_BORDER, top_sheen=OBS_SHEEN, corner_cut=1))
-    pg_btn_dim = _pin_right(make_flat_box(22, 16, rgba("#12110F"), rgba("#1E1B17"), corner_cut=1))
-    entries["assets/celestiaearth/textures/font/canvas/tab_idle.png"] = png_bytes(tab_idle)
-    entries["assets/celestiaearth/textures/font/canvas/tab_active.png"] = png_bytes(tab_active)
-    entries["assets/celestiaearth/textures/font/canvas/btn_close.png"] = png_bytes(btn_close)
-    entries["assets/celestiaearth/textures/font/canvas/pg_btn.png"] = png_bytes(pg_btn)
-    entries["assets/celestiaearth/textures/font/canvas/pg_btn_dim.png"] = png_bytes(pg_btn_dim)
+    # 4. Tactile 3D Ore UI interactive sprites
+    put_png("tab_idle",       _ore.make_tab(False, 50, 18))
+    put_png("tab_active",     _ore.make_tab(True,  50, 18))
+    put_png("btn_close",      _ore.pin_right(_ore.make_close_btn(18, "default")))
+    put_png("pg_l_on",        _ore.make_pg_btn("left",  True))
+    put_png("pg_l_off",       _ore.make_pg_btn("left",  False))
+    put_png("pg_r_on",        _ore.make_pg_btn("right", True))
+    put_png("pg_r_off",       _ore.make_pg_btn("right", False))
+    put_png("dot_online",     _ore.make_status_dot(True))
+    put_png("dot_offline",    _ore.make_status_dot(False))
+    put_png("cta_green_160",  _ore.make_cta_green(160, 30))
+    put_png("cta_slate_160",  _ore.make_cta_slate(160, 30))
+    put_png("cta_green_188",  _ore.make_cta_green(188, 30))
+    put_png("cta_slate_188",  _ore.make_cta_slate(188, 30))
 
-    accents = ("green", "blue", "amber", "slate", "earth")
-    for acc in accents:
-        entries[f"assets/celestiaearth/textures/font/canvas/card_{acc}.png"] = png_bytes(_make_java_card(acc))
+    variants = ("std", "feat", "ready", "dis")
+    for v in variants:
+        put_png(f"tile_hub_{v}",  _ore.make_tile(174, 48, v))
+        put_png(f"tile_wide_{v}", _ore.make_tile(256, 48, v))
 
-    # Split rows (188x21): quiet charcoal for standard, brass-trimmed for amber/active
-    for acc in ("green", "blue", "amber", "slate"):
-        if acc == "amber":
-            row_im = make_flat_box(188, 21, rgba("#241D13"), BRASS_MID, top_sheen=rgba("#47361E"), corner_cut=1)
-            ImageDraw.Draw(row_im).rectangle([0, 2, 1, 18], fill=BRASS_HI)
-        else:
-            row_im = make_flat_box(188, 21, OBS_CARD, OBS_BORDER, top_sheen=rgba("#2A2620"), corner_cut=1)
-        entries[f"assets/celestiaearth/textures/font/canvas/row_{acc}.png"] = png_bytes(_pin_right(row_im))
+    put_png("row_std", _ore.make_split_row(192, 23, False))
+    put_png("row_act", _ore.make_split_row(192, 23, True))
+    put_png("pbtn_std", _ore.make_profile_action_btn(192, 32))
 
-    c_pri = _pin_right(make_flat_box(178, 21, GRN_CTA, BRASS_MID, top_sheen=rgba("#4D3B20"), corner_cut=1))
-    c_sec = _pin_right(make_flat_box(178, 21, OBS_BTN, OBS_BORDER, top_sheen=OBS_SHEEN, corner_cut=1))
-    entries["assets/celestiaearth/textures/font/canvas/confirm_green.png"] = png_bytes(c_pri)
-    entries["assets/celestiaearth/textures/font/canvas/confirm_slate.png"] = png_bytes(c_sec)
+    # 4b. Invisible full-tile clickable hit rects (height 9, ascent 7)
+    hit_widths = [174, 256, 192, 160, 188, 50, 20, 18]
+    for hw in hit_widths:
+        put_png(f"hit_{hw}", _ore.make_hit_rect(hw, 9))
 
-    # 4. 24 crisp 9x9 micro icons (split rows + KPI wells) + 24 native 16x16 icons (card medallions)
-    canvas_icons = make_java_canvas_icons()
-    canvas_icons_dict = dict(canvas_icons)
-    for name, img in canvas_icons:
-        entries[f"assets/celestiaearth/textures/font/canvas/ic_{name}.png"] = png_bytes(img)
-    canvas_icons_16 = [(name, _pin_right(img)) for name, img in _pa.make_icons_16()]
-    for name, img in canvas_icons_16:
-        entries[f"assets/celestiaearth/textures/font/canvas/ic16_{name}.png"] = png_bytes(img)
-
-    # 4b. Dedicated /profile Passport sheet (576x288, 3x2 tiles of 192x144), status dots, and mini cards
-    put_tiled("sheet_profile", _make_java_profile_sheet(canvas_icons_dict), 3, 2)
-    entries["assets/celestiaearth/textures/font/canvas/dot_online.png"] = png_bytes(_make_java_status_dot(True))
-    entries["assets/celestiaearth/textures/font/canvas/dot_offline.png"] = png_bytes(_make_java_status_dot(False))
-    for acc in accents:
-        entries[f"assets/celestiaearth/textures/font/canvas/pcard_{acc}.png"] = png_bytes(_make_java_pcard(acc))
+    # 4c. 4 original Nautical-matched bold-outlined 16x16 icons (rest referenced directly from Nautical v12)
+    for iname, iimg in _ore.make_extra_nautical_icons().items():
+        put_png(iname, iimg)
 
     # 5. Build celestiaearth:canvas font providers (exact ascent = 7 - y_top on line 0)
     c_prov = []
-    def add_glyph(cp, rel, height, y_top):
+    used_cps = set()
+
+    def add_file_glyph(cp, file_ref, height, y_top):
+        assert cp not in used_cps, f"duplicate canvas cp {hex(cp)}"
+        used_cps.add(cp)
         ascent = 7 - y_top
-        assert ascent <= height, f"ascent {ascent} > height {height} for {rel}"
+        assert ascent <= height, f"ascent {ascent} > height {height} for {file_ref}"
         c_prov.append({
             "type": "bitmap",
-            "file": f"celestiaearth:font/canvas/{rel}.png",
+            "file": file_ref,
             "ascent": ascent,
             "height": height,
             "chars": [chr(cp)],
         })
 
-    # Tiled sheets (all PNGs <= 256x256)
-    for r in range(2):
-        for c in range(3):
-            add_glyph(0xE100 + r * 3 + c, f"sheet_grid2_c{c}r{r}", 151, r * 151)
-    for c in range(3):
-        add_glyph(0xE106 + c, f"sheet_grid1_c{c}r0", 194, 0)
-    for r in range(2):
-        for c in range(3):
-            add_glyph(0xE109 + r * 3 + c, f"sheet_split_c{c}r{r}", 150, r * 150)
-    for r in range(2):
-        for c in range(3):
-            add_glyph(0xE400 + r * 3 + c, f"sheet_profile_c{c}r{r}", 144, r * 144)
-    for c in range(2):
-        add_glyph(0xE406 + c, f"sheet_confirm_c{c}r0", 148, 0)
+    def add_glyph(cp, rel, height, y_top):
+        add_file_glyph(cp, f"celestiaearth:font/canvas/{rel}.png", height, y_top)
 
-    # Opaque backdrop masks on line 0 (y_top = -4 -> ascent = 11, starts flush with widget top)
+    # Tiled sheets
+    for r in range(2):
+        for c in range(3):
+            add_glyph(0xE100 + r * 3 + c, f"sheet_hub_map_c{c}r{r}",  148, r * 148)
+            add_glyph(0xE106 + r * 3 + c, f"sheet_hub_logo_c{c}r{r}", 148, r * 148)
+            add_glyph(0xE10C + r * 3 + c, f"sheet_grid2_c{c}r{r}",    148, r * 148)
+            add_glyph(0xE115 + r * 3 + c, f"sheet_split_c{c}r{r}",    148, r * 148)
+            add_glyph(0xE11B + r * 3 + c, f"sheet_profile_c{c}r{r}",  148, r * 148)
+    for c in range(3):
+        add_glyph(0xE112 + c, f"sheet_grid1_c{c}r0", 188, 0)
+    for c in range(2):
+        add_glyph(0xE121 + c, f"sheet_confirm_c{c}r0", 148, 0)
+
+    # Nautical v12 native artwork (referenced strictly by path — zero PNGs copied!)
+    # earthrtp.png (176x107): inner map (10..165, 23..99) fits 156x77 hole (26..181, 48..124) at x=16, y=25
+    add_file_glyph(0xE130, "minecraft:guis/menus/earth/earthrtp.png", 107, 25)
+    # earthminingnetherend.png (176x119): centered biome panels through 156x77 hole at x=16, y=20
+    add_file_glyph(0xE131, "minecraft:guis/menus/earth/earthminingnetherend.png", 119, 20)
+    # celestiaearth/logo.png (240x74 -> 120x37 at height 37, centered in logo well 26..181, 48..124)
+    add_file_glyph(0xE132, "minecraft:celestiaearth/logo.png", 37, 68)
+
+    # Line-0 opaque #0F0F10 masks (ascent 11)
     for mcp, mname, _mpw, _mph, mh in mask_specs:
         add_glyph(mcp, mname, mh, -4)
 
-    # Profile status dot at canvas (47, 73)
-    add_glyph(0xE113, "dot_online", 4, 73)
-    add_glyph(0xE114, "dot_offline", 4, 73)
+    # Header tabs & close at y = 4
+    add_glyph(0xE150, "tab_idle",   18, 4)
+    add_glyph(0xE151, "tab_active", 18, 4)
+    add_glyph(0xE152, "btn_close",  18, 4)
 
-    # Header tabs (48x16) & close (18x16) at y = 5 (label centered at row 1, y = 9 -> 4px top, 7px text, 5px bot)
-    add_glyph(0xE110, "tab_idle", 16, 5)
-    add_glyph(0xE111, "tab_active", 16, 5)
-    add_glyph(0xE112, "btn_close", 16, 5)
+    # Footer pagination (296px -> y=275, 188px -> y=167)
+    for idx, pname in enumerate(("pg_l_on", "pg_l_off", "pg_r_on", "pg_r_off")):
+        add_glyph(0xE154 + idx, pname, 16, 275)
+        add_glyph(0xE158 + idx, pname, 16, 167)
 
-    # Cards 170x96 (5 variants) at row 0 (y = 42) and row 1 (y = 150)
-    for ai, acc in enumerate(accents):
-        add_glyph(0xE120 + ai, f"card_{acc}", 96, 42)
-        add_glyph(0xE128 + ai, f"card_{acc}", 96, 150)
+    # Status dots
+    add_glyph(0xE15C, "dot_online",  4, 62)   # /profile avatar frame bottom-right
+    add_glyph(0xE15D, "dot_offline", 4, 62)
+    add_glyph(0xE15E, "dot_online",  4, 182)  # hub hero status row 20
+    add_glyph(0xE15F, "dot_offline", 4, 182)
 
-    # Pagination 22x16 at y = 264 (centered in strip y=256..286; text at row 29 y=261? use y=265 -> row 30 y=270)
-    add_glyph(0xE130, "pg_btn", 16, 265)
-    add_glyph(0xE131, "pg_btn_dim", 16, 265)
+    # CTAs
+    add_glyph(0xE160, "cta_green_160", 30, 215)
+    add_glyph(0xE161, "cta_slate_160", 30, 215)
+    add_glyph(0xE162, "cta_green_188", 30, 107)
+    add_glyph(0xE163, "cta_slate_188", 30, 107)
 
-    # Split rows 188x21 for r = 0..8 at y = 47 + r * 27 (text centered at row 6 + r*3 -> y = 54 + r*27)
-    for r in range(9):
-        y_top = 47 + r * 27
-        for ai, acc in enumerate(("green", "blue", "amber", "slate")):
-            add_glyph(0xE140 + r * 4 + ai, f"row_{acc}", 21, y_top)
+    # Full-tile clickable hit rects (drawn inline on each text row, ascent 7)
+    for idx, hw in enumerate(hit_widths):
+        add_glyph(0xE170 + idx, f"hit_{hw}", 9, 0)
 
-    # Confirm buttons 178x21 at y = 110 (text centered at row 13, y = 117)
-    add_glyph(0xE170, "confirm_green", 21, 110)
-    add_glyph(0xE171, "confirm_slate", 21, 110)
+    # Hub 174x48 & Wide Grid 256x48 tiles (rows 0..3, y = 48 + r*54)
+    for r in range(4):
+        yt = 48 + r * 54
+        for vi, v in enumerate(variants):
+            add_glyph(0xE180 + r * 4 + vi, f"tile_hub_{v}",  48, yt)
+            add_glyph(0xE190 + r * 4 + vi, f"tile_wide_{v}", 48, yt)
 
-    # Profile mini banner cards 93x65 for rows 0..2 (y = 58, 130, 202; stride = 72 = 8 text rows)
-    for pr, py in enumerate((58, 130, 202)):
-        for ai, acc in enumerate(accents):
-            add_glyph(0xE180 + pr * 8 + ai, f"pcard_{acc}", 65, py)
+    # Split rows 192x23 (rows 0..7, y = 38 + r*27)
+    for r in range(8):
+        yt = 38 + r * 27
+        add_glyph(0xE1A0 + r * 2,     "row_std", 23, yt)
+        add_glyph(0xE1A0 + r * 2 + 1, "row_act", 23, yt)
 
-    # 24 native 16x16 card icons at 1:1, centered inside 24x24 medallion (row 0 y=61, row 1 y=169)
-    for idx, (name, _) in enumerate(canvas_icons_16):
-        add_glyph(0xE200 + idx, f"ic16_{name}", 16, 61)
-        add_glyph(0xE220 + idx, f"ic16_{name}", 16, 169)
+    # Profile right action buttons 192x32 (rows 0..5, y = 48 + r*36)
+    for r in range(6):
+        add_glyph(0xE1B0 + r, "pbtn_std", 32, 48 + r * 36)
 
-    # 24 split-row icons at 9x9, centered inside 188x21 row (y = 53 + r * 27)
-    for r in range(9):
-        y_top = 53 + r * 27
-        for idx, (name, _) in enumerate(canvas_icons):
-            add_glyph(0xE240 + r * 32 + idx, f"ic_{name}", 9, y_top)
+    # Profile 8 KPI Nautical 7x7 micro-icons (y = 104 + (k//2)*36 + 12)
+    for k, (_nm, fref, _adv, ih) in enumerate(_ore.JAVA_KPI_MICRO_8):
+        add_file_glyph(0xE1C0 + k, fref, ih, 102 + (k // 2) * 36 + 10)
 
-    # 24 native 16x16 profile-card icons at 1:1, centered inside 22x22 medallion (y = 71, 143, 215)
-    for pr, iy in enumerate((71, 143, 215)):
-        for idx, (name, _) in enumerate(canvas_icons_16):
-            add_glyph(0xE360 + pr * 32 + idx, f"ic16_{name}", 16, iy)
+    # 38 16x16 icons (stride 40) for hub & wide grid rows (r = 0..3, y = 48 + r*54 + 14)
+    for r in range(4):
+        iy = 48 + r * 54 + 14
+        for idx, fref, _adv, _dx in _ore.JAVA_ICONS_16:
+            add_file_glyph(0xE200 + r * 40 + idx, fref, 16, iy)
+
+    # 38 16x16 icons (stride 40) for profile right action buttons (r = 0..5, y = 48 + r*36 + 8)
+    for r in range(6):
+        iy = 48 + r * 36 + 8
+        for idx, fref, _adv, _dx in _ore.JAVA_ICONS_16:
+            add_file_glyph(0xE2A0 + r * 40 + idx, fref, 16, iy)
+
+    # 16 Nautical micro-icons for split rows (r = 0..7, y = 38 + r*27 + 7)
+    for r in range(8):
+        iy = 38 + r * 27 + 7
+        for idx, (_nm, fref, _adv, ih) in enumerate(_ore.JAVA_SPLIT_MICRO_16):
+            add_file_glyph(0xE3A0 + r * 16 + idx, fref, ih, iy)
 
     entries["assets/celestiaearth/font/canvas.json"] = json_bytes({"providers": c_prov})
     return len(c_prov)
+
 
 def build_java_rp():
     out_path = os.path.join(DIST, "CelestiaUI-Java-RP.zip")
@@ -2505,7 +2380,7 @@ def build_java_rp():
             "pack_format": 75,
             "min_format": 75,
             "max_format": 75,
-            "description": "CelestiaUI v2.0.1 - Warm Charcoal & Brass + Custom Pixel Font",
+            "description": "CelestiaUI v3.0.0 - Minecraft Ore UI Dark",
         }
     }
 
@@ -2617,7 +2492,7 @@ def build_java_quick_actions_dp():
     tag_payload = {"replace": False, "values": ["celestiaui:quick_hub"]}
     entries = {
         "pack.mcmeta": json_bytes(pack_mcmeta),
-        "pack.png": png_bytes(sprites["pack_icon"]),
+        "pack.png": png_bytes(_wb.make_pack_icon_warm(64)),
         "data/celestiaui/dialog/quick_hub.json": json_bytes(quick_hub),
         "data/minecraft/tags/dialog/quick_actions.json": json_bytes(tag_payload),
         "data/minecraft/tags/dialog/pause_screen_additions.json": json_bytes(tag_payload),
@@ -2783,232 +2658,128 @@ def draw_pill_tabs(canvas, draw, right_x, y, active, f_tab):
 
 
 def build_preview():
-    """Render 1920x1080 Warm Charcoal & Brass v2.0.0 overview mockup using exact generated sprites."""
-    W, H = 1920, 1080
-    canvas = Image.new("RGBA", (W, H), rgba("#0C0B0A"))
-    draw = ImageDraw.Draw(canvas)
-    # Subtle warm vignette + top/bottom header bands
-    draw.rectangle([0, 0, W, 72], fill=rgba("#11100E"))
-    draw.rectangle([0, 72, W, 73], fill=OBS_BORDER)
-    draw.rectangle([0, H - 52, W, H], fill=rgba("#11100E"))
-    draw.rectangle([0, H - 53, W, H - 52], fill=OBS_BORDER)
+    """Render public-safe 100% original CelestiaUI v3.0.0 Ore UI Dark preview images."""
+    from PIL import ImageFont
 
-    f_hero = load_font(26, bold=True)
-    f_tag = load_font(12, bold=True)
-    f_sm = load_font(12, bold=False)
-    f_xs = load_font(11, bold=False)
+    def _font(sz, bold=False):
+        fp = (
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+            if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+        )
+        return ImageFont.truetype(fp, sz) if os.path.exists(fp) else ImageFont.load_default()
 
-    canvas.alpha_composite(sprites["pack_icon"].resize((44, 44), Image.Resampling.NEAREST), (44, 14))
-    stext(draw, (102, 26), "CELESTIAUI", f_hero, TEXT_BRIGHT)
-    stext(draw, (318, 28), "WARM CHARCOAL & BRASS  |  V2.0.0", f_tag, BRASS_HI)
-    stext(draw, (102, 50), "Non-Inventory  |  Paper 1.21.11 + Floodgate  |  576px Wide Java Canvas + Earth RTP", f_sm, TEXT_MUTED)
-    stext(draw, (W - 44, 28), "MOCKUP ILUSTRATIF V2.0.0", f_tag, BRASS_SOFT, anchor="rm")
-    stext(draw, (W - 44, 50), "Font in-game: celestiaearth:text + minecraft:default / Mojangles", f_xs, TEXT_MUTED, anchor="rm")
+    W, H = 1280, 760
+    canvas = Image.new("RGBA", (W, H), rgba("#141517"))
+    d = ImageDraw.Draw(canvas)
+    f_h1 = _font(22, True)
+    f_h2 = _font(14, True)
+    f_sm = _font(11, False)
+    f_xs = _font(10, False)
 
-    # Quick bitmap text helper using our actual celestiaearth:text & text_bold atlases!
-    reg_atlas, reg_json, bold_atlas, bold_json = _pf.build_fonts()
-    def _load_bm(atlas, meta):
-        mp = {}
-        bm_p = next(p for p in meta["providers"] if p["type"] == "bitmap")
-        sp_p = next(p for p in meta["providers"] if p["type"] == "space")
-        for ri, row in enumerate(bm_p["chars"]):
-            for ci, ch in enumerate(row):
-                if ch == "\u0000":
-                    continue
-                cell = atlas.crop((ci * 8, ri * 8, ci * 8 + 8, ri * 8 + 8))
-                bb = cell.getbbox()
-                w_ = (bb[2] if bb else 1)
-                mp[ch] = (cell, w_ + 1)
-        mp[" "] = (None, sp_p["advances"][" "])
-        return mp
-    bm_r = _load_bm(reg_atlas, reg_json)
-    bm_b = _load_bm(bold_atlas, bold_json)
+    d.text((36, 26), "CELESTIAUI v3.0.0  -  MINECRAFT ORE UI DARK", font=f_h1, fill=rgba("#FFFFFF"))
+    d.text((36, 56), "100% original tactile 3D beveled sheets, tiles, buttons & bold-outlined icons (zero external paid assets)", font=f_sm, fill=rgba("#A6A8AB"))
 
-    def _tw(txt, bold=False):
-        mp = bm_b if bold else bm_r
-        return sum(mp.get(ch, mp[" "])[1] for ch in txt)
+    # Left: 1.5x scaled Hub sheet (with clean placeholder emerald/ocean viewport)
+    hub = _ore.make_hub_sheet(transparent_viewport=False)
+    # Place 6 sample original tiles on hub
+    extra = _ore.make_extra_nautical_icons()
+    demo_icons = ["ic16_user", "ic16_cont_na", "ic16_cont_sa", "ic16_cont_eu", "ic16_cont_af", "ic16_cont_as", "ic16_cont_au", "ic16_gear"]
+    for i, nm in enumerate(demo_icons):
+        c, r = i % 2, i // 2
+        tx, ty = 208 + c * 182, 48 + r * 54
+        var = "ready" if i in (1, 2, 4, 5, 6) else ("dis" if i == 3 else "std")
+        hub.alpha_composite(_ore.make_tile(174, 48, var), (tx, ty))
+        hub.alpha_composite(extra[nm], (tx + 14, ty + 14))
+    hub.alpha_composite(_ore.make_tab(True, 50, 18), (330, 4))
+    for tx in (384, 438, 492):
+        hub.alpha_composite(_ore.make_tab(False, 50, 18), (tx, 4))
+    hub.alpha_composite(_ore.make_close_btn(18, "default"), (546, 4))
+    hub.alpha_composite(_ore.make_cta_green(160, 30), (24, 215))
+    hub.alpha_composite(_ore.make_pg_btn("left", False), (480, 275))
+    hub.alpha_composite(_ore.make_pg_btn("right", True), (544, 275))
+    hub.alpha_composite(extra["ic16_crown"].resize((48, 48), Image.Resampling.NEAREST), (80, 62))
 
-    def _dt(img, x, y, txt, col, bold=False, center=False):
-        if center:
-            x = int(x - _tw(txt, bold) // 2)
-        mp = bm_b if bold else bm_r
-        r, g, b, _ = col
-        sh = (8, 7, 6, 196)
-        cx = int(x)
-        for ch in txt:
-            cell, adv = mp.get(ch, mp[" "])
-            if cell is not None:
-                cpx = cell.load()
-                ipx = img.load()
-                iw, ih = img.size
-                for py in range(8):
-                    for px_ in range(8):
-                        if cpx[px_, py][3] > 128:
-                            if 0 <= cx + px_ + 1 < iw and 0 <= y + py + 1 < ih:
-                                ipx[cx + px_ + 1, y + py + 1] = sh
-                            if 0 <= cx + px_ < iw and 0 <= y + py < ih:
-                                ipx[cx + px_, y + py] = (r, g, b, 255)
-            cx += adv
-
-    c_icons = dict(make_java_canvas_icons())
-    c_icons16 = dict(_pa.make_icons_16())
-    tab_idle = make_flat_box(48, 16, rgba("#151311"), OBS_BORDER_S, corner_cut=1)
-    tab_act = make_flat_box(48, 16, rgba("#261F15"), BRASS_MID, top_accent=BRASS_HI, corner_cut=1)
-    bclose = make_flat_box(18, 16, rgba("#151311"), OBS_BORDER_S, corner_cut=1)
-    for i in range(6):
-        bclose.putpixel((6 + i, 5 + i), TEXT_MUTED)
-        bclose.putpixel((11 - i, 5 + i), TEXT_MUTED)
-
-    def _header(im, title, active_tab):
-        _dt(im, 20, 9, title, TEXT_BRIGHT, bold=True)
-        for ti, (tx, lbl) in enumerate(zip((322, 375, 428, 481), ("Menu", "Profil", "Peta", "Atur"))):
-            im.alpha_composite(tab_act if ti == active_tab else tab_idle, (tx, 5))
-            _dt(im, tx + 24, 9, lbl, TEXT_BRIGHT if ti == active_tab else TEXT_MUTED, bold=(ti == active_tab), center=True)
-        im.alpha_composite(bclose, (538, 5))
-
-    # 1. Left-top: /cmenu 576x302 (at exact 2x? 1152x604 -> scale 2x on left!)
-    m_im = _make_base_sheet(576, 302)
-    m_im.alpha_composite(make_flat_box(536, 31, rgba("#141210", 248), OBS_BORDER_S, corner_cut=1), (20, 256))
-    _header(m_im, "MENU CEPAT", 0)
-    cards = [
-        ("slate", "user", "Profil Saya", "Paspor, stat & tim", "BUKA"),
-        ("earth", "globe", "Peta Dunia", "Squaremap & titik lokasi", "BUKA"),
-        ("amber", "compass", "Earth RTP", "6 benua & 3 dimensi", "JELAJAHI"),
-        ("green", "sword", "Keahlian", "Level AuraSkills & buff", "BUKA"),
-        ("slate", "pick", "Pekerjaan", "Jobs penghasilan uang", "BUKA"),
-        ("blue",  "book", "Misi", "Daftar misi aktif", "BUKA"),
+    # Minimal pixel text overlay (1x) before scaling
+    demo_labels = [
+        ("Profil", "Statistik & aksi"), ("Amerika Utara", "Siap teleport"),
+        ("Amerika Selatan", "Siap teleport"), ("Eropa", "Tunggu 42d"),
+        ("Afrika", "Siap teleport"), ("Asia", "Siap teleport"),
+        ("Australia", "Siap teleport"), ("Pengaturan", "Preferensi UI"),
     ]
-    for ci, (acc, icn, ttl, sub, cta) in enumerate(cards):
-        col, row = ci % 3, ci // 3
-        cx_, cy_ = 20 + col * 183, 42 + row * 108
-        m_im.alpha_composite(_make_java_card(acc), (cx_, cy_))
-        m_im.alpha_composite(c_icons16[icn], (cx_ + 77, cy_ + 19))
-        _dt(m_im, cx_ + 85, cy_ + 48, ttl, TEXT_BRIGHT, bold=True, center=True)
-        _dt(m_im, cx_ + 85, cy_ + 57, sub, TEXT_MUTED, center=True)
-        _dt(m_im, cx_ + 85, cy_ + 75, cta, BRASS_HI if acc == "amber" else TEXT_PRI, bold=(acc == "amber"), center=True)
-    _dt(m_im, 32, 261, "CelestiaEarth  ·  Halo, NusantaraID  ·  18 pintasan", TEXT_PRI)
-    _dt(m_im, 32, 270, "Pilih kartu untuk membuka  ·  Lainnya: /crules  ·  /creport  ·  /coords", TEXT_MUTED)
-    m_im.alpha_composite(make_flat_box(22, 16, rgba("#12110F"), rgba("#1E1B17"), corner_cut=1), (452, 265))
-    m_im.alpha_composite(make_flat_box(22, 16, OBS_BTN, OBS_BORDER, corner_cut=1), (522, 265))
-    _dt(m_im, 463, 270, "‹", TEXT_DIM, bold=True, center=True)
-    _dt(m_im, 498, 270, "1 / 3", TEXT_MUTED, bold=True, center=True)
-    _dt(m_im, 533, 270, "›", TEXT_BRIGHT, bold=True, center=True)
+    for i, (lt, ls) in enumerate(demo_labels):
+        c, r = i % 2, i // 2
+        tx, ty = 208 + c * 182, 48 + r * 54
+        _pf.draw_text(hub, tx + 43, ty + 15, lt, rgba("#7A7C80" if i == 3 else "#FFFFFF"), bold=True)
+        _pf.draw_text(hub, tx + 43, ty + 25, ls, rgba("#F26D63" if i == 3 else ("#6CC349" if i in (1,2,4,5,6) else "#A6A8AB")))
+    for lbl, x, y, col, bld in [
+        ("MENU UTAMA", 14, 9, "#FFFFFF", True), ("Menu", 342, 9, "#FFFFFF", True),
+        ("Profil", 396, 9, "#A6A8AB", False), ("Peta", 453, 9, "#A6A8AB", False), ("Atur", 507, 9, "#A6A8AB", False),
+        ("Earth RTP", 24, 135, "#FFFFFF", True), ("Jelajahi peta bumi", 24, 152, "#E6E6E6", False),
+        ("6 benua & 3 dimensi", 24, 162, "#A6A8AB", False), ("6 benua siap", 24, 180, "#6CC349", False),
+        ("FITUR SERVER", 208, 36, "#A6A8AB", False),
+        ("PILIH LOKASI", 70, 226, "#FFFFFF", True), ("1 / 2", 511, 279, "#E6E6E6", False),
+    ]:
+        _pf.draw_text(hub, x, y, lbl, rgba(col), bold=bld)
+    hub_s = hub.resize((int(576 * 1.25), int(296 * 1.25)), Image.Resampling.NEAREST)
+    canvas.alpha_composite(hub_s, (36, 96))
+    d.text((36, 96 + hub_s.height + 10), "Asymmetric Hub Sheet (576x296)  -  in-game embeds Nautical earthrtp.png / logo.png by font path", font=f_xs, fill=rgba("#8C8F94"))
 
-    stext(draw, (44, 96), "JAVA 1.21.11  |  /cmenu  (576x302 @ 2x integer)", f_tag, BRASS_SOFT)
-    canvas.alpha_composite(m_im.resize((1152, 604), Image.Resampling.NEAREST), (44, 114))
+    # Bottom-left: Confirm sheet (1.2x)
+    conf = _ore.make_confirm_sheet()
+    conf.alpha_composite(_ore.make_close_btn(18, "default"), (378, 4))
+    conf.alpha_composite(_ore.make_cta_green(188, 30), (12, 107))
+    conf.alpha_composite(_ore.make_cta_slate(188, 30), (208, 107))
+    _pf.draw_text(conf, 14, 9, "KONFIRMASI TPA", rgba("#FFFFFF"))
+    _pf.draw_text(conf, 24, 54, "Kirim permintaan teleport ke pemain?", rgba("#E6E6E6"))
+    _pf.draw_text(conf, 78, 117, "Ya, Kirim", rgba("#FFFFFF"))
+    _pf.draw_text(conf, 286, 117, "Batal", rgba("#E6E6E6"))
+    conf_s = conf.resize((int(408 * 1.25), int(148 * 1.25)), Image.Resampling.NEAREST)
+    canvas.alpha_composite(conf_s, (36, 502))
+    d.text((36, 502 + conf_s.height + 8), "Confirm Modal (408x148)  -  single emerald 3D primary CTA", font=f_xs, fill=rgba("#8C8F94"))
 
-    # 2. Right-top: /cearthrtp 576x302 (1x = 576x302 -> 1.15? keep crisp 1x at 660x346? use 1x = 576x302 or 1.0x centered with border!)
-    e_im = _make_base_sheet(576, 302)
-    e_im.alpha_composite(make_flat_box(536, 31, rgba("#141210", 248), OBS_BORDER_S, corner_cut=1), (20, 256))
-    _header(e_im, "EARTH RTP", -1)
-    ecards = [
-        ("earth", "globe", "Amerika Utara", "Siap  ·  BetterRTP", "TELEPORT"),
-        ("earth", "globe", "Amerika Selatan", "Siap  ·  BetterRTP", "TELEPORT"),
-        ("earth", "globe", "Eropa", "Cooldown 42s", "TUNGGU"),
-        ("earth", "globe", "Afrika", "Siap  ·  BetterRTP", "TELEPORT"),
-        ("amber", "compass", "Asia", "Siap  ·  BetterRTP", "TELEPORT"),
-        ("earth", "globe", "Australia", "Siap  ·  BetterRTP", "TELEPORT"),
+    # Right column: 10 original bold-outlined 16x16 icons (4x) + button states
+    rx = 796
+    d.text((rx, 96), "10 ORIGINAL BOLD-OUTLINED 16x16 ICONS", font=f_h2, fill=rgba("#E6E6E6"))
+    for i, (nm, im) in enumerate(extra.items()):
+        c, r = i % 5, i // 5
+        ix, iy = rx + c * 88, 128 + r * 92
+        slot = _ore.make_ore_well(68, 68, fill=rgba("#1F2022"), ink=rgba("#0F0F10"), top_sh=rgba("#141517"), bot_hi=rgba("#3C3E42"))
+        canvas.alpha_composite(slot, (ix, iy))
+        canvas.alpha_composite(im.resize((48, 48), Image.Resampling.NEAREST), (ix + 10, iy + 10))
+        d.text((ix + 2, iy + 72), nm.replace("ic16_", ""), font=f_xs, fill=rgba("#A6A8AB"))
+
+    d.text((rx, 336), "ORE UI 3D BUTTON & TILE PRIMITIVES", font=f_h2, fill=rgba("#E6E6E6"))
+    prims = [
+        ("Primary Emerald CTA", _ore.make_cta_green(180, 30)),
+        ("Secondary Slate Button", _ore.make_cta_slate(180, 30)),
+        ("Tile (Standard)", _ore.make_tile(180, 44, "std")),
+        ("Tile (Ready)", _ore.make_tile(180, 44, "ready")),
+        ("Tile (Featured)", _ore.make_tile(180, 44, "feat")),
+        ("Tile (Cooldown)", _ore.make_tile(180, 44, "dis")),
     ]
-    for ci, (acc, icn, ttl, sub, cta) in enumerate(ecards):
-        col, row = ci % 3, ci // 3
-        cx_, cy_ = 20 + col * 183, 42 + row * 108
-        e_im.alpha_composite(_make_java_card(acc), (cx_, cy_))
-        e_im.alpha_composite(c_icons16[icn], (cx_ + 77, cy_ + 19))
-        _dt(e_im, cx_ + 85, cy_ + 48, ttl, TEXT_BRIGHT, bold=True, center=True)
-        scol = ROSE_HI if "Cooldown" in sub else GRN_HI
-        _dt(e_im, cx_ + 85, cy_ + 57, sub, scol, center=True)
-        _dt(e_im, cx_ + 85, cy_ + 75, cta, TEXT_DIM if cta == "TUNGGU" else (BRASS_HI if acc == "amber" else TEXT_PRI), bold=(acc == "amber"), center=True)
-    _dt(e_im, 32, 261, "Earth World (24.000 x 12.000)  ·  Cooldown 1m per benua (LuckPerms)", TEXT_PRI)
-    _dt(e_im, 32, 270, "Halaman 2: Mining, Nether, The End  +  pintasan /earthrtp & /rtp", TEXT_MUTED)
-    e_im.alpha_composite(make_flat_box(22, 16, rgba("#12110F"), rgba("#1E1B17"), corner_cut=1), (452, 265))
-    e_im.alpha_composite(make_flat_box(22, 16, OBS_BTN, OBS_BORDER, corner_cut=1), (522, 265))
-    _dt(e_im, 463, 270, "‹", TEXT_DIM, bold=True, center=True)
-    _dt(e_im, 498, 270, "1 / 2", TEXT_MUTED, bold=True, center=True)
-    _dt(e_im, 533, 270, "›", TEXT_BRIGHT, bold=True, center=True)
-
-    stext(draw, (1248, 96), "JAVA 1.21.11  |  /cearthrtp  (576x302 @ 1x native)", f_tag, BRASS_SOFT)
-    canvas.alpha_composite(e_im, (1248, 114))
-
-    # 3. Right-bottom: /profile 576x288 (1x native)
-    p_im = _make_java_profile_sheet(c_icons)
-    _header(p_im, "PASPOR PEMAIN", 1)
-    p_im.alpha_composite(_make_java_status_dot(True), (47, 73))
-    _dt(p_im, 58, 54, "NusantaraID", TEXT_BRIGHT, bold=True)
-    _dt(p_im, 58, 72, "KING  ·  Online  ·  playworld", BRASS_HI, bold=True)
-    _dt(p_im, 32, 99, "Dunia: Earth World  ·  Waktu main: 142j", TEXT_PRI)
-    _dt(p_im, 32, 108, "Bergabung sejak: 12 Jan 2026  ·  Level: 18", TEXT_MUTED)
-    kpi_vals = [
-        ("SALDO", "$245.500", GRN_HI), ("KOIN", "12.400", BRASS_HI),
-        ("TIM", "Majapahit", TEXT_BRIGHT), ("KLAIM", "28 chunk", TEXT_PRI),
-        ("DAYA SKILL", "412", BLU_HI), ("PEKERJAAN", "Miner Lv.24", TEXT_PRI),
-        ("TOTAL VOTE", "86", TEXT_BRIGHT), ("KILL / DEATH", "34 / 9", ROSE_HI),
-    ]
-    for ki, (kl, kv, kc) in enumerate(kpi_vals):
-        c_, r_ = ki % 2, ki // 2
-        tx, ty = 20 + c_ * 168, 127 + r_ * 36
-        _dt(p_im, tx + 31, ty + 8, kl, TEXT_MUTED)
-        _dt(p_im, tx + 31, ty + 17, kv, kc, bold=True)
-    _dt(p_im, 362, 45, "AKSI CEPAT", TEXT_MUTED, bold=True)
-    pcards = [
-        ("amber", "compass", "Earth RTP", "6 benua"),
-        ("slate", "user", "Kelola Tim", "Info & home"),
-        ("blue",  "sword", "Keahlian", "AuraSkills"),
-        ("green", "pick", "Pekerjaan", "Jobs aktif"),
-        ("slate", "gem", "Daftar Rank", "6 tier"),
-        ("blue",  "globe", "Peta Dunia", "Squaremap"),
-    ]
-    for pi, (acc, icn, lbl, sub) in enumerate(pcards):
-        c_, r_ = pi % 2, pi // 2
-        px_, py_ = 362 + c_ * 101, 58 + r_ * 72
-        p_im.alpha_composite(_make_java_pcard(acc), (px_, py_))
-        p_im.alpha_composite(c_icons16[icn], (px_ + 38, py_ + 13))
-        _dt(p_im, px_ + 46, py_ + 41, lbl, TEXT_BRIGHT, bold=True, center=True)
-        _dt(p_im, px_ + 46, py_ + 50, sub, TEXT_MUTED, center=True)
-    stext(draw, (1248, 444), "JAVA 1.21.11  |  /profile  (576x288 @ 1x native)", f_tag, BRASS_SOFT)
-    canvas.alpha_composite(p_im, (1248, 462))
-
-    # 4. Left-bottom: Bedrock 540x316 card-row summary strip + Split 576x300 @ 0.85? Put Confirm 408x148 @ 1.5x -> crisp 1x!
-    cf_im = _make_base_sheet(408, 148, top_brass=True)
-    cf_im.alpha_composite(make_flat_box(368, 54, rgba("#141210", 248), OBS_BORDER_S, corner_cut=1), (20, 42))
-    _dt(cf_im, 20, 9, "KONFIRMASI", TEXT_BRIGHT, bold=True)
-    cf_im.alpha_composite(bclose, (370, 5))
-    _dt(cf_im, 32, 54, "Teleport acak ke benua Asia?", TEXT_BRIGHT, bold=True)
-    _dt(cf_im, 32, 63, "Cooldown benua Asia akan aktif selama 1 menit.", TEXT_MUTED)
-    cf_im.alpha_composite(make_flat_box(178, 21, GRN_CTA, BRASS_MID, corner_cut=1), (20, 110))
-    cf_im.alpha_composite(make_flat_box(178, 21, OBS_BTN, OBS_BORDER, corner_cut=1), (210, 110))
-    _dt(cf_im, 109, 117, "YA, LANJUTKAN", BRASS_HI, bold=True, center=True)
-    _dt(cf_im, 299, 117, "BATAL", TEXT_PRI, bold=True, center=True)
-    stext(draw, (44, 748), "MODAL KONFIRMASI (408x148)", f_tag, BRASS_SOFT)
-    canvas.alpha_composite(cf_im, (44, 766))
-
-    # Banner gallery strip
-    stext(draw, (486, 748), "BANNER PIXEL-ART DESATURASI (1:1)", f_tag, BRASS_SOFT)
-    for bi, (bn, bf) in enumerate([
-        ("slate", make_banner_slate), ("blue", make_banner_blue),
-        ("green", make_banner_green), ("amber", make_banner_amber), ("earth", make_banner_earth),
-    ]):
-        bx = 486 + (bi % 4) * 182
-        by = 766 + (bi // 4) * 60
-        b_im = bf(166, 42)
-        draw.rectangle([bx - 1, by - 1, bx + 166, by + 42], outline=OBS_BORDER)
-        canvas.alpha_composite(b_im, (bx, by))
-        stext(draw, (bx, by + 46), bn.upper(), f_xs, TEXT_DIM)
+    py = 368
+    for lbl, pim in prims:
+        canvas.alpha_composite(pim, (rx, py))
+        d.text((rx + 194, py + pim.height // 2 - 6), lbl, font=f_sm, fill=rgba("#C4C6CA"))
+        py += pim.height + 10
 
     # Footer swatches
     swatches = [
-        ("#11100E", "Charcoal"), ("#181613", "Card"), ("#2E2923", "Border"),
-        ("#B8863B", "Brass"), ("#DDA654", "Brass Hi"), ("#F3EFE8", "Ivory"),
-        ("#9A9184", "Muted"), ("#82B088", "Sage"), ("#89A8C2", "Steel"),
+        ("#0F0F10", "Ink"), ("#2B2C2E", "Canvas"), ("#313233", "Header"),
+        ("#3B3D40", "Tile"), ("#202123", "Well"), ("#3C8527", "Emerald"),
+        ("#6CC349", "Ready"), ("#FFD83D", "Gold"), ("#F26D63", "Cooldown"),
     ]
-    fx_, fy_ = 44, H - 35
+    fx, fy = 36, H - 40
     for hc, nm in swatches:
-        draw.rectangle([fx_, fy_, fx_ + 16, fy_ + 16], fill=rgba(hc), outline=OBS_BORDER, width=1)
-        stext(draw, (fx_ + 23, fy_ + 8), nm, f_xs, TEXT_MUTED)
-        fx_ += 136
+        d.rectangle([fx, fy, fx + 16, fy + 16], fill=rgba(hc), outline=rgba("#52555A"), width=1)
+        d.text((fx + 22, fy + 2), nm, font=f_xs, fill=rgba("#A6A8AB"))
+        fx += 136
 
-    out_path = os.path.join(REPO, "celestiaui-preview.png")
-    canvas.convert("RGB").save(out_path, format="PNG", optimize=True)
-    print(f"Wrote {out_path} ({os.path.getsize(out_path)} bytes, {W}x{H})")
+    for out_name in ("celestiaui-preview.png", "celestiaui-preview-realistic.png"):
+        out_path = os.path.join(REPO, out_name)
+        canvas.convert("RGB").save(out_path, format="PNG", optimize=True)
+        print(f"Wrote {out_path} ({os.path.getsize(out_path)} bytes, {W}x{H})")
+
 
 if __name__ == "__main__":
     build_bedrock_mcpack()
