@@ -311,7 +311,7 @@ public final class JavaCanvasBuilder {
             int cx = CARD_X[col];
             int icon = clampIcon(c.icon());
             char icCp = (char) ((row == 0 ? 0xE200 : 0xE220) + icon);
-            b.sprite(icCp, 19, cx + 50, c.click(), c.hover());
+            b.sprite(icCp, 17, cx + 51, c.click(), c.hover());
         }
 
         // Pagination sprites on line 0 (two-row sheets only when > 1 page)
@@ -463,7 +463,7 @@ public final class JavaCanvasBuilder {
             char cardCp = (char) (0xE180 + row * 4 + acc);
             b.sprite(cardCp, 73, px, c.click(), c.hover());
         }
-        // 18x18 card icons on line 0 (centered inside 24x24 disc at px + 27)
+        // 16x16 native card icons on line 0 (centered inside 24x24 disc at px + 28)
         for (int i = 0; i < slice.size(); i++) {
             CardSpec c = slice.get(i);
             int col = i % 2;
@@ -471,7 +471,7 @@ public final class JavaCanvasBuilder {
             int px = 234 + col * 78;
             int icon = clampIcon(c.icon());
             char icCp = (char) (0xE360 + row * 32 + icon);
-            b.sprite(icCp, 19, px + 27, c.click(), c.hover());
+            b.sprite(icCp, 17, px + 28, c.click(), c.hover());
         }
 
         // Header text (rows 1 & 2)

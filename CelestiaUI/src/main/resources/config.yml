@@ -433,11 +433,11 @@ changelog:
   store_label: "<#4ADE80>Toko</#4ADE80>"
   lines:
     - "<#2A3A52>────────────────────────</#2A3A52>"
-    - "<#60A5FA><bold>Pembaruan v1.4.1</bold></#60A5FA> <#94A3B8>(Terbaru)</#94A3B8>"
-    - "<#F1F5F9>• Redesign total <#60A5FA>/profile (Paspor Pemain)</#60A5FA> di Java & Bedrock: hero banner malam aurora panoramik + crest avatar & titik status.</#F1F5F9>"
-    - "<#F1F5F9>• Java: 8 tile statistik KPI berikon & aksen warna + grid <#60A5FA>kartu aksi banner 2×3</#60A5FA> (tanpa ruang kosong di kanan).</#F1F5F9>"
-    - "<#F1F5F9>• Bedrock (<#4ADE80>mcpack 2.0.1</#4ADE80>): paspor ber-banner panoramik + grid kartu aksi banner 2×3 seragam dengan /cmenu.</#F1F5F9>"
+    - "<#60A5FA><bold>Pembaruan v1.4.2</bold></#60A5FA> <#94A3B8>(Terbaru)</#94A3B8>"
+    - "<#F1F5F9>• Overhaul total pixel art bergaya <#60A5FA>indexed hand-crafted</#60A5FA> (≤14 warna per banner, hue-shifted, ordered dither rapi, tanpa gradasi halus/blur): 4 banner kartu + banner aurora paspor (turun dari 1.502 → 14 warna).</#F1F5F9>"
+    - "<#F1F5F9>• Upgrade 24 ikon kartu Java ke sprite asli <#60A5FA>16×16 sel-out 1:1</#60A5FA> (nol mixel) + crest profil Bedrock 16×16 & ikon pack baru (<#4ADE80>mcpack 2.0.2</#4ADE80>).</#F1F5F9>"
     - ""
+    - "<#94A3B8><bold>v1.4.1</bold> — Redesign total /profile (Paspor Pemain) Java & Bedrock (hero aurora, 8 KPI tile, kartu aksi 2×3).</#94A3B8>"
     - "<#94A3B8><bold>v1.4.0</bold> — Java 1.21.11 Obsidian Card-Canvas (16 layar setara Bedrock, tanpa shader).</#94A3B8>"
     - "<#94A3B8><bold>v1.3.0</bold> — Redesign Obsidian Multi (Modern Dark) & Bedrock JSON UI 2.0.0.</#94A3B8>"
 

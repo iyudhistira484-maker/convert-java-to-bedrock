@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministic generator for CelestiaUI v1.4.1 (Obsidian Multi — Modern Dark):
+Deterministic generator for CelestiaUI v1.4.2 (Obsidian Multi — Hand-Crafted Pixel Art):
   - dist/CelestiaUI-Bedrock.mcpack  (ui/server_form.json + original 9-slice & scenic banners)
   - dist/CelestiaUI-Java-RP.zip     (MC 1.21.11 format 75, flat obsidian widgets + U+E801..U+E80F)
   - dist/CelestiaUI-Java-QuickActions-DP.zip (MC 1.21.9-1.21.11 format 88-94, G key & Pause menu)
@@ -16,6 +16,8 @@ import os
 import sys
 import zipfile
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import celestia_pixel_art as _pa
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(REPO, "dist")
@@ -32,7 +34,7 @@ CLEAR = (0, 0, 0, 0)
 # ---------------------------------------------------------------------------
 # Obsidian Multi Palette (hue-shifted obsidian-navy base + multi-color accents)
 # ---------------------------------------------------------------------------
-INK          = rgba("#05080D")
+INK          = rgba("#101726")
 OBS_BASE     = rgba("#0B1018", 240)
 OBS_SOLID    = rgba("#0B1018")
 OBS_SURFACE  = rgba("#0E1520", 246)
@@ -171,23 +173,8 @@ def make_close_button(state="default"):
 
 
 def make_icon_disc(size=28):
-    """Dark translucent chamfered octagonal medallion behind vanilla card icons."""
-    im = Image.new("RGBA", (size, size), CLEAR)
-    px = im.load()
-    fill = rgba("#070C14", 198)
-    rim = rgba("#2C3E58", 220)
-    hi = rgba("#47628A", 140)
-    for y in range(size):
-        for x in range(size):
-            dx = min(x, size - 1 - x)
-            dy = min(y, size - 1 - y)
-            if dx + dy < 4:
-                continue
-            if dx == 0 or dy == 0 or dx + dy == 4:
-                px[x, y] = hi if y < size // 3 else rim
-            else:
-                px[x, y] = fill
-    return im
+    """Clean stepped-octagon obsidian medallion behind card icons."""
+    return _pa.make_icon_disc_clean(size)
 
 
 def make_divider_h(w=160, h=5):
@@ -257,241 +244,23 @@ def _frame_banner(im, border_col, inner_hi):
 
 
 def make_banner_green(w=108, h=48):
-    """Original emerald EarthSMP valley vista: twilight sky, terraced hills, pines, river."""
-    im = Image.new("RGBA", (w, h), INK)
-    px = im.load()
-    sky = [(0, rgba("#0A2422")), (12, rgba("#12423D")), (24, rgba("#1F6B5D")), (32, rgba("#33947C"))]
-    for y in range(h):
-        c = _step_grad(sky, min(y, 32), steps=6)
-        for x in range(w):
-            px[x, y] = c
-    # Stars & pale cloud strip
-    for sx, sy in [(11, 6), (24, 9), (39, 5), (67, 7), (83, 6), (95, 10), (54, 9)]:
-        px[sx, sy] = rgba("#CFFAEA")
-    for x in range(14, 34):
-        px[x, 15] = rgba("#4AA892")
-        px[x, 16] = rgba("#2C7A68")
-    for x in range(72, 96):
-        px[x, 13] = rgba("#4AA892")
-        px[x, 14] = rgba("#2C7A68")
-    # Distant misty ridge
-    for x in range(w):
-        ry = int(26 - 5 * math.sin(x * 0.06) - 2 * math.cos(x * 0.14))
-        for y in range(ry, h):
-            px[x, y] = rgba("#174D3C") if y == ry else rgba("#113A2D")
-    # Foreground terraced left & right grassy hills with river valley
-    for x in range(w):
-        valley = math.exp(-((x - 54) / 16.0) ** 2) * 10
-        fy = int(28 + valley + math.sin(x * 0.11 + 1.0) * 2.2)
-        if abs(x - 54) < 13:
-            for y in range(36, h):
-                shimmer = ((x + y * 2) % 7 == 0)
-                px[x, y] = rgba("#5EEAD4") if shimmer and y < 42 else rgba("#1A6B82") if y < 42 else rgba("#124E61")
-        for y in range(min(fy, h), h):
-            if abs(x - 54) < 10 and y >= 37:
-                continue
-            if y == fy:
-                px[x, y] = rgba("#4ADE80") if (x % 3 != 0) else rgba("#34D36B")
-            elif y <= fy + 2:
-                px[x, y] = rgba("#1E7A46")
-            elif y <= fy + 5:
-                px[x, y] = rgba("#3B2B22") if (x + y) % 4 != 0 else rgba("#2E211A")
-            else:
-                px[x, y] = rgba("#183028")
-    # Tiny crisp pixel spruce trees
-    def pine(tx, ty):
-        if ty < 10:
-            return
-        px[tx, ty] = rgba("#2E1D14")
-        for row, span in ((1, 2), (2, 2), (3, 1), (4, 1), (5, 0)):
-            for dx in range(-span, span + 1):
-                if 2 <= tx + dx < w - 2 and 2 <= ty - row < h - 2:
-                    px[tx + dx, ty - row] = rgba("#195E38") if dx <= 0 else rgba("#0F3D24")
-    for tx, ty in [(12, 29), (20, 27), (29, 30), (78, 30), (87, 27), (96, 29)]:
-        pine(tx, ty)
-    # Subtle warm lantern dots on hillside
-    for lx, ly in [(24, 30), (83, 30)]:
-        px[lx, ly] = rgba("#FDE68A")
-        px[lx, ly - 1] = rgba("#F59E0B")
-    return _frame_banner(im, GRN_BORDER, GRN_HI)
+    return _pa.make_banner_green(w, h)
 
 
 def make_banner_blue(w=108, h=48):
-    """Original celestial sky-ocean archipelago vista: sapphire sky, floating isles, moon, sea."""
-    im = Image.new("RGBA", (w, h), INK)
-    px = im.load()
-    sky = [(0, rgba("#081633")), (12, rgba("#102B5E")), (24, rgba("#1D4E9E")), (33, rgba("#387CD6"))]
-    for y in range(34):
-        c = _step_grad(sky, y, steps=6)
-        for x in range(w):
-            px[x, y] = c
-    # Stars & bright blocky moon
-    for sx, sy in [(9, 6), (21, 10), (35, 5), (61, 8), (74, 5), (96, 8), (47, 7)]:
-        px[sx, sy] = rgba("#E0F2FE")
-    for y in range(6, 13):
-        for x in range(84, 91):
-            if (x in (84, 90)) and (y in (6, 12)):
-                continue
-            px[x, y] = rgba("#E0F2FE") if (x + y) % 5 != 0 else rgba("#BAE6FD")
-    # Layered sunlit clouds
-    def cloud(x0, y0, cw):
-        for x in range(x0, x0 + cw):
-            if 1 <= x < w - 1:
-                px[x, y0] = rgba("#93C5FD")
-                px[x, y0 + 1] = rgba("#60A5FA")
-                if x0 + 2 <= x < x0 + cw - 2:
-                    px[x, y0 - 1] = rgba("#DBEAFE")
-    cloud(10, 21, 20)
-    cloud(66, 23, 24)
-    cloud(38, 16, 14)
-    # Floating voxel sky-islands (left & right flanks so center icon stays clear)
-    def isle(cx, cy, rw):
-        for x in range(cx - rw, cx + rw + 1):
-            if 1 <= x < w - 1:
-                px[x, cy] = rgba("#38BDF8") if abs(x - cx) < rw - 1 else rgba("#1E40AF")
-                px[x, cy + 1] = rgba("#2E4A70")
-                depth = max(0, int((1 - abs(x - cx) / (rw + 0.5)) * 6))
-                for dy in range(2, 2 + depth):
-                    if cy + dy < h - 2:
-                        px[x, cy + dy] = rgba("#1E2F4A") if (x + dy) % 2 == 0 else rgba("#152236")
-        # tiny waterfall pixel ribbon
-        for dy in range(1, 11):
-            if cy + dy < 34:
-                px[cx + 2, cy + dy] = rgba("#7DD3FC") if dy % 2 == 0 else rgba("#38BDF8")
-    isle(22, 18, 9)
-    isle(86, 19, 8)
-    # Shimmering sapphire ocean
-    sea = [(34, rgba("#1D5FA8")), (40, rgba("#14427A")), (48, rgba("#0B2447"))]
-    for y in range(34, h):
-        c = _step_grad(sea, y, steps=4)
-        for x in range(w):
-            px[x, y] = c
-        if (y - 34) % 3 == 1:
-            for x in range((y * 9) % 14, w, 14):
-                for ox in range(4):
-                    if x + ox < w:
-                        px[x + ox, y] = rgba("#60A5FA") if y < 40 else rgba("#2563EB")
-    # Moon reflection
-    for y in range(35, h - 1, 2):
-        for dx in range(-2, 3):
-            if (y + dx) % 2 == 0:
-                px[87 + dx, y] = rgba("#BAE6FD")
-    return _frame_banner(im, BLU_BORDER, BLU_HI)
+    return _pa.make_banner_blue(w, h)
 
 
 def make_banner_amber(w=108, h=48):
-    """Original warm dusk mesa & twilight lantern fortress vista."""
-    im = Image.new("RGBA", (w, h), INK)
-    px = im.load()
-    sky = [(0, rgba("#1A0D10")), (12, rgba("#3D1B14")), (22, rgba("#7A3219")), (31, rgba("#C96420")), (36, rgba("#F59E0B"))]
-    for y in range(37):
-        c = _step_grad(sky, y, steps=7)
-        for x in range(w):
-            px[x, y] = c
-    # Setting blocky sun centered softly behind dusk haze
-    for y in range(25, 36):
-        for x in range(48, 60):
-            if (x in (48, 59)) and (y == 25):
-                continue
-            px[x, y] = rgba("#FDE68A") if y > 29 else rgba("#FBBF24")
-    # Warm dusk clouds
-    for x in range(12, 32):
-        px[x, 14] = rgba("#B45309")
-        px[x, 15] = rgba("#78350F")
-    for x in range(74, 96):
-        px[x, 12] = rgba("#B45309")
-        px[x, 13] = rgba("#78350F")
-    # Distant stepped mesa cliffs (left & right)
-    for x in range(w):
-        if x < 34:
-            my = 22 if x < 16 else 26 if x < 26 else 31
-        elif x > 74:
-            my = 22 if x > 92 else 26 if x > 82 else 31
-        else:
-            my = 35
-        for y in range(my, h):
-            band = (y - my) % 4
-            px[x, y] = rgba("#5C2616") if band == 0 else rgba("#3B1810") if band < 3 else rgba("#24100D")
-    # Silhouetted watchtower crenellations on left/right ledges
-    def tower(tx, base_y):
-        for y in range(base_y - 9, base_y):
-            for x in range(tx - 3, tx + 4):
-                px[x, y] = rgba("#1C0E0C")
-        for x in (tx - 3, tx - 1, tx + 1, tx + 3):
-            px[x, base_y - 10] = rgba("#2E1713")
-        px[tx, base_y - 6] = rgba("#FDE68A")
-        px[tx, base_y - 5] = rgba("#F59E0B")
-    tower(12, 22)
-    tower(96, 22)
-    # Floating warm lantern embers
-    for ex, ey in [(22, 19), (30, 24), (77, 23), (85, 18), (40, 29), (68, 28), (18, 10), (89, 9)]:
-        px[ex, ey] = rgba("#FDE68A")
-    # Foreground dark basalt courtyard line
-    for y in range(38, h):
-        for x in range(w):
-            px[x, y] = rgba("#1F1210") if (x + y) % 5 != 0 else rgba("#2E1A14")
-    return _frame_banner(im, AMB_BORDER, AMB_HI)
+    return _pa.make_banner_amber(w, h)
 
 
 def make_banner_slate(w=108, h=48):
-    """Original midnight obsidian peak & subtle aurora vista."""
-    im = Image.new("RGBA", (w, h), INK)
-    px = im.load()
-    sky = [(0, rgba("#070B14")), (14, rgba("#0D1526")), (28, rgba("#16233D")), (38, rgba("#223456"))]
-    for y in range(h):
-        c = _step_grad(sky, min(y, 38), steps=6)
-        for x in range(w):
-            px[x, y] = c
-    # Delicate dithered cool-slate aurora ribbon
-    for x in range(w):
-        ay = int(12 + math.sin(x * 0.055) * 4)
-        for dy in range(5):
-            if (x + dy) % 2 == 0 and 1 <= ay + dy < h - 1:
-                px[x, ay + dy] = rgba("#38568A") if dy < 2 else rgba("#263D66")
-    # Crisp stars & slender crescent moon
-    for sx, sy in [(8, 6), (19, 8), (33, 5), (52, 7), (68, 6), (82, 9), (96, 6), (42, 11), (75, 12)]:
-        px[sx, sy] = rgba("#CBD5E1")
-    for (mx, my) in [(17, 13), (16, 14), (16, 15), (16, 16), (17, 17), (18, 17), (18, 13)]:
-        px[mx, my] = rgba("#E2E8F0")
-    # Layered jagged mountain peaks with snow caps
-    for x in range(w):
-        d1 = abs(x - 24)
-        d2 = abs(x - 84)
-        d3 = abs(x - 54)
-        py = min(19 + int(d1 * 0.72), 18 + int(d2 * 0.68), 27 + int(d3 * 0.55), 37)
-        for y in range(py, 39):
-            if y - py <= 2 and py < 24:
-                px[x, y] = rgba("#94A3B8") if (x + y) % 2 == 0 else rgba("#CBD5E1")
-            elif y == py:
-                px[x, y] = rgba("#33445E")
-            else:
-                px[x, y] = rgba("#111A2B") if x < 54 else rgba("#0E1624")
-    # Calm midnight alpine lake
-    for y in range(39, h):
-        for x in range(w):
-            px[x, y] = rgba("#0A101C") if (x + y * 3) % 9 != 0 else rgba("#1F2F4A")
-    return _frame_banner(im, SLT_BORDER, SLT_HI)
+    return _pa.make_banner_slate(w, h)
 
 
 def make_pack_icon(size=64):
-    """Crisp original Obsidian Multi CelestiaEarth emblem (32x32 -> NEAREST)."""
-    small = make_flat_box(32, 32, OBS_SOLID, OBS_BORDER, top_sheen=OBS_SHEEN, corner_cut=1, top_accent=BLU_MID)
-    px = small.load()
-    for y in range(7, 25):
-        for x in range(7, 25):
-            d = math.hypot(x - 15.5, y - 15.5)
-            if 6.8 < d <= 7.8:
-                px[x, y] = BLU_HI if x + y < 31 else BLU_BORDER
-            elif d <= 6.8:
-                px[x, y] = rgba("#1D4E9E")
-                if (x - 13) ** 2 + (y - 14) ** 2 <= 6 or (x - 18) ** 2 + (y - 18) ** 2 <= 4.5 or (x == 18 and y == 12):
-                    px[x, y] = GRN_HI if (x + y) % 3 != 0 else GRN_MID
-                elif d < 4.5 and x < 14 and y < 14:
-                    px[x, y] = BLU_HI
-    # Tiny bright north star glint
-    for sx, sy, col in [(15, 6, TEXT_BRIGHT), (16, 6, TEXT_BRIGHT), (15, 5, AMB_HI), (16, 5, AMB_HI)]:
-        px[sx, sy] = col
-    return small.resize((size, size), Image.Resampling.NEAREST)
+    return _pa.make_pack_icon_clean(size)
 
 
 # ---------------------------------------------------------------------------
@@ -635,116 +404,12 @@ def json_bytes(obj):
 # ---------------------------------------------------------------------------
 
 def make_banner_profile(w=212, h=35):
-    """Panoramic original twilight Celestial Earth pixel-art banner for /profile hero cards."""
-    import math, random
-    im = Image.new("RGBA", (w, h), rgba("#081224"))
-    px = im.load()
-    horizon = int(h * 0.68)
-    for y in range(h):
-        t = y / max(1, horizon - 1) if y < horizon else (y - horizon) / max(1, h - horizon - 1)
-        if y < horizon:
-            r = int(8 + 14 * t + 6 * (t ** 2))
-            g = int(17 + 34 * t + 14 * (t ** 2))
-            b = int(38 + 52 * t + 18 * (t ** 2))
-        else:
-            r = int(10 - 2 * t)
-            g = int(28 - 10 * t)
-            b = int(52 - 18 * t)
-        for x in range(w):
-            # Subtle emerald-cyan aurora wave on upper-right sky
-            rr, gg, bb = r, g, b
-            if y < horizon - 3 and x > w * 0.34:
-                nx = (x - w * 0.34) / (w * 0.66)
-                ay = int(h * (0.28 + 0.14 * math.sin(nx * 4.2 + 0.5)))
-                dist = abs(y - ay)
-                if dist < 5:
-                    k = (1.0 - dist / 5.0) * math.sin(nx * math.pi) * 0.42
-                    rr = int(rr * (1 - k) + 46 * k)
-                    gg = int(gg * (1 - k) + 214 * k)
-                    bb = int(bb * (1 - k) + 178 * k)
-            # Soft glowing halo around crescent moon (right side)
-            mx, my = int(w * 0.84), max(7, int(h * 0.28))
-            md = math.hypot(x - mx, y - my)
-            if md < 16 and y < horizon:
-                mk = ((1.0 - md / 16.0) ** 2) * 0.45
-                rr = min(255, int(rr + 135 * mk))
-                gg = min(255, int(gg + 150 * mk))
-                bb = min(255, int(bb + 175 * mk))
-            px[x, y] = (rr, gg, bb, 255)
-
-    # Crisp deterministic twinkling stars
-    rng = random.Random(1401)
-    for _ in range(int(w * 0.22)):
-        sx = rng.randint(2, w - 3)
-        sy = rng.randint(2, max(3, horizon - 5))
-        bright = rng.choice([0, 0, 1, 2])
-        col = [(150, 190, 235, 255), (210, 232, 252, 255), (248, 250, 252, 255)][bright]
-        px[sx, sy] = col
-        if bright == 2 and 1 < sx < w - 2 and 1 < sy < horizon - 4:
-            px[sx - 1, sy] = px[sx + 1, sy] = (120, 170, 225, 255)
-
-    # Crescent moon
-    mx, my, mr = int(w * 0.84), max(7, int(h * 0.28)), 4.6
-    for y in range(max(0, my - 6), min(horizon, my + 7)):
-        for x in range(max(0, mx - 6), min(w, mx + 7)):
-            d1 = math.hypot(x - mx, y - my)
-            d2 = math.hypot(x - (mx - 2.1), y - (my - 0.8))
-            if d1 <= mr and d2 >= mr - 1.1:
-                px[x, y] = (248, 240, 206, 255) if d1 < mr - 0.9 else (208, 222, 242, 255)
-
-    # Distant layered island / mountain silhouettes
-    for x in range(w):
-        h1 = int(horizon - 3 - max(0, 6 * math.sin(x * 0.045 - 0.4) + 3 * math.cos(x * 0.11)))
-        for y in range(max(0, h1), horizon):
-            px[x, y] = (12, 32, 54, 255)
-        h2 = int(horizon - max(0, 4 * math.sin(x * 0.075 + 1.8) + 2 * math.sin(x * 0.19)))
-        for y in range(max(0, h2), horizon):
-            px[x, y] = (8, 22, 38, 255)
-
-    # Tiny emerald treeline + golden coastal beacon on right-center island
-    bx = int(w * 0.67)
-    if 6 < bx < w - 6 and horizon > 6:
-        px[bx, horizon - 3] = (250, 204, 21, 255)
-        px[bx - 1, horizon - 3] = px[bx + 1, horizon - 3] = (180, 130, 40, 255)
-        for tx in (bx - 4, bx - 2, bx + 3, bx + 5):
-            px[tx, horizon - 2] = (34, 150, 96, 255)
-
-    # Shimmering moon & beacon reflection on ocean + crisp horizon sheen
-    for x in range(w):
-        if x % 3 == 0:
-            px[x, horizon] = (56, 128, 196, 255)
-        else:
-            px[x, horizon] = (32, 82, 136, 255)
-    for y in range(horizon + 1, h):
-        dy = y - horizon
-        span = max(1, int(4 - dy * 0.35))
-        if dy % 2 == 1:
-            for dx in range(-span, span + 1):
-                if 0 <= mx + dx < w:
-                    px[mx + dx, y] = (140, 195, 232, 255) if abs(dx) <= 1 else (72, 136, 188, 255)
-            if 0 <= bx < w and dy <= 4:
-                px[bx, y] = (196, 158, 72, 255)
-
-    # Left dark readability vignette (keeps white player name & rank razor-sharp) + bottom fade
-    ov = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    opx = ov.load()
-    for y in range(h):
-        bf = max(0.0, (y - (h - 9)) / 9.0) * 0.72
-        for x in range(w):
-            lf = max(0.0, 1.0 - x / (w * 0.76)) * 0.78
-            a = int(min(1.0, lf + bf * (1.0 - lf * 0.35)) * 255)
-            if a > 0:
-                opx[x, y] = (8, 14, 24, a)
-    im = Image.alpha_composite(im, ov)
-    if h >= 40:
-        ImageDraw.Draw(im).rectangle([0, h - 1, w - 1, h - 1], fill=rgba("#1D3354"))
-    return im
+    return _pa.make_banner_profile(w, h)
 
 
 def make_profile_crest():
-    """Original 18x18 pixel-art explorer globe + star crest for Bedrock /profile hero banner."""
-    base = make_java_canvas_icons()[10][1]  # 9x9 globe icon (original)
-    return base.resize((18, 18), Image.Resampling.NEAREST)
+    """Original 16x16 native sel-out Earth globe crest for Bedrock /profile hero banner."""
+    return dict(_pa.make_icons_16())["globe"].copy()
 
 
 sprites = {
@@ -775,10 +440,10 @@ sprites = {
     "banner_slate":          make_banner_slate(108, 48),
     "banner_profile":        make_banner_profile(200, 42),
     "profile_crest":         Image.new("RGBA", (18, 18), CLEAR),
-    "pbanner_green":         make_banner_green(108, 48).crop((17, 7, 91, 29)),
-    "pbanner_blue":          make_banner_blue(108, 48).crop((17, 7, 91, 29)),
-    "pbanner_amber":         make_banner_amber(108, 48).crop((17, 7, 91, 29)),
-    "pbanner_slate":         make_banner_slate(108, 48).crop((17, 7, 91, 29)),
+    "pbanner_green":         make_banner_green(108, 48).crop((12, 16, 86, 38)),
+    "pbanner_blue":          make_banner_blue(108, 48).crop((32, 14, 106, 36)),
+    "pbanner_amber":         make_banner_amber(108, 48).crop((8, 14, 82, 36)),
+    "pbanner_slate":         make_banner_slate(108, 48).crop((30, 14, 104, 36)),
     "icon_disc":             make_icon_disc(28),
     # Flat Obsidian buttons & inputs (shared with Java RP widget/* overrides)
     "btn_default":           make_flat_box(24, 24, OBS_BTN, OBS_BORDER, top_sheen=OBS_SHEEN, corner_cut=1),
@@ -1255,7 +920,7 @@ def _make_profile_passport_screen(tag, subtitle):
                                                                 "crest": {
                                                                     "type": "image",
                                                                     "texture": "textures/celestiaui/profile_crest",
-                                                                    "size": [14, 14],
+                                                                    "size": [16, 16],
                                                                     "anchor_from": "center",
                                                                     "anchor_to": "center",
                                                                     "bilinear": False,
@@ -1424,14 +1089,14 @@ def build_bedrock_mcpack():
             "name": "CelestiaUI - Obsidian Multi",
             "description": "Skin UI modern gelap terisolasi (server_form.json) untuk CelestiaEarth. Font asli Mojangles.",
             "uuid": "9c4b2e81-6a1f-4d73-8b52-3e90a1f7c412",
-            "version": [2, 0, 1],
+            "version": [2, 0, 2],
             "min_engine_version": [1, 21, 70],
         },
         "modules": [
             {
                 "type": "resources",
                 "uuid": "5f18d402-3c7b-49e5-a164-7d23b8e9053a",
-                "version": [2, 0, 1],
+                "version": [2, 0, 2],
             }
         ],
     }
@@ -2526,7 +2191,11 @@ def _make_java_pcard(accent):
               "amber": make_banner_amber, "slate": make_banner_slate}
     im = make_flat_box(w, h, bg_map[accent], bd_map[accent], corner_cut=1)
     # 1:1 pixel-art center crop from the 108x48 scenic banner (zero distortion)
-    banner = fn_map[accent](108, 48).crop((22, 6, 86, 30))
+    crop_map = {
+        "green": (14, 14, 78, 38), "blue": (39, 13, 103, 37),
+        "amber": (10, 13, 74, 37), "slate": (36, 12, 100, 36),
+    }
+    banner = fn_map[accent](108, 48).crop(crop_map[accent])
     im.alpha_composite(banner, (4, 4))
     disc = make_icon_disc(24)
     im.alpha_composite(disc, ((w - 24) // 2, 4))
@@ -2669,11 +2338,14 @@ def _add_java_canvas_pack(entries):
     entries["assets/celestiaearth/textures/font/canvas/confirm_green.png"] = png_bytes(c_grn)
     entries["assets/celestiaearth/textures/font/canvas/confirm_slate.png"] = png_bytes(c_slt)
 
-    # 4. 24 crisp 9x9 canvas icons
+    # 4. 24 crisp 9x9 micro icons (split rows + KPI wells) + 24 native 16x16 sel-out icons (card discs!)
     canvas_icons = make_java_canvas_icons()
     canvas_icons_dict = dict(canvas_icons)
     for name, img in canvas_icons:
         entries[f"assets/celestiaearth/textures/font/canvas/ic_{name}.png"] = png_bytes(img)
+    canvas_icons_16 = [(name, _pin_right(img)) for name, img in _pa.make_icons_16()]
+    for name, img in canvas_icons_16:
+        entries[f"assets/celestiaearth/textures/font/canvas/ic16_{name}.png"] = png_bytes(img)
 
     # 4b. Dedicated /profile Passport sheet, status dots, and 2x3 mini banner action cards
     put_sheet("sheet_profile", _make_java_profile_sheet(canvas_icons_dict))
@@ -2738,10 +2410,10 @@ def _add_java_canvas_pack(entries):
         for ai, acc in enumerate(accents):
             add_glyph(0xE180 + pr * 4 + ai, f"pcard_{acc}", 56, py)
 
-    # 24 card icons at 18x18 (2x of 9x9), centered inside 26x26 disc (row 0 y=44, row 1 y=134)
-    for idx, (name, _) in enumerate(canvas_icons):
-        add_glyph(0xE200 + idx, f"ic_{name}", 18, 44)
-        add_glyph(0xE220 + idx, f"ic_{name}", 18, 134)
+    # 24 native 16x16 card icons at 1:1 (zero mixels!), centered inside 26x26 disc (row 0 y=45, row 1 y=135)
+    for idx, (name, _) in enumerate(canvas_icons_16):
+        add_glyph(0xE200 + idx, f"ic16_{name}", 16, 45)
+        add_glyph(0xE220 + idx, f"ic16_{name}", 16, 135)
 
     # 24 split-row icons at 9x9 (1x), centered inside 160x16 row (y = 36 + r * 18)
     for r in range(9):
@@ -2749,10 +2421,10 @@ def _add_java_canvas_pack(entries):
         for idx, (name, _) in enumerate(canvas_icons):
             add_glyph(0xE240 + r * 32 + idx, f"ic_{name}", 9, y_top)
 
-    # 24 profile-card icons at 18x18 centered inside 24x24 disc (y = 54, 117, 180)
-    for pr, iy in enumerate((54, 117, 180)):
-        for idx, (name, _) in enumerate(canvas_icons):
-            add_glyph(0xE360 + pr * 32 + idx, f"ic_{name}", 18, iy)
+    # 24 native 16x16 profile-card icons at 1:1, centered inside 24x24 disc (y = 55, 118, 181)
+    for pr, iy in enumerate((55, 118, 181)):
+        for idx, (name, _) in enumerate(canvas_icons_16):
+            add_glyph(0xE360 + pr * 32 + idx, f"ic16_{name}", 16, iy)
 
     entries["assets/celestiaearth/font/canvas.json"] = json_bytes({"providers": c_prov})
     return len(c_prov)
@@ -2765,7 +2437,7 @@ def build_java_rp():
             "pack_format": 75,
             "min_format": 75,
             "max_format": 75,
-            "description": "CelestiaUI v1.4.1 - Obsidian Multi Card-Canvas + Paspor Profil",
+            "description": "CelestiaUI v1.4.2 - Obsidian Multi Hand-Crafted Pixel Art",
         }
     }
 
@@ -3069,7 +2741,7 @@ def build_preview():
     stext(draw, (104, 28), "CELESTIAUI", f_hero, TEXT_BRIGHT)
     stext(draw, (342, 30), "OBSIDIAN MULTI  |  MODERN DARK", f_tag, BLU_HI)
     stext(draw, (104, 54), "Non-Inventory  |  Paper 1.21.11 + Floodgate  |  100% Aset Orisinal CelestiaEarth", f_sm, TEXT_MUTED)
-    stext(draw, (W - 44, 28), "MOCKUP ILUSTRATIF V1.4.1", f_tag, AMB_HI, anchor="rm")
+    stext(draw, (W - 44, 28), "MOCKUP ILUSTRATIF V1.4.2", f_tag, AMB_HI, anchor="rm")
     stext(draw, (W - 44, 52), "Bukan screenshot asli  |  Font in-game: Mojangles / minecraft:default", f_xs, TEXT_MUTED, anchor="rm")
 
     # -----------------------------------------------------------------------
@@ -3095,6 +2767,7 @@ def build_preview():
         cs.alpha_composite(tab_act if ti == 0 else tab_idle, (tx, 5))
     cs.alpha_composite(make_close_button("default").resize((16, 16), Image.Resampling.NEAREST), (368, 5))
     c_icons = dict(make_java_canvas_icons())
+    c_icons16 = dict(_pa.make_icons_16())
     j_cards = [
         ("blue", "user", "Profil Saya", "Paspor, stat, tim"),
         ("green", "globe", "Peta Dunia", "Squaremap + titik"),
@@ -3107,7 +2780,7 @@ def build_preview():
         col, row = ci % 3, ci // 3
         cx_, cy_ = 12 + col * 127, 32 + row * 90
         cs.alpha_composite(_make_java_card(acc), (cx_, cy_))
-        cs.alpha_composite(c_icons[icn].resize((18, 18), Image.Resampling.NEAREST), (cx_ + 50, cy_ + 12))
+        cs.alpha_composite(c_icons16[icn], (cx_ + 51, cy_ + 13))
     cs.alpha_composite(make_flat_box(18, 16, rgba("#0B1018"), rgba("#17202E"), corner_cut=1), (310, 221))
     cs.alpha_composite(make_flat_box(18, 16, rgba("#141E2E"), rgba("#2E405C"), corner_cut=1), (358, 221))
     # Composite at crisp 2x? 396*1.6 = 634; keep exact 2x width 792x500? Use scale=1.55 (614x388) inside 892x476, or scale=1.60 (634x400)!
@@ -3197,7 +2870,7 @@ def build_preview():
         col, row = ci % 2, ci // 2
         px_, py_ = 234 + col * 78, 47 + row * 63
         pf.alpha_composite(_make_java_pcard(acc), (px_, py_))
-        pf.alpha_composite(c_icons[icn].resize((18, 18), Image.Resampling.NEAREST), (px_ + 27, py_ + 7))
+        pf.alpha_composite(c_icons16[icn], (px_ + 28, py_ + 8))
     sw_s, sh_s = 492, 310
     ss = sw_s / 396.0
     ox_s, oy_s = (jw2 - sw_s) // 2, 28
@@ -3246,7 +2919,7 @@ def build_preview():
     hb = make_banner_profile(200, 42).resize((lw_ - 4, 80), Image.Resampling.NEAREST)
     canvas.alpha_composite(hb, (lx_ + 2, ly_ + 2))
     canvas.alpha_composite(sprites["icon_disc"].resize((46, 46), Image.Resampling.NEAREST), (lx_ + lw_ - 62, ly_ + 18))
-    canvas.alpha_composite(make_profile_crest().resize((28, 28), Image.Resampling.NEAREST), (lx_ + lw_ - 53, ly_ + 27))
+    canvas.alpha_composite(make_profile_crest().resize((32, 32), Image.Resampling.NEAREST), (lx_ + lw_ - 55, ly_ + 25))
     stext(draw, (lx_ + 18, ly_ + 20), "NusantaraID", f_bval, TEXT_BRIGHT)
     stext(draw, (lx_ + 18, ly_ + 40), "[NAKHODA]  |  Penjelajah", f_xs, BLU_HI)
     stext(draw, (lx_ + 18, ly_ + 60), "Online  |  Main: 42j 18m", f_xs, GRN_HI)
