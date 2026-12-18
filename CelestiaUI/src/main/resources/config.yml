@@ -17,10 +17,14 @@ general:
   # Ubah ke false jika tidak menggunakan resource pack utama
   use_server_pack_logo: false
   logo_glyph: "\uE700"
-  # Aktifkan ikon bitmap & garis meridian pixel-art di Java Dialog (celestiaearth:ui, U+E801..U+E80F).
+  # Aktifkan aset bitmap pack di Java Dialog (ikon celestiaearth:ui + Card-Canvas celestiaearth:canvas).
   # Biarkan false jika CelestiaUI-Java-RP.zip BELUM dipasang di ForcePack (agar tidak muncul kotak).
   # Font teks tetap 100% font asli Minecraft (minecraft:default).
   use_ui_sprite_icons: false
+  # Jika use_ui_sprite_icons: true, render menu Java 1.21.11 sebagai Obsidian Card-Canvas
+  # (kartu 3 kolom ber-banner + tab pil klik + split dashboard, hampir identik dengan Bedrock, tanpa shader).
+  # Ubah ke false jika ingin kembali ke tombol datar native 20px.
+  java_canvas_ui: true
   # Tag judul tak terlihat untuk mengisolasi skin JSON UI Bedrock (JANGAN ubah tanpa edit server_form.json)
   bedrock_tags:
     profile: "§b§c§e§p"
@@ -429,13 +433,13 @@ changelog:
   store_label: "<#4ADE80>Toko</#4ADE80>"
   lines:
     - "<#2A3A52>────────────────────────</#2A3A52>"
-    - "<#60A5FA><bold>Pembaruan v1.3.0</bold></#60A5FA> <#94A3B8>(Terbaru)</#94A3B8>"
-    - "<#F1F5F9>• Redesign penuh <#60A5FA>Obsidian Multi (Modern Dark)</#60A5FA> — 100% aset orisinal CelestiaEarth.</#F1F5F9>"
-    - "<#F1F5F9>• Bedrock: kartu 3 kolom ber-banner pixel-art, aksen warna per kartu, tab kanan atas & tombol [×].</#F1F5F9>"
-    - "<#F1F5F9>• Java: tombol datar obsidian 1px, palet modern, & bilah tab navigasi klik di atas dialog.</#F1F5F9>"
+    - "<#60A5FA><bold>Pembaruan v1.4.0</bold></#60A5FA> <#94A3B8>(Terbaru)</#94A3B8>"
+    - "<#F1F5F9>• Java 1.21.11: <#60A5FA>Obsidian Card-Canvas</#60A5FA> — bingkai penuh, kartu 3 kolom ber-banner, 4 tab pil klik & [×] (tanpa shader).</#F1F5F9>"
+    - "<#F1F5F9>• Java & Bedrock kini seragam: kartu aksen multi-warna, split dashboard, & modal konfirmasi ringkas.</#F1F5F9>"
+    - "<#F1F5F9>• Fallback otomatis ke tombol datar native jika ForcePack / <#60A5FA>use_ui_sprite_icons</#60A5FA> belum aktif.</#F1F5F9>"
     - ""
+    - "<#94A3B8><bold>v1.3.0</bold> — Redesign Obsidian Multi (Modern Dark) & Bedrock JSON UI 2.0.0.</#94A3B8>"
     - "<#94A3B8><bold>v1.2.0</bold> — /cguide, /ctpa, /creport, /cbug, /ctop, /crank, & /cmenu 4×4.</#94A3B8>"
-    - "<#94A3B8><bold>v1.1.0</bold> — /csettings, Shift+Klik profil, skin form/konfirmasi Bedrock, datapack tombol G.</#94A3B8>"
 
 # ==============================================================================
 # MODUL 6: Peta Dunia (Squaremap) & Titik Lokasi (/cmap)

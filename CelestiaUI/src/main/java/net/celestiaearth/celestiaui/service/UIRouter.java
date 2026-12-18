@@ -300,6 +300,9 @@ public final class UIRouter {
         names.sort(String.CASE_INSENSITIVE_ORDER);
 
         int perPage = config.teleportPlayersPerPage();
+        if (!isBedrock(viewer) && config.useUiSpriteIcons() && config.javaCanvasUi()) {
+            perPage = Math.min(perPage, 6);
+        }
         int totalPages = Math.max(1, (names.size() + perPage - 1) / perPage);
         int clampedPage = Math.max(0, Math.min(page, totalPages - 1));
         int from = clampedPage * perPage;

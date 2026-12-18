@@ -59,11 +59,17 @@ public final class JavaDialogRenderer {
     private final Plugin plugin;
     private final ConfigManager config;
     private final UIRouter router;
+    private final JavaCanvasScreenRenderer canvasRenderer;
 
     public JavaDialogRenderer(Plugin plugin, ConfigManager config, UIRouter router) {
         this.plugin = plugin;
         this.config = config;
         this.router = router;
+        this.canvasRenderer = new JavaCanvasScreenRenderer(plugin, config, router);
+    }
+
+    private boolean useCanvas() {
+        return config.useUiSpriteIcons() && config.javaCanvasUi();
     }
 
     private String sprite(char codePoint) {
@@ -164,6 +170,7 @@ public final class JavaDialogRenderer {
     }
 
     public void showProfile(Player viewer, ProfileSnapshot snap) {
+        if (useCanvas()) { canvasRenderer.showProfile(viewer, snap); return; }
         List<DialogBody> bodies = new ArrayList<>();
 
         // Header item: PLAYER_HEAD without CustomModelData
@@ -238,6 +245,7 @@ public final class JavaDialogRenderer {
     }
 
     public void showWelcome(Player viewer) {
+        if (useCanvas()) { canvasRenderer.showWelcome(viewer); return; }
         List<DialogBody> bodies = new ArrayList<>();
         if (config.useServerPackLogo() && !config.logoGlyph().isEmpty()) {
             bodies.add(DialogBody.plainMessage(Component.text(config.logoGlyph()), BODY_WIDTH));
@@ -264,6 +272,7 @@ public final class JavaDialogRenderer {
     }
 
     public void showQuickHub(Player viewer) {
+        if (useCanvas()) { canvasRenderer.showQuickHub(viewer, 0); return; }
         List<DialogBody> bodies = new ArrayList<>();
         Component sub = TextUtil.mm(config.string("quick_hub.subtitle",
                 "<#94A3B8>Pilih pintasan menuju fitur utama CelestiaEarth.</#94A3B8>"));
@@ -282,6 +291,7 @@ public final class JavaDialogRenderer {
     }
 
     public void showRules(Player viewer) {
+        if (useCanvas()) { canvasRenderer.showRules(viewer); return; }
         Component body = joinLines(config.stringList("rules.lines"));
         Component title = TextUtil.mm(config.string("rules.title", "<#F1F5F9><bold>ATURAN SERVER</bold></#F1F5F9>"));
 
@@ -297,6 +307,7 @@ public final class JavaDialogRenderer {
     }
 
     public void showVote(Player viewer, String totalVotes) {
+        if (useCanvas()) { canvasRenderer.showVote(viewer, totalVotes); return; }
         StringBuilder sb = new StringBuilder();
         for (String line : config.stringList("vote.lines")) {
             if (sb.length() > 0) {
@@ -325,6 +336,7 @@ public final class JavaDialogRenderer {
     }
 
     public void showChangelog(Player viewer) {
+        if (useCanvas()) { canvasRenderer.showChangelog(viewer); return; }
         Component body = joinLines(config.stringList("changelog.lines"));
         Component title = TextUtil.mm(config.string("changelog.title", "<#F1F5F9><bold>CATATAN PEMBARUAN</bold></#F1F5F9>"));
 
@@ -350,6 +362,7 @@ public final class JavaDialogRenderer {
     }
 
     public void showMap(Player viewer, List<PersonalWaypoint> personalWaypoints) {
+        if (useCanvas()) { canvasRenderer.showMap(viewer, personalWaypoints, 0); return; }
         Location loc = viewer.getLocation();
         String worldName = loc.getWorld() == null ? "world" : loc.getWorld().getName();
         String mapUrl = DirectionUtil.buildSquaremapUrl(config, loc);
@@ -441,6 +454,7 @@ public final class JavaDialogRenderer {
     }
 
     public void showManageWaypoints(Player viewer, List<PersonalWaypoint> waypoints) {
+        if (useCanvas()) { canvasRenderer.showManageWaypoints(viewer, waypoints); return; }
         List<DialogBody> bodies = List.of(DialogBody.plainMessage(
                 TextUtil.mm("<#94A3B8>Pilih titik lokasi pribadi yang ingin dihapus. (Hanya catatan, tanpa teleport.)</#94A3B8>"),
                 BODY_WIDTH));
@@ -555,6 +569,7 @@ public final class JavaDialogRenderer {
     }
 
     public void showTpaConfirm(Player viewer, String targetName) {
+        if (useCanvas()) { canvasRenderer.showTpaConfirm(viewer, targetName); return; }
         Component title = TextUtil.mm("<#F1F5F9><bold>KONFIRMASI TPA</bold></#F1F5F9>");
         Component body = TextUtil.mm(
                 "<#F1F5F9>Kirim permintaan teleport ke <#60A5FA><bold><target></bold></#60A5FA>?</#F1F5F9>\n"
@@ -580,6 +595,7 @@ public final class JavaDialogRenderer {
     }
 
     public void showGuideMenu(Player viewer, List<GuideTopicConfig> topics) {
+        if (useCanvas()) { canvasRenderer.showGuideMenu(viewer, topics, 0); return; }
         Component title = TextUtil.mm(config.string("guide.title", "<#F1F5F9><bold>PANDUAN SERVER</bold></#F1F5F9>"));
         Component sub = TextUtil.mm(
                 dividerLine("PILIH TOPIK") + "\n"
@@ -609,6 +625,7 @@ public final class JavaDialogRenderer {
     }
 
     public void showGuideTopic(Player viewer, GuideTopicConfig topic) {
+        if (useCanvas()) { canvasRenderer.showGuideTopic(viewer, topic); return; }
         Component title = TextUtil.mm(topic.title());
         String safePlayer = TextUtil.escapeTags(viewer.getName());
         StringBuilder sb = new StringBuilder(dividerLine("RINGKASAN"));
@@ -632,6 +649,7 @@ public final class JavaDialogRenderer {
     }
 
     public void showTeleportHub(Player viewer) {
+        if (useCanvas()) { canvasRenderer.showTeleportHub(viewer, 0); return; }
         Component title = TextUtil.mm(config.string("teleport.title", "<#F1F5F9><bold>HUB TELEPORT & TPA</bold></#F1F5F9>"));
         Component body = TextUtil.mm(
                 dividerLine("NAVIGASI CEPAT") + "\n"
@@ -668,6 +686,7 @@ public final class JavaDialogRenderer {
     }
 
     public void showTpaPlayerList(Player viewer, List<String> names, int page, int totalPages, int totalOnline) {
+        if (useCanvas()) { canvasRenderer.showTpaPlayerList(viewer, names, page, totalPages, totalOnline); return; }
         Component title = TextUtil.mm("<#F1F5F9><bold>PILIH PEMAIN TPA</bold></#F1F5F9>");
         String info = dividerLine("PEMAIN ONLINE (" + totalOnline + ")") + "\n"
                 + (names.isEmpty()
@@ -774,6 +793,7 @@ public final class JavaDialogRenderer {
     }
 
     public void showTop(Player viewer, LeaderboardSnapshot snap, List<LeaderboardConfig> boards, int activeIndex) {
+        if (useCanvas()) { canvasRenderer.showTop(viewer, snap, boards, activeIndex); return; }
         Component title = TextUtil.mm(config.string("top.title", "<#F1F5F9><bold>PAPAN PERINGKAT</bold></#F1F5F9>"));
         List<DialogBody> bodies = new ArrayList<>();
         bodies.add(DialogBody.plainMessage(TextUtil.mm(dividerLine(TextUtil.plain(snap.board().title()).toUpperCase(java.util.Locale.ROOT))), BODY_WIDTH));
@@ -837,6 +857,7 @@ public final class JavaDialogRenderer {
     }
 
     public void showRanks(Player viewer, String currentRank, List<RankTierConfig> tiers) {
+        if (useCanvas()) { canvasRenderer.showRanks(viewer, currentRank, tiers, 0); return; }
         Component title = TextUtil.mm(config.string("rank.title", "<#F1F5F9><bold>DAFTAR RANK & KEUNTUNGAN</bold></#F1F5F9>"));
         Component header = TextUtil.mm(
                 "<#94A3B8>Rank Aktif Kamu:</#94A3B8> <rank>\n"
@@ -890,6 +911,7 @@ public final class JavaDialogRenderer {
     }
 
     public void showRankDetail(Player viewer, String currentRank, RankTierConfig tier) {
+        if (useCanvas()) { canvasRenderer.showRankDetail(viewer, currentRank, tier); return; }
         Component title = TextUtil.mm(tier.badge());
         String pricePart = tier.price().isBlank() ? "" : "  <#64748B>·</#64748B>  <#94A3B8>Info:</#94A3B8> <#4ADE80>" + tier.price() + "</#4ADE80>";
         Component header = TextUtil.mm(

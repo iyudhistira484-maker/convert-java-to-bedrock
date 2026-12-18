@@ -239,6 +239,10 @@ public final class ConfigManager {
         return cfg.getBoolean("general.use_ui_sprite_icons", false);
     }
 
+    public boolean javaCanvasUi() {
+        return cfg.getBoolean("general.java_canvas_ui", true);
+    }
+
     public String logoGlyph() {
         return cfg.getString("general.logo_glyph", "\uE700");
     }
