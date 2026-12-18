@@ -77,7 +77,7 @@ public final class BedrockFormRenderer {
                 + "\u00A77Skill: \u00A7b\u00A7l" + shortHint(TextUtil.externalToBedrock(snap.auraPower()), 14) + "\u00A7r\n"
                 + "\u00A77Kerja: \u00A7f" + shortHint(TextUtil.externalToBedrock(snap.jobs()), 14) + "\u00A7r\n"
                 + "\u00A77Vote: \u00A7a\u00A7l" + shortHint(TextUtil.externalToBedrock(snap.votes()), 14) + "\u00A7r\n"
-                + "\u00A77K/D: \u00A7f\u00A7l" + snap.kills() + " \u00A78/ \u00A7f\u00A7l" + snap.deaths;
+                + "\u00A77K/D: \u00A7f\u00A7l" + snap.kills() + " \u00A78/ \u00A7f\u00A7l" + snap.deaths();
 
         List<BedrockBridge.FormButtonSpec> specs = new ArrayList<>();
         List<Runnable> actions = new ArrayList<>();
