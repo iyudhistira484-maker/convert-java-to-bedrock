@@ -750,7 +750,9 @@ final class JavaCanvasScreenRenderer {
                         .canCloseWithEscape(true)
                         .pause(false)
                         .afterAction(DialogBase.DialogAfterAction.NONE)
-                        .body(List.of(DialogBody.plainMessage(canvas, Math.min(1024, width + 120))))
+                        // width + 18 matches the opaque line-0 backdrop masks (594 for 576, 426 for 408)
+                        // while keeping FocusableTextWidget's inner wrap width (W - 8) above maxW (577/409).
+                        .body(List.of(DialogBody.plainMessage(canvas, Math.min(1024, width + 18))))
                         .build())
                 .type(DialogType.notice(exit)));
         viewer.showDialog(dialog);

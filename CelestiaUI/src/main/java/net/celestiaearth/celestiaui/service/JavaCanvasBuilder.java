@@ -110,6 +110,11 @@ public final class JavaCanvasBuilder {
     private static final char CP_SPLIT_BASE = '\uE109';   // 3x2 tiles (192x150)
     private static final char CP_PROFILE_BASE = '\uE400'; // 3x2 tiles (192x144)
     private static final char CP_CONFIRM_BASE = '\uE406'; // 2x1 tiles (204x148)
+    // Opaque #11100E line-0 backdrop masks (ascent 11) hiding FocusableTextWidget's 1px white outline
+    private static final char CP_MASK_594X324 = '\uE410'; // grid2 & split (35 lines, widget_h 323)
+    private static final char CP_MASK_594X216 = '\uE411'; // grid1         (23 lines, widget_h 215)
+    private static final char CP_MASK_594X315 = '\uE412'; // profile       (34 lines, widget_h 314)
+    private static final char CP_MASK_426X170 = '\uE413'; // confirm       (18 lines, widget_h 170)
     private static final char CP_DOT_ONLINE = '\uE113';
     private static final char CP_DOT_OFFLINE = '\uE114';
     private static final char CP_TAB_IDLE = '\uE110';
@@ -260,6 +265,10 @@ public final class JavaCanvasBuilder {
     }
 
     public Component build(int targetWidth, int totalHeight) {
+        return build(targetWidth, totalHeight, '\0');
+    }
+
+    public Component build(int targetWidth, int totalHeight, char maskCp) {
         int maxW = targetWidth;
         for (Line ln : lines.values()) {
             if (ln.used && ln.maxCursor > maxW) {
@@ -272,6 +281,17 @@ public final class JavaCanvasBuilder {
                 .shadowColor(ShadowColor.none())
                 .decoration(TextDecoration.BOLD, false)
                 .decoration(TextDecoration.ITALIC, false);
+        if (maskCp != '\0') {
+            // Standalone opaque #11100E backdrop glyph on line 0 (ascent 11, no click/hover)
+            // matching exact plain_message width so FocusableTextWidget's white outline sits behind it.
+            root.append(Component.text(String.valueOf(maskCp))
+                    .font(FONT_CANVAS)
+                    .color(NamedTextColor.WHITE)
+                    .shadowColor(ShadowColor.none())
+                    .decoration(TextDecoration.BOLD, false)
+                    .decoration(TextDecoration.ITALIC, false));
+            root.append(Component.newline());
+        }
         for (int r = 0; r <= lastRow; r++) {
             if (r > 0) {
                 root.append(Component.newline());
@@ -393,7 +413,7 @@ public final class JavaCanvasBuilder {
             b.segments(32, infoRow + 1, infoLine2, infoMaxW);
         }
 
-        return b.build(GRID_WIDTH, height);
+        return b.build(GRID_WIDTH, height, twoRow ? CP_MASK_594X324 : CP_MASK_594X216);
     }
 
     public static Component renderSplit(
@@ -448,7 +468,7 @@ public final class JavaCanvasBuilder {
         }
 
         b.centered(0, SPLIT_WIDTH, 32, "Klik aksi di kanan  ·  Tab kanan atas pindah menu  ·  ESC tutup", COL_DIM, false, null, null);
-        return b.build(SPLIT_WIDTH, SPLIT_HEIGHT);
+        return b.build(SPLIT_WIDTH, SPLIT_HEIGHT, CP_MASK_594X324);
     }
 
     /**
@@ -567,7 +587,7 @@ public final class JavaCanvasBuilder {
         }
 
         b.centered(0, SPLIT_WIDTH, 30, "Klik kartu aksi di kanan  ·  Tab kanan atas pindah menu  ·  ESC tutup", COL_DIM, false, null, null);
-        return b.build(SPLIT_WIDTH, PROFILE_HEIGHT);
+        return b.build(SPLIT_WIDTH, PROFILE_HEIGHT + LINE_HEIGHT, CP_MASK_594X315);
     }
 
     public static Component renderConfirm(
@@ -602,7 +622,7 @@ public final class JavaCanvasBuilder {
 
         b.centered(20, 178, 13, fit(yesLabel, 166, true), COL_AMBER, true, onYes, yesHover);
         b.centered(210, 178, 13, fit(noLabel, 166, false), COL_PRI, false, onNo, noHover);
-        return b.build(CONFIRM_WIDTH, CONFIRM_HEIGHT);
+        return b.build(CONFIRM_WIDTH, CONFIRM_HEIGHT, CP_MASK_426X170);
     }
 
     private void drawHeaderTabs(String activeTab, TabHooks tabs) {

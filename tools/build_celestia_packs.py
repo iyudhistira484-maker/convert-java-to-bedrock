@@ -2348,6 +2348,20 @@ def _add_java_canvas_pack(entries):
     cf.alpha_composite(make_flat_box(368, 54, rgba("#141210", 248), OBS_BORDER_S, corner_cut=1), (20, 42))
     put_tiled("sheet_confirm", cf, 2, 1)
 
+    # 2b. Opaque #11100E backdrop masks (<=256x256 PNGs, exact integer scale, square corners).
+    # Placed alone on line 0 (ascent 11) before the canvas sheet to cover Minecraft 1.21.11's
+    # FocusableTextWidget 1px white focus outline when plain_message width = sheet_w + 18.
+    mask_specs = [
+        (0xE410, "mask_594x324", 198, 108, 324),  # grid2 & split: 35 lines -> widget_h 323 (3x)
+        (0xE411, "mask_594x216", 198, 72,  216),  # grid1:         23 lines -> widget_h 215 (3x)
+        (0xE412, "mask_594x315", 198, 105, 315),  # profile:       34 lines -> widget_h 314 (3x)
+        (0xE413, "mask_426x170", 213, 85,  170),  # confirm:       18 lines -> widget_h 170 (2x)
+    ]
+    for _cp, mname, mpw, mph, _mh in mask_specs:
+        entries[f"assets/celestiaearth/textures/font/canvas/{mname}.png"] = png_bytes(
+            Image.new("RGBA", (mpw, mph), rgba("#11100E", 255))
+        )
+
     # 3. Interactive pill/card/row/button sprites
     tab_idle = _pin_right(make_flat_box(48, 16, rgba("#151311"), OBS_BORDER_S, corner_cut=1))
     tab_active = _pin_right(make_flat_box(48, 16, rgba("#261F15"), BRASS_MID, top_accent=BRASS_HI, corner_cut=1))
@@ -2428,6 +2442,10 @@ def _add_java_canvas_pack(entries):
     for c in range(2):
         add_glyph(0xE406 + c, f"sheet_confirm_c{c}r0", 148, 0)
 
+    # Opaque backdrop masks on line 0 (y_top = -4 -> ascent = 11, starts flush with widget top)
+    for mcp, mname, _mpw, _mph, mh in mask_specs:
+        add_glyph(mcp, mname, mh, -4)
+
     # Profile status dot at canvas (47, 73)
     add_glyph(0xE113, "dot_online", 4, 73)
     add_glyph(0xE114, "dot_offline", 4, 73)
@@ -2487,7 +2505,7 @@ def build_java_rp():
             "pack_format": 75,
             "min_format": 75,
             "max_format": 75,
-            "description": "CelestiaUI v2.0.0 - Warm Charcoal & Brass + Custom Pixel Font",
+            "description": "CelestiaUI v2.0.1 - Warm Charcoal & Brass + Custom Pixel Font",
         }
     }
 
