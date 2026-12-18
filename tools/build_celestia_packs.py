@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministic generator for CelestiaUI v3.0.8 (Minecraft Ore UI Dark):
+Deterministic generator for CelestiaUI v3.0.9 (Minecraft Ore UI Dark):
   - dist/CelestiaUI-Bedrock.mcpack  (ui/server_form.json + original 9-slice & scenic banners)
   - dist/CelestiaUI-Java-RP.zip     (MC 1.21.11 format 75, flat obsidian widgets + custom bitmap font + canvas)
   - dist/CelestiaUI-Java-QuickActions-DP.zip (MC 1.21.9-1.21.11 format 88-94, G key & Pause menu)
@@ -10,6 +10,7 @@ Deterministic generator for CelestiaUI v3.0.8 (Minecraft Ore UI Dark):
 (never overriding minecraft:default, so server pack PUA badges/icons stay intact), and strict
 zero-collision compatibility with existing server packs.
 """
+import copy
 import io
 import json
 import math
@@ -643,7 +644,7 @@ def _backdrop():
     }
 
 
-def _make_grid_screen(tag, subtitle, exclude_tag=None, max_size=(540, 316)):
+def _make_grid_screen(tag, subtitle, exclude_tag=None, max_size=(540, 316), grid_wrap="server_form.celestia_card_grid_wrap"):
     if exclude_tag:
         bindings = [
             {"binding_name": "#title_text"},
@@ -687,7 +688,7 @@ def _make_grid_screen(tag, subtitle, exclude_tag=None, max_size=(540, 316)):
                                 "controls": [
                                     _scroll_panel(
                                         "card_scroll",
-                                        "server_form.celestia_card_grid_wrap",
+                                        grid_wrap,
                                         ["100%", "100%"],
                                         scroll_w=3,
                                     )
@@ -1099,14 +1100,14 @@ def build_bedrock_mcpack():
             "name": "CelestiaUI - Ore UI Dark",
             "description": "Skin UI Minecraft Ore UI Dark terisolasi (server_form.json) untuk CelestiaEarth. Font asli Mojangles.",
             "uuid": "9c4b2e81-6a1f-4d73-8b52-3e90a1f7c412",
-            "version": [3, 0, 8],
+            "version": [3, 0, 9],
             "min_engine_version": [1, 21, 70],
         },
         "modules": [
             {
                 "type": "resources",
                 "uuid": "5f18d402-3c7b-49e5-a164-7d23b8e9053a",
-                "version": [3, 0, 8],
+                "version": [3, 0, 9],
             }
         ],
     }
@@ -1864,7 +1865,7 @@ def build_bedrock_mcpack():
             "size": ["100%", "100%"],
             "controls": [
                 {"grid_menu": _make_grid_screen("\u00A7b\u00A7c\u00A7e\u00A7m", "Pilih fitur server", exclude_tag="\u00A7b\u00A7c\u00A7e\u00A7m\u00A71")},
-                {"quick_hub_wide": _make_grid_screen("\u00A7b\u00A7c\u00A7e\u00A7m\u00A71", "Pilih pintasan server", max_size=(880, 316))},
+                {"quick_hub_wide": _make_grid_screen("\u00A7b\u00A7c\u00A7e\u00A7m\u00A71", "Pilih pintasan server", max_size=(680, 316), grid_wrap="server_form.celestia_quick_card_grid_wrap")},
                 {"grid_map": _make_grid_screen("\u00A7b\u00A7c\u00A7e\u00A7w", "Peta web Squaremap, waypoint server, dan titik pribadi")},
                 {"profile_passport": _make_profile_passport_screen("\u00A7b\u00A7c\u00A7e\u00A7p\u00A71", "Statistik, ekonomi, dan pintasan aksi CelestiaEarth")},
                 {"split_profile": _make_split_screen("\u00A7b\u00A7c\u00A7e\u00A7p", "Ringkasan informasi dan pintasan aksi CelestiaEarth", exclude_tag="\u00A7b\u00A7c\u00A7e\u00A7p\u00A71")},
@@ -1953,6 +1954,42 @@ def build_bedrock_mcpack():
             ],
         },
     }
+
+    # The Bedrock long-form host constrains panel width on some GUI scales. Use a
+    # compact card template only for /cmenu so the fixed two-column grid fits that viewport.
+    quick_grid_wrap = copy.deepcopy(server_form["celestia_card_grid_wrap"])
+    quick_grid_wrap["controls"][0]["grid_holder"]["controls"][0]["card_grid"]["grid_item_template"] = (
+        "server_form.celestia_quick_card_slot"
+    )
+    server_form["celestia_quick_card_grid_wrap"] = quick_grid_wrap
+    quick_slot = copy.deepcopy(server_form["celestia_card_slot"])
+    quick_slot["size"] = [124, 48]
+    def _tune_quick_card(node):
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if key == "card_body" and isinstance(value, dict):
+                    value["size"] = [116, 42]
+                elif key == "icon_wrap" and isinstance(value, dict):
+                    value["size"] = [20, 20]
+                    value["offset"] = [5, -1]
+                elif key == "disc" and isinstance(value, dict):
+                    value["size"] = [20, 20]
+                elif key == "item_icon" and isinstance(value, dict):
+                    value["size"] = [14, 14]
+                elif key == "card_text_clip" and isinstance(value, dict):
+                    value["size"] = ["100% - 40px", 30]
+                    value["offset"] = [30, -1]
+                elif key == "card_lbl" and isinstance(value, dict):
+                    value["font_scale_factor"] = 0.62
+                elif key == "chev" and isinstance(value, dict):
+                    value["size"] = [4, 6]
+                    value["offset"] = [-5, -1]
+                _tune_quick_card(value)
+        elif isinstance(node, list):
+            for item in node:
+                _tune_quick_card(item)
+    _tune_quick_card(quick_slot)
+    server_form["celestia_quick_card_slot"] = quick_slot
 
     nineslices = {
         "sheet_obsidian":       {"nineslice_size": 4, "base_size": [24, 24]},
@@ -2223,7 +2260,7 @@ def _make_java_profile_sheet(canvas_icons_dict):
 
 
 def _add_java_canvas_pack(entries):
-    """Generate celestiaearth:space & 576px Minecraft Ore UI Dark canvas bitmap font (v3.0.8)."""
+    """Generate celestiaearth:space & 576px Minecraft Ore UI Dark canvas bitmap font (v3.0.9)."""
     # 1. Power-of-two space font (U+E000..E00A = +1..+1024, U+E010..E01A = -1..-1024)
     advances = {}
     for bit in range(11):
@@ -2419,7 +2456,7 @@ def build_java_rp():
             "pack_format": 75,
             "min_format": 75,
             "max_format": 75,
-            "description": "CelestiaUI v3.0.8 - Minecraft Ore UI Dark",
+            "description": "CelestiaUI v3.0.9 - Minecraft Ore UI Dark",
         }
     }
 
@@ -2697,7 +2734,7 @@ def draw_pill_tabs(canvas, draw, right_x, y, active, f_tab):
 
 
 def build_preview():
-    """Render public-safe 100% original CelestiaUI v3.0.8 Ore UI Dark preview images."""
+    """Render public-safe 100% original CelestiaUI v3.0.9 Ore UI Dark preview images."""
     from PIL import ImageFont
 
     def _font(sz, bold=False):
@@ -2715,7 +2752,7 @@ def build_preview():
     f_sm = _font(11, False)
     f_xs = _font(10, False)
 
-    d.text((36, 26), "CELESTIAUI v3.0.8  -  MINECRAFT ORE UI DARK", font=f_h1, fill=rgba("#FFFFFF"))
+    d.text((36, 26), "CELESTIAUI v3.0.9  -  MINECRAFT ORE UI DARK", font=f_h1, fill=rgba("#FFFFFF"))
     d.text((36, 56), "100% original tactile 3D beveled sheets, tiles, buttons & bold-outlined icons (zero external paid assets)", font=f_sm, fill=rgba("#A6A8AB"))
 
     # Left: 1.5x scaled Hub sheet (with clean placeholder emerald/ocean viewport)

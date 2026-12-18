@@ -123,7 +123,7 @@ public final class BedrockFormRenderer {
         List<Runnable> actions = new ArrayList<>();
         for (MenuButtonConfig btn : buttons) {
             String acc = accentFor(btn.id());
-            specs.add(new BedrockBridge.FormButtonSpec(cardLabel(acc, btn.label(), btn.displaySubtitle()), btn.bedrockIcon()));
+            specs.add(new BedrockBridge.FormButtonSpec(compactCardLabel(acc, btn.label(), btn.displaySubtitle()), btn.bedrockIcon()));
             actions.add(() -> router.handleButton(viewer, btn, null));
         }
 
@@ -689,6 +689,19 @@ public final class BedrockFormRenderer {
         String color = ACC_AMBER.equals(accent) ? "\u00A76\u00A7l" : "\u00A7f\u00A7l";
         String cleanTitle = TextUtil.plain(title == null ? "" : title).trim();
         String cleanSub = shortHint(subtitle, 26);
+        if (cleanSub.isEmpty()) {
+            return accent + "\u00A7r" + color + cleanTitle;
+        }
+        return accent + "\u00A7r" + color + cleanTitle + "\n\u00A7r\u00A77" + cleanSub;
+    }
+
+    private static String compactCardLabel(String accent, String title, String subtitle) {
+        String color = ACC_AMBER.equals(accent) ? "\u00A76\u00A7l" : "\u00A7f\u00A7l";
+        String cleanTitle = TextUtil.plain(title == null ? "" : title).trim();
+        if (cleanTitle.length() > 16) {
+            cleanTitle = shortHint(cleanTitle, 16);
+        }
+        String cleanSub = shortHint(subtitle, 15);
         if (cleanSub.isEmpty()) {
             return accent + "\u00A7r" + color + cleanTitle;
         }
