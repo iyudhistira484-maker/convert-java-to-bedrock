@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministic generator for CelestiaUI v1.3.0 (Obsidian Multi — Modern Dark):
+Deterministic generator for CelestiaUI v1.4.0 (Obsidian Multi — Modern Dark):
   - dist/CelestiaUI-Bedrock.mcpack  (ui/server_form.json + original 9-slice & scenic banners)
   - dist/CelestiaUI-Java-RP.zip     (MC 1.21.11 format 75, flat obsidian widgets + U+E801..U+E80F)
   - dist/CelestiaUI-Java-QuickActions-DP.zip (MC 1.21.9-1.21.11 format 88-94, G key & Pause menu)

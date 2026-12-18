@@ -458,12 +458,12 @@ final class JavaCanvasScreenRenderer {
         }
 
         List<RowSpec> rows = new ArrayList<>();
-        for (int i = 0; i < waypoints.size(); i++) {
+        for (int i = 0; i < Math.min(8, waypoints.size()); i++) {
             final int idx = i;
             PersonalWaypoint wp = waypoints.get(i);
             rows.add(new RowSpec(ACC_AMBER, IC_PAPER, "Hapus: " + wp.name(),
                     switchClick(() -> router.deleteWaypoint(viewer, idx)),
-                    cardHover("Hapus " + wp.name(), COL_ROSE_ACCENT(), "Klik untuk menghapus titik ini")));
+                    tooltip("Hapus " + wp.name(), COL_ROSE, "Klik untuk menghapus titik ini")));
         }
         rows.add(new RowSpec(ACC_BLUE, IC_GLOBE, "Kembali ke Peta",
                 switchClick(() -> router.openMap(viewer)), tooltip("Kembali ke /cmap")));
