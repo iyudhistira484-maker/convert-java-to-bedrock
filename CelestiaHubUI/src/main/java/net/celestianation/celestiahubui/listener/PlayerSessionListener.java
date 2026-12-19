@@ -19,10 +19,14 @@ import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 
 import java.net.URI;
 import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class PlayerSessionListener implements Listener {
     private final CelestiaHubUIPlugin plugin;
     private final HubUiService uiService;
+    private final Set<UUID> pendingJoinOpen = ConcurrentHashMap.newKeySet();
 
     public PlayerSessionListener(CelestiaHubUIPlugin plugin, HubUiService uiService) {
         this.plugin = plugin;
@@ -35,16 +39,22 @@ public final class PlayerSessionListener implements Listener {
         HubConfig cfg = plugin.hubConfig();
 
         boolean isBedrock = cfg.bedrockEnabled() && plugin.bedrockBridge().isBedrockPlayer(player);
+        boolean sentPack = false;
         if (!isBedrock && cfg.packSendOnJoin() && cfg.hasValidPackConfig()) {
-            sendJavaPack(player, cfg);
+            sentPack = sendJavaPack(player, cfg);
         }
 
         if (cfg.openOnJoin() && player.hasPermission("celestiahub.use")) {
-            Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                if (player.isOnline()) {
-                    uiService.open(player, HubTab.GAMES);
-                }
-            }, cfg.openOnJoinDelayTicks());
+            if (sentPack) {
+                // Wait for pack SUCCESSFULLY_LOADED / decline so Java players see the full canvas UI, not the fallback
+                pendingJoinOpen.add(player.getUniqueId());
+            } else {
+                Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                    if (player.isOnline()) {
+                        uiService.open(player, HubTab.GAMES);
+                    }
+                }, cfg.openOnJoinDelayTicks());
+            }
         }
     }
 
@@ -53,15 +63,28 @@ public final class PlayerSessionListener implements Listener {
         if (!HubUiService.HUB_PACK_UUID.equals(event.getID())) {
             return;
         }
+        Player player = event.getPlayer();
+        UUID uuid = player.getUniqueId();
         PlayerResourcePackStatusEvent.Status status = event.getStatus();
+        boolean done = false;
         if (status == PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED) {
-            uiService.setPackLoaded(event.getPlayer().getUniqueId(), true);
+            uiService.setPackLoaded(uuid, true);
+            done = true;
         } else if (status == PlayerResourcePackStatusEvent.Status.DECLINED
                 || status == PlayerResourcePackStatusEvent.Status.FAILED_DOWNLOAD
                 || status == PlayerResourcePackStatusEvent.Status.FAILED_RELOAD
                 || status == PlayerResourcePackStatusEvent.Status.DISCARDED
                 || status == PlayerResourcePackStatusEvent.Status.INVALID_URL) {
-            uiService.setPackLoaded(event.getPlayer().getUniqueId(), false);
+            uiService.setPackLoaded(uuid, false);
+            done = true;
+        }
+        if (done && pendingJoinOpen.remove(uuid) && plugin.hubConfig().openOnJoin()
+                && player.hasPermission("celestiahub.use")) {
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (player.isOnline()) {
+                    uiService.open(player, HubTab.GAMES);
+                }
+            }, 10L);
         }
     }
 
@@ -88,10 +111,12 @@ public final class PlayerSessionListener implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        uiService.clearPlayer(event.getPlayer().getUniqueId());
+        UUID uuid = event.getPlayer().getUniqueId();
+        pendingJoinOpen.remove(uuid);
+        uiService.clearPlayer(uuid);
     }
 
-    private void sendJavaPack(Player player, HubConfig cfg) {
+    private boolean sendJavaPack(Player player, HubConfig cfg) {
         try {
             ResourcePackInfo info = ResourcePackInfo.resourcePackInfo(
                     HubUiService.HUB_PACK_UUID,
@@ -105,8 +130,10 @@ public final class PlayerSessionListener implements Listener {
                     .prompt(ActionDispatcher.parse(cfg.packPrompt()))
                     .build();
             player.sendResourcePacks(request);
+            return true;
         } catch (IllegalArgumentException ex) {
             plugin.getLogger().warning("Invalid Java resource pack configuration: " + ex.getMessage());
+            return false;
         }
     }
 }

@@ -13,8 +13,8 @@ ui:
   close-button-label: "Close"
   # Cooldown klik/buka menu per pemain (ms)
   cooldown-ms: 750
-  # Apakah menu otomatis terbuka saat pemain join Hub (default false agar tidak bentrok dengan DeluxeHub)
-  open-on-join: false
+  # Apakah menu otomatis terbuka saat pemain join Hub (Java menunggu pack selesai dimuat)
+  open-on-join: true
   open-on-join-delay-ticks: 40
 
 # 4 tombol pill menu tambahan di pojok kanan atas header:
