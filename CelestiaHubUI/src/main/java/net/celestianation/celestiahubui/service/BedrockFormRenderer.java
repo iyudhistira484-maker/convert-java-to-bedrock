@@ -148,18 +148,20 @@ public final class BedrockFormRenderer {
         buttons.add(new BedrockBridge.FormButtonSpec(discordLabel, "textures/ui/celestiahub/btn_nav_sm"));
         handlers.add(() -> actions.sendLinkToChat(player, discordLink, true));
 
-        // 7 active Hero Stage CTA
+        // 7 active Hero Stage CTA — prefix §s§o§o§n switches gold PLAY -> muted violet COMING SOON pill
         GameCard active = top3.get(safeIdx);
+        boolean isLive = plugin.statusTracker().isLiveRealm(active);
         String eye = (active.features().isBlank() ? "REALM" : active.features()).toUpperCase(Locale.ROOT);
-        String heroCopy = "§e" + eye + "\n§6§l" + active.name().toUpperCase(Locale.ROOT)
+        String heroCopy = (isLive ? "" : "§s§o§o§n")
+                + "§e" + eye + "\n§6§l" + active.name().toUpperCase(Locale.ROOT)
                 + "\n§f" + active.description().toUpperCase(Locale.ROOT);
         String heroTex = "textures/ui/celestiahub/hero_" + artKey(active.id());
         buttons.add(new BedrockBridge.FormButtonSpec(heroCopy, heroTex));
         handlers.add(() -> actions.executeGameAction(player, active, true));
 
         String title = cfg.bedrockGamesTitleTag() + cfg.title();
-        int online = org.bukkit.Bukkit.getOnlinePlayers().size();
-        String content = cfg.subtitle() == null ? "" : cfg.subtitle().replace("{online}", String.valueOf(online));
+        // #form_text shows a bottom-right live count pill ONLY when Velocity reports a player count
+        String content = plugin.statusTracker().formatBedrockLivePill(active);
 
         return bridge.sendSimpleForm(player, title, content, buttons, idx -> {
             if (idx >= 0 && idx < handlers.size()) {

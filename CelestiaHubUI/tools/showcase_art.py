@@ -112,6 +112,40 @@ def build_wordmark(text: str = "CELESTIA") -> Image.Image:
     return raw.resize((target_w, target_h), Image.Resampling.NEAREST)
 
 
+def draw_status_badge(canvas: Image.Image, right_x: int, y: int, label: str, style: str, scale: int = 1) -> None:
+    """Crisp rounded status pill with glowing status dot + small-caps label (right-aligned)."""
+    styles = {
+        "live":        ((8, 22, 16, 220),  (52, 178, 108, 255),  (92, 238, 144, 255),  (174, 250, 200, 255)),
+        "soon_violet": ((20, 14, 34, 226), (138, 108, 224, 255), (196, 168, 255, 255), (232, 220, 255, 255)),
+        "soon_amber":  ((28, 20, 10, 224), (206, 148, 56, 255),  (250, 190, 86, 255),  (255, 228, 162, 255)),
+        "offline":     ((32, 14, 18, 226), (196, 78, 86, 255),   (242, 104, 112, 255), (255, 196, 200, 255)),
+    }
+    fill_c, rim_c, dot_c, txt_c = styles.get(style, styles["soon_violet"])
+    txt = label.upper()
+    tw = measure_mc_text(txt, scale=scale)
+    pad_x = 12 if scale >= 2 else 8
+    dot_d = 8 if scale >= 2 else 6
+    gap = 7 if scale >= 2 else 5
+    h = 28 if scale >= 2 else 18
+    w = pad_x + dot_d + gap + tw + pad_x
+    r = h // 2
+    ss = 4
+
+    pill = Image.new("RGBA", (w * ss, h * ss), (0, 0, 0, 0))
+    d = ImageDraw.Draw(pill)
+    d.rounded_rectangle([0, 0, w * ss - 1, h * ss - 1], radius=r * ss, fill=rim_c)
+    d.rounded_rectangle([ss, ss, w * ss - 1 - ss, h * ss - 1 - ss], radius=(r - 1) * ss, fill=fill_c)
+    dx0 = pad_x * ss
+    dy0 = ((h - dot_d) // 2) * ss
+    d.ellipse([dx0, dy0, dx0 + dot_d * ss, dy0 + dot_d * ss], fill=dot_c)
+    rendered = pill.resize((w, h), Image.Resampling.LANCZOS)
+
+    ty = (h - 7 * scale) // 2
+    draw_mc_text(rendered, pad_x + dot_d + gap, ty, txt, txt_c, scale=scale,
+                 shadow=(10, 12, 18, 255), shadow_offset=(0, 1))
+    canvas.alpha_composite(rendered, (right_x - w, y))
+
+
 def build_hero_banner(
     key: str,
     w: int = 808,
@@ -121,6 +155,8 @@ def build_hero_banner(
     eyebrow: str | None = None,
     title: str | None = None,
     desc: str | None = None,
+    status_label: str | None = None,
+    status_style: str = "live",
 ) -> Image.Image:
     raw = Image.open(RAW_DIR / f"{key}.png").convert("RGBA")
     focus_map = {
@@ -192,10 +228,19 @@ def build_hero_banner(
             draw_mc_text(out, 34, dy, dl.strip(), (224, 232, 244, 255),
                          scale=2, shadow=(14, 16, 24, 255), shadow_offset=(0, 1))
             dy += 20
+    if status_label:
+        draw_status_badge(out, w - 24, 22, status_label, status_style, scale=1)
     return out
 
 
-def build_wide_card(key: str, state: str, title: str = "", eyebrow: str = "") -> Image.Image:
+def build_wide_card(
+    key: str,
+    state: str,
+    title: str = "",
+    eyebrow: str = "",
+    status_label: str | None = None,
+    status_style: str = "live",
+) -> Image.Image:
     """Generous 3-up landscape carousel card (260x128 @ 2x -> 130x64 logical px) with baked text."""
     w, h, r = 260, 128, 12
     raw = Image.open(RAW_DIR / f"{key}.png").convert("RGBA")
@@ -265,7 +310,52 @@ def build_wide_card(key: str, state: str, title: str = "", eyebrow: str = "") ->
                          t_up, t_col, scale=2, shadow=t_sh, shadow_offset=(0, 1), tracking=0)
         else:
             draw_mc_text(out, 18, 98, t_up, t_col, scale=1, shadow=t_sh, shadow_offset=(0, 1))
+    if status_label:
+        draw_status_badge(out, w - 14, 14, status_label, status_style, scale=1)
     return out
+
+
+def build_cta_soon(state: str, label: str = "COMING SOON") -> Image.Image:
+    """Muted slate-violet rounded pill CTA button for unreleased/soon realms (224x48 @ 2x)."""
+    w, h, r, ss = 224, 48, 10, 4
+    if state == "default":
+        top_c, bot_c, rim_c = (54, 44, 78, 255), (36, 29, 54, 255), (140, 114, 214, 255)
+        txt_c = (232, 222, 255, 255)
+    elif state == "hover":
+        top_c, bot_c, rim_c = (68, 56, 98, 255), (46, 38, 68, 255), (186, 162, 255, 255)
+        txt_c = (246, 240, 255, 255)
+    else:
+        top_c, bot_c, rim_c = (34, 28, 48, 255), (26, 22, 38, 255), (112, 90, 174, 255)
+        txt_c = (196, 182, 232, 255)
+
+    grad = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    pg = grad.load()
+    for y in range(h):
+        t = y / max(1, h - 1)
+        col = tuple(int(round(top_c[i] + (bot_c[i] - top_c[i]) * t)) for i in range(4))
+        for x in range(w):
+            pg[x, y] = col
+
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    img.paste(grad, (0, 0), rounded_mask(w, h, r))
+
+    lip = Image.new("RGBA", (w * ss, h * ss), (0, 0, 0, 0))
+    ld = ImageDraw.Draw(lip)
+    if state != "pressed":
+        ld.rounded_rectangle([2 * ss, 2 * ss, w * ss - 1 - 2 * ss, h * ss - 1 - 2 * ss],
+                             radius=(r - 1) * ss, outline=(218, 200, 255, 58), width=2 * ss)
+    ld.rounded_rectangle([0, 0, w * ss - 1, h * ss - 1],
+                         radius=r * ss, outline=rim_c, width=2 * ss)
+    img.alpha_composite(lip.resize((w, h), Image.Resampling.LANCZOS))
+
+    lbl = label.upper()
+    py = 17 + (1 if state == "pressed" else 0)
+    sc = 2 if measure_mc_text(lbl, 2) <= 198 else 1
+    if sc == 1:
+        py = 20 + (1 if state == "pressed" else 0)
+    draw_mc_text(img, w // 2 - measure_mc_text(lbl, sc) // 2, py, lbl, txt_c,
+                 scale=sc, shadow=(16, 12, 28, 255), shadow_offset=(0, 1))
+    return img
 
 
 def build_cta_gold(state: str, label: str = "") -> Image.Image:
@@ -454,17 +544,34 @@ def build_all_sprites(cfg: dict | None = None) -> Dict[str, Image.Image]:
         discord_lbl = link_map.get("discord", "Discord")
         mode_meta: Dict[str, Dict[str, str]] = {}
         for g in cfg["games"][:3]:
-            mode_meta[str(g["id"])] = {
+            gid = str(g["id"])
+            act_type = str(g.get("action", {}).get("type", "none")).strip().lower()
+            is_live = act_type == "connect" and bool(str(g.get("action", {}).get("target-server", "")).strip())
+            if is_live:
+                hero_st, card_st, st_style = "ONLINE", "LIVE", "live"
+            elif gid == "skyblock":
+                hero_st, card_st, st_style = "COMING SOON", "SOON", "soon_violet"
+            else:
+                hero_st, card_st, st_style = "COMING SOON", "SOON", "soon_amber"
+            mode_meta[gid] = {
                 "title": str(g["name"]),
                 "eyebrow": str(g.get("features") or "REALM"),
                 "desc": str(g["description"]),
+                "hero_status": hero_st,
+                "card_status": card_st,
+                "status_style": st_style,
+                "is_live": is_live,
             }
     else:
         title_text = "CELESTIA"
         java_cta = "PLAY"
         bedrock_cta = "PLAY"
         wardrobe_lbl, parkour_lbl, store_lbl, discord_lbl = "Wardrobe", "Parkour", "Store", "Discord"
-        mode_meta = {k: {"title": k.upper(), "eyebrow": "REALM", "desc": ""} for k in MODE_IDS}
+        mode_meta = {
+            "survival": {"title": "SURVIVAL", "eyebrow": "REALM", "desc": "", "hero_status": "ONLINE", "card_status": "LIVE", "status_style": "live", "is_live": True},
+            "skyblock": {"title": "UNKNOWN", "eyebrow": "COMING SOON", "desc": "", "hero_status": "COMING SOON", "card_status": "SOON", "status_style": "soon_violet", "is_live": False},
+            "kitpvp":   {"title": "ANARCHY", "eyebrow": "ANARCHY PVP", "desc": "", "hero_status": "COMING SOON", "card_status": "SOON", "status_style": "soon_amber", "is_live": False},
+        }
 
     out: Dict[str, Image.Image] = {
         "panel_showcase": build_panel_showcase(880, 496, radius=22),
@@ -481,6 +588,9 @@ def build_all_sprites(cfg: dict | None = None) -> Dict[str, Image.Image]:
         "btn_cta_bedrock": build_cta_gold("default", bedrock_cta),
         "btn_cta_bedrock_hover": build_cta_gold("hover", bedrock_cta),
         "btn_cta_bedrock_pressed": build_cta_gold("pressed", bedrock_cta),
+        "btn_cta_soon": build_cta_soon("default", "COMING SOON"),
+        "btn_cta_soon_hover": build_cta_soon("hover", "COMING SOON"),
+        "btn_cta_soon_pressed": build_cta_soon("pressed", "COMING SOON"),
         # Baked pixel-font header pills + close chip
         "btn_nav_pill": build_nav_chip(136, 38, 8, "default", False, wardrobe_lbl),
         "btn_nav_pill_hover": build_nav_chip(136, 38, 8, "hover", False, wardrobe_lbl),
@@ -522,10 +632,20 @@ def build_all_sprites(cfg: dict | None = None) -> Dict[str, Image.Image]:
         out[f"hero_{key}"] = build_hero_banner(
             key, w=808, h=232, r=16, scrim_left=True,
             eyebrow=meta["eyebrow"], title=meta["title"], desc=meta["desc"],
+            status_label=meta["hero_status"], status_style=meta["status_style"],
         )
-        out[f"card_{key}"] = build_wide_card(key, "default", meta["title"], meta["eyebrow"])
-        out[f"card_{key}_hover"] = build_wide_card(key, "hover", meta["title"], meta["eyebrow"])
-        out[f"card_{key}_active"] = build_wide_card(key, "active", meta["title"], meta["eyebrow"])
+        out[f"card_{key}"] = build_wide_card(
+            key, "default", meta["title"], meta["eyebrow"],
+            status_label=meta["card_status"], status_style=meta["status_style"],
+        )
+        out[f"card_{key}_hover"] = build_wide_card(
+            key, "hover", meta["title"], meta["eyebrow"],
+            status_label=meta["card_status"], status_style=meta["status_style"],
+        )
+        out[f"card_{key}_active"] = build_wide_card(
+            key, "active", meta["title"], meta["eyebrow"],
+            status_label=meta["card_status"], status_style=meta["status_style"],
+        )
     for key in SUB_IDS:
         out[f"sub_{key}"] = build_hero_banner(key, w=808, h=116, r=14, scrim_left=True)
     return out

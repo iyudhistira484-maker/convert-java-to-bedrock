@@ -75,7 +75,8 @@ public final class JavaCanvasScreenRenderer {
     private static final char CP_BTN_STORE = '\uE822';        // 46x19
     private static final char CP_BTN_DISCORD = '\uE823';      // 58x19
     private static final char CP_BTN_CLOSE = '\uE824';        // 19x19
-    private static final char CP_BTN_CTA = '\uE825';          // 112x24
+    private static final char CP_BTN_CTA = '\uE825';          // 112x24 gold PLAY
+    private static final char CP_BTN_CTA_SOON = '\uE826';     // 112x24 violet COMING SOON
 
     private static final int CP_HERO_BASE = 0xE830;           // + modeIdx*4 + col (4x1 tiles of 101x116)
     private static final int CP_CARD_DEF_BASE = 0xE840;       // + modeIdx*2 + col (2x1 tiles of 65x64)
@@ -167,7 +168,7 @@ public final class JavaCanvasScreenRenderer {
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.30f, 1.35f);
                 openShowcaseDialog(player, idx, cfg);
             });
-            HoverEvent<Component> tip = tooltip(card.name().toUpperCase(Locale.ROOT), "Click to preview realm");
+            HoverEvent<Component> tip = statusTooltip(card, "Click to preview realm");
             b.sprite((char) base, 66, tx, openRealm, tip);
             b.sprite((char) (base + 1), 66, tx + 65, openRealm, tip);
             for (int hr = 21; hr <= 23; hr++) {
@@ -235,34 +236,44 @@ public final class JavaCanvasScreenRenderer {
             b.sprite((char) (CP_HERO_BASE + activeArtIdx * 4 + c), 102, OFF_X + 18 + c * 101, null, null);
         }
 
-        // 5. Golden PLAY CTA button (112x24 at x=35, y=115 -> hit rows 12..15)
+        // 5. CTA button (112x24 at x=35, y=115 -> hit rows 12..15): gold PLAY if live, muted violet COMING SOON otherwise
+        boolean activeLive = plugin.statusTracker().isLiveRealm(active);
         ClickEvent launchActive = closeAndRunClick(() -> {
-            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.45f, 1.18f);
+            if (activeLive) {
+                player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.45f, 1.18f);
+            } else {
+                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.35f, 0.72f);
+            }
             actions.executeGameAction(player, active, false);
         });
-        HoverEvent<Component> playTip = tooltip(active.name().toUpperCase(Locale.ROOT), "Click to enter realm");
-        b.button(CP_BTN_CTA, 113, OFF_X + 35, 12, 15, CP_HIT_112, launchActive, playTip);
+        HoverEvent<Component> playTip = statusTooltip(active, activeLive ? "Click to enter realm" : "Not released yet");
+        b.button(activeLive ? CP_BTN_CTA : CP_BTN_CTA_SOON, 113, OFF_X + 35, 12, 15, CP_HIT_112, launchActive, playTip);
 
         // 6. 3 wide mode cards (130x64 each, 7px gap at y=160..224 -> hit rows 17..24)
         for (int i = 0; i < cards.size(); i++) {
             final int idx = i;
             GameCard card = cards.get(i);
+            boolean cardLive = plugin.statusTracker().isLiveRealm(card);
             int artIdx = modeIndex(card.id());
             boolean isAct = (i == safeIdx);
             int tx = OFF_X + 18 + i * (130 + 7);
             int base = (isAct ? CP_CARD_ACT_BASE : CP_CARD_DEF_BASE) + artIdx * 2;
             ClickEvent cardClick = isAct
                     ? closeAndRunClick(() -> {
-                        player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.45f, 1.18f);
+                        if (cardLive) {
+                            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.45f, 1.18f);
+                        } else {
+                            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.35f, 0.72f);
+                        }
                         actions.executeGameAction(player, card, false);
                     })
                     : switchClick(() -> {
                         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.25f, 1.45f);
                         openShowcaseDialog(player, idx, cfg);
                     });
-            HoverEvent<Component> cardTip = tooltip(
-                    card.name().toUpperCase(Locale.ROOT),
-                    isAct ? "Click to enter realm" : "Click to preview"
+            HoverEvent<Component> cardTip = statusTooltip(
+                    card,
+                    isAct ? (cardLive ? "Click to enter realm" : "Not released yet") : "Click to preview"
             );
             b.sprite((char) base, 66, tx, cardClick, cardTip);
             b.sprite((char) (base + 1), 66, tx + 65, cardClick, cardTip);
@@ -276,7 +287,7 @@ public final class JavaCanvasScreenRenderer {
             b.sprite((char) (CP_HINT_BASE + c), 102, OFF_X + 18 + c * 101, null, null);
         }
 
-        showDialog(player, cfg.title(), b.build(449, LAST_ROW, CP_MASK), BODY_W);
+        showDialog(player, cfg.title() + plugin.statusTracker().formatHeaderSuffix(active), b.build(449, LAST_ROW, CP_MASK), BODY_W);
     }
 
     private void openInfoDialog(Player player, HubConfig cfg) {
@@ -384,7 +395,10 @@ public final class JavaCanvasScreenRenderer {
         Component header = Component.text(cfg.title(), COL_GOLD_HI, TextDecoration.BOLD)
                 .append(Component.text(" · " + online + " online (resource pack not loaded)", COL_SUBTLE));
         List<ActionButton> buttons = cards.stream()
-                .map(card -> ActionButton.builder(Component.text(card.name(), COL_TEXT))
+                .map(card -> ActionButton.builder(
+                                Component.text(card.name(), COL_TEXT)
+                                        .append(Component.text(" · " + plugin.statusTracker().formatStatusPlain(card),
+                                                plugin.statusTracker().isLiveRealm(card) ? COL_EM : COL_SUBTLE)))
                         .tooltip(Component.text(card.description().replace("\n", " "), COL_MUTED))
                         .width(160)
                         .action(DialogAction.customClick((view, audience) -> {
@@ -508,6 +522,14 @@ public final class JavaCanvasScreenRenderer {
         return HoverEvent.showText(Component.text(title, COL_GOLD_HI, TextDecoration.BOLD)
                 .append(Component.newline())
                 .append(Component.text(sub, COL_MUTED)));
+    }
+
+    private HoverEvent<Component> statusTooltip(GameCard card, String actionHint) {
+        return HoverEvent.showText(Component.text(card.name().toUpperCase(Locale.ROOT), COL_GOLD_HI, TextDecoration.BOLD)
+                .append(Component.newline())
+                .append(plugin.statusTracker().formatStatusJava(card))
+                .append(Component.newline())
+                .append(Component.text(actionHint, COL_MUTED)));
     }
 
     private static List<GameCard> modeCards(HubConfig cfg) {

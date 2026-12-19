@@ -74,6 +74,15 @@
     },
     {
       "type": "bitmap",
+      "file": "celestiahub:font/canvas/btn_cta_soon.png",
+      "ascent": -108,
+      "height": 24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "celestiahub:font/canvas/hero_survival_c0r0.png",
       "ascent": -29,
       "height": 116,

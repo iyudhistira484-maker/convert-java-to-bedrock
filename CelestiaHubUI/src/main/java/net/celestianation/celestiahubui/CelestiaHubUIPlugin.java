@@ -13,6 +13,7 @@ import net.celestianation.celestiahubui.service.ActionDispatcher;
 import net.celestianation.celestiahubui.service.BedrockFormRenderer;
 import net.celestianation.celestiahubui.service.HubUiService;
 import net.celestianation.celestiahubui.service.JavaCanvasScreenRenderer;
+import net.celestianation.celestiahubui.service.ServerStatusTracker;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -22,6 +23,7 @@ public final class CelestiaHubUIPlugin extends JavaPlugin {
     private BedrockBridge bedrockBridge = new NoOpBedrockBridge();
     private PlaceholderBridge placeholderBridge = PlaceholderBridge.none();
     private ActionDispatcher actionDispatcher;
+    private ServerStatusTracker statusTracker;
     private HubUiService uiService;
 
     @Override
@@ -30,6 +32,9 @@ public final class CelestiaHubUIPlugin extends JavaPlugin {
         reloadHubConfig();
 
         getServer().getMessenger().registerOutgoingPluginChannel(this, ActionDispatcher.BUNGEECORD_CHANNEL);
+        statusTracker = new ServerStatusTracker(this);
+        getServer().getMessenger().registerIncomingPluginChannel(this, ActionDispatcher.BUNGEECORD_CHANNEL, statusTracker);
+        statusTracker.start();
 
         if (Bukkit.getPluginManager().isPluginEnabled("floodgate")) {
             bedrockBridge = new FloodgateBedrockBridge(this);
@@ -92,9 +97,13 @@ public final class CelestiaHubUIPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (statusTracker != null) {
+            statusTracker.stop();
+        }
         if (uiService != null) {
             uiService.shutdown();
         }
+        getServer().getMessenger().unregisterIncomingPluginChannel(this, ActionDispatcher.BUNGEECORD_CHANNEL);
         getServer().getMessenger().unregisterOutgoingPluginChannel(this, ActionDispatcher.BUNGEECORD_CHANNEL);
         getLogger().info("CelestiaHubUI disabled.");
     }
@@ -114,5 +123,9 @@ public final class CelestiaHubUIPlugin extends JavaPlugin {
 
     public PlaceholderBridge placeholders() {
         return placeholderBridge;
+    }
+
+    public ServerStatusTracker statusTracker() {
+        return statusTracker;
     }
 }

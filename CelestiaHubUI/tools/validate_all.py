@@ -314,6 +314,7 @@ def validate_bedrock_rp(config_yml: dict) -> None:
                     "btn_nav_sm.png": (116, 38),
                     "btn_close_x.png": (38, 38),
                     "btn_cta_bedrock.png": (224, 48),
+                    "btn_cta_soon.png": (224, 48),
                 }
                 base = n.rsplit("/", 1)[-1]
                 if base in exact_dims:
@@ -321,6 +322,17 @@ def validate_bedrock_rp(config_yml: dict) -> None:
                         check(img.size == exact_dims[base],
                               f"Bedrock sprite {n} size mismatch: got {img.size}, expected {exact_dims[base]}")
 
+    check("§s§o§o§n" in sf_text, "server_form.json missing §s§o§o§n CTA toggle tag")
+    check("textures/ui/celestiahub/btn_cta_soon" in sf_text, "server_form.json missing btn_cta_soon reference")
+    with zipfile.ZipFile(JAVA_ZIP) as jz:
+        jcanvas = json.loads(jz.read("assets/celestiahub/font/canvas.json").decode("utf-8"))
+        has_soon_glyph = any(
+            p.get("file") == "celestiahub:font/canvas/btn_cta_soon.png" and p.get("chars") == ["\ue826"]
+            for p in jcanvas.get("providers", [])
+        )
+        check(has_soon_glyph, "Java RP canvas.json missing U+E826 btn_cta_soon glyph")
+        check("assets/celestiahub/textures/font/canvas/btn_cta_soon.png" in jz.namelist(),
+              "Java RP missing textures/font/canvas/btn_cta_soon.png")
     check(MERGE_SNIPPET.exists(), f"Missing merge snippet: {MERGE_SNIPPET}")
     if MERGE_SNIPPET.exists():
         ms = json.loads(MERGE_SNIPPET.read_text(encoding="utf-8"))

@@ -269,6 +269,88 @@ def build_bedrock_server_form(cfg: dict) -> dict:
             }
         }
 
+    def make_hero_cta_controls(suffix: str) -> list:
+        return [
+            {
+                "play_pill": {
+                    "type": "image",
+                    "texture": f"textures/ui/celestiahub/btn_cta_bedrock{suffix}",
+                    "size": [112, 24],
+                    "anchor_from": "top_left",
+                    "anchor_to": "top_left",
+                    "offset": [17, 79],
+                    "layer": 8,
+                    "bindings": [
+                        {
+                            "binding_type": "collection",
+                            "binding_collection_name": "form_buttons",
+                            "binding_name": "#form_button_text",
+                        },
+                        {
+                            "binding_type": "view",
+                            "source_property_name": "((#form_button_text - '§s§o§o§n') = #form_button_text)",
+                            "target_property_name": "#visible",
+                        },
+                    ],
+                }
+            },
+            {
+                "soon_pill": {
+                    "type": "image",
+                    "texture": f"textures/ui/celestiahub/btn_cta_soon{suffix}",
+                    "size": [112, 24],
+                    "anchor_from": "top_left",
+                    "anchor_to": "top_left",
+                    "offset": [17, 79],
+                    "layer": 8,
+                    "bindings": [
+                        {
+                            "binding_type": "collection",
+                            "binding_collection_name": "form_buttons",
+                            "binding_name": "#form_button_text",
+                        },
+                        {
+                            "binding_type": "view",
+                            "source_property_name": "(not ((#form_button_text - '§s§o§o§n') = #form_button_text))",
+                            "target_property_name": "#visible",
+                        },
+                    ],
+                }
+            },
+            {
+                "live_status_pill": {
+                    "type": "image",
+                    "texture": "textures/ui/Black",
+                    "alpha": 0.68,
+                    "size": ["100%c + 10px", 15],
+                    "anchor_from": "bottom_right",
+                    "anchor_to": "bottom_right",
+                    "offset": [-12, -9],
+                    "layer": 9,
+                    "bindings": [
+                        {"binding_name": "#form_text"},
+                        {
+                            "binding_type": "view",
+                            "source_property_name": "(not (#form_text = ''))",
+                            "target_property_name": "#visible",
+                        },
+                    ],
+                    "controls": [{
+                        "live_status_label": {
+                            "type": "label",
+                            "text": "#form_text",
+                            "shadow": True,
+                            "font_scale_factor": 0.75,
+                            "anchor_from": "center",
+                            "anchor_to": "center",
+                            "layer": 10,
+                            "bindings": [{"binding_name": "#form_text"}],
+                        }
+                    }],
+                }
+            },
+        ]
+
     return {
         "namespace": "server_form",
         "main_screen_content": {
@@ -550,17 +632,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                                                     "binding_type": "collection",
                                                                     "binding_collection_name": "form_buttons",
                                                                 }],
-                                                                "controls": [{
-                                                                    "play_pill": {
-                                                                        "type": "image",
-                                                                        "texture": "textures/ui/celestiahub/btn_cta_bedrock",
-                                                                        "size": [112, 24],
-                                                                        "anchor_from": "top_left",
-                                                                        "anchor_to": "top_left",
-                                                                        "offset": [17, 79],
-                                                                        "layer": 8,
-                                                                    }
-                                                                }],
+                                                                "controls": make_hero_cta_controls(""),
                                                             }
                                                         },
                                                         {
@@ -574,17 +646,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                                                     "binding_type": "collection",
                                                                     "binding_collection_name": "form_buttons",
                                                                 }],
-                                                                "controls": [{
-                                                                    "play_pill": {
-                                                                        "type": "image",
-                                                                        "texture": "textures/ui/celestiahub/btn_cta_bedrock_hover",
-                                                                        "size": [112, 24],
-                                                                        "anchor_from": "top_left",
-                                                                        "anchor_to": "top_left",
-                                                                        "offset": [17, 79],
-                                                                        "layer": 8,
-                                                                    }
-                                                                }],
+                                                                "controls": make_hero_cta_controls("_hover"),
                                                             }
                                                         },
                                                         {
@@ -598,17 +660,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                                                     "binding_type": "collection",
                                                                     "binding_collection_name": "form_buttons",
                                                                 }],
-                                                                "controls": [{
-                                                                    "play_pill": {
-                                                                        "type": "image",
-                                                                        "texture": "textures/ui/celestiahub/btn_cta_bedrock_pressed",
-                                                                        "size": [112, 24],
-                                                                        "anchor_from": "top_left",
-                                                                        "anchor_to": "top_left",
-                                                                        "offset": [17, 79],
-                                                                        "layer": 8,
-                                                                    }
-                                                                }],
+                                                                "controls": make_hero_cta_controls("_pressed"),
                                                             }
                                                         },
                                                     ],
@@ -766,8 +818,11 @@ def render_showcase_instance(
     hero_x, hero_y = ox + 36, oy + 84
     canvas.alpha_composite(sprites[f"hero_{active['id']}"], (hero_x, hero_y))
 
-    # Baked golden pill CTA (SPACE TO PLAY on Java, PLAY on Bedrock)
-    cta_key = "btn_cta_java" if edition == "java" else "btn_cta_bedrock"
+    # Baked golden pill CTA (PLAY for live realms, violet COMING SOON for unreleased/unconfigured)
+    if active.get("is_live", True):
+        cta_key = "btn_cta_java" if edition == "java" else "btn_cta_bedrock"
+    else:
+        cta_key = "btn_cta_soon"
     canvas.alpha_composite(sprites[cta_key], (hero_x + 34, hero_y + 158))
 
     # Bottom 3 generous wide landscape cards (260x128 each, 14px gap -> 808px EXACT!)
@@ -785,11 +840,14 @@ def render_showcase_instance(
 def render_preview(cfg: dict, sprites: Dict[str, Image.Image]) -> Path:
     modes = []
     for g in cfg["games"][:3]:
+        act_type = str(g.get("action", {}).get("type", "none")).strip().lower()
+        is_live = act_type == "connect" and bool(str(g.get("action", {}).get("target-server", "")).strip())
         modes.append({
             "id": str(g["id"]),
             "title": str(g["name"]),
             "eyebrow": str(g.get("features") or "REALM"),
             "desc": str(g["description"]),
+            "is_live": is_live,
         })
 
     W, H = 960, 1140
@@ -801,13 +859,13 @@ def render_preview(cfg: dict, sprites: Dict[str, Image.Image]) -> Path:
     disc = "PIXEL-IDENTICAL PREVIEW  ·  ALL TEXT BAKED INTO JAVA & BEDROCK PACK PNGS"
     draw_mc_text(canvas, (W - measure_mc_text(disc, 1)) // 2, 12, disc, PALETTE["muted"], scale=1)
 
-    draw_mc_text(canvas, 40, 48, "JAVA EDITION 1.21.7+  ·  2D ON-SCREEN DIALOG CANVAS (BLURRED BG + MOUSE CURSOR)",
+    draw_mc_text(canvas, 40, 48, "JAVA EDITION 1.21.7+  ·  CELESTIA EARTH (ONLINE BADGE + PLAY CTA)",
                  PALETTE["gold_hi"], scale=1, shadow=PALETTE["gold_sh"])
     render_showcase_instance(canvas, 40, 68, sprites, modes, active_idx=0, edition="java")
 
-    draw_mc_text(canvas, 40, 594, "BEDROCK EDITION  ·  UI/SERVER_FORM.JSON (EXACT SAME PNGS, ANARCHY SELECTED)",
-                 (130, 178, 255, 255), scale=1)
-    render_showcase_instance(canvas, 40, 614, sprites, modes, active_idx=2, edition="bedrock")
+    draw_mc_text(canvas, 40, 594, "BEDROCK EDITION  ·  UNKNOWN SELECTED (COMING SOON BADGE + MUTED CTA)",
+                 (186, 162, 255, 255), scale=1)
+    render_showcase_instance(canvas, 40, 614, sprites, modes, active_idx=1, edition="bedrock")
 
     PREVIEW_OUT.mkdir(parents=True, exist_ok=True)
     out = PREVIEW_OUT / "celestiahub-preview.png"
@@ -944,6 +1002,7 @@ def _add_java_canvas_pack(java_root: Path, sprites: Dict[str, Image.Image]) -> N
     add_glyph(0xE823, "btn_nav_sm", sprites["btn_nav_sm"], 19, 6)
     add_glyph(0xE824, "btn_close_x", sprites["btn_close_x"], 19, 6)
     add_glyph(0xE825, "btn_cta_java", sprites["btn_cta_java"], 24, 115)
+    add_glyph(0xE826, "btn_cta_soon", sprites["btn_cta_soon"], 24, 115)
 
     # 5. Hero Stage banners (808x232 @ 2x -> 4x1 tiles of 202x232, logical 101x116 each -> 404x116 at y=36)
     for idx, key in enumerate(MODE_IDS):
@@ -1017,14 +1076,14 @@ def main() -> None:
             "name": "CelestiaHubUI Showcase",
             "description": "3-mode console showcase with top-right menu pills for Celestia Nation.",
             "uuid": BEDROCK_HEADER_UUID,
-            "version": [1, 0, 1],
+            "version": [1, 0, 2],
             "min_engine_version": [1, 21, 0],
         },
         "modules": [{
             "description": "CelestiaHubUI Showcase artwork and isolated server_form JSON UI",
             "type": "resources",
             "uuid": BEDROCK_MODULE_UUID,
-            "version": [1, 0, 1],
+            "version": [1, 0, 2],
         }],
     })
     pack_icon.save(bedrock_root / "pack_icon.png", optimize=True)
@@ -1040,6 +1099,7 @@ def main() -> None:
     # Baked-text sprites intentionally omit 9-slice sidecars so Bedrock never slices glyphs!
     for name in (
         "btn_cta_bedrock", "btn_cta_bedrock_hover", "btn_cta_bedrock_pressed",
+        "btn_cta_soon", "btn_cta_soon_hover", "btn_cta_soon_pressed",
         "btn_nav_pill", "btn_nav_pill_hover", "btn_nav_pill_pressed",
         "btn_nav_md", "btn_nav_md_hover", "btn_nav_md_pressed",
         "btn_nav_xs", "btn_nav_xs_hover", "btn_nav_xs_pressed",
