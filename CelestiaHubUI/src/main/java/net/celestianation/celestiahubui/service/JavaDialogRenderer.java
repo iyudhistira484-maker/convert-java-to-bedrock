@@ -39,11 +39,11 @@ import java.util.List;
 @SuppressWarnings("UnstableApiUsage")
 public final class JavaDialogRenderer {
     private static final Key DEFAULT_FONT = Key.key("minecraft", "default");
-    private static final TextColor COLOR_PARCHMENT = TextColor.color(0xEFE6D2);
-    private static final TextColor COLOR_MUTED = TextColor.color(0xCBB994);
-    private static final TextColor COLOR_PERIWINKLE = TextColor.color(0x7AA7FF);
-    private static final TextColor COLOR_GREEN = TextColor.color(0x58C14D);
-    private static final TextColor COLOR_OAK = TextColor.color(0xB07D56);
+    private static final TextColor COLOR_PARCHMENT = TextColor.color(0xF5F7FA);
+    private static final TextColor COLOR_MUTED = TextColor.color(0x9EA7B8);
+    private static final TextColor COLOR_PERIWINKLE = TextColor.color(0xCBD5E6);
+    private static final TextColor COLOR_GREEN = TextColor.color(0x6BE875);
+    private static final TextColor COLOR_OAK = TextColor.color(0xC7CFDC);
 
     private static final String CREST_GLYPH = "\uE910";
     private static final String GAP_8PX = "\uE922";
@@ -68,10 +68,10 @@ public final class JavaDialogRenderer {
         body.add(DialogBody.plainMessage(buildHeaderLine(cfg, HubTab.GAMES, useBannerPack, uiFont), cfg.dialogBodyWidth()));
 
         if (useBannerPack && !cards.isEmpty()) {
-            // Render pixel-art banner glyphs from celestiahub:ui side-by-side.
-            // 60px-tall bitmap glyphs (ascent 52) extend ~52px above baseline and ~8px below,
-            // so reserve blank space-filled lines above and below to prevent line overlap in Dialogs.
-            Component bannerRow = Component.text(" \n \n \n \n \n").font(DEFAULT_FONT);
+            // Render 128x80 isometric voxel diorama banners from celestiahub:ui side-by-side.
+            // 80px-tall bitmap glyphs (ascent 70) extend ~70px above baseline and ~10px below,
+            // so reserve 8 blank space-filled lines above (~72px) and 1 below to prevent overlap.
+            Component bannerRow = Component.text(" \n \n \n \n \n \n \n \n").font(DEFAULT_FONT);
             for (int i = 0; i < cards.size(); i++) {
                 GameCard card = cards.get(i);
                 if (i > 0) {
@@ -362,8 +362,8 @@ public final class JavaDialogRenderer {
         if (cfg.gamesTab().enabled()) {
             boolean active = activeTab == HubTab.GAMES;
             buttons.add(ActionButton.builder(
-                            Component.text(active ? "[ " + cfg.gamesTab().label() + " ]" : cfg.gamesTab().label(),
-                                    active ? COLOR_PERIWINKLE : COLOR_PARCHMENT)
+                            Component.text(active ? "• " + cfg.gamesTab().label() + " •" : cfg.gamesTab().label(),
+                                    active ? COLOR_GREEN : COLOR_OAK)
                                     .decoration(TextDecoration.BOLD, active)
                                     .font(DEFAULT_FONT))
                     .width(width)
@@ -381,8 +381,8 @@ public final class JavaDialogRenderer {
         if (cfg.infoTab().enabled()) {
             boolean active = activeTab == HubTab.INFO;
             buttons.add(ActionButton.builder(
-                            Component.text(active ? "[ " + cfg.infoTab().label() + " ]" : cfg.infoTab().label(),
-                                    active ? COLOR_PERIWINKLE : COLOR_PARCHMENT)
+                            Component.text(active ? "• " + cfg.infoTab().label() + " •" : cfg.infoTab().label(),
+                                    active ? COLOR_GREEN : COLOR_OAK)
                                     .decoration(TextDecoration.BOLD, active)
                                     .font(DEFAULT_FONT))
                     .width(width)
@@ -400,8 +400,8 @@ public final class JavaDialogRenderer {
         if (cfg.linksTab().enabled()) {
             boolean active = activeTab == HubTab.LINKS;
             buttons.add(ActionButton.builder(
-                            Component.text(active ? "[ " + cfg.linksTab().label() + " ]" : cfg.linksTab().label(),
-                                    active ? COLOR_PERIWINKLE : COLOR_PARCHMENT)
+                            Component.text(active ? "• " + cfg.linksTab().label() + " •" : cfg.linksTab().label(),
+                                    active ? COLOR_GREEN : COLOR_OAK)
                                     .decoration(TextDecoration.BOLD, active)
                                     .font(DEFAULT_FONT))
                     .width(width)

@@ -166,7 +166,7 @@ def validate_java_rp(config_yml: dict) -> None:
                 ns, rel = ref.split(":", 1)
                 tex_name = f"assets/{ns}/textures/{rel}"
                 check(tex_name in names, f"Bitmap font references missing texture: {tex_name}")
-                w, img_h = check_png_quality(zf, tex_name, max_colors=16)
+                w, img_h = check_png_quality(zf, tex_name, max_colors=48 if tex_name.endswith("_banner.png") else 16)
                 check(w <= 256 and img_h <= 256, f"Bitmap glyph exceeds 256x256: {tex_name} ({w}x{img_h})")
                 for ch_str in prov.get("chars", []):
                     for ch in ch_str:
@@ -187,7 +187,7 @@ def validate_java_rp(config_yml: dict) -> None:
 
         for n in sorted(names):
             if n.endswith(".png") and n not in ("pack.png",):
-                check_png_quality(zf, n, max_colors=16)
+                check_png_quality(zf, n, max_colors=48 if n.endswith("_banner.png") else 16)
                 if "/gui/sprites/celestiahub/" in n and not n.endswith("divider.png"):
                     meta_name = n + ".mcmeta"
                     check(meta_name in names, f"Java 9-slice sprite missing sidecar: {meta_name}")
@@ -297,7 +297,7 @@ def validate_bedrock_rp(config_yml: dict) -> None:
         check((pw, ph) == (64, 64), f"Bedrock pack_icon.png must be 64x64, got {pw}x{ph}")
         for n in sorted(names):
             if n.endswith(".png") and n != "pack_icon.png":
-                check_png_quality(zf, n, max_colors=16)
+                check_png_quality(zf, n, max_colors=48 if "/banners/" in n else 16)
                 if n.startswith("textures/ui/celestiahub/") and "/banners/" not in n and not n.endswith(("hub_crest.png", "divider.png")):
                     sidecar = n[:-4] + ".json"
                     check(sidecar in names, f"Bedrock 9-slice sprite missing sidecar JSON: {sidecar}")

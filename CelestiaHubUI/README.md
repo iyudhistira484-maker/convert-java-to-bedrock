@@ -2,7 +2,7 @@
 
 Original crossplay game-selector UI plugin for **Celestia Nation Hub**, completely separate from Earth (`CelestiaUI`).
 
-- **Visual Theme:** Original *Astral Sea & Warm Oak Atlas* pixel art (`<= 16` colors per asset, crisp nearest-neighbor scaling, zero anti-aliasing, zero AI imagery).
+- **Visual Theme:** Original *Sleek Deepslate* pixel UI (matte dark stone surfaces, subtle 1px hairline bevels, Minecraft emerald primary CTA, active-tab emerald underline) paired with three `128×80` isometric 3D voxel diorama banners (3-plane lighting, ambient occlusion, warm point lights, crisp zero-AA pixel art, zero AI imagery). Visually inspired by LocoUI's clean fullscreen game-selector layout with 100% original code, assets, and branding.
 - **No Inventory GUIs:** Zero `Bukkit.createInventory` / chest screens anywhere in the plugin.
 - **No LocoUI Dependency:** Inspired conceptually by LocoUI's separation of Hub menu logic, resource pack delivery, and Bedrock form fallback. Contains zero LocoUI code, textures, branding, or proprietary assets.
 
@@ -11,7 +11,7 @@ Original crossplay game-selector UI plugin for **Celestia Nation Hub**, complete
 | Edition | Renderer Used | Visual Fidelity vs. Freeform Fullscreen (LocoUI) |
 | --- | --- | --- |
 | **Bedrock Edition** | Floodgate/Cumulus `SimpleForm` + isolated `.mcpack` JSON UI (`ui/server_form.json`) | Full custom 3-card layout (**Survival**, **Skyblock**, **KitPvP**), pixel-art banners, top-right tabs (**Games / Info / Links**), **Play** buttons, mouse/touch/controller support, native *Mojangles* font. |
-| **Java Edition (1.21.7+)** | Native Paper **Dialog API** (`DialogType.multiAction`) + isolated bitmap font RP (`celestiahub:ui`) | **Native Minecraft Dialog frame** (not a custom shader-positioned freeform screen like LocoUI). Shows **Choose your game**, crest, three `120×60` pixel-art banners (when RP loads), names & descriptions, **Play** buttons, **Games / Info / Links** tabs, and **Close**. Falls back cleanly to vanilla item icons when RP is declined or `banner-mode: never`. |
+| **Java Edition (1.21.7+)** | Native Paper **Dialog API** (`DialogType.multiAction`) + isolated `celestiahub:ui` bitmap font RP | **Native Minecraft Dialog frame** (not a custom shader-positioned freeform cursor screen like LocoUI). Shows **Choose your game**, crest, three `128×80` isometric voxel banners (aligned above `128px` **Play** buttons), names & descriptions, **Games / Info / Links** tabs, and **Close**. Falls back cleanly to vanilla item icons when RP is declined or `banner-mode: never`. |
 | **Java Edition (≤ 1.21.6)** | Clickable chat fallback (detected via optional ViaVersion reflection) | Plain clickable chat links (Paper Dialog API was introduced in 1.21.7 / protocol `772`). |
 
 > **Preview notice:** `CelestiaHubUI/preview/celestiahub-preview.png` is an **illustrative representation** built directly from `config.yml` strings and the actual generated PNG assets. It is **not** a live Minecraft client screenshot.
@@ -63,5 +63,5 @@ Output JAR: `CelestiaHubUI/build/libs/CelestiaHubUI-1.0.0.jar`.
 
 ## Validation Status & Untested Limits
 
-- **Validated in sandbox:** Python asset generation, archive CRC, ASCII filenames, `<= 16`-color palette cap, zero anti-aliasing, Java bitmap glyph bounds, Bedrock `manifest.json` UUID v4s, Bedrock `ui/server_form.json` `modifications` & `collection_index` rules, `Mojang/bedrock-samples` texture & template checks (`Black.png`, `common.close_button`), YAML/JSON syntax, Java source guardrails (no inventory GUI, isolated softdeps, no deprecated `setResourcePack`), and SHA-1/SHA-256 checksums.
+- **Validated in sandbox:** Python asset generation (`voxel_banners.py` + `generate_assets.py`), archive CRC, ASCII filenames, `<= 16`-color UI sprite cap & `<= 48`-color voxel banner cap, zero anti-aliasing, Java bitmap glyph bounds, Bedrock `manifest.json` UUID v4s, Bedrock `ui/server_form.json` `modifications` & `collection_index` rules, `Mojang/bedrock-samples` texture & template checks (`Black.png`, `common.close_button`), YAML/JSON syntax, Java source guardrails (no inventory GUI, isolated softdeps, no deprecated `setResourcePack`), and SHA-1/SHA-256 checksums.
 - **NOT validated in sandbox:** Java compilation (`javac`/`gradle` are absent from the sandbox — run via GitHub Actions workflow `.github/workflows/build-celestiahubui.yml`), live Paper/Velocity server runtime, live Java Dialog bitmap glyph alignment/line-spacing, live Bedrock Geyser/Floodgate touch/controller/mobile layout, and proxy `BungeeCord` `Connect` routing.

@@ -77,7 +77,7 @@ games:
     java-banner-glyph: "\uE901"
     java-vanilla-material: "GRASS_BLOCK"
     bedrock-icon: "textures/blocks/grass_side_carried"
-    accent-color: "#58C14D"
+    accent-color: "#73CF5B"
     # Mode aksi: connect | player-command | console-command | message | none
     action:
       type: "connect"
@@ -94,7 +94,7 @@ games:
     java-banner-glyph: "\uE902"
     java-vanilla-material: "OAK_SAPLING"
     bedrock-icon: "textures/blocks/sapling_oak"
-    accent-color: "#56B4D3"
+    accent-color: "#5EB7F7"
     action:
       type: "connect"
       # TODO: WAJIB sesuaikan dengan nama server di velocity.toml proxy Anda!
@@ -109,7 +109,7 @@ games:
     java-banner-glyph: "\uE903"
     java-vanilla-material: "DIAMOND_SWORD"
     bedrock-icon: "textures/items/diamond_sword"
-    accent-color: "#E88B5D"
+    accent-color: "#EC6B63"
     action:
       type: "connect"
       # TODO: WAJIB sesuaikan dengan nama server di velocity.toml proxy Anda!
@@ -126,10 +126,10 @@ java:
   banner-mode: "auto"
   # Font namespace di Java resource pack (JANGAN ubah ke minecraft:default)
   font-key: "celestiahub:ui"
-  # Lebar plain_message body Dialog (1..1024; 3 banner x 120px + 2 gap x 8px = 376px -> 396px aman)
-  dialog-body-width: 396
-  # Lebar tombol aksi di grid 3 kolom (1..1024)
-  play-button-width: 124
+  # Lebar plain_message body Dialog (1..1024; 3 banner x 128px + 2 gap x 8px = 400px exact)
+  dialog-body-width: 400
+  # Lebar tombol aksi di grid 3 kolom (1..1024; tepat sejajar dengan banner 128px)
+  play-button-width: 128
   # Kirim fallback chat interaktif jika klien Java < 1.21.6 (protocol < 771 via ViaBackwards)
   legacy-chat-fallback: true
   legacy-min-protocol: 771
@@ -142,7 +142,7 @@ resource-pack:
   url: ""
   # TODO: Isi hash SHA-1 40 hex karakter dari dist/CHECKSUMS.txt
   sha1: ""
-  prompt: "<#7AA7FF>Celestia Nation Hub</#7AA7FF> <gray>UI resources</gray>"
+  prompt: "<#55D462>Celestia Nation Hub</#55D462> <gray>UI resources</gray>"
 
 # Pengaturan Bedrock (Floodgate SimpleForm + optional CelestiaHubUI-Bedrock-RP-v1.0.0.mcpack)
 bedrock:
