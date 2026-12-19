@@ -7,6 +7,6 @@ CelestiaHubUI-Java-RP-v1.0.0.zip
   sha256: 188488de75ba2bfea564d81255679653b0829160d468f97182ee57d8999b4555
 
 CelestiaHubUI-Bedrock-RP-v1.0.0.mcpack
-  size:   1617658 bytes
-  sha1:   4af4c5df0931617aa84ba5e51760d60cb2792c6c
-  sha256: 6d1104ebe45abce2fede7a4dca8510e7cc6d7bf9760a7e43fcdbc418a8da65ff
+  size:   1617684 bytes
+  sha1:   bc545a41fb38297f5ea6b4f18e8a28bba021b561
+  sha256: 79609bf8cbb946732bba8e98c612b9438fe6f58de44c3bcbb61a5c5a676e4912

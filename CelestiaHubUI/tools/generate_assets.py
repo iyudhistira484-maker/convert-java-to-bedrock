@@ -45,6 +45,10 @@ BEDROCK_PACK_NAME = "CelestiaHubUI-Bedrock-RP-v1.0.0.mcpack"
 BEDROCK_HEADER_UUID = "9c4e7a12-5f3b-4d86-a21e-6c0b8d74e101"
 BEDROCK_MODULE_UUID = "4a81d6c5-2e97-4b38-91f4-3e5d7a9c2b02"
 
+# Coexist cleanly with CelestiaUI-Bedrock (Earth v3.0.14+) in the same Geyser-Velocity/packs/ folder.
+# Both packs MUST hide vanilla long_form for ALL Hub + Earth title tags regardless of load order.
+EARTH_LONG_FORM_TAGS = ("§b§c§e§p§1", "§b§c§e§m§1", "§b§c§e§p", "§b§c§e§m", "§b§c§e§w", "§b§c§e§k")
+
 
 def java_display_model_names() -> List[str]:
     names = [
@@ -116,10 +120,16 @@ def bedrock_nineslice_json(w: int, h: int, border: int) -> dict:
 #   7    : Active Hero Stage button carrying hero_<activeId> artwork + PLAY pill
 # ---------------------------------------------------------------------------
 
+def build_long_form_hide_expr(games_tag: str, sub_tag: str, welcome_tag: str) -> str:
+    all_tags = (games_tag, sub_tag, welcome_tag, *EARTH_LONG_FORM_TAGS)
+    return "((#title_text" + "".join(f" - '{t}'" for t in all_tags) + ") = #title_text)"
+
+
 def build_bedrock_server_form(cfg: dict) -> dict:
     games_tag = str(cfg["bedrock"]["games-title-tag"])
     sub_tag = str(cfg["bedrock"]["sub-title-tag"])
     welcome_tag = str(cfg["bedrock"].get("welcome-title-tag", "§c§h§u§w"))
+    long_form_hide_expr = build_long_form_hide_expr(games_tag, sub_tag, welcome_tag)
 
     def make_static_btn(ctrl_name: str, index: int, w: int, h: int, tex_prefix: str) -> dict:
         return {
@@ -285,7 +295,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                     {"binding_name": "#title_text"},
                     {
                         "binding_type": "view",
-                        "source_property_name": f"((#title_text - '{games_tag}' - '{sub_tag}' - '{welcome_tag}') = #title_text)",
+                        "source_property_name": long_form_hide_expr,
                         "target_property_name": "#visible",
                     },
                 ],
@@ -1007,14 +1017,14 @@ def main() -> None:
             "name": "CelestiaHubUI Showcase",
             "description": "3-mode console showcase with top-right menu pills for Celestia Nation.",
             "uuid": BEDROCK_HEADER_UUID,
-            "version": [1, 0, 0],
+            "version": [1, 0, 1],
             "min_engine_version": [1, 21, 0],
         },
         "modules": [{
             "description": "CelestiaHubUI Showcase artwork and isolated server_form JSON UI",
             "type": "resources",
             "uuid": BEDROCK_MODULE_UUID,
-            "version": [1, 0, 0],
+            "version": [1, 0, 1],
         }],
     })
     pack_icon.save(bedrock_root / "pack_icon.png", optimize=True)
@@ -1062,7 +1072,7 @@ def main() -> None:
             "(mis. CelestiaUI/Earth), JANGAN menimpa file tersebut. Gabungkan isi folder textures/ui/celestiahub/ "
             "lalu tambahkan factory, binding AND-chain pengaman long_form, dan semua kontrol celestiahub_* di bawah ini."
         ),
-        "long_form_visibility_condition_to_and_chain": f"((#title_text - '{games_tag}' - '{sub_tag}' - '{welcome_tag}') = #title_text)",
+        "long_form_visibility_condition_to_and_chain": build_long_form_hide_expr(games_tag, sub_tag, welcome_tag),
         "main_screen_content_modification_to_append": server_form["main_screen_content"]["modifications"][0]["value"][0],
         "control_ids_to_merge_into_server_form_factory": {"long_form": "@server_form.celestiahub_long_form_router"},
         "celestiahub_controls_to_copy": {k: v for k, v in server_form.items() if k.startswith("celestiahub_")},

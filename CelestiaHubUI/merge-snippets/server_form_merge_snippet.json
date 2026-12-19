@@ -1,6 +1,6 @@
 {
   "_readme": "Jika Anda menjalankan Geyser di Velocity dan sudah memiliki pack lain dengan ui/server_form.json (mis. CelestiaUI/Earth), JANGAN menimpa file tersebut. Gabungkan isi folder textures/ui/celestiahub/ lalu tambahkan factory, binding AND-chain pengaman long_form, dan semua kontrol celestiahub_* di bawah ini.",
-  "long_form_visibility_condition_to_and_chain": "((#title_text - '§c§h§u§b' - '§c§h§u§i' - '§c§h§u§w') = #title_text)",
+  "long_form_visibility_condition_to_and_chain": "((#title_text - '§c§h§u§b' - '§c§h§u§i' - '§c§h§u§w' - '§b§c§e§p§1' - '§b§c§e§m§1' - '§b§c§e§p' - '§b§c§e§m' - '§b§c§e§w' - '§b§c§e§k') = #title_text)",
   "main_screen_content_modification_to_append": {
     "celestiahub_server_form_factory": {
       "type": "panel",

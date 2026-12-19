@@ -36,7 +36,7 @@
           },
           {
             "binding_type": "view",
-            "source_property_name": "((#title_text - '§c§h§u§b' - '§c§h§u§i' - '§c§h§u§w') = #title_text)",
+            "source_property_name": "((#title_text - '§c§h§u§b' - '§c§h§u§i' - '§c§h§u§w' - '§b§c§e§p§1' - '§b§c§e§m§1' - '§b§c§e§p' - '§b§c§e§m' - '§b§c§e§w' - '§b§c§e§k') = #title_text)",
             "target_property_name": "#visible"
           }
         ]

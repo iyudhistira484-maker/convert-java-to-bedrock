@@ -272,6 +272,9 @@ def validate_bedrock_rp(config_yml: dict) -> None:
         check(games_tag in sf_text, f"server_form.json missing games tag {games_tag}")
         check(sub_tag in sf_text, f"server_form.json missing sub tag {sub_tag}")
         check(welcome_tag in sf_text, f"server_form.json missing welcome tag {welcome_tag}")
+        lf_expr = sf["long_form"]["modifications"][0]["value"][1]["source_property_name"]
+        for tag in (games_tag, sub_tag, welcome_tag, "§b§c§e§p§1", "§b§c§e§m§1", "§b§c§e§p", "§b§c§e§m", "§b§c§e§w", "§b§c§e§k"):
+            check(f"'{tag}'" in lf_expr, f"long_form hide expr missing tag {tag}")
         check("common.close_button" in sf_text, "server_form.json should reference verified common.close_button")
         check("common_buttons.close_button" not in sf_text, "Invalid template common_buttons.close_button found")
         check("textures/ui/black\"" not in sf_text, "Use case-sensitive textures/ui/Black (uppercase B)")
