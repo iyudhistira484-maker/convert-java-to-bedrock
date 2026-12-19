@@ -183,7 +183,7 @@ public final class JavaWorldScreenRenderer {
         if (useCustomPack) {
             session.allEntities.add(spawnItem(world, player, session, 0f, 0f, BOARD_W, BOARD_H, 0.00f,
                     customModelItem("celestiahub:panel_showcase")));
-            session.allEntities.add(spawnItem(world, player, session, 18f, 12f, 108f, 17f, 0.015f,
+            session.allEntities.add(spawnItem(world, player, session, 18f, 12f, 104f, 17f, 0.015f,
                     customModelItem("celestiahub:wordmark_celestia")));
         } else {
             session.allEntities.add(spawnText(world, player, session, 0f, 0f, BOARD_W, BOARD_H, 0.00f,
@@ -276,9 +276,10 @@ public final class JavaWorldScreenRenderer {
         boolean rp = session.useCustomPack;
 
         // Top-right header buttons: [ WARDROBE ] [ PARKOUR ] [ STORE ] [ DISCORD ] [ × ]
-        // Total right cluster: 68 + 4 + 60 + 4 + 46 + 4 + 58 + 4 + 19 = 267px (x=155..422, 29px after CELESTIA)
+        // All typography is baked into the 2x PNG sprites when RP is loaded (0 TextDisplay drift!).
+        // Total right cluster: 68 + 4 + 60 + 4 + 46 + 4 + 58 + 4 + 19 = 267px (x=155..422, 33px after CELESTIA)
         addButton(world, player, session, "nav_wardrobe", 155f, 12f, 68f, 19f,
-                cfg.infoTab().label().toUpperCase(Locale.ROOT),
+                rp ? null : cfg.infoTab().label().toUpperCase(Locale.ROOT),
                 rp ? (session.activeTab == HubTab.INFO ? "celestiahub:btn_nav_pill_hover" : "celestiahub:btn_nav_pill") : null,
                 rp ? "celestiahub:btn_nav_pill_hover" : null,
                 FB_CHIP, FB_CHIP_HOV, session.activeTab == HubTab.INFO ? COL_GOLD_HI : COL_TEXT, 0.30f, true,
@@ -294,7 +295,7 @@ public final class JavaWorldScreenRenderer {
                 });
 
         addButton(world, player, session, "nav_parkour", 227f, 12f, 60f, 19f,
-                cfg.parkourTab().label().toUpperCase(Locale.ROOT),
+                rp ? null : cfg.parkourTab().label().toUpperCase(Locale.ROOT),
                 rp ? "celestiahub:btn_nav_md" : null,
                 rp ? "celestiahub:btn_nav_md_hover" : null,
                 FB_CHIP, FB_CHIP_HOV, COL_TEXT, 0.30f, true,
@@ -308,7 +309,7 @@ public final class JavaWorldScreenRenderer {
         TabConfig.LinkItem storeLink = cfg.findLink("store");
         String storeLabel = (storeLink != null && !storeLink.label().isBlank() ? storeLink.label() : "Store").toUpperCase(Locale.ROOT);
         addButton(world, player, session, "nav_store", 291f, 12f, 46f, 19f,
-                storeLabel,
+                rp ? null : storeLabel,
                 rp ? "celestiahub:btn_nav_xs" : null,
                 rp ? "celestiahub:btn_nav_xs_hover" : null,
                 FB_CHIP, FB_CHIP_HOV, COL_TEXT, 0.30f, true,
@@ -320,7 +321,7 @@ public final class JavaWorldScreenRenderer {
         TabConfig.LinkItem discordLink = cfg.findLink("discord");
         String discordLabel = (discordLink != null && !discordLink.label().isBlank() ? discordLink.label() : "Discord").toUpperCase(Locale.ROOT);
         addButton(world, player, session, "nav_discord", 341f, 12f, 58f, 19f,
-                discordLabel,
+                rp ? null : discordLabel,
                 rp ? "celestiahub:btn_nav_sm" : null,
                 rp ? "celestiahub:btn_nav_sm_hover" : null,
                 FB_CHIP, FB_CHIP_HOV, COL_TEXT, 0.30f, true,
@@ -330,7 +331,7 @@ public final class JavaWorldScreenRenderer {
                 });
 
         addButton(world, player, session, "btn_close", 403f, 12f, 19f, 19f,
-                "×", rp ? "celestiahub:btn_close_x" : null, rp ? "celestiahub:btn_close_x_hover" : null,
+                rp ? null : "×", rp ? "celestiahub:btn_close_x" : null, rp ? "celestiahub:btn_close_x_hover" : null,
                 FB_CHIP, FB_CLOSE_HOV, COL_MUTED, 0.44f, false,
                 () -> {
                     player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.3f, 0.9f);
@@ -357,41 +358,41 @@ public final class JavaWorldScreenRenderer {
         String activeKey = artKey(active.id());
 
         // Wide rounded Hero Stage (x=18, y=42, w=404, h=116)
+        // Eyebrow, 5x gold title, and 2-line description are baked directly into hero_<key>.png!
         if (rp) {
-            trackContent(session, spawnItem(world, player, session, 18f, 42f, 404f, 116f, 0.014f,
+            trackContent(session, spawnItem(world, player, session, 18f, 42f, 404f, 116f, 0.015f,
                     customModelItem("celestiahub:hero_" + activeKey)));
         } else {
             trackContent(session, spawnText(world, player, session, 18f, 42f, 404f, 116f, 0.012f,
                     Component.text(" "), FB_HERO, 1.0f, 404));
+            String eyebrow = (active.features().isBlank() ? "REALM" : active.features()).toUpperCase(Locale.ROOT);
+            addLabel(world, player, session, 35f, 54f, 180f, 10f, 0.036f,
+                    styled(eyebrow, COL_EYEBROW, false, false),
+                    0.35f, TextDisplay.TextAlignment.LEFT, true);
+            addLabel(world, player, session, 35f, 67f, 210f, 22f, 0.036f,
+                    styled(active.name().toUpperCase(Locale.ROOT), COL_GOLD_HI, false, true),
+                    0.86f, TextDisplay.TextAlignment.LEFT, true);
+
+            String[] lines = active.description().toUpperCase(Locale.ROOT).split("\\n");
+            float dy = 91f;
+            for (int i = 0; i < Math.min(2, lines.length); i++) {
+                addLabel(world, player, session, 35f, dy, 198f, 10f, 0.036f,
+                        styled(lines[i].trim(), COL_DESC, false, false),
+                        0.34f, TextDisplay.TextAlignment.LEFT, true);
+                dy += 10.5f;
+            }
         }
 
-        // Small-caps pixel font hero copy (celestiahub:ui when RP loaded!)
-        String eyebrow = (active.features().isBlank() ? "REALM" : active.features()).toUpperCase(Locale.ROOT);
-        addLabel(world, player, session, 35f, 54f, 180f, 10f, 0.036f,
-                styled(eyebrow, COL_EYEBROW, rp, false),
-                0.35f, TextDisplay.TextAlignment.LEFT, true);
-        addLabel(world, player, session, 35f, 67f, 210f, 22f, 0.036f,
-                styled(active.name().toUpperCase(Locale.ROOT), COL_GOLD_HI, rp, !rp),
-                0.86f, TextDisplay.TextAlignment.LEFT, true);
-
-        String[] lines = active.description().toUpperCase(Locale.ROOT).split("\\n");
-        float dy = 91f;
-        for (int i = 0; i < Math.min(2, lines.length); i++) {
-            addLabel(world, player, session, 35f, dy, 198f, 10f, 0.036f,
-                    styled(lines[i].trim(), COL_DESC, rp, false),
-                    0.34f, TextDisplay.TextAlignment.LEFT, true);
-            dy += 10.5f;
-        }
-
-        // Golden pill CTA button
+        // Golden pill CTA button (SPACE TO PLAY baked directly into btn_cta_java*.png!)
         addButton(world, player, session, "btn_cta", 35f, 121f, 112f, 24f,
-                cfg.playButtonLabel().toUpperCase(Locale.ROOT),
-                rp ? "celestiahub:btn_cta_gold" : null,
-                rp ? "celestiahub:btn_cta_gold_hover" : null,
+                rp ? null : cfg.playButtonLabel().toUpperCase(Locale.ROOT),
+                rp ? "celestiahub:btn_cta_java" : null,
+                rp ? "celestiahub:btn_cta_java_hover" : null,
                 FB_GOLD, FB_GOLD_HOV, COL_INK, 0.36f, false,
                 () -> launchGame(player, active));
 
         // 3 generous wide landscape cards underneath (130x64 each, 7px gap -> 404px exact!)
+        // Mode title & right-aligned sub-label are baked directly into card_<key>*.png!
         float ty = 166f;
         for (int i = 0; i < cards.size(); i++) {
             final int idx = i;
@@ -411,16 +412,15 @@ public final class JavaWorldScreenRenderer {
                 cardFb = spawnText(world, player, session, tx, ty, 130f, 64f, 0.016f,
                         Component.text(" "), isAct ? FB_CARD_ACT : FB_CARD, 1.0f, 130);
                 trackContent(session, cardFb);
-            }
-
-            addLabel(world, player, session, tx + 10f, ty + 47f, 70f, 10f, 0.036f,
-                    styled(card.name().toUpperCase(Locale.ROOT), isAct ? COL_GOLD_HI : COL_TEXT, rp, isAct && !rp),
-                    0.37f, TextDisplay.TextAlignment.LEFT, true);
-            String subLbl = (card.features().isBlank() ? "" : card.features()).toUpperCase(Locale.ROOT);
-            if (!subLbl.isBlank()) {
-                addLabel(world, player, session, tx + 72f, ty + 49f, 50f, 8f, 0.036f,
-                        styled(subLbl, COL_MUTED, rp, false),
-                        0.23f, TextDisplay.TextAlignment.RIGHT, true);
+                addLabel(world, player, session, tx + 10f, ty + 47f, 70f, 10f, 0.036f,
+                        styled(card.name().toUpperCase(Locale.ROOT), isAct ? COL_GOLD_HI : COL_TEXT, false, isAct),
+                        0.37f, TextDisplay.TextAlignment.LEFT, true);
+                String subLbl = (card.features().isBlank() ? "" : card.features()).toUpperCase(Locale.ROOT);
+                if (!subLbl.isBlank()) {
+                    addLabel(world, player, session, tx + 72f, ty + 49f, 50f, 8f, 0.036f,
+                            styled(subLbl, COL_MUTED, false, false),
+                            0.23f, TextDisplay.TextAlignment.RIGHT, true);
+                }
             }
 
             session.hitRegions.add(new HitRegion("card_" + idx, tx, ty, 130f, 64f,
@@ -437,10 +437,15 @@ public final class JavaWorldScreenRenderer {
                     }));
         }
 
-        // Bottom crisp hint bar
-        addLabel(world, player, session, 40f, 235f, 360f, 10f, 0.036f,
-                styled("A / D  PICK  ·  SPACE / CLICK  PLAY  ·  F  CLOSE", COL_SUBTLE, rp, false),
-                0.28f, TextDisplay.TextAlignment.CENTER, false);
+        // Bottom crisp hint strip (baked pixel-identical PNG when RP loaded!)
+        if (rp) {
+            trackContent(session, spawnItem(world, player, session, 18f, 232f, 404f, 12f, 0.015f,
+                    customModelItem("celestiahub:hint_java")));
+        } else {
+            addLabel(world, player, session, 40f, 235f, 360f, 10f, 0.036f,
+                    styled("A / D  PICK  ·  SPACE / CLICK  PLAY  ·  F  CLOSE", COL_SUBTLE, false, false),
+                    0.28f, TextDisplay.TextAlignment.CENTER, false);
+        }
     }
 
     private void renderInfoView(World world, Player player, ScreenSession session, HubConfig cfg) {
@@ -554,16 +559,19 @@ public final class JavaWorldScreenRenderer {
         ItemDisplay bgItem = null;
         TextDisplay fbBg = null;
         if (defModel != null) {
-            bgItem = spawnItem(world, player, session, x, y, w, h, 0.026f, customModelItem(defModel));
+            float dz = id.equals("btn_cta") ? 0.032f : 0.026f;
+            bgItem = spawnItem(world, player, session, x, y, w, h, dz, customModelItem(defModel));
             trackContent(session, bgItem);
         } else {
             fbBg = spawnText(world, player, session, x, y, w, h, 0.024f,
                     Component.text(" "), fbDef, 1.0f, (int) w);
             trackContent(session, fbBg);
         }
-        addLabel(world, player, session, x + 2f, y + (h - 6.5f) / 2f, w - 4f, 9f, 0.040f,
-                styled(label, textColor, rp, !rp),
-                textScale, TextDisplay.TextAlignment.CENTER, shadowed);
+        if (label != null && !label.isEmpty()) {
+            addLabel(world, player, session, x + 2f, y + (h - 6.5f) / 2f, w - 4f, 9f, 0.040f,
+                    styled(label, textColor, rp, !rp),
+                    textScale, TextDisplay.TextAlignment.CENTER, shadowed);
+        }
         session.hitRegions.add(new HitRegion(id, x, y, w, h, bgItem, fbBg,
                 defModel, hovModel, fbDef, fbHov, action));
     }

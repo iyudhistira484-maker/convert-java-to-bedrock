@@ -54,11 +54,43 @@
       0
     ],
     "$close_button_panel_size": [
-      10,
-      10
+      19,
+      19
     ],
     "$close_button_to_button_id": "button.menu_exit",
-    "bindings": []
+    "bindings": [],
+    "controls": [
+      {
+        "default": {
+          "type": "image",
+          "texture": "textures/ui/celestiahub/btn_close_x",
+          "size": [
+            "100%",
+            "100%"
+          ]
+        }
+      },
+      {
+        "hover": {
+          "type": "image",
+          "texture": "textures/ui/celestiahub/btn_close_x_hover",
+          "size": [
+            "100%",
+            "100%"
+          ]
+        }
+      },
+      {
+        "pressed": {
+          "type": "image",
+          "texture": "textures/ui/celestiahub/btn_close_x_pressed",
+          "size": [
+            "100%",
+            "100%"
+          ]
+        }
+      }
+    ]
   },
   "celestiahub_long_form_router": {
     "type": "panel",
@@ -109,16 +141,8 @@
           "type": "image",
           "texture": "textures/ui/celestiahub/panel_showcase",
           "size": [
-            "94%",
-            "92%"
-          ],
-          "max_size": [
             440,
             248
-          ],
-          "min_size": [
-            300,
-            198
           ],
           "anchor_from": "center",
           "anchor_to": "center",
@@ -129,19 +153,28 @@
                 "type": "stack_panel",
                 "orientation": "vertical",
                 "size": [
-                  "100% - 36px",
-                  "100% - 22px"
+                  404,
+                  248
                 ],
-                "anchor_from": "center",
-                "anchor_to": "center",
+                "anchor_from": "top_middle",
+                "anchor_to": "top_middle",
                 "layer": 3,
                 "controls": [
+                  {
+                    "top_pad": {
+                      "type": "panel",
+                      "size": [
+                        "100%",
+                        12
+                      ]
+                    }
+                  },
                   {
                     "header": {
                       "type": "panel",
                       "size": [
                         "100%",
-                        24
+                        19
                       ],
                       "controls": [
                         {
@@ -149,7 +182,7 @@
                             "type": "image",
                             "texture": "textures/ui/celestiahub/wordmark_celestia",
                             "size": [
-                              108,
+                              104,
                               17
                             ],
                             "anchor_from": "left_middle",
@@ -218,30 +251,6 @@
                                               "size": [
                                                 "100%",
                                                 "100%"
-                                              ],
-                                              "controls": [
-                                                {
-                                                  "lbl": {
-                                                    "type": "label",
-                                                    "text": "#form_button_text",
-                                                    "color": [
-                                                      0.92,
-                                                      0.94,
-                                                      0.97
-                                                    ],
-                                                    "shadow": true,
-                                                    "font_scale_factor": 0.68,
-                                                    "anchor_from": "center",
-                                                    "anchor_to": "center",
-                                                    "bindings": [
-                                                      {
-                                                        "binding_name": "#form_button_text",
-                                                        "binding_type": "collection",
-                                                        "binding_collection_name": "form_buttons"
-                                                      }
-                                                    ]
-                                                  }
-                                                }
                                               ]
                                             }
                                           },
@@ -252,30 +261,6 @@
                                               "size": [
                                                 "100%",
                                                 "100%"
-                                              ],
-                                              "controls": [
-                                                {
-                                                  "lbl": {
-                                                    "type": "label",
-                                                    "text": "#form_button_text",
-                                                    "color": [
-                                                      1.0,
-                                                      0.89,
-                                                      0.5
-                                                    ],
-                                                    "shadow": true,
-                                                    "font_scale_factor": 0.68,
-                                                    "anchor_from": "center",
-                                                    "anchor_to": "center",
-                                                    "bindings": [
-                                                      {
-                                                        "binding_name": "#form_button_text",
-                                                        "binding_type": "collection",
-                                                        "binding_collection_name": "form_buttons"
-                                                      }
-                                                    ]
-                                                  }
-                                                }
                                               ]
                                             }
                                           },
@@ -286,34 +271,6 @@
                                               "size": [
                                                 "100%",
                                                 "100%"
-                                              ],
-                                              "controls": [
-                                                {
-                                                  "lbl": {
-                                                    "type": "label",
-                                                    "text": "#form_button_text",
-                                                    "color": [
-                                                      0.96,
-                                                      0.77,
-                                                      0.26
-                                                    ],
-                                                    "shadow": false,
-                                                    "font_scale_factor": 0.68,
-                                                    "anchor_from": "center",
-                                                    "anchor_to": "center",
-                                                    "offset": [
-                                                      0,
-                                                      1
-                                                    ],
-                                                    "bindings": [
-                                                      {
-                                                        "binding_name": "#form_button_text",
-                                                        "binding_type": "collection",
-                                                        "binding_collection_name": "form_buttons"
-                                                      }
-                                                    ]
-                                                  }
-                                                }
                                               ]
                                             }
                                           }
@@ -381,30 +338,6 @@
                                               "size": [
                                                 "100%",
                                                 "100%"
-                                              ],
-                                              "controls": [
-                                                {
-                                                  "lbl": {
-                                                    "type": "label",
-                                                    "text": "#form_button_text",
-                                                    "color": [
-                                                      0.92,
-                                                      0.94,
-                                                      0.97
-                                                    ],
-                                                    "shadow": true,
-                                                    "font_scale_factor": 0.68,
-                                                    "anchor_from": "center",
-                                                    "anchor_to": "center",
-                                                    "bindings": [
-                                                      {
-                                                        "binding_name": "#form_button_text",
-                                                        "binding_type": "collection",
-                                                        "binding_collection_name": "form_buttons"
-                                                      }
-                                                    ]
-                                                  }
-                                                }
                                               ]
                                             }
                                           },
@@ -415,30 +348,6 @@
                                               "size": [
                                                 "100%",
                                                 "100%"
-                                              ],
-                                              "controls": [
-                                                {
-                                                  "lbl": {
-                                                    "type": "label",
-                                                    "text": "#form_button_text",
-                                                    "color": [
-                                                      1.0,
-                                                      0.89,
-                                                      0.5
-                                                    ],
-                                                    "shadow": true,
-                                                    "font_scale_factor": 0.68,
-                                                    "anchor_from": "center",
-                                                    "anchor_to": "center",
-                                                    "bindings": [
-                                                      {
-                                                        "binding_name": "#form_button_text",
-                                                        "binding_type": "collection",
-                                                        "binding_collection_name": "form_buttons"
-                                                      }
-                                                    ]
-                                                  }
-                                                }
                                               ]
                                             }
                                           },
@@ -449,34 +358,6 @@
                                               "size": [
                                                 "100%",
                                                 "100%"
-                                              ],
-                                              "controls": [
-                                                {
-                                                  "lbl": {
-                                                    "type": "label",
-                                                    "text": "#form_button_text",
-                                                    "color": [
-                                                      0.96,
-                                                      0.77,
-                                                      0.26
-                                                    ],
-                                                    "shadow": false,
-                                                    "font_scale_factor": 0.68,
-                                                    "anchor_from": "center",
-                                                    "anchor_to": "center",
-                                                    "offset": [
-                                                      0,
-                                                      1
-                                                    ],
-                                                    "bindings": [
-                                                      {
-                                                        "binding_name": "#form_button_text",
-                                                        "binding_type": "collection",
-                                                        "binding_collection_name": "form_buttons"
-                                                      }
-                                                    ]
-                                                  }
-                                                }
                                               ]
                                             }
                                           }
@@ -544,30 +425,6 @@
                                               "size": [
                                                 "100%",
                                                 "100%"
-                                              ],
-                                              "controls": [
-                                                {
-                                                  "lbl": {
-                                                    "type": "label",
-                                                    "text": "#form_button_text",
-                                                    "color": [
-                                                      0.92,
-                                                      0.94,
-                                                      0.97
-                                                    ],
-                                                    "shadow": true,
-                                                    "font_scale_factor": 0.68,
-                                                    "anchor_from": "center",
-                                                    "anchor_to": "center",
-                                                    "bindings": [
-                                                      {
-                                                        "binding_name": "#form_button_text",
-                                                        "binding_type": "collection",
-                                                        "binding_collection_name": "form_buttons"
-                                                      }
-                                                    ]
-                                                  }
-                                                }
                                               ]
                                             }
                                           },
@@ -578,30 +435,6 @@
                                               "size": [
                                                 "100%",
                                                 "100%"
-                                              ],
-                                              "controls": [
-                                                {
-                                                  "lbl": {
-                                                    "type": "label",
-                                                    "text": "#form_button_text",
-                                                    "color": [
-                                                      1.0,
-                                                      0.89,
-                                                      0.5
-                                                    ],
-                                                    "shadow": true,
-                                                    "font_scale_factor": 0.68,
-                                                    "anchor_from": "center",
-                                                    "anchor_to": "center",
-                                                    "bindings": [
-                                                      {
-                                                        "binding_name": "#form_button_text",
-                                                        "binding_type": "collection",
-                                                        "binding_collection_name": "form_buttons"
-                                                      }
-                                                    ]
-                                                  }
-                                                }
                                               ]
                                             }
                                           },
@@ -612,34 +445,6 @@
                                               "size": [
                                                 "100%",
                                                 "100%"
-                                              ],
-                                              "controls": [
-                                                {
-                                                  "lbl": {
-                                                    "type": "label",
-                                                    "text": "#form_button_text",
-                                                    "color": [
-                                                      0.96,
-                                                      0.77,
-                                                      0.26
-                                                    ],
-                                                    "shadow": false,
-                                                    "font_scale_factor": 0.68,
-                                                    "anchor_from": "center",
-                                                    "anchor_to": "center",
-                                                    "offset": [
-                                                      0,
-                                                      1
-                                                    ],
-                                                    "bindings": [
-                                                      {
-                                                        "binding_name": "#form_button_text",
-                                                        "binding_type": "collection",
-                                                        "binding_collection_name": "form_buttons"
-                                                      }
-                                                    ]
-                                                  }
-                                                }
                                               ]
                                             }
                                           }
@@ -707,30 +512,6 @@
                                               "size": [
                                                 "100%",
                                                 "100%"
-                                              ],
-                                              "controls": [
-                                                {
-                                                  "lbl": {
-                                                    "type": "label",
-                                                    "text": "#form_button_text",
-                                                    "color": [
-                                                      0.92,
-                                                      0.94,
-                                                      0.97
-                                                    ],
-                                                    "shadow": true,
-                                                    "font_scale_factor": 0.68,
-                                                    "anchor_from": "center",
-                                                    "anchor_to": "center",
-                                                    "bindings": [
-                                                      {
-                                                        "binding_name": "#form_button_text",
-                                                        "binding_type": "collection",
-                                                        "binding_collection_name": "form_buttons"
-                                                      }
-                                                    ]
-                                                  }
-                                                }
                                               ]
                                             }
                                           },
@@ -741,30 +522,6 @@
                                               "size": [
                                                 "100%",
                                                 "100%"
-                                              ],
-                                              "controls": [
-                                                {
-                                                  "lbl": {
-                                                    "type": "label",
-                                                    "text": "#form_button_text",
-                                                    "color": [
-                                                      1.0,
-                                                      0.89,
-                                                      0.5
-                                                    ],
-                                                    "shadow": true,
-                                                    "font_scale_factor": 0.68,
-                                                    "anchor_from": "center",
-                                                    "anchor_to": "center",
-                                                    "bindings": [
-                                                      {
-                                                        "binding_name": "#form_button_text",
-                                                        "binding_type": "collection",
-                                                        "binding_collection_name": "form_buttons"
-                                                      }
-                                                    ]
-                                                  }
-                                                }
                                               ]
                                             }
                                           },
@@ -775,34 +532,6 @@
                                               "size": [
                                                 "100%",
                                                 "100%"
-                                              ],
-                                              "controls": [
-                                                {
-                                                  "lbl": {
-                                                    "type": "label",
-                                                    "text": "#form_button_text",
-                                                    "color": [
-                                                      0.96,
-                                                      0.77,
-                                                      0.26
-                                                    ],
-                                                    "shadow": false,
-                                                    "font_scale_factor": 0.68,
-                                                    "anchor_from": "center",
-                                                    "anchor_to": "center",
-                                                    "offset": [
-                                                      0,
-                                                      1
-                                                    ],
-                                                    "bindings": [
-                                                      {
-                                                        "binding_name": "#form_button_text",
-                                                        "binding_type": "collection",
-                                                        "binding_collection_name": "form_buttons"
-                                                      }
-                                                    ]
-                                                  }
-                                                }
                                               ]
                                             }
                                           }
@@ -835,7 +564,7 @@
                       "type": "panel",
                       "size": [
                         "100%",
-                        6
+                        11
                       ]
                     }
                   },
@@ -844,7 +573,7 @@
                       "type": "stack_panel",
                       "orientation": "vertical",
                       "size": [
-                        "100%",
+                        404,
                         116
                       ],
                       "collection_name": "form_buttons",
@@ -854,7 +583,7 @@
                             "type": "button",
                             "collection_index": 7,
                             "size": [
-                              "100%",
+                              404,
                               116
                             ],
                             "layer": 4,
@@ -899,67 +628,20 @@
                                   ],
                                   "controls": [
                                     {
-                                      "hero_copy": {
-                                        "type": "label",
-                                        "text": "#form_button_text",
-                                        "color": [
-                                          0.95,
-                                          0.96,
-                                          0.98
-                                        ],
-                                        "shadow": true,
+                                      "play_pill": {
+                                        "type": "image",
+                                        "texture": "textures/ui/celestiahub/btn_cta_bedrock",
                                         "size": [
-                                          "56%",
-                                          "default"
+                                          112,
+                                          24
                                         ],
                                         "anchor_from": "top_left",
                                         "anchor_to": "top_left",
                                         "offset": [
-                                          16,
-                                          15
+                                          17,
+                                          79
                                         ],
-                                        "layer": 7,
-                                        "bindings": [
-                                          {
-                                            "binding_name": "#form_button_text",
-                                            "binding_type": "collection",
-                                            "binding_collection_name": "form_buttons"
-                                          }
-                                        ]
-                                      }
-                                    },
-                                    {
-                                      "play_pill": {
-                                        "type": "image",
-                                        "texture": "textures/ui/celestiahub/btn_cta_gold",
-                                        "size": [
-                                          78,
-                                          20
-                                        ],
-                                        "anchor_from": "bottom_left",
-                                        "anchor_to": "bottom_left",
-                                        "offset": [
-                                          16,
-                                          -14
-                                        ],
-                                        "layer": 8,
-                                        "controls": [
-                                          {
-                                            "lbl": {
-                                              "type": "label",
-                                              "text": "PLAY",
-                                              "color": [
-                                                0.08,
-                                                0.06,
-                                                0.04
-                                              ],
-                                              "shadow": false,
-                                              "font_scale_factor": 0.78,
-                                              "anchor_from": "center",
-                                              "anchor_to": "center"
-                                            }
-                                          }
-                                        ]
+                                        "layer": 8
                                       }
                                     }
                                   ]
@@ -983,67 +665,20 @@
                                   ],
                                   "controls": [
                                     {
-                                      "hero_copy": {
-                                        "type": "label",
-                                        "text": "#form_button_text",
-                                        "color": [
-                                          1.0,
-                                          1.0,
-                                          1.0
-                                        ],
-                                        "shadow": true,
+                                      "play_pill": {
+                                        "type": "image",
+                                        "texture": "textures/ui/celestiahub/btn_cta_bedrock_hover",
                                         "size": [
-                                          "56%",
-                                          "default"
+                                          112,
+                                          24
                                         ],
                                         "anchor_from": "top_left",
                                         "anchor_to": "top_left",
                                         "offset": [
-                                          16,
-                                          15
+                                          17,
+                                          79
                                         ],
-                                        "layer": 7,
-                                        "bindings": [
-                                          {
-                                            "binding_name": "#form_button_text",
-                                            "binding_type": "collection",
-                                            "binding_collection_name": "form_buttons"
-                                          }
-                                        ]
-                                      }
-                                    },
-                                    {
-                                      "play_pill": {
-                                        "type": "image",
-                                        "texture": "textures/ui/celestiahub/btn_cta_gold_hover",
-                                        "size": [
-                                          78,
-                                          20
-                                        ],
-                                        "anchor_from": "bottom_left",
-                                        "anchor_to": "bottom_left",
-                                        "offset": [
-                                          16,
-                                          -14
-                                        ],
-                                        "layer": 8,
-                                        "controls": [
-                                          {
-                                            "lbl": {
-                                              "type": "label",
-                                              "text": "PLAY",
-                                              "color": [
-                                                0.06,
-                                                0.05,
-                                                0.03
-                                              ],
-                                              "shadow": false,
-                                              "font_scale_factor": 0.78,
-                                              "anchor_from": "center",
-                                              "anchor_to": "center"
-                                            }
-                                          }
-                                        ]
+                                        "layer": 8
                                       }
                                     }
                                   ]
@@ -1069,35 +704,18 @@
                                     {
                                       "play_pill": {
                                         "type": "image",
-                                        "texture": "textures/ui/celestiahub/btn_cta_gold_pressed",
+                                        "texture": "textures/ui/celestiahub/btn_cta_bedrock_pressed",
                                         "size": [
-                                          78,
-                                          20
+                                          112,
+                                          24
                                         ],
-                                        "anchor_from": "bottom_left",
-                                        "anchor_to": "bottom_left",
+                                        "anchor_from": "top_left",
+                                        "anchor_to": "top_left",
                                         "offset": [
-                                          16,
-                                          -13
+                                          17,
+                                          79
                                         ],
-                                        "layer": 8,
-                                        "controls": [
-                                          {
-                                            "lbl": {
-                                              "type": "label",
-                                              "text": "PLAY",
-                                              "color": [
-                                                0.08,
-                                                0.06,
-                                                0.04
-                                              ],
-                                              "shadow": false,
-                                              "font_scale_factor": 0.78,
-                                              "anchor_from": "center",
-                                              "anchor_to": "center"
-                                            }
-                                          }
-                                        ]
+                                        "layer": 8
                                       }
                                     }
                                   ]
@@ -1123,7 +741,7 @@
                       "type": "stack_panel",
                       "orientation": "horizontal",
                       "size": [
-                        "100%",
+                        404,
                         64
                       ],
                       "controls": [
@@ -1132,7 +750,7 @@
                             "type": "stack_panel",
                             "orientation": "vertical",
                             "size": [
-                              "fill",
+                              130,
                               64
                             ],
                             "collection_name": "form_buttons",
@@ -1142,7 +760,7 @@
                                   "type": "button",
                                   "collection_index": 0,
                                   "size": [
-                                    "100%",
+                                    130,
                                     64
                                   ],
                                   "layer": 6,
@@ -1186,35 +804,6 @@
                                             "binding_type": "collection",
                                             "binding_collection_name": "form_buttons"
                                           }
-                                        ],
-                                        "controls": [
-                                          {
-                                            "lbl": {
-                                              "type": "label",
-                                              "text": "#form_button_text",
-                                              "color": [
-                                                0.96,
-                                                0.97,
-                                                0.98
-                                              ],
-                                              "shadow": true,
-                                              "font_scale_factor": 0.78,
-                                              "anchor_from": "bottom_left",
-                                              "anchor_to": "bottom_left",
-                                              "offset": [
-                                                10,
-                                                -7
-                                              ],
-                                              "layer": 8,
-                                              "bindings": [
-                                                {
-                                                  "binding_name": "#form_button_text",
-                                                  "binding_type": "collection",
-                                                  "binding_collection_name": "form_buttons"
-                                                }
-                                              ]
-                                            }
-                                          }
                                         ]
                                       }
                                     },
@@ -1222,6 +811,7 @@
                                       "hover": {
                                         "type": "image",
                                         "texture": "#texture",
+                                        "alpha": 0.96,
                                         "size": [
                                           "100%",
                                           "100%"
@@ -1232,35 +822,6 @@
                                             "binding_name_override": "#texture",
                                             "binding_type": "collection",
                                             "binding_collection_name": "form_buttons"
-                                          }
-                                        ],
-                                        "controls": [
-                                          {
-                                            "lbl": {
-                                              "type": "label",
-                                              "text": "#form_button_text",
-                                              "color": [
-                                                1.0,
-                                                0.89,
-                                                0.5
-                                              ],
-                                              "shadow": true,
-                                              "font_scale_factor": 0.78,
-                                              "anchor_from": "bottom_left",
-                                              "anchor_to": "bottom_left",
-                                              "offset": [
-                                                10,
-                                                -7
-                                              ],
-                                              "layer": 8,
-                                              "bindings": [
-                                                {
-                                                  "binding_name": "#form_button_text",
-                                                  "binding_type": "collection",
-                                                  "binding_collection_name": "form_buttons"
-                                                }
-                                              ]
-                                            }
                                           }
                                         ]
                                       }
@@ -1269,7 +830,7 @@
                                       "pressed": {
                                         "type": "image",
                                         "texture": "#texture",
-                                        "alpha": 0.88,
+                                        "alpha": 0.86,
                                         "size": [
                                           "100%",
                                           "100%"
@@ -1280,35 +841,6 @@
                                             "binding_name_override": "#texture",
                                             "binding_type": "collection",
                                             "binding_collection_name": "form_buttons"
-                                          }
-                                        ],
-                                        "controls": [
-                                          {
-                                            "lbl": {
-                                              "type": "label",
-                                              "text": "#form_button_text",
-                                              "color": [
-                                                1.0,
-                                                0.89,
-                                                0.5
-                                              ],
-                                              "shadow": false,
-                                              "font_scale_factor": 0.78,
-                                              "anchor_from": "bottom_left",
-                                              "anchor_to": "bottom_left",
-                                              "offset": [
-                                                10,
-                                                -6
-                                              ],
-                                              "layer": 8,
-                                              "bindings": [
-                                                {
-                                                  "binding_name": "#form_button_text",
-                                                  "binding_type": "collection",
-                                                  "binding_collection_name": "form_buttons"
-                                                }
-                                              ]
-                                            }
                                           }
                                         ]
                                       }
@@ -1333,7 +865,7 @@
                             "type": "stack_panel",
                             "orientation": "vertical",
                             "size": [
-                              "fill",
+                              130,
                               64
                             ],
                             "collection_name": "form_buttons",
@@ -1343,7 +875,7 @@
                                   "type": "button",
                                   "collection_index": 1,
                                   "size": [
-                                    "100%",
+                                    130,
                                     64
                                   ],
                                   "layer": 6,
@@ -1387,35 +919,6 @@
                                             "binding_type": "collection",
                                             "binding_collection_name": "form_buttons"
                                           }
-                                        ],
-                                        "controls": [
-                                          {
-                                            "lbl": {
-                                              "type": "label",
-                                              "text": "#form_button_text",
-                                              "color": [
-                                                0.96,
-                                                0.97,
-                                                0.98
-                                              ],
-                                              "shadow": true,
-                                              "font_scale_factor": 0.78,
-                                              "anchor_from": "bottom_left",
-                                              "anchor_to": "bottom_left",
-                                              "offset": [
-                                                10,
-                                                -7
-                                              ],
-                                              "layer": 8,
-                                              "bindings": [
-                                                {
-                                                  "binding_name": "#form_button_text",
-                                                  "binding_type": "collection",
-                                                  "binding_collection_name": "form_buttons"
-                                                }
-                                              ]
-                                            }
-                                          }
                                         ]
                                       }
                                     },
@@ -1423,6 +926,7 @@
                                       "hover": {
                                         "type": "image",
                                         "texture": "#texture",
+                                        "alpha": 0.96,
                                         "size": [
                                           "100%",
                                           "100%"
@@ -1433,35 +937,6 @@
                                             "binding_name_override": "#texture",
                                             "binding_type": "collection",
                                             "binding_collection_name": "form_buttons"
-                                          }
-                                        ],
-                                        "controls": [
-                                          {
-                                            "lbl": {
-                                              "type": "label",
-                                              "text": "#form_button_text",
-                                              "color": [
-                                                1.0,
-                                                0.89,
-                                                0.5
-                                              ],
-                                              "shadow": true,
-                                              "font_scale_factor": 0.78,
-                                              "anchor_from": "bottom_left",
-                                              "anchor_to": "bottom_left",
-                                              "offset": [
-                                                10,
-                                                -7
-                                              ],
-                                              "layer": 8,
-                                              "bindings": [
-                                                {
-                                                  "binding_name": "#form_button_text",
-                                                  "binding_type": "collection",
-                                                  "binding_collection_name": "form_buttons"
-                                                }
-                                              ]
-                                            }
                                           }
                                         ]
                                       }
@@ -1470,7 +945,7 @@
                                       "pressed": {
                                         "type": "image",
                                         "texture": "#texture",
-                                        "alpha": 0.88,
+                                        "alpha": 0.86,
                                         "size": [
                                           "100%",
                                           "100%"
@@ -1481,35 +956,6 @@
                                             "binding_name_override": "#texture",
                                             "binding_type": "collection",
                                             "binding_collection_name": "form_buttons"
-                                          }
-                                        ],
-                                        "controls": [
-                                          {
-                                            "lbl": {
-                                              "type": "label",
-                                              "text": "#form_button_text",
-                                              "color": [
-                                                1.0,
-                                                0.89,
-                                                0.5
-                                              ],
-                                              "shadow": false,
-                                              "font_scale_factor": 0.78,
-                                              "anchor_from": "bottom_left",
-                                              "anchor_to": "bottom_left",
-                                              "offset": [
-                                                10,
-                                                -6
-                                              ],
-                                              "layer": 8,
-                                              "bindings": [
-                                                {
-                                                  "binding_name": "#form_button_text",
-                                                  "binding_type": "collection",
-                                                  "binding_collection_name": "form_buttons"
-                                                }
-                                              ]
-                                            }
                                           }
                                         ]
                                       }
@@ -1534,7 +980,7 @@
                             "type": "stack_panel",
                             "orientation": "vertical",
                             "size": [
-                              "fill",
+                              130,
                               64
                             ],
                             "collection_name": "form_buttons",
@@ -1544,7 +990,7 @@
                                   "type": "button",
                                   "collection_index": 2,
                                   "size": [
-                                    "100%",
+                                    130,
                                     64
                                   ],
                                   "layer": 6,
@@ -1588,35 +1034,6 @@
                                             "binding_type": "collection",
                                             "binding_collection_name": "form_buttons"
                                           }
-                                        ],
-                                        "controls": [
-                                          {
-                                            "lbl": {
-                                              "type": "label",
-                                              "text": "#form_button_text",
-                                              "color": [
-                                                0.96,
-                                                0.97,
-                                                0.98
-                                              ],
-                                              "shadow": true,
-                                              "font_scale_factor": 0.78,
-                                              "anchor_from": "bottom_left",
-                                              "anchor_to": "bottom_left",
-                                              "offset": [
-                                                10,
-                                                -7
-                                              ],
-                                              "layer": 8,
-                                              "bindings": [
-                                                {
-                                                  "binding_name": "#form_button_text",
-                                                  "binding_type": "collection",
-                                                  "binding_collection_name": "form_buttons"
-                                                }
-                                              ]
-                                            }
-                                          }
                                         ]
                                       }
                                     },
@@ -1624,6 +1041,7 @@
                                       "hover": {
                                         "type": "image",
                                         "texture": "#texture",
+                                        "alpha": 0.96,
                                         "size": [
                                           "100%",
                                           "100%"
@@ -1634,35 +1052,6 @@
                                             "binding_name_override": "#texture",
                                             "binding_type": "collection",
                                             "binding_collection_name": "form_buttons"
-                                          }
-                                        ],
-                                        "controls": [
-                                          {
-                                            "lbl": {
-                                              "type": "label",
-                                              "text": "#form_button_text",
-                                              "color": [
-                                                1.0,
-                                                0.89,
-                                                0.5
-                                              ],
-                                              "shadow": true,
-                                              "font_scale_factor": 0.78,
-                                              "anchor_from": "bottom_left",
-                                              "anchor_to": "bottom_left",
-                                              "offset": [
-                                                10,
-                                                -7
-                                              ],
-                                              "layer": 8,
-                                              "bindings": [
-                                                {
-                                                  "binding_name": "#form_button_text",
-                                                  "binding_type": "collection",
-                                                  "binding_collection_name": "form_buttons"
-                                                }
-                                              ]
-                                            }
                                           }
                                         ]
                                       }
@@ -1671,7 +1060,7 @@
                                       "pressed": {
                                         "type": "image",
                                         "texture": "#texture",
-                                        "alpha": 0.88,
+                                        "alpha": 0.86,
                                         "size": [
                                           "100%",
                                           "100%"
@@ -1682,35 +1071,6 @@
                                             "binding_name_override": "#texture",
                                             "binding_type": "collection",
                                             "binding_collection_name": "form_buttons"
-                                          }
-                                        ],
-                                        "controls": [
-                                          {
-                                            "lbl": {
-                                              "type": "label",
-                                              "text": "#form_button_text",
-                                              "color": [
-                                                1.0,
-                                                0.89,
-                                                0.5
-                                              ],
-                                              "shadow": false,
-                                              "font_scale_factor": 0.78,
-                                              "anchor_from": "bottom_left",
-                                              "anchor_to": "bottom_left",
-                                              "offset": [
-                                                10,
-                                                -6
-                                              ],
-                                              "layer": 8,
-                                              "bindings": [
-                                                {
-                                                  "binding_name": "#form_button_text",
-                                                  "binding_type": "collection",
-                                                  "binding_collection_name": "form_buttons"
-                                                }
-                                              ]
-                                            }
                                           }
                                         ]
                                       }
@@ -1729,26 +1089,28 @@
                       "type": "panel",
                       "size": [
                         "100%",
-                        4
+                        2
                       ]
                     }
                   },
                   {
-                    "hint": {
-                      "type": "label",
+                    "hint_img": {
+                      "type": "image",
+                      "texture": "textures/ui/celestiahub/hint_bedrock",
+                      "size": [
+                        404,
+                        12
+                      ],
+                      "layer": 5
+                    }
+                  },
+                  {
+                    "bot_pad": {
+                      "type": "panel",
                       "size": [
                         "100%",
-                        9
-                      ],
-                      "text": "TAP CARD TO PREVIEW  ·  TAP AGAIN OR PLAY TO ENTER",
-                      "color": [
-                        0.46,
-                        0.51,
-                        0.6
-                      ],
-                      "font_scale_factor": 0.62,
-                      "text_alignment": "center",
-                      "layer": 5
+                        4
+                      ]
                     }
                   }
                 ]

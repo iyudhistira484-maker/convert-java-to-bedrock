@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
 """
-Asset composer for CelestiaHubUI v7 — Celestia Console Showcase (3-mode widescreen layout).
+Pixel-identical asset composer for CelestiaHubUI v7 — Celestia Console Showcase.
 
-  - Rounded matte obsidian glass window (880x496 @ 2x)
-  - Bold golden geometric wordmark ("CELESTIA") matching image-3.png pixel font geometry
-  - Compact top-right nav pill chips (WARDROBE, PARKOUR, STORE, DISCORD) + rounded close chip (x)
-  - Wide rounded Hero Stage banners (808x232 @ 2x) for the 3 realms (Survival, Skyblock, KitPvP)
-    + sleek sub-page header banners for Wardrobe & Skills
-  - 3 generous wide landscape carousel cards (260x128 @ 2x -> 130x64 logical!) in default/hover/active
-  - Sleek golden pill CTA button (216x48 @ 2x)
+EVERY piece of UI typography (eyebrow, 5x gold hero title, 2-line hero description,
+card titles + right-aligned sub-labels, top-right nav pills, close glyph, PLAY /
+SPACE TO PLAY CTAs, and bottom control hints) is baked straight into the crisp
+2x PNG sprites from config.yml + mc_font.py so that:
+  - Java RP (ItemDisplay quads)
+  - Bedrock RP (ui/server_form.json images)
+  - CelestiaHubUI/preview/celestiahub-preview.png
+all composite the EXACT same pixels (zero font/kerning drift, zero missing labels!).
 """
 
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, Tuple
+from typing import Dict, List, Tuple
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
@@ -29,7 +30,7 @@ SUB_IDS = ("wardrobe", "skills")
 PALETTE = {
     "bg": (10, 13, 20, 255),          # #0A0D14 matte console obsidian-navy
     "rim": (34, 42, 58, 255),         # #222A3A subtle 1px hairline border
-    "gold_hi": (255, 226, 128, 255),  # #FFE280 bright gold text face (matches image-3.png!)
+    "gold_hi": (255, 226, 128, 255),  # #FFE280 bright gold text face (matches image-3.png)
     "gold": (245, 197, 66, 255),      # #F5C542 signature accent
     "gold_sh": (108, 78, 16, 255),    # #6C4E10 hard dark olive-amber pixel shadow
     "chip_bg": (22, 27, 38, 255),     # #161B26 header pill chip fill
@@ -94,16 +95,27 @@ def build_panel_showcase() -> Image.Image:
 
 
 def build_wordmark(text: str = "CELESTIA") -> Image.Image:
-    """Crisp gold pixel-font wordmark matching image-3.png with hard dark shadow."""
+    """Crisp gold pixel-font wordmark (exact 208x34 @ 2x -> 104x17 logical px)."""
     scale = 4
     w = measure_mc_text(text, scale=scale, tracking=1) + scale * 2
     h = 9 * scale
-    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    draw_mc_text(img, 0, 0, text, PALETTE["gold_hi"], scale=scale, shadow=PALETTE["gold_sh"], shadow_offset=(0, 1), tracking=1)
-    return img
+    raw = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw_mc_text(raw, 0, 0, text, PALETTE["gold_hi"], scale=scale, shadow=PALETTE["gold_sh"], shadow_offset=(0, 1), tracking=1)
+    target_h = 34
+    target_w = int(round(w * (target_h / h)))
+    return raw.resize((target_w, target_h), Image.Resampling.NEAREST)
 
 
-def build_hero_banner(key: str, w: int = 808, h: int = 232, r: int = 16, scrim_left: bool = True) -> Image.Image:
+def build_hero_banner(
+    key: str,
+    w: int = 808,
+    h: int = 232,
+    r: int = 16,
+    scrim_left: bool = True,
+    eyebrow: str | None = None,
+    title: str | None = None,
+    desc: str | None = None,
+) -> Image.Image:
     raw = Image.open(RAW_DIR / f"{key}.png").convert("RGBA")
     focus_map = {
         "survival": (0.72, 0.56),
@@ -146,11 +158,25 @@ def build_hero_banner(key: str, w: int = 808, h: int = 232, r: int = 16, scrim_l
     rd.rounded_rectangle([1, 1, w * ss - 2, h * ss - 2], radius=r * ss,
                          outline=(255, 255, 255, 36), width=2 * ss)
     out.alpha_composite(rim_hi.resize((w, h), Image.Resampling.LANCZOS))
+
+    # Bake exact pixel small-caps hero typography so Java, Bedrock & Preview match 100%!
+    if eyebrow:
+        draw_mc_text(out, 34, 26, eyebrow, (224, 198, 134, 255),
+                     scale=2, shadow=(16, 18, 26, 255), shadow_offset=(0, 1))
+    if title:
+        draw_mc_text(out, 34, 50, title, PALETTE["gold_hi"],
+                     scale=5, shadow=PALETTE["gold_sh"], shadow_offset=(0, 1))
+    if desc:
+        dy = 102
+        for dl in desc.split("\n")[:2]:
+            draw_mc_text(out, 34, dy, dl.strip(), (224, 232, 244, 255),
+                         scale=2, shadow=(14, 16, 24, 255), shadow_offset=(0, 1))
+            dy += 20
     return out
 
 
-def build_wide_card(key: str, state: str) -> Image.Image:
-    """Generous 3-up landscape carousel card (260x128 @ 2x -> 130x64 logical px)."""
+def build_wide_card(key: str, state: str, title: str = "", eyebrow: str = "") -> Image.Image:
+    """Generous 3-up landscape carousel card (260x128 @ 2x -> 130x64 logical px) with baked text."""
     w, h, r = 260, 128, 12
     raw = Image.open(RAW_DIR / f"{key}.png").convert("RGBA")
     focus_map = {
@@ -199,11 +225,20 @@ def build_wide_card(key: str, state: str) -> Image.Image:
                           w * ss - 1 - border_w * ss // 2, h * ss - 1 - border_w * ss // 2],
                          radius=r * ss, outline=border_col, width=border_w * ss)
     out.alpha_composite(rim_hi.resize((w, h), Image.Resampling.LANCZOS))
+
+    # Bake exact mode title (left) + eyebrow sub-label (right)
+    if title:
+        t_col = PALETTE["gold_hi"] if state == "active" else PALETTE["text"]
+        t_sh = PALETTE["gold_sh"] if state == "active" else PALETTE["text_sh"]
+        draw_mc_text(out, 20, 94, title.upper(), t_col, scale=2, shadow=t_sh, shadow_offset=(0, 1))
+    if eyebrow:
+        sub_lbl = eyebrow.upper()
+        draw_mc_text(out, 240 - measure_mc_text(sub_lbl, 1), 99, sub_lbl, PALETTE["muted"], scale=1)
     return out
 
 
-def build_cta_gold(state: str) -> Image.Image:
-    """Sleek rounded amber-gold pill CTA button (224x48 @ 2x)."""
+def build_cta_gold(state: str, label: str = "") -> Image.Image:
+    """Sleek rounded amber-gold pill CTA button (224x48 @ 2x) with optional baked pixel label."""
     w, h, r, ss = 224, 48, 10, 4
     if state == "default":
         top_c, bot_c, lip_c = (255, 220, 102, 255), (232, 166, 36, 255), (156, 98, 18, 255)
@@ -231,10 +266,15 @@ def build_cta_gold(state: str) -> Image.Image:
     ld.rounded_rectangle([0, 0, w * ss - 1, h * ss - 1],
                          radius=r * ss, outline=lip_c, width=2 * ss)
     img.alpha_composite(lip.resize((w, h), Image.Resampling.LANCZOS))
+
+    if label:
+        lbl = label.upper()
+        py = 17 + (1 if state == "pressed" else 0)
+        draw_mc_text(img, w // 2 - measure_mc_text(lbl, 2) // 2, py, lbl, PALETTE["dark_ink"], scale=2)
     return img
 
 
-def build_nav_chip(w: int, h: int, r: int, state: str, close_style: bool = False) -> Image.Image:
+def build_nav_chip(w: int, h: int, r: int, state: str, close_style: bool = False, label: str = "") -> Image.Image:
     ss = 4
     bg = PALETTE["chip_bg"]
     rim = PALETTE["chip_rim"]
@@ -250,7 +290,27 @@ def build_nav_chip(w: int, h: int, r: int, state: str, close_style: bool = False
     d.rounded_rectangle([0, 0, w * ss - 1, h * ss - 1], radius=r * ss, fill=rim)
     d.rounded_rectangle([2 * ss, 2 * ss, w * ss - 1 - 2 * ss, h * ss - 1 - 2 * ss],
                         radius=(r - 2) * ss, fill=bg)
-    return hi.resize((w, h), Image.Resampling.LANCZOS)
+    img = hi.resize((w, h), Image.Resampling.LANCZOS)
+
+    if label:
+        lbl = label.upper()
+        if close_style:
+            col = (255, 224, 228, 255) if state == "hover" else ((214, 96, 96, 255) if state == "pressed" else PALETTE["muted"])
+            sh = None
+        else:
+            col = PALETTE["gold_hi"] if state == "hover" else (PALETTE["gold"] if state == "pressed" else PALETTE["text"])
+            sh = None if state == "pressed" else PALETTE["text_sh"]
+        py = 12 + (1 if state == "pressed" else 0)
+        draw_mc_text(img, w // 2 - measure_mc_text(lbl, 2) // 2, py,
+                     lbl, col, scale=2, shadow=sh, shadow_offset=(0, 1))
+    return img
+
+
+def build_hint_strip(text: str, w: int = 808, h: int = 24) -> Image.Image:
+    """Crisp centered bottom control-hint strip (404x12 logical px @ 2x)."""
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw_mc_text(img, w // 2 - measure_mc_text(text, 1) // 2, 7, text, PALETTE["subtle"], scale=1)
+    return img
 
 
 def build_pack_crest() -> Image.Image:
@@ -272,36 +332,74 @@ def build_pack_crest() -> Image.Image:
     return hi.resize((w, h), Image.Resampling.LANCZOS)
 
 
-def build_all_sprites() -> Dict[str, Image.Image]:
+def build_all_sprites(cfg: dict | None = None) -> Dict[str, Image.Image]:
+    if cfg is not None:
+        title_text = str(cfg["ui"].get("title", "CELESTIA")).upper()
+        java_cta = str(cfg["ui"].get("play-button-label", "SPACE TO PLAY")).upper()
+        bedrock_cta = str(cfg["ui"].get("bedrock-play-label", "PLAY")).upper()
+        link_map = {str(it["id"]).lower(): str(it["label"]) for it in cfg["tabs"]["links"]["items"]}
+        wardrobe_lbl = str(cfg["tabs"]["info"]["label"])
+        parkour_lbl = str(cfg["tabs"]["parkour"]["label"])
+        store_lbl = link_map.get("store", "Store")
+        discord_lbl = link_map.get("discord", "Discord")
+        mode_meta: Dict[str, Dict[str, str]] = {}
+        for g in cfg["games"][:3]:
+            mode_meta[str(g["id"])] = {
+                "title": str(g["name"]),
+                "eyebrow": str(g.get("features") or "REALM"),
+                "desc": str(g["description"]),
+            }
+    else:
+        title_text = "CELESTIA"
+        java_cta = "SPACE TO PLAY"
+        bedrock_cta = "PLAY"
+        wardrobe_lbl, parkour_lbl, store_lbl, discord_lbl = "Wardrobe", "Parkour", "Store", "Discord"
+        mode_meta = {k: {"title": k.upper(), "eyebrow": "REALM", "desc": ""} for k in MODE_IDS}
+
     out: Dict[str, Image.Image] = {
         "panel_showcase": build_panel_showcase(),
-        "wordmark_celestia": build_wordmark("CELESTIA"),
+        "wordmark_celestia": build_wordmark(title_text),
+        # Blank gold pill for variable sub-screen buttons (BACK / OPEN)
         "btn_cta_gold": build_cta_gold("default"),
         "btn_cta_gold_hover": build_cta_gold("hover"),
         "btn_cta_gold_pressed": build_cta_gold("pressed"),
-        "btn_nav_pill": build_nav_chip(136, 38, 8, "default", False),
-        "btn_nav_pill_hover": build_nav_chip(136, 38, 8, "hover", False),
-        "btn_nav_pill_pressed": build_nav_chip(136, 38, 8, "pressed", False),
-        "btn_nav_md": build_nav_chip(120, 38, 8, "default", False),
-        "btn_nav_md_hover": build_nav_chip(120, 38, 8, "hover", False),
-        "btn_nav_md_pressed": build_nav_chip(120, 38, 8, "pressed", False),
-        "btn_nav_xs": build_nav_chip(92, 38, 8, "default", False),
-        "btn_nav_xs_hover": build_nav_chip(92, 38, 8, "hover", False),
-        "btn_nav_xs_pressed": build_nav_chip(92, 38, 8, "pressed", False),
-        "btn_nav_sm": build_nav_chip(116, 38, 8, "default", False),
-        "btn_nav_sm_hover": build_nav_chip(116, 38, 8, "hover", False),
-        "btn_nav_sm_pressed": build_nav_chip(116, 38, 8, "pressed", False),
-        "btn_close_x": build_nav_chip(38, 38, 8, "default", True),
-        "btn_close_x_hover": build_nav_chip(38, 38, 8, "hover", True),
-        "btn_close_x_pressed": build_nav_chip(38, 38, 8, "pressed", True),
+        # Baked pixel-font Hero Stage CTAs (exact match to preview!)
+        "btn_cta_java": build_cta_gold("default", java_cta),
+        "btn_cta_java_hover": build_cta_gold("hover", java_cta),
+        "btn_cta_java_pressed": build_cta_gold("pressed", java_cta),
+        "btn_cta_bedrock": build_cta_gold("default", bedrock_cta),
+        "btn_cta_bedrock_hover": build_cta_gold("hover", bedrock_cta),
+        "btn_cta_bedrock_pressed": build_cta_gold("pressed", bedrock_cta),
+        # Baked pixel-font header pills + close chip
+        "btn_nav_pill": build_nav_chip(136, 38, 8, "default", False, wardrobe_lbl),
+        "btn_nav_pill_hover": build_nav_chip(136, 38, 8, "hover", False, wardrobe_lbl),
+        "btn_nav_pill_pressed": build_nav_chip(136, 38, 8, "pressed", False, wardrobe_lbl),
+        "btn_nav_md": build_nav_chip(120, 38, 8, "default", False, parkour_lbl),
+        "btn_nav_md_hover": build_nav_chip(120, 38, 8, "hover", False, parkour_lbl),
+        "btn_nav_md_pressed": build_nav_chip(120, 38, 8, "pressed", False, parkour_lbl),
+        "btn_nav_xs": build_nav_chip(92, 38, 8, "default", False, store_lbl),
+        "btn_nav_xs_hover": build_nav_chip(92, 38, 8, "hover", False, store_lbl),
+        "btn_nav_xs_pressed": build_nav_chip(92, 38, 8, "pressed", False, store_lbl),
+        "btn_nav_sm": build_nav_chip(116, 38, 8, "default", False, discord_lbl),
+        "btn_nav_sm_hover": build_nav_chip(116, 38, 8, "hover", False, discord_lbl),
+        "btn_nav_sm_pressed": build_nav_chip(116, 38, 8, "pressed", False, discord_lbl),
+        "btn_close_x": build_nav_chip(38, 38, 8, "default", True, "×"),
+        "btn_close_x_hover": build_nav_chip(38, 38, 8, "hover", True, "×"),
+        "btn_close_x_pressed": build_nav_chip(38, 38, 8, "pressed", True, "×"),
+        # Baked pixel-font bottom hint strips (404x12 logical @ 2x)
+        "hint_java": build_hint_strip("A / D  PICK  ·  SPACE / CLICK  PLAY  ·  F  CLOSE"),
+        "hint_bedrock": build_hint_strip("TAP CARD TO PREVIEW  ·  TAP AGAIN OR PLAY TO ENTER"),
         "pack_crest": build_pack_crest(),
     }
     for key in MODE_IDS:
-        out[f"hero_{key}"] = build_hero_banner(key, w=808, h=232, r=16, scrim_left=True)
-        out[f"card_{key}"] = build_wide_card(key, "default")
-        out[f"card_{key}_hover"] = build_wide_card(key, "hover")
-        out[f"card_{key}_active"] = build_wide_card(key, "active")
-    # Sub-view header strips for Wardrobe / Skills pages
+        meta = mode_meta[key]
+        out[f"hero_{key}"] = build_hero_banner(
+            key, w=808, h=232, r=16, scrim_left=True,
+            eyebrow=meta["eyebrow"], title=meta["title"], desc=meta["desc"],
+        )
+        out[f"card_{key}"] = build_wide_card(key, "default", meta["title"], meta["eyebrow"])
+        out[f"card_{key}_hover"] = build_wide_card(key, "hover", meta["title"], meta["eyebrow"])
+        out[f"card_{key}_active"] = build_wide_card(key, "active", meta["title"], meta["eyebrow"])
     for key in SUB_IDS:
         out[f"sub_{key}"] = build_hero_banner(key, w=808, h=116, r=14, scrim_left=True)
     return out

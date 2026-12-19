@@ -50,9 +50,13 @@ def java_display_model_names() -> List[str]:
     names = [
         "panel_showcase",
         "wordmark_celestia",
+        "hint_java",
         "btn_cta_gold",
         "btn_cta_gold_hover",
         "btn_cta_gold_pressed",
+        "btn_cta_java",
+        "btn_cta_java_hover",
+        "btn_cta_java_pressed",
         "btn_nav_pill",
         "btn_nav_pill_hover",
         "btn_nav_pill_pressed",
@@ -115,7 +119,6 @@ def bedrock_nineslice_json(w: int, h: int, border: int) -> dict:
 def build_bedrock_server_form(cfg: dict) -> dict:
     games_tag = str(cfg["bedrock"]["games-title-tag"])
     sub_tag = str(cfg["bedrock"]["sub-title-tag"])
-    play_lbl = str(cfg["ui"].get("bedrock-play-label", "PLAY")).upper()
 
     def make_header_nav_btn(index: int, w: int, tex_prefix: str) -> dict:
         return {
@@ -140,64 +143,9 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                         ],
                         "bindings": [{"binding_type": "collection_details", "binding_collection_name": "form_buttons"}],
                         "controls": [
-                            {
-                                "default": {
-                                    "type": "image",
-                                    "texture": f"textures/ui/celestiahub/{tex_prefix}",
-                                    "size": ["100%", "100%"],
-                                    "controls": [{
-                                        "lbl": {
-                                            "type": "label",
-                                            "text": "#form_button_text",
-                                            "color": [0.92, 0.94, 0.97],
-                                            "shadow": True,
-                                            "font_scale_factor": 0.68,
-                                            "anchor_from": "center",
-                                            "anchor_to": "center",
-                                            "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
-                                        }
-                                    }],
-                                }
-                            },
-                            {
-                                "hover": {
-                                    "type": "image",
-                                    "texture": f"textures/ui/celestiahub/{tex_prefix}_hover",
-                                    "size": ["100%", "100%"],
-                                    "controls": [{
-                                        "lbl": {
-                                            "type": "label",
-                                            "text": "#form_button_text",
-                                            "color": [1.0, 0.89, 0.50],
-                                            "shadow": True,
-                                            "font_scale_factor": 0.68,
-                                            "anchor_from": "center",
-                                            "anchor_to": "center",
-                                            "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
-                                        }
-                                    }],
-                                }
-                            },
-                            {
-                                "pressed": {
-                                    "type": "image",
-                                    "texture": f"textures/ui/celestiahub/{tex_prefix}_pressed",
-                                    "size": ["100%", "100%"],
-                                    "controls": [{
-                                        "lbl": {
-                                            "type": "label",
-                                            "text": "#form_button_text",
-                                            "color": [0.96, 0.77, 0.26],
-                                            "shadow": False,
-                                            "font_scale_factor": 0.68,
-                                            "anchor_from": "center",
-                                            "anchor_to": "center",
-                                            "offset": [0, 1],
-                                            "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
-                                        }
-                                    }],
-                                }
-                            },
+                            {"default": {"type": "image", "texture": f"textures/ui/celestiahub/{tex_prefix}", "size": ["100%", "100%"]}},
+                            {"hover": {"type": "image", "texture": f"textures/ui/celestiahub/{tex_prefix}_hover", "size": ["100%", "100%"]}},
+                            {"pressed": {"type": "image", "texture": f"textures/ui/celestiahub/{tex_prefix}_pressed", "size": ["100%", "100%"]}},
                         ],
                     }
                 }],
@@ -209,13 +157,13 @@ def build_bedrock_server_form(cfg: dict) -> dict:
             f"card_{index}": {
                 "type": "stack_panel",
                 "orientation": "vertical",
-                "size": ["fill", 64],
+                "size": [130, 64],
                 "collection_name": "form_buttons",
                 "controls": [{
                     f"btn_{index}": {
                         "type": "button",
                         "collection_index": index,
-                        "size": ["100%", 64],
+                        "size": [130, 64],
                         "layer": 6,
                         "focus_enabled": True,
                         "focus_magnet_enabled": True,
@@ -240,46 +188,19 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                         "binding_type": "collection",
                                         "binding_collection_name": "form_buttons",
                                     }],
-                                    "controls": [{
-                                        "lbl": {
-                                            "type": "label",
-                                            "text": "#form_button_text",
-                                            "color": [0.96, 0.97, 0.98],
-                                            "shadow": True,
-                                            "font_scale_factor": 0.78,
-                                            "anchor_from": "bottom_left",
-                                            "anchor_to": "bottom_left",
-                                            "offset": [10, -7],
-                                            "layer": 8,
-                                            "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
-                                        }
-                                    }],
                                 }
                             },
                             {
                                 "hover": {
                                     "type": "image",
                                     "texture": "#texture",
+                                    "alpha": 0.96,
                                     "size": ["100%", "100%"],
                                     "bindings": [{
                                         "binding_name": "#form_button_texture",
                                         "binding_name_override": "#texture",
                                         "binding_type": "collection",
                                         "binding_collection_name": "form_buttons",
-                                    }],
-                                    "controls": [{
-                                        "lbl": {
-                                            "type": "label",
-                                            "text": "#form_button_text",
-                                            "color": [1.0, 0.89, 0.50],
-                                            "shadow": True,
-                                            "font_scale_factor": 0.78,
-                                            "anchor_from": "bottom_left",
-                                            "anchor_to": "bottom_left",
-                                            "offset": [10, -7],
-                                            "layer": 8,
-                                            "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
-                                        }
                                     }],
                                 }
                             },
@@ -287,27 +208,13 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                 "pressed": {
                                     "type": "image",
                                     "texture": "#texture",
-                                    "alpha": 0.88,
+                                    "alpha": 0.86,
                                     "size": ["100%", "100%"],
                                     "bindings": [{
                                         "binding_name": "#form_button_texture",
                                         "binding_name_override": "#texture",
                                         "binding_type": "collection",
                                         "binding_collection_name": "form_buttons",
-                                    }],
-                                    "controls": [{
-                                        "lbl": {
-                                            "type": "label",
-                                            "text": "#form_button_text",
-                                            "color": [1.0, 0.89, 0.50],
-                                            "shadow": False,
-                                            "font_scale_factor": 0.78,
-                                            "anchor_from": "bottom_left",
-                                            "anchor_to": "bottom_left",
-                                            "offset": [10, -6],
-                                            "layer": 8,
-                                            "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
-                                        }
                                     }],
                                 }
                             },
@@ -353,9 +260,14 @@ def build_bedrock_server_form(cfg: dict) -> dict:
             "size": [19, 19],
             "focus_enabled": True,
             "$close_button_offset": [0, 0],
-            "$close_button_panel_size": [10, 10],
+            "$close_button_panel_size": [19, 19],
             "$close_button_to_button_id": "button.menu_exit",
             "bindings": [],
+            "controls": [
+                {"default": {"type": "image", "texture": "textures/ui/celestiahub/btn_close_x", "size": ["100%", "100%"]}},
+                {"hover": {"type": "image", "texture": "textures/ui/celestiahub/btn_close_x_hover", "size": ["100%", "100%"]}},
+                {"pressed": {"type": "image", "texture": "textures/ui/celestiahub/btn_close_x_pressed", "size": ["100%", "100%"]}},
+            ],
         },
         "celestiahub_long_form_router": {
             "type": "panel",
@@ -382,9 +294,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                     "showcase_frame": {
                         "type": "image",
                         "texture": "textures/ui/celestiahub/panel_showcase",
-                        "size": ["94%", "92%"],
-                        "max_size": [440, 248],
-                        "min_size": [300, 198],
+                        "size": [440, 248],
                         "anchor_from": "center",
                         "anchor_to": "center",
                         "layer": 2,
@@ -392,21 +302,22 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                             "inner": {
                                 "type": "stack_panel",
                                 "orientation": "vertical",
-                                "size": ["100% - 36px", "100% - 22px"],
-                                "anchor_from": "center",
-                                "anchor_to": "center",
+                                "size": [404, 248],
+                                "anchor_from": "top_middle",
+                                "anchor_to": "top_middle",
                                 "layer": 3,
                                 "controls": [
+                                    {"top_pad": {"type": "panel", "size": ["100%", 12]}},
                                     {
                                         "header": {
                                             "type": "panel",
-                                            "size": ["100%", 24],
+                                            "size": ["100%", 19],
                                             "controls": [
                                                 {
                                                     "wordmark": {
                                                         "type": "image",
                                                         "texture": "textures/ui/celestiahub/wordmark_celestia",
-                                                        "size": [108, 17],
+                                                        "size": [104, 17],
                                                         "anchor_from": "left_middle",
                                                         "anchor_to": "left_middle",
                                                         "layer": 5,
@@ -436,18 +347,18 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                             ],
                                         }
                                     },
-                                    {"h_gap": {"type": "panel", "size": ["100%", 6]}},
+                                    {"h_gap": {"type": "panel", "size": ["100%", 11]}},
                                     {
                                         "hero_holder": {
                                             "type": "stack_panel",
                                             "orientation": "vertical",
-                                            "size": ["100%", 116],
+                                            "size": [404, 116],
                                             "collection_name": "form_buttons",
                                             "controls": [{
                                                 "hero_cta": {
                                                     "type": "button",
                                                     "collection_index": 7,
-                                                    "size": ["100%", 116],
+                                                    "size": [404, 116],
                                                     "layer": 4,
                                                     "focus_enabled": True,
                                                     "default_control": "default",
@@ -470,44 +381,17 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                                                     "binding_type": "collection",
                                                                     "binding_collection_name": "form_buttons",
                                                                 }],
-                                                                "controls": [
-                                                                    {
-                                                                        "hero_copy": {
-                                                                            "type": "label",
-                                                                            "text": "#form_button_text",
-                                                                            "color": [0.95, 0.96, 0.98],
-                                                                            "shadow": True,
-                                                                            "size": ["56%", "default"],
-                                                                            "anchor_from": "top_left",
-                                                                            "anchor_to": "top_left",
-                                                                            "offset": [16, 15],
-                                                                            "layer": 7,
-                                                                            "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
-                                                                        }
-                                                                    },
-                                                                    {
-                                                                        "play_pill": {
-                                                                            "type": "image",
-                                                                            "texture": "textures/ui/celestiahub/btn_cta_gold",
-                                                                            "size": [78, 20],
-                                                                            "anchor_from": "bottom_left",
-                                                                            "anchor_to": "bottom_left",
-                                                                            "offset": [16, -14],
-                                                                            "layer": 8,
-                                                                            "controls": [{
-                                                                                "lbl": {
-                                                                                    "type": "label",
-                                                                                    "text": play_lbl,
-                                                                                    "color": [0.08, 0.06, 0.04],
-                                                                                    "shadow": False,
-                                                                                    "font_scale_factor": 0.78,
-                                                                                    "anchor_from": "center",
-                                                                                    "anchor_to": "center",
-                                                                                }
-                                                                            }],
-                                                                        }
-                                                                    },
-                                                                ],
+                                                                "controls": [{
+                                                                    "play_pill": {
+                                                                        "type": "image",
+                                                                        "texture": "textures/ui/celestiahub/btn_cta_bedrock",
+                                                                        "size": [112, 24],
+                                                                        "anchor_from": "top_left",
+                                                                        "anchor_to": "top_left",
+                                                                        "offset": [17, 79],
+                                                                        "layer": 8,
+                                                                    }
+                                                                }],
                                                             }
                                                         },
                                                         {
@@ -521,44 +405,17 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                                                     "binding_type": "collection",
                                                                     "binding_collection_name": "form_buttons",
                                                                 }],
-                                                                "controls": [
-                                                                    {
-                                                                        "hero_copy": {
-                                                                            "type": "label",
-                                                                            "text": "#form_button_text",
-                                                                            "color": [1.0, 1.0, 1.0],
-                                                                            "shadow": True,
-                                                                            "size": ["56%", "default"],
-                                                                            "anchor_from": "top_left",
-                                                                            "anchor_to": "top_left",
-                                                                            "offset": [16, 15],
-                                                                            "layer": 7,
-                                                                            "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
-                                                                        }
-                                                                    },
-                                                                    {
-                                                                        "play_pill": {
-                                                                            "type": "image",
-                                                                            "texture": "textures/ui/celestiahub/btn_cta_gold_hover",
-                                                                            "size": [78, 20],
-                                                                            "anchor_from": "bottom_left",
-                                                                            "anchor_to": "bottom_left",
-                                                                            "offset": [16, -14],
-                                                                            "layer": 8,
-                                                                            "controls": [{
-                                                                                "lbl": {
-                                                                                    "type": "label",
-                                                                                    "text": play_lbl,
-                                                                                    "color": [0.06, 0.05, 0.03],
-                                                                                    "shadow": False,
-                                                                                    "font_scale_factor": 0.78,
-                                                                                    "anchor_from": "center",
-                                                                                    "anchor_to": "center",
-                                                                                }
-                                                                            }],
-                                                                        }
-                                                                    },
-                                                                ],
+                                                                "controls": [{
+                                                                    "play_pill": {
+                                                                        "type": "image",
+                                                                        "texture": "textures/ui/celestiahub/btn_cta_bedrock_hover",
+                                                                        "size": [112, 24],
+                                                                        "anchor_from": "top_left",
+                                                                        "anchor_to": "top_left",
+                                                                        "offset": [17, 79],
+                                                                        "layer": 8,
+                                                                    }
+                                                                }],
                                                             }
                                                         },
                                                         {
@@ -575,23 +432,12 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                                                 "controls": [{
                                                                     "play_pill": {
                                                                         "type": "image",
-                                                                        "texture": "textures/ui/celestiahub/btn_cta_gold_pressed",
-                                                                        "size": [78, 20],
-                                                                        "anchor_from": "bottom_left",
-                                                                        "anchor_to": "bottom_left",
-                                                                        "offset": [16, -13],
+                                                                        "texture": "textures/ui/celestiahub/btn_cta_bedrock_pressed",
+                                                                        "size": [112, 24],
+                                                                        "anchor_from": "top_left",
+                                                                        "anchor_to": "top_left",
+                                                                        "offset": [17, 79],
                                                                         "layer": 8,
-                                                                        "controls": [{
-                                                                            "lbl": {
-                                                                                "type": "label",
-                                                                                "text": play_lbl,
-                                                                                "color": [0.08, 0.06, 0.04],
-                                                                                "shadow": False,
-                                                                                "font_scale_factor": 0.78,
-                                                                                "anchor_from": "center",
-                                                                                "anchor_to": "center",
-                                                                            }
-                                                                        }],
                                                                     }
                                                                 }],
                                                             }
@@ -606,7 +452,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                         "carousel_3": {
                                             "type": "stack_panel",
                                             "orientation": "horizontal",
-                                            "size": ["100%", 64],
+                                            "size": [404, 64],
                                             "controls": [
                                                 make_mode_card(0),
                                                 {"s1": {"type": "panel", "size": [7, 1]}},
@@ -616,18 +462,16 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                             ],
                                         }
                                     },
-                                    {"b_gap": {"type": "panel", "size": ["100%", 4]}},
+                                    {"b_gap": {"type": "panel", "size": ["100%", 2]}},
                                     {
-                                        "hint": {
-                                            "type": "label",
-                                            "size": ["100%", 9],
-                                            "text": "TAP CARD TO PREVIEW  ·  TAP AGAIN OR PLAY TO ENTER",
-                                            "color": [0.46, 0.51, 0.60],
-                                            "font_scale_factor": 0.62,
-                                            "text_alignment": "center",
+                                        "hint_img": {
+                                            "type": "image",
+                                            "texture": "textures/ui/celestiahub/hint_bedrock",
+                                            "size": [404, 12],
                                             "layer": 5,
                                         }
                                     },
+                                    {"bot_pad": {"type": "panel", "size": ["100%", 4]}},
                                 ],
                             }
                         }],
@@ -723,83 +567,39 @@ def render_showcase_instance(
     oy: int,
     sprites: Dict[str, Image.Image],
     modes: List[dict],
-    nav_labels: Tuple[str, str, str, str],
     active_idx: int,
     edition: str,
 ) -> None:
+    """PURE sprite composition — ZERO preview-only text! Identical pixels to live Java & Bedrock packs."""
     active = modes[active_idx]
 
     # Outer sleek matte obsidian rounded window (880x496)
     canvas.alpha_composite(sprites["panel_showcase"], (ox, oy))
 
-    # Header left: gold geometric pixel wordmark "CELESTIA"
-    wm = sprites["wordmark_celestia"]
-    wm_h = 34
-    wm_w = int(round(wm.width * (wm_h / wm.height)))
-    canvas.alpha_composite(wm.resize((wm_w, wm_h), Image.Resampling.NEAREST), (ox + 36, oy + 24))
+    # Header left: baked wordmark_celestia (exact 208x34 @ 2x -> 104x17 logical px)
+    canvas.alpha_composite(sprites["wordmark_celestia"], (ox + 36, oy + 24))
 
-    # Header right: [ WARDROBE ] [ PARKOUR ] [ STORE ] [ DISCORD ] [ × ]
-    # Matches Java 1x (x=155..422, 4px gaps) and Bedrock right_nav exactly!
+    # Header right: baked [ WARDROBE ] [ PARKOUR ] [ STORE ] [ DISCORD ] [ × ]
     close_x, nav_y = ox + 806, oy + 24
     disc_x = close_x - 8 - 116
     store_x = disc_x - 8 - 92
     park_x = store_x - 8 - 120
     ward_x = park_x - 8 - 136
 
-    # Wardrobe pill (136x38 -> /uc menu)
     canvas.alpha_composite(sprites["btn_nav_pill"], (ward_x, nav_y))
-    w_lbl = nav_labels[0].upper()
-    draw_mc_text(canvas, ward_x + 68 - measure_mc_text(w_lbl, 2) // 2, nav_y + 12,
-                 w_lbl, PALETTE["text"], scale=2, shadow=PALETTE["text_sh"], shadow_offset=(0, 1))
-
-    # Parkour pill (120x38 -> /ajparkour start) — hover state preview on Java
     p_key = "btn_nav_md_hover" if edition == "java" else "btn_nav_md"
     canvas.alpha_composite(sprites[p_key], (park_x, nav_y))
-    p_lbl = nav_labels[1].upper()
-    p_col = PALETTE["gold_hi"] if edition == "java" else PALETTE["text"]
-    draw_mc_text(canvas, park_x + 60 - measure_mc_text(p_lbl, 2) // 2, nav_y + 12,
-                 p_lbl, p_col, scale=2, shadow=PALETTE["text_sh"], shadow_offset=(0, 1))
-
-    # Store pill (92x38 -> tabs.links.items[id=store])
     canvas.alpha_composite(sprites["btn_nav_xs"], (store_x, nav_y))
-    st_lbl = nav_labels[2].upper()
-    draw_mc_text(canvas, store_x + 46 - measure_mc_text(st_lbl, 2) // 2, nav_y + 12,
-                 st_lbl, PALETTE["text"], scale=2, shadow=PALETTE["text_sh"], shadow_offset=(0, 1))
-
-    # Discord pill (116x38 -> tabs.links.items[id=discord])
     canvas.alpha_composite(sprites["btn_nav_sm"], (disc_x, nav_y))
-    dc_lbl = nav_labels[3].upper()
-    draw_mc_text(canvas, disc_x + 58 - measure_mc_text(dc_lbl, 2) // 2, nav_y + 12,
-                 dc_lbl, PALETTE["text"], scale=2, shadow=PALETTE["text_sh"], shadow_offset=(0, 1))
-
-    # Close chip
     canvas.alpha_composite(sprites["btn_close_x"], (close_x, nav_y))
-    draw_mc_text(canvas, close_x + 19 - measure_mc_text("×", 2) // 2, nav_y + 12,
-                 "×", PALETTE["muted"], scale=2)
 
-    # Wide rounded Hero Stage (808x232 at ox+36, oy+84)
+    # Wide rounded Hero Stage (808x232) — eyebrow, 5x title & desc baked directly into sprite!
     hero_x, hero_y = ox + 36, oy + 84
     canvas.alpha_composite(sprites[f"hero_{active['id']}"], (hero_x, hero_y))
 
-    # Small-caps pixel font hero text matching image-3.png!
-    draw_mc_text(canvas, hero_x + 34, hero_y + 26, active["eyebrow"],
-                 (224, 198, 134, 255), scale=2, shadow=(16, 18, 26, 255), shadow_offset=(0, 1))
-    draw_mc_text(canvas, hero_x + 34, hero_y + 50, active["title"],
-                 PALETTE["gold_hi"], scale=5, shadow=PALETTE["gold_sh"], shadow_offset=(0, 1))
-
-    dlines = active["desc"].split("\n")
-    dy = hero_y + 102
-    for dl in dlines[:2]:
-        draw_mc_text(canvas, hero_x + 34, dy, dl.strip(),
-                     (224, 232, 244, 255), scale=2, shadow=(14, 16, 24, 255), shadow_offset=(0, 1))
-        dy += 20
-
-    # Golden pill CTA button
-    cta_x, cta_y = hero_x + 34, hero_y + 158
-    canvas.alpha_composite(sprites["btn_cta_gold"], (cta_x, cta_y))
-    cta_label = "SPACE TO PLAY" if edition == "java" else "PLAY"
-    draw_mc_text(canvas, cta_x + 112 - measure_mc_text(cta_label, 2) // 2, cta_y + 17,
-                 cta_label, PALETTE["dark_ink"], scale=2)
+    # Baked golden pill CTA (SPACE TO PLAY on Java, PLAY on Bedrock)
+    cta_key = "btn_cta_java" if edition == "java" else "btn_cta_bedrock"
+    canvas.alpha_composite(sprites[cta_key], (hero_x + 34, hero_y + 158))
 
     # Bottom 3 generous wide landscape cards (260x128 each, 14px gap -> 808px EXACT!)
     ty = oy + 332
@@ -807,21 +607,10 @@ def render_showcase_instance(
         tx = ox + 36 + idx * (260 + 14)
         state = "active" if idx == active_idx else "default"
         canvas.alpha_composite(sprites[f"card_{mode['id']}" + ("" if state == "default" else f"_{state}")], (tx, ty))
-        m_lbl = mode["title"].upper()
-        t_col = PALETTE["gold_hi"] if idx == active_idx else PALETTE["text"]
-        t_sh = PALETTE["gold_sh"] if idx == active_idx else PALETTE["text_sh"]
-        draw_mc_text(canvas, tx + 20, ty + 94, m_lbl, t_col, scale=2, shadow=t_sh, shadow_offset=(0, 1))
-        sub_lbl = mode["eyebrow"].upper()
-        draw_mc_text(canvas, tx + 240 - measure_mc_text(sub_lbl, 1), ty + 99, sub_lbl, (176, 186, 204, 255), scale=1)
 
-    # Bottom hint bar (crisp small-caps pixel font)
-    hint = (
-        "A / D  PICK  ·  SPACE / CLICK  PLAY  ·  F  CLOSE"
-        if edition == "java"
-        else "TAP CARD TO PREVIEW  ·  TAP AGAIN OR PLAY TO ENTER"
-    )
-    draw_mc_text(canvas, ox + 440 - measure_mc_text(hint, 1) // 2, oy + 471,
-                 hint, PALETTE["subtle"], scale=1)
+    # Baked bottom hint strip (404x12 logical -> 808x24 @ 2x)
+    hint_key = "hint_java" if edition == "java" else "hint_bedrock"
+    canvas.alpha_composite(sprites[hint_key], (ox + 36, oy + 464))
 
 
 def render_preview(cfg: dict, sprites: Dict[str, Image.Image]) -> Path:
@@ -833,31 +622,23 @@ def render_preview(cfg: dict, sprites: Dict[str, Image.Image]) -> Path:
             "eyebrow": str(g.get("features") or "REALM"),
             "desc": str(g["description"]),
         })
-    link_map = {str(it["id"]).lower(): str(it["label"]) for it in cfg["tabs"]["links"]["items"]}
-    nav_labels = (
-        str(cfg["tabs"]["info"]["label"]),
-        str(cfg["tabs"]["parkour"]["label"]),
-        link_map.get("store", "Store"),
-        link_map.get("discord", "Discord"),
-    )
 
     W, H = 960, 1140
     canvas = Image.new("RGBA", (W, H), (6, 8, 12, 255))
 
-    # Top disclaimer bar
     for y in range(32):
         for x in range(W):
             canvas.putpixel((x, y), (12, 15, 22, 255))
-    disc = "ILLUSTRATIVE PREVIEW  ·  PIXEL SMALL-CAPS FONT MATCHED LIVE VIA CELESTIAHUB:UI"
+    disc = "PIXEL-IDENTICAL PREVIEW  ·  ALL TEXT BAKED INTO JAVA & BEDROCK PACK PNGS"
     draw_mc_text(canvas, (W - measure_mc_text(disc, 1)) // 2, 12, disc, PALETTE["muted"], scale=1)
 
-    draw_mc_text(canvas, 40, 48, "JAVA EDITION 1.21.7+  ·  ITEMDISPLAY + INTERACTION + A/D/SPACE (NO VANILLA DIALOG)",
+    draw_mc_text(canvas, 40, 48, "JAVA EDITION 1.21.7+  ·  ITEMDISPLAY QUADS (EXACT SAME PNGS, ZERO TEXTDISPLAY DRIFT)",
                  PALETTE["gold_hi"], scale=1, shadow=PALETTE["gold_sh"])
-    render_showcase_instance(canvas, 40, 68, sprites, modes, nav_labels, active_idx=0, edition="java")
+    render_showcase_instance(canvas, 40, 68, sprites, modes, active_idx=0, edition="java")
 
-    draw_mc_text(canvas, 40, 594, "BEDROCK EDITION  ·  FLOODGATE SIMPLEFORM + UI/SERVER_FORM.JSON (KITPVP SELECTED)",
+    draw_mc_text(canvas, 40, 594, "BEDROCK EDITION  ·  UI/SERVER_FORM.JSON (EXACT SAME PNGS, KITPVP SELECTED)",
                  (130, 178, 255, 255), scale=1)
-    render_showcase_instance(canvas, 40, 614, sprites, modes, nav_labels, active_idx=2, edition="bedrock")
+    render_showcase_instance(canvas, 40, 614, sprites, modes, active_idx=2, edition="bedrock")
 
     PREVIEW_OUT.mkdir(parents=True, exist_ok=True)
     out = PREVIEW_OUT / "celestiahub-preview.png"
@@ -896,7 +677,7 @@ def main() -> None:
 
     java_root = ASSETS_OUT / "java-rp"
     bedrock_root = ASSETS_OUT / "bedrock-rp"
-    sprites = build_all_sprites()
+    sprites = build_all_sprites(cfg)
     pack_icon = sprites["pack_crest"]
 
     # --- Java Resource Pack (ZERO assets/minecraft/ overrides!) ---
@@ -950,32 +731,24 @@ def main() -> None:
     })
     pack_icon.save(bedrock_root / "pack_icon.png", optimize=True)
 
-    for name in ("panel_showcase", "wordmark_celestia"):
+    for name in ("panel_showcase", "wordmark_celestia", "hint_bedrock"):
         sprites[name].save(b_ui_tex / f"{name}.png", optimize=True)
 
+    # Blank gold pill retains 9-slice sidecar for variable sub-screen buttons (BACK)
     for name in ("btn_cta_gold", "btn_cta_gold_hover", "btn_cta_gold_pressed"):
         sprites[name].save(b_ui_tex / f"{name}.png", optimize=True)
         write_json(b_ui_tex / f"{name}.json", bedrock_nineslice_json(224, 48, 12))
 
-    for name in ("btn_nav_pill", "btn_nav_pill_hover", "btn_nav_pill_pressed"):
+    # Baked-text sprites intentionally omit 9-slice sidecars so Bedrock never slices glyphs!
+    for name in (
+        "btn_cta_bedrock", "btn_cta_bedrock_hover", "btn_cta_bedrock_pressed",
+        "btn_nav_pill", "btn_nav_pill_hover", "btn_nav_pill_pressed",
+        "btn_nav_md", "btn_nav_md_hover", "btn_nav_md_pressed",
+        "btn_nav_xs", "btn_nav_xs_hover", "btn_nav_xs_pressed",
+        "btn_nav_sm", "btn_nav_sm_hover", "btn_nav_sm_pressed",
+        "btn_close_x", "btn_close_x_hover", "btn_close_x_pressed",
+    ):
         sprites[name].save(b_ui_tex / f"{name}.png", optimize=True)
-        write_json(b_ui_tex / f"{name}.json", bedrock_nineslice_json(136, 38, 10))
-
-    for name in ("btn_nav_md", "btn_nav_md_hover", "btn_nav_md_pressed"):
-        sprites[name].save(b_ui_tex / f"{name}.png", optimize=True)
-        write_json(b_ui_tex / f"{name}.json", bedrock_nineslice_json(120, 38, 10))
-
-    for name in ("btn_nav_xs", "btn_nav_xs_hover", "btn_nav_xs_pressed"):
-        sprites[name].save(b_ui_tex / f"{name}.png", optimize=True)
-        write_json(b_ui_tex / f"{name}.json", bedrock_nineslice_json(92, 38, 10))
-
-    for name in ("btn_nav_sm", "btn_nav_sm_hover", "btn_nav_sm_pressed"):
-        sprites[name].save(b_ui_tex / f"{name}.png", optimize=True)
-        write_json(b_ui_tex / f"{name}.json", bedrock_nineslice_json(116, 38, 10))
-
-    for name in ("btn_close_x", "btn_close_x_hover", "btn_close_x_pressed"):
-        sprites[name].save(b_ui_tex / f"{name}.png", optimize=True)
-        write_json(b_ui_tex / f"{name}.json", bedrock_nineslice_json(38, 38, 10))
 
     for key in MODE_IDS:
         sprites[f"hero_{key}"].save(b_ui_tex / f"hero_{key}.png", optimize=True)

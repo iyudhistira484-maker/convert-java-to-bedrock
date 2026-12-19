@@ -22,8 +22,10 @@ import java.util.Locale;
  *   6    : Top-right DISCORD nav pill (chat link from tabs.links.items[id=discord])
  *   7    : Active Hero Stage button carrying hero_<activeId> artwork + PLAY pill
  *
- * Tapping an inactive card reopens the showcase with THAT realm's hero stage active.
- * Tapping the active card OR tapping the Hero Stage CTA launches immediately.
+ * All visual copy (eyebrow, 5x gold hero title, 2-line desc, card titles + sub-labels,
+ * header pills, close X, PLAY CTA, bottom hint) is baked directly into the 2x PNG sprites
+ * so Bedrock renders 100% identical pixels to Java RP and celestiahub-preview.png
+ * (zero Mojangles font mismatch or missing sub-labels!).
  */
 public final class BedrockFormRenderer {
     private final CelestiaHubUIPlugin plugin;

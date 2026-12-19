@@ -303,20 +303,30 @@ def validate_bedrock_rp(config_yml: dict) -> None:
             if n.endswith(".png") and n != "pack_icon.png":
                 with Image.open(BytesIO(zf.read(n))) as img:
                     check(img.width <= 1024 and img.height <= 1024, f"Bedrock texture exceeds 1024px: {n} ({img.size})")
+                # Verify 9-slice sidecar on blank stretchable gold pill; verify exact 2x dimensions on baked-text sprites
                 if n.startswith("textures/ui/celestiahub/") and any(
-                    n.endswith(f"{b}.png") for b in (
-                        "btn_cta_gold", "btn_cta_gold_hover", "btn_cta_gold_pressed",
-                        "btn_nav_pill", "btn_nav_pill_hover", "btn_nav_pill_pressed",
-                        "btn_nav_xs", "btn_nav_xs_hover", "btn_nav_xs_pressed",
-                        "btn_nav_sm", "btn_nav_sm_hover", "btn_nav_sm_pressed",
-                        "btn_nav_md", "btn_nav_md_hover", "btn_nav_md_pressed",
-                        "btn_close_x", "btn_close_x_hover", "btn_close_x_pressed",
-                    )
+                    n.endswith(f"/{b}.png") for b in ("btn_cta_gold", "btn_cta_gold_hover", "btn_cta_gold_pressed")
                 ):
                     sidecar = n[:-4] + ".json"
                     check(sidecar in names, f"Bedrock 9-slice sprite missing sidecar JSON: {sidecar}")
                     sc = json.loads(zf.read(sidecar).decode("utf-8"))
                     check("nineslice_size" in sc and "base_size" in sc, f"Invalid 9-slice JSON: {sidecar}")
+                exact_dims = {
+                    "panel_showcase.png": (880, 496),
+                    "wordmark_celestia.png": (208, 34),
+                    "hint_bedrock.png": (808, 24),
+                    "btn_nav_pill.png": (136, 38),
+                    "btn_nav_md.png": (120, 38),
+                    "btn_nav_xs.png": (92, 38),
+                    "btn_nav_sm.png": (116, 38),
+                    "btn_close_x.png": (38, 38),
+                    "btn_cta_bedrock.png": (224, 48),
+                }
+                base = n.rsplit("/", 1)[-1]
+                if base in exact_dims:
+                    with Image.open(BytesIO(zf.read(n))) as img:
+                        check(img.size == exact_dims[base],
+                              f"Bedrock sprite {n} size mismatch: got {img.size}, expected {exact_dims[base]}")
 
     check(MERGE_SNIPPET.exists(), f"Missing merge snippet: {MERGE_SNIPPET}")
     if MERGE_SNIPPET.exists():

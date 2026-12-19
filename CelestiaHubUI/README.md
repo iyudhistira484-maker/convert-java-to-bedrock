@@ -18,7 +18,7 @@ Original crossplay Hub game-selector plugin for **Celestia Nation**, built as th
 | **Bedrock Edition** | Floodgate/Cumulus `SimpleForm` + isolated `.mcpack` JSON UI (`ui/server_form.json`) | Exact same `440×248` Showcase layout (`0..2` mode cards, `3` `WARDROBE`, `4` `PARKOUR`, `5` `STORE`, `6` `DISCORD`, `7` active Hero Stage button). Tap an inactive tile to swap the live Hero Stage banner; tap again or tap `PLAY` to enter. Touch/controller safe, *Mojangles* font. |
 | **Ultra-legacy Java (`< 1.19.4` / proto `< 762`)** | Clickable chat fallback (via optional ViaVersion reflection) | Plain clickable chat links when Display entities are unavailable. |
 
-> **Preview notice:** `CelestiaHubUI/preview/celestiahub-preview.png` is an **illustrative preview** composed directly from the generated pack textures (`panel_showcase`, `wordmark_celestia`, `hero_*`, `card_*`, `btn_nav_*`, `btn_cta_gold`, `btn_close_x`). Live in-game text renders on `celestiahub:ui` (Java) / *Mojangles* (Bedrock).
+> **Preview parity:** `CelestiaHubUI/preview/celestiahub-preview.png` is composed purely from the exact same 2× PNG sprites bundled in both resource packs (`panel_showcase`, `wordmark_celestia`, `hero_*`, `card_*`, `btn_nav_*`, `btn_close_x`, `btn_cta_java`/`btn_cta_bedrock`, `hint_java`/`hint_bedrock`). All typography on the main showcase screen is baked directly into those sprites so Java, Bedrock, and Preview share identical pixels (zero `TextDisplay` kerning drift and zero *Mojangles* mismatch on the showcase screen).
 
 ## Commands & Permissions
 
