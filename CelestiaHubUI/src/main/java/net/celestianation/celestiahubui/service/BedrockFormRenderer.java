@@ -11,18 +11,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Bedrock SimpleForm renderer matching the CelestiaHubUI JSON UI contract.
+ * Bedrock SimpleForm renderer matching the v6 Celestia Console Showcase JSON UI contract.
  *
- * Button index contract for games screen (title prefixed with cfg.bedrockGamesTitleTag()):
- *   0..2 : Up to 3 enabled game cards (Survival, Skyblock, KitPvP)
- *   3    : Games tab (if enabled)
- *   4    : Info tab (if enabled)
- *   5    : Links tab (if enabled)
+ * Button index contract for showcase screen (title prefixed with cfg.bedrockGamesTitleTag()):
+ *   0..2 : Survival, Skyblock, KitPvP thumbnail cards (active card uses thumb_<id>_active)
+ *   3    : Wardrobe thumbnail card
+ *   4    : Skills thumbnail card
+ *   5    : Active Hero Stage button carrying hero_<activeId> artwork + eyebrow/title/desc
  *
- * Sub-screens (Info / Links) use cfg.bedrockSubTitleTag() so they render inside
- * the matching CelestiaHubUI Ore-UI panel with dynamic scrolling buttons.
- * When the optional .mcpack is not installed, all forms still render cleanly as
- * standard vanilla Bedrock SimpleForms with verified Mojang texture paths.
+ * Tapping an inactive card reopens the showcase with THAT hero stage active.
+ * Tapping the active card OR tapping the Hero Stage CTA launches immediately.
  */
 public final class BedrockFormRenderer {
     private final CelestiaHubUIPlugin plugin;
@@ -36,51 +34,45 @@ public final class BedrockFormRenderer {
     }
 
     public boolean openGames(Player player) {
+        return openGames(player, 0);
+    }
+
+    public boolean openGames(Player player, int activeIndex) {
         HubConfig cfg = plugin.hubConfig();
-        List<GameCard> cards = cfg.enabledGames();
+        List<ShowcaseItem> items = buildItems(cfg);
+        if (items.isEmpty()) {
+            return false;
+        }
+        int safeIdx = Math.max(0, Math.min(activeIndex, items.size() - 1));
+
         List<BedrockBridge.FormButtonSpec> buttons = new ArrayList<>();
         List<Runnable> handlers = new ArrayList<>();
 
-        // Game cards (indices 0, 1, 2 in asymmetric Atlas JSON UI)
-        for (GameCard card : cards) {
-            StringBuilder label = new StringBuilder();
-            label.append("§l").append(card.name());
-            if (!card.description().isBlank()) {
-                label.append("\n§7").append(card.description());
-            }
-            buttons.add(new BedrockBridge.FormButtonSpec(label.toString(), card.bedrockIcon()));
-            handlers.add(() -> actions.executeGameAction(player, card, true));
+        // 0..4 carousel thumbnail cards
+        for (int i = 0; i < items.size(); i++) {
+            final int idx = i;
+            ShowcaseItem it = items.get(i);
+            String tex = "textures/ui/celestiahub/thumb_" + it.artKey + (i == safeIdx ? "_active" : "");
+            buttons.add(new BedrockBridge.FormButtonSpec(it.title, tex));
+            handlers.add(() -> {
+                if (idx == safeIdx) {
+                    activate(player, it);
+                } else {
+                    openGames(player, idx);
+                }
+            });
         }
 
-        // Top-right nav tabs (indices 3, 4, 5 in custom JSON UI)
-        if (cfg.gamesTab().enabled()) {
-            buttons.add(new BedrockBridge.FormButtonSpec(cfg.gamesTab().label(), cfg.gamesTab().bedrockIcon()));
-            handlers.add(() -> openGames(player));
-        }
-        if (cfg.infoTab().enabled()) {
-            buttons.add(new BedrockBridge.FormButtonSpec(cfg.infoTab().label(), cfg.infoTab().bedrockIcon()));
-            handlers.add(() -> {
-                if (!cfg.infoTab().command().isBlank()) {
-                    actions.executePlayerCommand(player, cfg.infoTab().command());
-                } else {
-                    openInfo(player);
-                }
-            });
-        }
-        if (cfg.linksTab().enabled()) {
-            buttons.add(new BedrockBridge.FormButtonSpec(cfg.linksTab().label(), cfg.linksTab().bedrockIcon()));
-            handlers.add(() -> {
-                if (!cfg.linksTab().command().isBlank()) {
-                    actions.executePlayerCommand(player, cfg.linksTab().command());
-                } else {
-                    openLinks(player);
-                }
-            });
-        }
+        // 5 active Hero Stage CTA
+        ShowcaseItem active = items.get(safeIdx);
+        String heroCopy = "§e§l" + active.eyebrow + "\n§6§l" + active.title + "\n§f" + active.description;
+        String heroTex = "textures/ui/celestiahub/hero_" + active.artKey;
+        buttons.add(new BedrockBridge.FormButtonSpec(heroCopy, heroTex));
+        handlers.add(() -> activate(player, active));
 
         String title = cfg.bedrockGamesTitleTag() + cfg.title();
         int online = org.bukkit.Bukkit.getOnlinePlayers().size();
-        String content = (cfg.subtitle() == null ? "" : cfg.subtitle().replace("{online}", String.valueOf(online)));
+        String content = cfg.subtitle() == null ? "" : cfg.subtitle().replace("{online}", String.valueOf(online));
 
         return bridge.sendSimpleForm(player, title, content, buttons, idx -> {
             if (idx >= 0 && idx < handlers.size()) {
@@ -103,15 +95,8 @@ public final class BedrockFormRenderer {
 
         List<BedrockBridge.FormButtonSpec> buttons = new ArrayList<>();
         List<Runnable> handlers = new ArrayList<>();
-
-        if (cfg.gamesTab().enabled()) {
-            buttons.add(new BedrockBridge.FormButtonSpec("§l" + cfg.gamesTab().label(), cfg.gamesTab().bedrockIcon()));
-            handlers.add(() -> openGames(player));
-        }
-        if (cfg.linksTab().enabled()) {
-            buttons.add(new BedrockBridge.FormButtonSpec(cfg.linksTab().label(), cfg.linksTab().bedrockIcon()));
-            handlers.add(() -> openLinks(player));
-        }
+        buttons.add(new BedrockBridge.FormButtonSpec("§lBack to Showcase", "textures/ui/celestiahub/thumb_survival"));
+        handlers.add(() -> openGames(player, 3));
 
         String title = cfg.bedrockSubTitleTag() + info.title();
         return bridge.sendSimpleForm(player, title, content.toString(), buttons, idx -> {
@@ -135,22 +120,75 @@ public final class BedrockFormRenderer {
             buttons.add(new BedrockBridge.FormButtonSpec(text, links.bedrockIcon()));
             handlers.add(() -> actions.sendLinkToChat(player, item, true));
         }
-
-        if (cfg.gamesTab().enabled()) {
-            buttons.add(new BedrockBridge.FormButtonSpec("§l" + cfg.gamesTab().label(), cfg.gamesTab().bedrockIcon()));
-            handlers.add(() -> openGames(player));
-        }
-        if (cfg.infoTab().enabled()) {
-            buttons.add(new BedrockBridge.FormButtonSpec(cfg.infoTab().label(), cfg.infoTab().bedrockIcon()));
-            handlers.add(() -> openInfo(player));
-        }
+        buttons.add(new BedrockBridge.FormButtonSpec("§lBack to Showcase", "textures/ui/celestiahub/thumb_survival"));
+        handlers.add(() -> openGames(player, 4));
 
         String title = cfg.bedrockSubTitleTag() + links.title();
-        String content = "Select a link to copy it from chat.";
-        return bridge.sendSimpleForm(player, title, content, buttons, idx -> {
+        return bridge.sendSimpleForm(player, title, "Select a link to copy from chat.", buttons, idx -> {
             if (idx >= 0 && idx < handlers.size()) {
                 handlers.get(idx).run();
             }
         });
+    }
+
+    private void activate(Player player, ShowcaseItem item) {
+        HubConfig cfg = plugin.hubConfig();
+        switch (item.kind) {
+            case GAME -> actions.executeGameAction(player, item.game, true);
+            case WARDROBE -> {
+                if (!cfg.infoTab().command().isBlank()) {
+                    actions.executePlayerCommand(player, cfg.infoTab().command());
+                } else {
+                    openInfo(player);
+                }
+            }
+            case SKILLS -> {
+                if (!cfg.linksTab().command().isBlank()) {
+                    actions.executePlayerCommand(player, cfg.linksTab().command());
+                } else {
+                    openLinks(player);
+                }
+            }
+        }
+    }
+
+    private List<ShowcaseItem> buildItems(HubConfig cfg) {
+        List<ShowcaseItem> list = new ArrayList<>();
+        for (GameCard g : cfg.enabledGames()) {
+            if (list.size() >= 3) {
+                break;
+            }
+            String eye = g.features().isBlank() ? "REALM" : g.features();
+            String key = switch (g.id().toLowerCase()) {
+                case "survival", "skyblock", "kitpvp" -> g.id().toLowerCase();
+                default -> "survival";
+            };
+            list.add(new ShowcaseItem(ItemKind.GAME, key, g.name(), eye, g.description(), g));
+        }
+        list.add(new ShowcaseItem(
+                ItemKind.WARDROBE, "wardrobe", cfg.infoTab().label(), "COSMETICS",
+                "Equip royal armor sets, glowing elytra\nwings, crowns, and hub cosmetics.", null
+        ));
+        list.add(new ShowcaseItem(
+                ItemKind.SKILLS, "skills", cfg.linksTab().label(), "PROGRESSION",
+                "Level up abilities, unlock arcane buffs,\nand track seasonal milestones.", null
+        ));
+        return list;
+    }
+
+    private enum ItemKind {
+        GAME,
+        WARDROBE,
+        SKILLS
+    }
+
+    private record ShowcaseItem(
+            ItemKind kind,
+            String artKey,
+            String title,
+            String eyebrow,
+            String description,
+            GameCard game
+    ) {
     }
 }

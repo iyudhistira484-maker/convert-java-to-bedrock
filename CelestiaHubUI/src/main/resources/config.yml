@@ -1,13 +1,14 @@
-# CelestiaHubUI Configuration — Modern Ore-UI Minimal Stack (v5)
+# CelestiaHubUI Configuration — Console Showcase Launcher (v6)
 # Catatan: JANGAN mengubah nilai resource-pack.url / sha1 sebelum Anda meng-host file ZIP Java RP.
 
 ui:
-  # Judul utama di kiri atas
-  title: "Celestia Hub"
+  # Wordmark emas di kiri atas (preview & fallback title)
+  title: "CELESTIA"
   # Teks status kanan atas ({online} diganti otomatis jumlah pemain online)
   subtitle: "{online} online"
-  # Label tombol aksi pada tiap baris mode
-  play-button-label: "Play"
+  # Label tombol aksi CTA emas di Hero Stage
+  play-button-label: "SPACE to play"
+  bedrock-play-label: "PLAY"
   # Label tombol tutup
   close-button-label: "Close"
   # Cooldown klik/buka menu per pemain (ms)
@@ -16,12 +17,13 @@ ui:
   open-on-join: false
   open-on-join-delay-ticks: 40
 
-# Utility bar di bagian bawah (Wardrobe & Skills); isi command tanpa "/" untuk membuka plugin eksternal
+# 2 tile utilitas di sebelah kanan strip carousel bawah (Wardrobe & Skills)
+# Isi command tanpa "/" untuk membuka plugin eksternal; kosong = membuka panel info/link
 tabs:
   games:
     enabled: true
-    label: "Play"
-    bedrock-icon: "textures/items/compass_item"
+    label: "Realms"
+    bedrock-icon: "textures/ui/celestiahub/thumb_survival"
   info:
     enabled: true
     label: "Wardrobe"
@@ -29,10 +31,10 @@ tabs:
     # TODO: Isi command kosmetik Anda (mis. command dari UltraCosmetics) tanpa tanda "/",
     # kosong = membuka panel informasi.
     command: ""
-    bedrock-icon: "textures/items/leather_chestplate"
+    bedrock-icon: "textures/ui/celestiahub/thumb_wardrobe"
     lines:
-      - "Wardrobe command is not configured yet."
-      - "Set tabs.info.command in CelestiaHubUI/config.yml."
+      - "Equip royal armor sets, glowing elytra wings,"
+      - "crowns, and hub cosmetics from one gallery."
   links:
     enabled: true
     label: "Skills"
@@ -40,7 +42,7 @@ tabs:
     # TODO: Isi command skills/level Anda (mis. command dari CyberLevels) tanpa tanda "/",
     # kosong = membuka daftar link.
     command: ""
-    bedrock-icon: "textures/items/book_enchanted"
+    bedrock-icon: "textures/ui/celestiahub/thumb_skills"
     items:
       - id: "discord"
         label: "Discord"
@@ -55,39 +57,39 @@ tabs:
         description: "Support server"
         url: ""
 
-# 3 baris mode horizontal (memakai ikon blok/item Minecraft asli — tanpa gambar clipart buatan)
+# 3 realm utama di Hero Stage + strip carousel bawah
 games:
   - id: "survival"
     enabled: true
     name: "Survival"
-    description: "Claims · Shops"
-    features: ""
+    description: "Build towns, claim land, and trade\nacross a living sunlit valley."
+    features: "CO-OP REALM"
     detail: "Persistent survival world with land claims and player shops."
     hotkey: "1"
     java-banner-glyph: ""
     java-vanilla-material: "GRASS_BLOCK"
-    bedrock-icon: "textures/blocks/grass_side_carried"
-    accent-color: "#66BD4B"
-    button-tint: "#3C8527"
+    bedrock-icon: "textures/ui/celestiahub/thumb_survival"
+    accent-color: "#F5C542"
+    button-tint: "#F5C542"
     action:
       type: "connect"
       # TODO: WAJIB sesuaikan dengan nama server di velocity.toml proxy Anda!
       target-server: "survival"
       command: ""
-      message: "<gray>[Hub]</gray> <green>Connecting to <white>Survival</white>...</green>"
+      message: "<gray>[Hub]</gray> <gold>Connecting to <white>Survival</white>...</gold>"
 
   - id: "skyblock"
     enabled: true
     name: "Skyblock"
-    description: "Co-op islands"
-    features: ""
+    description: "Expand a floating blossom island\nand bridge toward new ore skies."
+    features: "SKY ISLANDS"
     detail: "Starter sky island with co-op teams and rankings."
     hotkey: "2"
     java-banner-glyph: ""
     java-vanilla-material: "OAK_SAPLING"
-    bedrock-icon: "textures/blocks/sapling_oak"
-    accent-color: "#7AA7FF"
-    button-tint: "#323845"
+    bedrock-icon: "textures/ui/celestiahub/thumb_skyblock"
+    accent-color: "#F5C542"
+    button-tint: "#F5C542"
     action:
       type: "connect"
       # TODO: WAJIB sesuaikan dengan nama server di velocity.toml proxy Anda!
@@ -98,15 +100,15 @@ games:
   - id: "kitpvp"
     enabled: true
     name: "KitPvP"
-    description: "Arena duels"
-    features: ""
+    description: "Step into the dusk colosseum for\nfast loadout duels and streaks."
+    features: "ARENA DUELS"
     detail: "Loadout kits and fast arena duels."
     hotkey: "3"
     java-banner-glyph: ""
     java-vanilla-material: "IRON_SWORD"
-    bedrock-icon: "textures/items/iron_sword"
-    accent-color: "#D9A441"
-    button-tint: "#323845"
+    bedrock-icon: "textures/ui/celestiahub/thumb_kitpvp"
+    accent-color: "#F5C542"
+    button-tint: "#F5C542"
     action:
       type: "connect"
       # TODO: WAJIB sesuaikan dengan nama server di velocity.toml proxy Anda!
@@ -115,12 +117,12 @@ games:
       message: "<gray>[Hub]</gray> <gold>Connecting to <white>KitPvP</white>...</gold>"
 
 java:
-  # auto = pakai tekstur Ore-UI custom bila RP diterima,
-  #        fallback berwarna TextDisplay (bukan vanilla dialog!) bila pack ditolak.
+  # auto = pakai tekstur showcase custom bila RP diterima,
+  #        fallback dark rounded TextDisplay (bukan vanilla dialog!) bila pack ditolak.
   banner-mode: "auto"
   font-key: "celestiahub:ui"
-  dialog-body-width: 380
-  play-button-width: 62
+  dialog-body-width: 440
+  play-button-width: 104
   # Hanya untuk client ViaVersion ultra-lama (< 1.19.4 / proto 762) yang belum punya Display entities
   legacy-chat-fallback: true
   legacy-min-protocol: 762
@@ -132,7 +134,7 @@ resource-pack:
   url: ""
   # TODO: SHA-1 40-hex dari dist/CHECKSUMS.txt
   sha1: ""
-  prompt: "<gray>Celestia Hub UI resources</gray>"
+  prompt: "<gold>Celestia Hub showcase resources</gold>"
 
 bedrock:
   enabled: true

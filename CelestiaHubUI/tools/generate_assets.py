@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
 """
 Deterministic asset, resource-pack, and illustrative preview builder for
-CelestiaHubUI v5 — Modern Minecraft Ore-UI Minimal Stack.
+CelestiaHubUI v6 — Celestia Console Showcase (inspired by modern console launchers).
 
-- Compact single-column horizontal row selector (380x210):
-  Header ("Celestia Hub" + quiet online count + square X close)
-  3 tactile horizontal rows (Survival / Skyblock / KitPvP) with REAL vanilla icons
-  2-up compact utility strip underneath (Wardrobe | Skills)
-- Tactile Minecraft Ore-UI stone surfaces with subtle micro-grain + crisp 2px bottom bevel lip.
-- Mojang Realms emerald (#3C8527) ONLY on primary CTA / hover focus.
-- ZERO Python-drawn landscape clipart, ZERO baked logos, ZERO SaaS sidebar/pills/status dots,
-  ZERO LocoUI similarity, ZERO vanilla Dialog API, ZERO assets/minecraft/ overrides.
-- Strict <= 16 hue-shifted opaque colors per sprite.
+Layout (440x248 logical px):
+  - Sleek matte dark-obsidian rounded frame (#0A0D14) — ZERO Minecraft bevels/stone noise!
+  - Bold golden block display wordmark ("CELESTIA") + subtle close chip (x)
+  - Wide rounded cinematic Hero Stage (404x118) with dark-left scrim, eyebrow tag,
+    bold golden title, 2-line description, and golden pill CTA ("SPACE to play" / "PLAY")
+  - 5 rounded carousel thumbnail cards underneath (Survival, Skyblock, KitPvP, Wardrobe, Skills)
+  - Subtle bottom keybind hint (Java only) / touch hint (Bedrock only)
 """
 
 from __future__ import annotations
@@ -25,13 +23,13 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 import yaml
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from ore_art import C, RGBA, build_all_sprites, hline, hx, new_img, px, rect, vline  # noqa: E402
+from showcase_art import HERO_IDS, PALETTE, build_all_sprites  # noqa: E402
 
 ROOT = SCRIPT_DIR.parent
 REPO_ROOT = ROOT.parent
@@ -47,40 +45,24 @@ BEDROCK_PACK_NAME = "CelestiaHubUI-Bedrock-RP-v1.0.0.mcpack"
 BEDROCK_HEADER_UUID = "9c4e7a12-5f3b-4d86-a21e-6c0b8d74e101"
 BEDROCK_MODULE_UUID = "4a81d6c5-2e97-4b38-91f4-3e5d7a9c2b02"
 
-JAVA_DISPLAY_MODELS = [
-    "panel_ore",
-    "row_ore",
-    "row_ore_hover",
-    "btn_play_primary",
-    "btn_play_primary_hover",
-    "btn_play_primary_pressed",
-    "btn_play_secondary",
-    "btn_play_secondary_hover",
-    "btn_play_secondary_pressed",
-    "btn_util",
-    "btn_util_hover",
-    "btn_util_pressed",
-    "btn_close",
-    "btn_close_hover",
-    "btn_close_pressed",
-]
+FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+FONT_REG = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 
 
-def java_nineslice_mcmeta(w: int, h: int, border: int) -> dict:
-    return {
-        "gui": {
-            "scaling": {
-                "type": "nine_slice",
-                "width": w,
-                "height": h,
-                "border": {"left": border, "top": border, "right": border, "bottom": border},
-            }
-        }
-    }
-
-
-def bedrock_nineslice_json(w: int, h: int, border: int) -> dict:
-    return {"nineslice_size": border, "base_size": [w, h]}
+def java_display_model_names() -> List[str]:
+    names = [
+        "panel_showcase",
+        "wordmark_celestia",
+        "btn_cta_gold",
+        "btn_cta_gold_hover",
+        "btn_cta_gold_pressed",
+        "btn_close_x",
+        "btn_close_x_hover",
+        "btn_close_x_pressed",
+    ]
+    for key in HERO_IDS:
+        names.extend([f"hero_{key}", f"thumb_{key}", f"thumb_{key}_hover", f"thumb_{key}_active"])
+    return names
 
 
 def java_item_definition(name: str) -> dict:
@@ -104,310 +86,130 @@ def java_flat_quad_model(name: str) -> dict:
     }
 
 
+def bedrock_nineslice_json(w: int, h: int, border: int) -> dict:
+    return {"nineslice_size": border, "base_size": [w, h]}
+
+
 # ---------------------------------------------------------------------------
-# Bedrock ui/server_form.json — Exact same 380x210 Modern Ore-UI Stack
-# Non-destructive modifications + §c§h§u§b / §c§h§u§i isolation + Mojangles
+# Bedrock ui/server_form.json — Exact 440x248 Celestia Console Showcase
+# Button indices: 0..4 = 5 carousel thumbnails, 5 = active Hero Stage CTA
 # ---------------------------------------------------------------------------
 
 def build_bedrock_server_form(cfg: dict) -> dict:
     games_tag = str(cfg["bedrock"]["games-title-tag"])
     sub_tag = str(cfg["bedrock"]["sub-title-tag"])
-    play_label = str(cfg["ui"]["play-button-label"])
-    games = [g for g in cfg["games"] if g.get("enabled", True)]
+    play_lbl = str(cfg["ui"].get("bedrock-play-label", "PLAY"))
 
-    def make_action_btn(tex_prefix: str, w: int, h: int) -> dict:
+    def make_thumb_tile(index: int) -> dict:
         return {
-            "type": "button",
-            "size": [w, h],
-            "layer": 6,
-            "focus_enabled": True,
-            "focus_magnet_enabled": True,
-            "focus_wrap_enabled": True,
-            "default_control": "default",
-            "hover_control": "hover",
-            "pressed_control": "pressed",
-            "$btn_text|default": play_label,
-            "button_mappings": [
-                {"from_button_id": "button.menu_select", "to_button_id": "button.form_button_click", "mapping_type": "pressed"},
-                {"from_button_id": "button.menu_ok", "to_button_id": "button.form_button_click", "mapping_type": "focused"},
-            ],
-            "bindings": [{"binding_type": "collection_details", "binding_collection_name": "form_buttons"}],
-            "controls": [
-                {
-                    "default": {
-                        "type": "image",
-                        "texture": f"textures/ui/celestiahub/{tex_prefix}",
-                        "size": ["100%", "100%"],
-                        "controls": [{
-                            "label": {
-                                "type": "label",
-                                "text": "$btn_text",
-                                "color": [0.949, 0.957, 0.969],
-                                "shadow": True,
-                                "font_scale_factor": 0.85,
-                                "anchor_from": "center",
-                                "anchor_to": "center",
-                                "layer": 7,
-                            }
-                        }],
-                    }
-                },
-                {
-                    "hover": {
-                        "type": "image",
-                        "texture": f"textures/ui/celestiahub/{tex_prefix}_hover",
-                        "size": ["100%", "100%"],
-                        "controls": [{
-                            "label": {
-                                "type": "label",
-                                "text": "$btn_text",
-                                "color": [1.0, 1.0, 1.0],
-                                "shadow": True,
-                                "font_scale_factor": 0.85,
-                                "anchor_from": "center",
-                                "anchor_to": "center",
-                                "layer": 7,
-                            }
-                        }],
-                    }
-                },
-                {
-                    "pressed": {
-                        "type": "image",
-                        "texture": f"textures/ui/celestiahub/{tex_prefix}_pressed",
-                        "size": ["100%", "100%"],
-                        "controls": [{
-                            "label": {
-                                "type": "label",
-                                "text": "$btn_text",
-                                "color": [0.85, 0.87, 0.90],
-                                "shadow": False,
-                                "font_scale_factor": 0.85,
-                                "anchor_from": "center",
-                                "anchor_to": "center",
-                                "offset": [0, 1],
-                                "layer": 7,
-                            }
-                        }],
-                    }
-                },
-            ],
-        }
-
-    def make_util_btn() -> dict:
-        return {
-            "type": "button",
-            "size": ["100%", 21],
-            "layer": 6,
-            "focus_enabled": True,
-            "focus_magnet_enabled": True,
-            "focus_wrap_enabled": True,
-            "default_control": "default",
-            "hover_control": "hover",
-            "pressed_control": "pressed",
-            "button_mappings": [
-                {"from_button_id": "button.menu_select", "to_button_id": "button.form_button_click", "mapping_type": "pressed"},
-                {"from_button_id": "button.menu_ok", "to_button_id": "button.form_button_click", "mapping_type": "focused"},
-            ],
-            "bindings": [
-                {"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"},
-                {"binding_type": "collection_details", "binding_collection_name": "form_buttons"},
-                {"binding_type": "view", "source_property_name": "(not (#form_button_text = ''))", "target_property_name": "#visible"},
-            ],
-            "controls": [
-                {
-                    "default": {
-                        "type": "image",
-                        "texture": "textures/ui/celestiahub/btn_util",
-                        "size": ["100%", "100%"],
+            f"tile_{index}": {
+                "type": "stack_panel",
+                "orientation": "vertical",
+                "size": ["fill", 58],
+                "collection_name": "form_buttons",
+                "controls": [{
+                    f"btn_{index}": {
+                        "type": "button",
+                        "collection_index": index,
+                        "size": ["100%", 58],
+                        "layer": 6,
+                        "focus_enabled": True,
+                        "focus_magnet_enabled": True,
+                        "focus_wrap_enabled": True,
+                        "default_control": "default",
+                        "hover_control": "hover",
+                        "pressed_control": "pressed",
+                        "button_mappings": [
+                            {"from_button_id": "button.menu_select", "to_button_id": "button.form_button_click", "mapping_type": "pressed"},
+                            {"from_button_id": "button.menu_ok", "to_button_id": "button.form_button_click", "mapping_type": "focused"},
+                        ],
+                        "bindings": [{"binding_type": "collection_details", "binding_collection_name": "form_buttons"}],
                         "controls": [
                             {
-                                "ico": {
+                                "default": {
                                     "type": "image",
                                     "texture": "#texture",
-                                    "size": [12, 12],
-                                    "anchor_from": "left_middle",
-                                    "anchor_to": "left_middle",
-                                    "offset": [10, 0],
-                                    "layer": 7,
+                                    "size": ["100%", "100%"],
                                     "bindings": [{
                                         "binding_name": "#form_button_texture",
                                         "binding_name_override": "#texture",
                                         "binding_type": "collection",
                                         "binding_collection_name": "form_buttons",
                                     }],
+                                    "controls": [{
+                                        "lbl": {
+                                            "type": "label",
+                                            "text": "#form_button_text",
+                                            "color": [0.95, 0.96, 0.98],
+                                            "shadow": True,
+                                            "font_scale_factor": 0.68,
+                                            "anchor_from": "bottom_middle",
+                                            "anchor_to": "bottom_middle",
+                                            "offset": [0, -5],
+                                            "layer": 8,
+                                            "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
+                                        }
+                                    }],
                                 }
                             },
                             {
-                                "lbl": {
-                                    "type": "label",
-                                    "text": "#form_button_text",
-                                    "color": [0.949, 0.957, 0.969],
-                                    "shadow": False,
-                                    "font_scale_factor": 0.8,
-                                    "anchor_from": "center",
-                                    "anchor_to": "center",
-                                    "layer": 7,
-                                    "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
+                                "hover": {
+                                    "type": "image",
+                                    "texture": "#texture",
+                                    "size": ["100%", "100%"],
+                                    "bindings": [{
+                                        "binding_name": "#form_button_texture",
+                                        "binding_name_override": "#texture",
+                                        "binding_type": "collection",
+                                        "binding_collection_name": "form_buttons",
+                                    }],
+                                    "controls": [{
+                                        "lbl": {
+                                            "type": "label",
+                                            "text": "#form_button_text",
+                                            "color": [0.96, 0.77, 0.26],
+                                            "shadow": True,
+                                            "font_scale_factor": 0.68,
+                                            "anchor_from": "bottom_middle",
+                                            "anchor_to": "bottom_middle",
+                                            "offset": [0, -5],
+                                            "layer": 8,
+                                            "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
+                                        }
+                                    }],
+                                }
+                            },
+                            {
+                                "pressed": {
+                                    "type": "image",
+                                    "texture": "#texture",
+                                    "alpha": 0.85,
+                                    "size": ["100%", "100%"],
+                                    "bindings": [{
+                                        "binding_name": "#form_button_texture",
+                                        "binding_name_override": "#texture",
+                                        "binding_type": "collection",
+                                        "binding_collection_name": "form_buttons",
+                                    }],
+                                    "controls": [{
+                                        "lbl": {
+                                            "type": "label",
+                                            "text": "#form_button_text",
+                                            "color": [1.0, 0.88, 0.49],
+                                            "shadow": False,
+                                            "font_scale_factor": 0.68,
+                                            "anchor_from": "bottom_middle",
+                                            "anchor_to": "bottom_middle",
+                                            "offset": [0, -4],
+                                            "layer": 8,
+                                            "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
+                                        }
+                                    }],
                                 }
                             },
                         ],
                     }
-                },
-                {
-                    "hover": {
-                        "type": "image",
-                        "texture": "textures/ui/celestiahub/btn_util_hover",
-                        "size": ["100%", "100%"],
-                        "controls": [
-                            {
-                                "ico": {
-                                    "type": "image",
-                                    "texture": "#texture",
-                                    "size": [12, 12],
-                                    "anchor_from": "left_middle",
-                                    "anchor_to": "left_middle",
-                                    "offset": [10, 0],
-                                    "layer": 7,
-                                    "bindings": [{
-                                        "binding_name": "#form_button_texture",
-                                        "binding_name_override": "#texture",
-                                        "binding_type": "collection",
-                                        "binding_collection_name": "form_buttons",
-                                    }],
-                                }
-                            },
-                            {
-                                "lbl": {
-                                    "type": "label",
-                                    "text": "#form_button_text",
-                                    "color": [1.0, 1.0, 1.0],
-                                    "shadow": True,
-                                    "font_scale_factor": 0.8,
-                                    "anchor_from": "center",
-                                    "anchor_to": "center",
-                                    "layer": 7,
-                                    "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
-                                }
-                            },
-                        ],
-                    }
-                },
-                {
-                    "pressed": {
-                        "type": "image",
-                        "texture": "textures/ui/celestiahub/btn_util_pressed",
-                        "size": ["100%", "100%"],
-                        "controls": [
-                            {
-                                "ico": {
-                                    "type": "image",
-                                    "texture": "#texture",
-                                    "size": [12, 12],
-                                    "anchor_from": "left_middle",
-                                    "anchor_to": "left_middle",
-                                    "offset": [10, 1],
-                                    "layer": 7,
-                                    "bindings": [{
-                                        "binding_name": "#form_button_texture",
-                                        "binding_name_override": "#texture",
-                                        "binding_type": "collection",
-                                        "binding_collection_name": "form_buttons",
-                                    }],
-                                }
-                            },
-                            {
-                                "lbl": {
-                                    "type": "label",
-                                    "text": "#form_button_text",
-                                    "color": [0.85, 0.87, 0.90],
-                                    "shadow": False,
-                                    "font_scale_factor": 0.8,
-                                    "anchor_from": "center",
-                                    "anchor_to": "center",
-                                    "offset": [0, 1],
-                                    "layer": 7,
-                                    "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
-                                }
-                            },
-                        ],
-                    }
-                },
-            ],
-        }
-
-    def make_mode_row(index: int, primary: bool) -> dict:
-        btn_ref = "server_form.celestiahub_btn_primary" if primary else "server_form.celestiahub_btn_secondary"
-        return {
-            f"row_{index}": {
-                "type": "image",
-                "texture": "textures/ui/celestiahub/row_ore",
-                "size": ["100%", 36],
-                "layer": 4,
-                "controls": [
-                    {
-                        "icon_col": {
-                            "type": "stack_panel",
-                            "orientation": "vertical",
-                            "size": [20, 20],
-                            "anchor_from": "left_middle",
-                            "anchor_to": "left_middle",
-                            "offset": [9, 0],
-                            "collection_name": "form_buttons",
-                            "controls": [{
-                                "ico": {
-                                    "type": "image",
-                                    "collection_index": index,
-                                    "texture": "#texture",
-                                    "size": [20, 20],
-                                    "layer": 6,
-                                    "bindings": [{
-                                        "binding_name": "#form_button_texture",
-                                        "binding_name_override": "#texture",
-                                        "binding_type": "collection",
-                                        "binding_collection_name": "form_buttons",
-                                    }],
-                                }
-                            }],
-                        }
-                    },
-                    {
-                        "text_col": {
-                            "type": "stack_panel",
-                            "orientation": "vertical",
-                            "size": [200, "100%c"],
-                            "anchor_from": "left_middle",
-                            "anchor_to": "left_middle",
-                            "offset": [42, 0],
-                            "collection_name": "form_buttons",
-                            "controls": [{
-                                "lbl": {
-                                    "type": "label",
-                                    "collection_index": index,
-                                    "size": ["100%", "default"],
-                                    "text": "#form_button_text",
-                                    "color": [0.949, 0.957, 0.969],
-                                    "shadow": True,
-                                    "font_scale_factor": 0.82,
-                                    "layer": 6,
-                                    "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
-                                }
-                            }],
-                        }
-                    },
-                    {
-                        "cta_col": {
-                            "type": "stack_panel",
-                            "orientation": "vertical",
-                            "size": [62, 22],
-                            "anchor_from": "right_middle",
-                            "anchor_to": "right_middle",
-                            "offset": [-10, 0],
-                            "collection_name": "form_buttons",
-                            "controls": [{f"play_{index}@{btn_ref}": {"collection_index": index, "$btn_text": play_label}}],
-                        }
-                    },
-                ],
+                }],
             }
         }
 
@@ -443,16 +245,13 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                 ],
             }]
         },
-        "celestiahub_btn_primary": make_action_btn("btn_play_primary", 62, 22),
-        "celestiahub_btn_secondary": make_action_btn("btn_play_secondary", 62, 22),
-        "celestiahub_btn_util": make_util_btn(),
         "celestiahub_close_button@common.close_button": {
-            "size": [22, 22],
+            "size": [20, 20],
             "anchor_from": "right_middle",
             "anchor_to": "right_middle",
             "focus_enabled": True,
             "$close_button_offset": [0, 0],
-            "$close_button_panel_size": [12, 12],
+            "$close_button_panel_size": [10, 10],
             "$close_button_to_button_id": "button.menu_exit",
             "bindings": [],
         },
@@ -476,14 +275,14 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                 },
             ],
             "controls": [
-                {"dim_bg": {"type": "image", "texture": "textures/ui/Black", "alpha": 0.65, "size": ["100%", "100%"], "layer": 1}},
+                {"dim_bg": {"type": "image", "texture": "textures/ui/Black", "alpha": 0.72, "size": ["100%", "100%"], "layer": 1}},
                 {
-                    "ore_panel": {
+                    "showcase_frame": {
                         "type": "image",
-                        "texture": "textures/ui/celestiahub/panel_ore",
-                        "size": ["92%", "90%"],
-                        "max_size": [380, 210],
-                        "min_size": [280, 190],
+                        "texture": "textures/ui/celestiahub/panel_showcase",
+                        "size": ["94%", "92%"],
+                        "max_size": [440, 248],
+                        "min_size": [300, 198],
                         "anchor_from": "center",
                         "anchor_to": "center",
                         "layer": 2,
@@ -491,7 +290,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                             "inner": {
                                 "type": "stack_panel",
                                 "orientation": "vertical",
-                                "size": ["100% - 32px", "100% - 22px"],
+                                "size": ["100% - 36px", "100% - 22px"],
                                 "anchor_from": "center",
                                 "anchor_to": "center",
                                 "layer": 3,
@@ -499,73 +298,216 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                     {
                                         "header": {
                                             "type": "panel",
-                                            "size": ["100%", 26],
+                                            "size": ["100%", 24],
                                             "controls": [
                                                 {
-                                                    "title": {
-                                                        "type": "label",
-                                                        "text": "#text",
-                                                        "color": [0.949, 0.957, 0.969],
-                                                        "shadow": True,
+                                                    "wordmark": {
+                                                        "type": "image",
+                                                        "texture": "textures/ui/celestiahub/wordmark_celestia",
+                                                        "size": [108, 16],
                                                         "anchor_from": "left_middle",
                                                         "anchor_to": "left_middle",
                                                         "layer": 5,
-                                                        "bindings": [
-                                                            {"binding_name": "#title_text"},
-                                                            {"binding_type": "view", "source_property_name": f"(#title_text - '{games_tag}')", "target_property_name": "#text"},
-                                                        ],
-                                                    }
-                                                },
-                                                {
-                                                    "online": {
-                                                        "type": "label",
-                                                        "text": "#form_text",
-                                                        "color": [0.573, 0.604, 0.659],
-                                                        "font_scale_factor": 0.78,
-                                                        "anchor_from": "right_middle",
-                                                        "anchor_to": "right_middle",
-                                                        "offset": [-30, 0],
-                                                        "layer": 5,
-                                                        "bindings": [{"binding_name": "#form_text"}],
                                                     }
                                                 },
                                                 {"close_btn@server_form.celestiahub_close_button": {}},
                                             ],
                                         }
                                     },
-                                    {"hdr_gap": {"type": "panel", "size": ["100%", 12]}},
-                                    make_mode_row(0, True),
-                                    {"g1": {"type": "panel", "size": ["100%", 6]}},
-                                    make_mode_row(1, False),
-                                    {"g2": {"type": "panel", "size": ["100%", 6]}},
-                                    make_mode_row(2, False),
-                                    {"g3": {"type": "panel", "size": ["100%", 8]}},
+                                    {"h_gap": {"type": "panel", "size": ["100%", 6]}},
                                     {
-                                        "util_row": {
+                                        "hero_holder": {
+                                            "type": "stack_panel",
+                                            "orientation": "vertical",
+                                            "size": ["100%", 118],
+                                            "collection_name": "form_buttons",
+                                            "controls": [{
+                                                "hero_cta": {
+                                                    "type": "button",
+                                                    "collection_index": 5,
+                                                    "size": ["100%", 118],
+                                                    "layer": 4,
+                                                    "focus_enabled": True,
+                                                    "default_control": "default",
+                                                    "hover_control": "hover",
+                                                    "pressed_control": "pressed",
+                                                    "button_mappings": [
+                                                        {"from_button_id": "button.menu_select", "to_button_id": "button.form_button_click", "mapping_type": "pressed"},
+                                                        {"from_button_id": "button.menu_ok", "to_button_id": "button.form_button_click", "mapping_type": "focused"},
+                                                    ],
+                                                    "bindings": [{"binding_type": "collection_details", "binding_collection_name": "form_buttons"}],
+                                                    "controls": [
+                                                        {
+                                                            "default": {
+                                                                "type": "image",
+                                                                "texture": "#texture",
+                                                                "size": ["100%", "100%"],
+                                                                "bindings": [{
+                                                                    "binding_name": "#form_button_texture",
+                                                                    "binding_name_override": "#texture",
+                                                                    "binding_type": "collection",
+                                                                    "binding_collection_name": "form_buttons",
+                                                                }],
+                                                                "controls": [
+                                                                    {
+                                                                        "hero_copy": {
+                                                                            "type": "label",
+                                                                            "text": "#form_button_text",
+                                                                            "color": [0.95, 0.96, 0.98],
+                                                                            "shadow": True,
+                                                                            "size": ["56%", "default"],
+                                                                            "anchor_from": "top_left",
+                                                                            "anchor_to": "top_left",
+                                                                            "offset": [16, 16],
+                                                                            "layer": 7,
+                                                                            "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
+                                                                        }
+                                                                    },
+                                                                    {
+                                                                        "play_pill": {
+                                                                            "type": "image",
+                                                                            "texture": "textures/ui/celestiahub/btn_cta_gold",
+                                                                            "size": [78, 20],
+                                                                            "anchor_from": "bottom_left",
+                                                                            "anchor_to": "bottom_left",
+                                                                            "offset": [16, -15],
+                                                                            "layer": 8,
+                                                                            "controls": [{
+                                                                                "lbl": {
+                                                                                    "type": "label",
+                                                                                    "text": play_lbl,
+                                                                                    "color": [0.08, 0.06, 0.04],
+                                                                                    "shadow": False,
+                                                                                    "font_scale_factor": 0.8,
+                                                                                    "anchor_from": "center",
+                                                                                    "anchor_to": "center",
+                                                                                }
+                                                                            }],
+                                                                        }
+                                                                    },
+                                                                ],
+                                                            }
+                                                        },
+                                                        {
+                                                            "hover": {
+                                                                "type": "image",
+                                                                "texture": "#texture",
+                                                                "size": ["100%", "100%"],
+                                                                "bindings": [{
+                                                                    "binding_name": "#form_button_texture",
+                                                                    "binding_name_override": "#texture",
+                                                                    "binding_type": "collection",
+                                                                    "binding_collection_name": "form_buttons",
+                                                                }],
+                                                                "controls": [
+                                                                    {
+                                                                        "hero_copy": {
+                                                                            "type": "label",
+                                                                            "text": "#form_button_text",
+                                                                            "color": [1.0, 1.0, 1.0],
+                                                                            "shadow": True,
+                                                                            "size": ["56%", "default"],
+                                                                            "anchor_from": "top_left",
+                                                                            "anchor_to": "top_left",
+                                                                            "offset": [16, 16],
+                                                                            "layer": 7,
+                                                                            "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
+                                                                        }
+                                                                    },
+                                                                    {
+                                                                        "play_pill": {
+                                                                            "type": "image",
+                                                                            "texture": "textures/ui/celestiahub/btn_cta_gold_hover",
+                                                                            "size": [78, 20],
+                                                                            "anchor_from": "bottom_left",
+                                                                            "anchor_to": "bottom_left",
+                                                                            "offset": [16, -15],
+                                                                            "layer": 8,
+                                                                            "controls": [{
+                                                                                "lbl": {
+                                                                                    "type": "label",
+                                                                                    "text": play_lbl,
+                                                                                    "color": [0.06, 0.05, 0.03],
+                                                                                    "shadow": False,
+                                                                                    "font_scale_factor": 0.8,
+                                                                                    "anchor_from": "center",
+                                                                                    "anchor_to": "center",
+                                                                                }
+                                                                            }],
+                                                                        }
+                                                                    },
+                                                                ],
+                                                            }
+                                                        },
+                                                        {
+                                                            "pressed": {
+                                                                "type": "image",
+                                                                "texture": "#texture",
+                                                                "size": ["100%", "100%"],
+                                                                "bindings": [{
+                                                                    "binding_name": "#form_button_texture",
+                                                                    "binding_name_override": "#texture",
+                                                                    "binding_type": "collection",
+                                                                    "binding_collection_name": "form_buttons",
+                                                                }],
+                                                                "controls": [{
+                                                                    "play_pill": {
+                                                                        "type": "image",
+                                                                        "texture": "textures/ui/celestiahub/btn_cta_gold_pressed",
+                                                                        "size": [78, 20],
+                                                                        "anchor_from": "bottom_left",
+                                                                        "anchor_to": "bottom_left",
+                                                                        "offset": [16, -14],
+                                                                        "layer": 8,
+                                                                        "controls": [{
+                                                                            "lbl": {
+                                                                                "type": "label",
+                                                                                "text": play_lbl,
+                                                                                "color": [0.08, 0.06, 0.04],
+                                                                                "shadow": False,
+                                                                                "font_scale_factor": 0.8,
+                                                                                "anchor_from": "center",
+                                                                                "anchor_to": "center",
+                                                                            }
+                                                                        }],
+                                                                    }
+                                                                }],
+                                                            }
+                                                        },
+                                                    ],
+                                                }
+                                            }],
+                                        }
+                                    },
+                                    {"m_gap": {"type": "panel", "size": ["100%", 10]}},
+                                    {
+                                        "carousel": {
                                             "type": "stack_panel",
                                             "orientation": "horizontal",
-                                            "size": ["100%", 21],
+                                            "size": ["100%", 58],
                                             "controls": [
-                                                {
-                                                    "u_left": {
-                                                        "type": "stack_panel",
-                                                        "orientation": "vertical",
-                                                        "size": ["fill", 21],
-                                                        "collection_name": "form_buttons",
-                                                        "controls": [{"btn_wardrobe@server_form.celestiahub_btn_util": {"collection_index": 4}}],
-                                                    }
-                                                },
-                                                {"u_gap": {"type": "panel", "size": [6, 1]}},
-                                                {
-                                                    "u_right": {
-                                                        "type": "stack_panel",
-                                                        "orientation": "vertical",
-                                                        "size": ["fill", 21],
-                                                        "collection_name": "form_buttons",
-                                                        "controls": [{"btn_skills@server_form.celestiahub_btn_util": {"collection_index": 5}}],
-                                                    }
-                                                },
+                                                make_thumb_tile(0),
+                                                {"s1": {"type": "panel", "size": [6, 1]}},
+                                                make_thumb_tile(1),
+                                                {"s2": {"type": "panel", "size": [6, 1]}},
+                                                make_thumb_tile(2),
+                                                {"s3": {"type": "panel", "size": [6, 1]}},
+                                                make_thumb_tile(3),
+                                                {"s4": {"type": "panel", "size": [6, 1]}},
+                                                make_thumb_tile(4),
                                             ],
+                                        }
+                                    },
+                                    {"b_gap": {"type": "panel", "size": ["100%", 5]}},
+                                    {
+                                        "hint": {
+                                            "type": "label",
+                                            "size": ["100%", 10],
+                                            "text": "Tap card to preview  ·  Tap again or PLAY to enter",
+                                            "color": [0.43, 0.48, 0.56],
+                                            "font_scale_factor": 0.65,
+                                            "text_alignment": "center",
+                                            "layer": 5,
                                         }
                                     },
                                 ],
@@ -587,14 +529,14 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                 },
             ],
             "controls": [
-                {"dim_bg": {"type": "image", "texture": "textures/ui/Black", "alpha": 0.65, "size": ["100%", "100%"], "layer": 1}},
+                {"dim_bg": {"type": "image", "texture": "textures/ui/Black", "alpha": 0.72, "size": ["100%", "100%"], "layer": 1}},
                 {
                     "sub_frame": {
                         "type": "image",
-                        "texture": "textures/ui/celestiahub/panel_ore_9s",
-                        "size": ["84%", "80%"],
-                        "max_size": [340, 200],
-                        "min_size": [230, 150],
+                        "texture": "textures/ui/celestiahub/panel_showcase",
+                        "size": ["86%", "80%"],
+                        "max_size": [380, 220],
+                        "min_size": [240, 150],
                         "anchor_from": "center",
                         "anchor_to": "center",
                         "layer": 2,
@@ -602,7 +544,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                             "sub_inner": {
                                 "type": "stack_panel",
                                 "orientation": "vertical",
-                                "size": ["100% - 24px", "100% - 20px"],
+                                "size": ["100% - 32px", "100% - 24px"],
                                 "anchor_from": "center",
                                 "anchor_to": "center",
                                 "layer": 3,
@@ -616,7 +558,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                                     "sub_title": {
                                                         "type": "label",
                                                         "text": "#text",
-                                                        "color": [0.949, 0.957, 0.969],
+                                                        "color": [0.96, 0.77, 0.26],
                                                         "shadow": True,
                                                         "anchor_from": "left_middle",
                                                         "anchor_to": "left_middle",
@@ -654,317 +596,128 @@ def build_bedrock_server_form(cfg: dict) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Crisp balanced pixel font (PREVIEW PNG ONLY — never bundled inside RP!)
+# High-craft preview renderer (uses exact generated RP sprites @ 2x!)
 # ---------------------------------------------------------------------------
 
-GLYPHS: Dict[str, Tuple[int, List[str]]] = {
-    "A": (0, [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"]),
-    "B": (0, ["####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."]),
-    "C": (0, [".####", "#....", "#....", "#....", "#....", "#....", ".####"]),
-    "D": (0, ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."]),
-    "E": (0, ["#####", "#....", "#....", "####.", "#....", "#....", "#####"]),
-    "F": (0, ["#####", "#....", "#....", "####.", "#....", "#....", "#...."]),
-    "G": (0, [".####", "#....", "#....", "#..##", "#...#", "#...#", ".###."]),
-    "H": (0, ["#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"]),
-    "I": (0, ["###", ".#.", ".#.", ".#.", ".#.", ".#.", "###"]),
-    "J": (0, ["..###", "...#.", "...#.", "...#.", "#..#.", "#..#.", ".##.."]),
-    "K": (0, ["#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#"]),
-    "L": (0, ["#....", "#....", "#....", "#....", "#....", "#....", "#####"]),
-    "M": (0, ["#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"]),
-    "N": (0, ["#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#", "#...#"]),
-    "O": (0, [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."]),
-    "P": (0, ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."]),
-    "Q": (0, [".###.", "#...#", "#...#", "#...#", "#.#.#", "#..#.", ".##.#"]),
-    "R": (0, ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"]),
-    "S": (0, [".####", "#....", "#....", ".###.", "....#", "....#", "####."]),
-    "T": (0, ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."]),
-    "U": (0, ["#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."]),
-    "V": (0, ["#...#", "#...#", "#...#", "#...#", "#...#", ".#.#.", "..#.."]),
-    "W": (0, ["#...#", "#...#", "#...#", "#.#.#", "#.#.#", "##.##", "#...#"]),
-    "X": (0, ["#...#", "#...#", ".#.#.", "..#..", ".#.#.", "#...#", "#...#"]),
-    "Y": (0, ["#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."]),
-    "Z": (0, ["#####", "....#", "...#.", "..#..", ".#...", "#....", "#####"]),
-    "a": (2, [".###.", "....#", ".####", "#...#", "#..##", ".##.#"]),
-    "b": (0, ["#....", "#....", "####.", "#...#", "#...#", "#...#", "####."]),
-    "c": (2, [".###.", "#...#", "#....", "#...#", ".###."]),
-    "d": (0, ["....#", "....#", ".####", "#...#", "#...#", "#...#", ".####"]),
-    "e": (2, [".###.", "#...#", "#####", "#....", ".###."]),
-    "f": (0, [".##", "#..", "###", "#..", "#..", "#..", "#.."]),
-    "g": (2, [".####", "#...#", "#...#", ".####", "....#", ".###."]),
-    "h": (0, ["#....", "#....", "####.", "#...#", "#...#", "#...#", "#...#"]),
-    "i": (0, ["#", ".", "#", "#", "#", "#", "#"]),
-    "j": (0, [".#", "..", ".#", ".#", ".#", ".#", "#."]),
-    "k": (0, ["#...", "#..#", "#.#.", "##..", "#.#.", "#..#", "#..#"]),
-    "l": (0, ["#.", "#.", "#.", "#.", "#.", "#.", ".#"]),
-    "m": (2, ["##.#.", "#.#.#", "#.#.#", "#...#", "#...#"]),
-    "n": (2, ["####.", "#...#", "#...#", "#...#", "#...#"]),
-    "o": (2, [".###.", "#...#", "#...#", "#...#", ".###."]),
-    "p": (2, ["####.", "#...#", "#...#", "####.", "#....", "#...."]),
-    "q": (2, [".####", "#...#", "#...#", ".####", "....#", "....#"]),
-    "r": (2, ["#.###", "##...", "#....", "#....", "#...."]),
-    "s": (2, [".####", "#....", ".###.", "....#", "####."]),
-    "t": (0, [".#.", ".#.", "###", ".#.", ".#.", ".#.", "..#"]),
-    "u": (2, ["#...#", "#...#", "#...#", "#..##", ".##.#"]),
-    "v": (2, ["#...#", "#...#", "#...#", ".#.#.", "..#.."]),
-    "w": (2, ["#...#", "#...#", "#.#.#", "#.#.#", ".#.#."]),
-    "x": (2, ["#...#", ".#.#.", "..#..", ".#.#.", "#...#"]),
-    "y": (2, ["#...#", "#...#", ".####", "....#", ".###."]),
-    "z": (2, ["#####", "...#.", "..#..", ".#...", "#####"]),
-    "0": (0, [".###.", "#..##", "#.#.#", "#.#.#", "##..#", "#...#", ".###."]),
-    "1": (0, [".#.", "##.", ".#.", ".#.", ".#.", ".#.", "###"]),
-    "2": (0, [".###.", "#...#", "....#", "..##.", ".#...", "#....", "#####"]),
-    "3": (0, ["####.", "....#", "....#", ".###.", "....#", "....#", "####."]),
-    "4": (0, ["#...#", "#...#", "#...#", "#####", "....#", "....#", "....#"]),
-    "5": (0, ["#####", "#....", "####.", "....#", "....#", "#...#", ".###."]),
-    "6": (0, [".###.", "#....", "####.", "#...#", "#...#", "#...#", ".###."]),
-    "7": (0, ["#####", "....#", "...#.", "..#..", ".#...", ".#...", ".#..."]),
-    "8": (0, [".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."]),
-    "9": (0, [".###.", "#...#", "#...#", ".####", "....#", "...#.", ".##.."]),
-    " ": (0, [".."]),
-    "-": (3, ["###"]),
-    ".": (6, ["#"]),
-    ",": (5, [".#", "#."]),
-    ":": (2, ["#", ".", ".", ".", "#"]),
-    "/": (0, ["...#", "...#", "..#.", "..#.", ".#..", "#...", "#..."]),
-    "|": (0, ["#", "#", "#", "#", "#", "#", "#"]),
-    "·": (3, ["#"]),
-    "(": (0, [".#", "#.", "#.", "#.", "#.", "#.", ".#"]),
-    ")": (0, ["#.", ".#", ".#", ".#", ".#", ".#", "#."]),
-    "[": (0, ["##", "#.", "#.", "#.", "#.", "#.", "##"]),
-    "]": (0, ["##", ".#", ".#", ".#", ".#", ".#", "##"]),
-    "+": (1, ["..#..", "..#..", "#####", "..#..", "..#.."]),
-    "×": (2, ["#...#", ".#.#.", "..#..", ".#.#.", "#...#"]),
-    "<": (1, ["...#", "..#.", ".#..", "#...", ".#..", "..#.", "...#"]),
-    "=": (2, ["####", "....", "####"]),
-    "%": (0, ["##..#", "##.#.", "..#..", ".#.##", "#..##"]),
-    "&": (0, [".##..", "#..#.", ".##..", "#.#.#", "#..#.", "#..#.", ".##.#"]),
-    "_": (6, ["#####"]),
-}
+def render_showcase_instance(
+    canvas: Image.Image,
+    ox: int,
+    oy: int,
+    sprites: Dict[str, Image.Image],
+    entries: List[dict],
+    active_idx: int,
+    edition: str,
+) -> None:
+    f_eyebrow = ImageFont.truetype(FONT_BOLD, 13)
+    f_title = ImageFont.truetype(FONT_BOLD, 34)
+    f_desc = ImageFont.truetype(FONT_REG, 15)
+    f_cta = ImageFont.truetype(FONT_BOLD, 15)
+    f_tile = ImageFont.truetype(FONT_BOLD, 13)
+    f_hint = ImageFont.truetype(FONT_REG, 12)
+    f_close = ImageFont.truetype(FONT_BOLD, 16)
+    f_online = ImageFont.truetype(FONT_REG, 13)
 
+    d = ImageDraw.Draw(canvas)
+    active = entries[active_idx]
 
-def text_w(text: str, scale: int = 1) -> int:
-    if not text:
-        return 0
-    return max(0, sum((len(GLYPHS.get(ch, GLYPHS[" "])[1][0]) + 1) * scale for ch in text) - scale)
+    # Outer sleek matte obsidian rounded window (880x496)
+    canvas.alpha_composite(sprites["panel_showcase"], (ox, oy))
 
+    # Golden "CELESTIA" block wordmark (scaled crisp to 216x32)
+    wm = sprites["wordmark_celestia"]
+    wm_h = 34
+    wm_w = int(round(wm.width * (wm_h / wm.height)))
+    canvas.alpha_composite(wm.resize((wm_w, wm_h), Image.Resampling.NEAREST), (ox + 38, oy + 24))
 
-def draw_text(img: Image.Image, x: int, y: int, text: str, col: RGBA, scale: int = 1, shadow: RGBA | None = None) -> None:
-    cx = x
-    for ch in text:
-        yo, rows = GLYPHS.get(ch, GLYPHS[" "])
-        gw = len(rows[0])
-        if shadow is not None:
-            for ry, row in enumerate(rows):
-                for rx, v in enumerate(row):
-                    if v == "#":
-                        rect(img, cx + (rx + 1) * scale, y + (yo + ry + 1) * scale,
-                             cx + (rx + 2) * scale - 1, y + (yo + ry + 2) * scale - 1, shadow)
-        for ry, row in enumerate(rows):
-            for rx, v in enumerate(row):
-                if v == "#":
-                    rect(img, cx + rx * scale, y + (yo + ry) * scale,
-                         cx + (rx + 1) * scale - 1, y + (yo + ry + 1) * scale - 1, col)
-        cx += (gw + 1) * scale
+    # Quiet online count + sleek close button
+    online_txt = "2 online"
+    ob = d.textbbox((0, 0), online_txt, font=f_online)
+    d.text((ox + 786 - (ob[2] - ob[0]), oy + 35), online_txt, font=f_online, fill=PALETTE["subtle"])
+    canvas.alpha_composite(sprites["btn_close_x"], (ox + 804, oy + 24))
+    cb = d.textbbox((0, 0), "×", font=f_close)
+    d.text((ox + 824 - (cb[2] - cb[0]) // 2 - cb[0], oy + 44 - (cb[3] - cb[1]) // 2 - cb[1]), "×", font=f_close, fill=PALETTE["muted"])
 
+    # Wide rounded cinematic Hero Stage (808x236 at ox+36, oy+84)
+    hero_x, hero_y = ox + 36, oy + 84
+    canvas.alpha_composite(sprites[f"hero_{active['id']}"], (hero_x, hero_y))
 
-def draw_preview_vanilla_icon(kind: str) -> Image.Image:
-    """Schematic 16x16 vanilla-item thumbnails strictly for the illustrative preview PNG (never packed!)."""
-    img = new_img(16, 16)
-    if kind == "GRASS_BLOCK":
-        # Crisp isometric Minecraft grass block cube (schematic preview only)
-        art = [
-            "......TTTT......",
-            "....TTTTTTTT....",
-            "..TTTTtTTTTtTT..",
-            ".TTTTTtTTTTtTTT.",
-            ".GGTTTTTTTTTTgg.",
-            ".GGGGtTTTTttggg.",
-            ".GGGgGGGGGGgggg.",
-            ".LLlGLLLLggRrRR.",
-            ".LLLLLLLLRRRRRR.",
-            ".LLLLlLLLRRrrRR.",
-            ".LLLLLLLLRRRRRR.",
-            ".LLlLLLLLRRrRRR.",
-            "...LLLLLLRRRR...",
-            ".....LLLLRR.....",
-            ".......LR.......",
-            "................",
-        ]
-        mp = {".": (0, 0, 0, 0), "T": hx("#6EB547"), "t": hx("#8AD45D"),
-              "G": hx("#549635"), "g": hx("#3E7027"),
-              "L": hx("#7A5437"), "l": hx("#966A46"),
-              "R": hx("#5C3D28"), "r": hx("#472F1E")}
-        for y, row in enumerate(art):
-            for x, ch in enumerate(row):
-                px(img, x, y, mp[ch])
-    elif kind == "OAK_SAPLING":
-        art = [
-            "................",
-            "......ggGG......",
-            "....ggGGGGGg....",
-            "...gGGGgGGGGG...",
-            "...gGGGGgGGgG...",
-            "..gGGgGGGGGGGg..",
-            "...gGggggGGgg...",
-            ".....ggWWgg.....",
-            ".......WW.......",
-            ".......wW.......",
-            "......wWW.......",
-            ".......WW.......",
-            ".......WWw......",
-            "......wWWw......",
-            "................",
-            "................",
-        ]
-        mp = {".": (0, 0, 0, 0), "g": hx("#3B7A28"), "G": hx("#64B33C"), "W": hx("#7A5233"), "w": hx("#4D321E")}
-        for y, row in enumerate(art):
-            for x, ch in enumerate(row):
-                px(img, x, y, mp[ch])
-    elif kind == "IRON_SWORD":
-        art = [
-            ".............OO.",
-            "............OBO.",
-            "...........OBBO.",
-            "..........OBBO..",
-            ".........OBBO...",
-            "........OBBO....",
-            ".......OBBO.....",
-            "..OO..OBBO......",
-            "..OGOOBBO.......",
-            "...OGGGO........",
-            "...OOGO.........",
-            "..OWO.OO........",
-            ".OWO............",
-            ".OO.............",
-            "................",
-            "................",
-        ]
-        mp = {".": (0, 0, 0, 0), "O": hx("#2B2F36"), "B": hx("#D7DDE6"), "G": hx("#8C96A6"), "W": hx("#7A5233")}
-        for y, row in enumerate(art):
-            for x, ch in enumerate(row):
-                px(img, x, y, mp[ch])
-    elif kind == "LEATHER_CHESTPLATE":
-        art = [
-            "..OOO....OOO....",
-            ".OLLLO..OLLLO...",
-            "OLLdLLLLLLdLLO..",
-            "OLLddLLLLddLLO..",
-            "OO..LLLLLL..OO..",
-            "....LLddLL......",
-            "....LLLLLL......",
-            "....LLddLL......",
-            "....LLLLLL......",
-            "....ddLLdd......",
-            "....OOOOOO......",
-            "................",
-            "................",
-            "................",
-            "................",
-            "................",
-        ]
-        mp = {".": (0, 0, 0, 0), "O": hx("#332116"), "L": hx("#A66742"), "d": hx("#73452A")}
-        for y, row in enumerate(art):
-            for x, ch in enumerate(row):
-                px(img, x, y, mp[ch])
-    elif kind == "ENCHANTED_BOOK":
-        art = [
-            "...OOOOOOOOOO...",
-            "..OPPPPPPPPPPO..",
-            "..OPCCCCCCCCPO..",
-            "..OPPPPPPPPPPO..",
-            "..OPWWWWWWWWPO..",
-            "..OPPPPPPPPPPO..",
-            "..OPPPGGGGPPPO..",
-            "..OPPPPPPPPPPO..",
-            "..OPPPPPPPPPPO..",
-            "..OOddOOOOOOdO..",
-            "...OOOOOOOOOO...",
-            "................",
-            "................",
-            "................",
-            "................",
-            "................",
-        ]
-        mp = {".": (0, 0, 0, 0), "O": hx("#1A1324"), "P": hx("#6F4A9E"), "C": hx("#A8C6FF"),
-              "W": hx("#D9E4FF"), "G": hx("#E3B44C"), "d": hx("#EFE5CE")}
-        for y, row in enumerate(art):
-            for x, ch in enumerate(row):
-                px(img, x, y, mp[ch])
-    return img
+    # Hero text overlay (eyebrow + big warm gold title + 2-line description)
+    d.text((hero_x + 34, hero_y + 28), active["eyebrow"], font=f_eyebrow, fill=(214, 186, 122, 255))
+    d.text((hero_x + 34, hero_y + 47), active["title"], font=f_title, fill=PALETTE["gold_hi"])
+    d.multiline_text((hero_x + 34, hero_y + 92), active["desc"], font=f_desc, fill=(224, 230, 240, 255), spacing=6)
 
+    # Golden pill CTA button
+    cta_x, cta_y = hero_x + 34, hero_y + 158
+    canvas.alpha_composite(sprites["btn_cta_gold"], (cta_x, cta_y))
+    cta_label = "SPACE to play" if edition == "java" else "PLAY"
+    tb = d.textbbox((0, 0), cta_label, font=f_cta)
+    tw, th = tb[2] - tb[0], tb[3] - tb[1]
+    d.text((cta_x + 104 - tw // 2, cta_y + 24 - th // 2 - tb[1]), cta_label, font=f_cta, fill=PALETTE["dark_ink"])
 
-def draw_ore_preview(canvas: Image.Image, ox: int, oy: int, sprites: Dict[str, Image.Image], cfg: dict,
-                     hovered_row: int | None = None, show_crosshair: bool = False) -> None:
-    S = 2
+    # 5 rounded carousel thumbnail cards (152x116 each, 12px gap -> 5*152 + 4*12 = 808px EXACT!)
+    ty = oy + 340
+    for idx, ent in enumerate(entries):
+        tx = ox + 36 + idx * (152 + 12)
+        state = "active" if idx == active_idx else "default"
+        canvas.alpha_composite(sprites[f"thumb_{ent['id']}" + ("" if state == "default" else f"_{state}")], (tx, ty))
+        tl = ent["title"]
+        lb = d.textbbox((0, 0), tl, font=f_tile)
+        t_col = PALETTE["gold_hi"] if idx == active_idx else (228, 233, 242, 255)
+        d.text((tx + 76 - (lb[2] - lb[0]) // 2, ty + 91), tl, font=f_tile, fill=t_col)
 
-    def paste_2x(name: str, lx: int, ly: int) -> None:
-        sp = sprites[name]
-        canvas.alpha_composite(sp.resize((sp.width * S, sp.height * S), Image.Resampling.NEAREST), (ox + lx * S, oy + ly * S))
-
-    paste_2x("panel_ore", 0, 0)
-
-    # Header
-    draw_text(canvas, ox + 18 * S, oy + 14 * S, str(cfg["ui"]["title"]), C["text"], 2, C["out"])
-    online = str(cfg["ui"]["subtitle"]).replace("{online}", "2")
-    draw_text(canvas, ox + 333 * S - text_w(online, 1), oy + 19 * S, online, hx("#8E96A4"), 1)
-    paste_2x("btn_close", 342, 11)
-    draw_text(canvas, ox + 353 * S - text_w("×", 2) // 2, oy + 15 * S, "×", C["text"], 2, C["out"])
-
-    # 3 stacked horizontal mode rows
-    play_lbl = str(cfg["ui"]["play-button-label"])
-    y = 49
-    for idx, g in enumerate(cfg["games"][:3]):
-        hovered = (hovered_row == idx)
-        paste_2x("row_ore_hover" if hovered else "row_ore", 16, y)
-        ico = draw_preview_vanilla_icon(str(g["java-vanilla-material"]))
-        canvas.alpha_composite(ico.resize((40, 40), Image.Resampling.NEAREST), (ox + 25 * S, oy + (y + 8) * S))
-
-        draw_text(canvas, ox + 58 * S, oy + (y + 7) * S, str(g["name"]), C["text"], 2, C["out"])
-        draw_text(canvas, ox + 58 * S, oy + (y + 23) * S, str(g["description"]), hx("#929AA8"), 1)
-
-        if idx == 0:
-            btn_name = "btn_play_primary_hover" if hovered else "btn_play_primary"
-        else:
-            btn_name = "btn_play_secondary_hover" if hovered else "btn_play_secondary"
-        paste_2x(btn_name, 292, y + 7)
-        draw_text(canvas, ox + (292 + 31) * S - text_w(play_lbl, 2) // 2, oy + (y + 10) * S, play_lbl, C["text"], 2, C["out"])
-
-        if hovered and show_crosshair:
-            # Place crosshair on open row surface to demonstrate whole-row clickability without obscuring "Play"
-            cx, cy = ox + 240 * S, oy + (y + 18) * S
-            hline(canvas, cx - 7, cx + 7, cy, C["text"])
-            vline(canvas, cx, cy - 7, cy + 7, C["text"])
-        y += 42
-
-    # Bottom 2-up utility strip (Wardrobe | Skills)
-    for lx, tab_key, ikind in ((16, "info", "LEATHER_CHESTPLATE"), (193, "links", "ENCHANTED_BOOK")):
-        paste_2x("btn_util", lx, 177)
-        tlbl = str(cfg["tabs"][tab_key]["label"])
-        ico = draw_preview_vanilla_icon(ikind)
-        canvas.alpha_composite(ico.resize((24, 24), Image.Resampling.NEAREST), (ox + (lx + 10) * S, oy + 181 * S))
-        draw_text(canvas, ox + (lx + 85) * S - text_w(tlbl, 1) // 2, oy + 184 * S, tlbl, C["text"], 1, C["out"])
+    # Quiet bottom hint bar
+    hint = (
+        "A / D  pick mode    ·    SPACE / Click  play    ·    F  close"
+        if edition == "java"
+        else "Tap card to preview    ·    Tap again or PLAY to enter"
+    )
+    hb = d.textbbox((0, 0), hint, font=f_hint)
+    d.text((ox + 440 - (hb[2] - hb[0]) // 2, oy + 467), hint, font=f_hint, fill=PALETTE["subtle"])
 
 
 def render_preview(cfg: dict, sprites: Dict[str, Image.Image]) -> Path:
-    W, H = 820, 960
-    canvas = new_img(W, H, hx("#0F1217"))
+    entries = []
+    for g in cfg["games"][:3]:
+        entries.append({
+            "id": str(g["id"]),
+            "title": str(g["name"]),
+            "eyebrow": str(g.get("features") or "REALM"),
+            "desc": str(g["description"]),
+        })
+    entries.append({
+        "id": "wardrobe",
+        "title": str(cfg["tabs"]["info"]["label"]),
+        "eyebrow": "COSMETICS",
+        "desc": "Equip royal armor sets, glowing elytra\nwings, crowns, and hub cosmetics.",
+    })
+    entries.append({
+        "id": "skills",
+        "title": str(cfg["tabs"]["links"]["label"]),
+        "eyebrow": "PROGRESSION",
+        "desc": "Level up abilities, unlock arcane buffs,\nand track seasonal milestones.",
+    })
 
-    rect(canvas, 0, 0, W - 1, 24, hx("#171B22"))
-    hline(canvas, 0, W - 1, 24, C["row_hi"])
-    disc = "Illustrative preview  ·  Schematic icons (live game uses real vanilla textures)"
-    draw_text(canvas, (W - text_w(disc, 1)) // 2, 9, disc, hx("#9BA3B2"), 1, C["out"])
+    W, H = 960, 1140
+    canvas = Image.new("RGBA", (W, H), (6, 8, 12, 255))
+    d = ImageDraw.Draw(canvas)
+    f_bar = ImageFont.truetype(FONT_REG, 12)
+    f_sec = ImageFont.truetype(FONT_BOLD, 14)
 
-    draw_text(canvas, 30, 38, "Java Edition (1.21.7+)  ·  Custom ItemDisplay + Interaction (NO vanilla Dialog)", C["em_hi"], 1, C["out"])
-    draw_text(canvas, 30, 50, "Whole row highlights on crosshair hover (shown on Skyblock)  ·  [F] or × to close", hx("#8E96A4"), 1)
-    draw_ore_preview(canvas, 30, 66, sprites, cfg, hovered_row=1, show_crosshair=True)
+    d.rectangle([0, 0, W, 32], fill=(12, 15, 22, 255))
+    d.line([(0, 32), (W, 32)], fill=(30, 36, 50, 255))
+    disc = "Illustrative preview  ·  Built from exact generated RP textures (live in-game text uses native Minecraft / Mojangles fonts)"
+    db = d.textbbox((0, 0), disc, font=f_bar)
+    d.text(((W - (db[2] - db[0])) // 2, 9), disc, font=f_bar, fill=PALETTE["muted"])
 
-    draw_text(canvas, 30, 500, "Bedrock Edition  ·  Floodgate SimpleForm + isolated ui/server_form.json", hx("#7AA7FF"), 1, C["out"])
-    draw_text(canvas, 30, 512, "Same compact Ore-UI stack  ·  Mojangles font only  ·  Touch & controller safe", hx("#8E96A4"), 1)
-    draw_ore_preview(canvas, 30, 528, sprites, cfg, hovered_row=None, show_crosshair=False)
+    d.text((40, 48), "JAVA EDITION (1.21.7+)  ·  ItemDisplay + Interaction + A/D/SPACE (NO vanilla Dialog)", font=f_sec, fill=PALETTE["gold"])
+    render_showcase_instance(canvas, 40, 74, sprites, entries, active_idx=0, edition="java")
+
+    d.text((40, 594), "BEDROCK EDITION  ·  Floodgate SimpleForm + isolated ui/server_form.json (showing KitPvP selected)", font=f_sec, fill=(130, 178, 255, 255))
+    render_showcase_instance(canvas, 40, 620, sprites, entries, active_idx=2, edition="bedrock")
 
     PREVIEW_OUT.mkdir(parents=True, exist_ok=True)
     out = PREVIEW_OUT / "celestiahub-preview.png"
-    canvas.save(out, optimize=False)
+    canvas.save(out, optimize=True)
     return out
 
 
@@ -1000,35 +753,30 @@ def main() -> None:
     java_root = ASSETS_OUT / "java-rp"
     bedrock_root = ASSETS_OUT / "bedrock-rp"
     sprites = build_all_sprites()
-    pack_icon = sprites["pack_crest"].resize((64, 64), Image.Resampling.NEAREST)
+    pack_icon = sprites["pack_crest"]
 
-    # --- Java Resource Pack (ZERO assets/minecraft/ overrides, ZERO fake scene art!) ---
+    # --- Java Resource Pack (ZERO assets/minecraft/ overrides!) ---
     j_item_defs = java_root / "assets" / "celestiahub" / "items"
     j_item_models = java_root / "assets" / "celestiahub" / "models" / "item"
     j_item_tex = java_root / "assets" / "celestiahub" / "textures" / "item"
-    j_gui_tex = java_root / "assets" / "celestiahub" / "textures" / "gui" / "sprites" / "celestiahub"
-    for d in (j_item_defs, j_item_models, j_item_tex, j_gui_tex):
+    for d in (j_item_defs, j_item_models, j_item_tex):
         d.mkdir(parents=True, exist_ok=True)
 
     write_json(java_root / "pack.mcmeta", {
         "pack": {
-            "description": "CelestiaHubUI Ore-UI v5 (namespace: celestiahub)",
+            "description": "CelestiaHubUI Console Showcase v6 (namespace: celestiahub)",
             "pack_format": 64,
             "supported_formats": [64, 75],
             "min_format": [64, 0],
             "max_format": [75, 0],
         }
     })
-    pack_icon.save(java_root / "pack.png")
+    pack_icon.save(java_root / "pack.png", optimize=True)
 
-    for name in JAVA_DISPLAY_MODELS:
-        sprites[name].save(j_item_tex / f"{name}.png")
+    for name in java_display_model_names():
+        sprites[name].save(j_item_tex / f"{name}.png", optimize=True)
         write_json(j_item_defs / f"{name}.json", java_item_definition(name))
         write_json(j_item_models / f"{name}.json", java_flat_quad_model(name))
-
-    for name, (w, h, b) in {"panel_ore_9s": (24, 24, 4), "row_ore_9s": (24, 24, 4), "slot_well": (24, 24, 4)}.items():
-        sprites[name].save(j_gui_tex / f"{name}.png")
-        write_json(j_gui_tex / f"{name}.png.mcmeta", java_nineslice_mcmeta(w, h, b))
 
     # --- Bedrock Resource Pack (.mcpack) ---
     b_ui_tex = bedrock_root / "textures" / "ui" / "celestiahub"
@@ -1036,46 +784,36 @@ def main() -> None:
     write_json(bedrock_root / "manifest.json", {
         "format_version": 2,
         "header": {
-            "name": "CelestiaHubUI Ore-UI",
-            "description": "Modern compact Minecraft Ore-UI selector for Celestia Nation Hub.",
+            "name": "CelestiaHubUI Showcase",
+            "description": "Sleek console-launcher Hub selector for Celestia Nation.",
             "uuid": BEDROCK_HEADER_UUID,
             "version": [1, 0, 0],
             "min_engine_version": [1, 21, 0],
         },
         "modules": [{
-            "description": "CelestiaHubUI Ore-UI textures and server_form JSON UI",
+            "description": "CelestiaHubUI Showcase artwork and isolated server_form JSON UI",
             "type": "resources",
             "uuid": BEDROCK_MODULE_UUID,
             "version": [1, 0, 0],
         }],
     })
-    pack_icon.save(bedrock_root / "pack_icon.png")
+    pack_icon.save(bedrock_root / "pack_icon.png", optimize=True)
 
-    sprites["panel_ore"].save(b_ui_tex / "panel_ore.png")
-    sprites["row_ore"].save(b_ui_tex / "row_ore.png")
-    sprites["row_ore_hover"].save(b_ui_tex / "row_ore_hover.png")
+    for name in ("panel_showcase", "wordmark_celestia"):
+        sprites[name].save(b_ui_tex / f"{name}.png", optimize=True)
 
-    b_ns_specs = {
-        "panel_ore_9s": (24, 24, 4),
-        "row_ore_9s": (24, 24, 4),
-        "row_ore_9s_hover": (24, 24, 4),
-        "slot_well": (24, 24, 4),
-        "btn_play_primary": (62, 22, 4),
-        "btn_play_primary_hover": (62, 22, 4),
-        "btn_play_primary_pressed": (62, 22, 4),
-        "btn_play_secondary": (62, 22, 4),
-        "btn_play_secondary_hover": (62, 22, 4),
-        "btn_play_secondary_pressed": (62, 22, 4),
-        "btn_util": (171, 21, 4),
-        "btn_util_hover": (171, 21, 4),
-        "btn_util_pressed": (171, 21, 4),
-        "btn_close": (22, 22, 4),
-        "btn_close_hover": (22, 22, 4),
-        "btn_close_pressed": (22, 22, 4),
-    }
-    for name, (w, h, b) in b_ns_specs.items():
-        sprites[name].save(b_ui_tex / f"{name}.png")
-        write_json(b_ui_tex / f"{name}.json", bedrock_nineslice_json(w, h, b))
+    for name in ("btn_cta_gold", "btn_cta_gold_hover", "btn_cta_gold_pressed"):
+        sprites[name].save(b_ui_tex / f"{name}.png", optimize=True)
+        write_json(b_ui_tex / f"{name}.json", bedrock_nineslice_json(208, 48, 12))
+
+    for name in ("btn_close_x", "btn_close_x_hover", "btn_close_x_pressed"):
+        sprites[name].save(b_ui_tex / f"{name}.png", optimize=True)
+        write_json(b_ui_tex / f"{name}.json", bedrock_nineslice_json(40, 40, 10))
+
+    for key in HERO_IDS:
+        sprites[f"hero_{key}"].save(b_ui_tex / f"hero_{key}.png", optimize=True)
+        sprites[f"thumb_{key}"].save(b_ui_tex / f"thumb_{key}.png", optimize=True)
+        sprites[f"thumb_{key}_active"].save(b_ui_tex / f"thumb_{key}_active.png", optimize=True)
 
     server_form = build_bedrock_server_form(cfg)
     write_json(bedrock_root / "ui" / "server_form.json", server_form)
@@ -1103,7 +841,7 @@ def main() -> None:
     j_s1, j_s256 = sha1_sha256(java_zip)
     b_s1, b_s256 = sha1_sha256(bedrock_mcpack)
     (DIST_OUT / "CHECKSUMS.txt").write_text(
-        f"# CelestiaHubUI v1.0.0 (Ore-UI v5) Resource Pack Checksums\n"
+        f"# CelestiaHubUI v1.0.0 (Console Showcase v6) Resource Pack Checksums\n"
         f"# Use the Java SHA-1 in CelestiaHubUI/config.yml -> resource-pack.sha1\n\n"
         f"{JAVA_PACK_NAME}\n  size:   {java_zip.stat().st_size} bytes\n  sha1:   {j_s1}\n  sha256: {j_s256}\n\n"
         f"{BEDROCK_PACK_NAME}\n  size:   {bedrock_mcpack.stat().st_size} bytes\n  sha1:   {b_s1}\n  sha256: {b_s256}\n",

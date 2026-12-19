@@ -16,6 +16,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.player.PlayerInputEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -101,6 +102,14 @@ public final class PlayerSessionListener implements Listener {
                 && uiService.isInteractionEntity(event.getEntity().getUniqueId())) {
             event.setCancelled(true);
             uiService.handleJavaClick(player);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPlayerInput(PlayerInputEvent event) {
+        Player player = event.getPlayer();
+        if (uiService.hasOpenJavaScreen(player.getUniqueId())) {
+            uiService.handleJavaInput(player, event.getInput());
         }
     }
 

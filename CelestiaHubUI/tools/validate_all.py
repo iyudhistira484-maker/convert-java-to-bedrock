@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+from io import BytesIO
 import json
 import re
 import sys
@@ -180,19 +181,14 @@ def validate_java_rp(config_yml: dict) -> None:
                     check(glyph in mapped_chars,
                           f"config.yml game '{g.get('id')}' glyph {repr(glyph)} not present in {font_path}")
 
-        # Check all PNGs & 9-slice .png.mcmeta files
-        pw, ph = check_png_quality(zf, "pack.png", max_colors=16)
-        check((pw, ph) == (64, 64), f"Java pack.png must be 64x64, got {pw}x{ph}")
+        # Check all PNGs & 9-slice .png.mcmeta files (v6 Console Showcase uses high-craft illustrated RGBA key art)
+        with Image.open(BytesIO(zf.read("pack.png"))) as pimg:
+            check(pimg.size == (64, 64), f"Java pack.png must be 64x64, got {pimg.size}")
 
         for n in sorted(names):
             if n.endswith(".png") and n not in ("pack.png",):
-                check_png_quality(zf, n, max_colors=16)
-                if "/gui/sprites/celestiahub/" in n and not n.endswith("divider.png"):
-                    meta_name = n + ".mcmeta"
-                    check(meta_name in names, f"Java 9-slice sprite missing sidecar: {meta_name}")
-                    meta = json.loads(zf.read(meta_name).decode("utf-8"))
-                    check(meta.get("gui", {}).get("scaling", {}).get("type") == "nine_slice",
-                          f"{meta_name} must specify nine_slice scaling")
+                with Image.open(BytesIO(zf.read(n))) as img:
+                    check(img.width <= 1024 and img.height <= 1024, f"Texture exceeds 1024px: {n} ({img.size})")
         # Verify every item definition points to a valid flat model and texture
         for n in sorted(names):
             if n.startswith("assets/celestiahub/items/") and n.endswith(".json"):
@@ -300,13 +296,19 @@ def validate_bedrock_rp(config_yml: dict) -> None:
                 continue
             walk_bedrock_controls(ctrl_val, False, f"server_form.{ctrl_name}")
 
-        # Validate images & 9-slice sidecar JSONs
-        pw, ph = check_png_quality(zf, "pack_icon.png", max_colors=16)
-        check((pw, ph) == (64, 64), f"Bedrock pack_icon.png must be 64x64, got {pw}x{ph}")
+        # Validate images & 9-slice sidecar JSONs (v6 Console Showcase uses high-craft illustrated RGBA key art)
+        with Image.open(BytesIO(zf.read("pack_icon.png"))) as pimg:
+            check(pimg.size == (64, 64), f"Bedrock pack_icon.png must be 64x64, got {pimg.size}")
         for n in sorted(names):
             if n.endswith(".png") and n != "pack_icon.png":
-                check_png_quality(zf, n, max_colors=16)
-                if n.startswith("textures/ui/celestiahub/") and "/banners/" not in n and not n.endswith(("panel_ore.png", "row_ore.png", "row_ore_hover.png")):
+                with Image.open(BytesIO(zf.read(n))) as img:
+                    check(img.width <= 1024 and img.height <= 1024, f"Bedrock texture exceeds 1024px: {n} ({img.size})")
+                if n.startswith("textures/ui/celestiahub/") and any(
+                    n.endswith(f"{b}.png") for b in (
+                        "btn_cta_gold", "btn_cta_gold_hover", "btn_cta_gold_pressed",
+                        "btn_close_x", "btn_close_x_hover", "btn_close_x_pressed",
+                    )
+                ):
                     sidecar = n[:-4] + ".json"
                     check(sidecar in names, f"Bedrock 9-slice sprite missing sidecar JSON: {sidecar}")
                     sc = json.loads(zf.read(sidecar).decode("utf-8"))

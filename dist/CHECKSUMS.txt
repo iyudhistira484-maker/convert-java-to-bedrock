@@ -1,12 +1,12 @@
-# CelestiaHubUI v1.0.0 (Ore-UI v5) Resource Pack Checksums
+# CelestiaHubUI v1.0.0 (Console Showcase v6) Resource Pack Checksums
 # Use the Java SHA-1 in CelestiaHubUI/config.yml -> resource-pack.sha1
 
 CelestiaHubUI-Java-RP-v1.0.0.zip
-  size:   28403 bytes
-  sha1:   04f330998758eec3b0910a0207be340cfb39c658
-  sha256: d4482608cc466123792bba0c53a6b0f9831aede70699e247d0c3c80f594e2188
+  size:   2285037 bytes
+  sha1:   799f5949f60b5fc3746e4a19665d78a87970889b
+  sha256: 437c56177eb71ffe34dd9af4c892861ab06421a25267c89787e10550488c933a
 
 CelestiaHubUI-Bedrock-RP-v1.0.0.mcpack
-  size:   23386 bytes
-  sha1:   b92c03059cf84ab2fecf1663088add40bcc83002
-  sha256: 8fd05811827123e40977bd297ba33a8a121d1fa1c0d8ddb9120a0615aef94389
+  size:   2067321 bytes
+  sha1:   4402d2fca85f664ce7fd7bfb35cca09a07352862
+  sha256: be0b224ead503b0da6856160c18d3f646783588869cb3a118ce3858439cb49cf

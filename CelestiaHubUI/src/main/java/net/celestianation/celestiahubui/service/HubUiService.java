@@ -82,6 +82,10 @@ public final class HubUiService {
         return javaRenderer.handleClick(player);
     }
 
+    public boolean handleJavaInput(Player player, org.bukkit.Input input) {
+        return javaRenderer.handleInput(player, input);
+    }
+
     public boolean hasOpenJavaScreen(UUID uuid) {
         return javaRenderer.hasOpenScreen(uuid);
     }

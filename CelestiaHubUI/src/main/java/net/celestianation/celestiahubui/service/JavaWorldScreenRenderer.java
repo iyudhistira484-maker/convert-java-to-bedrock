@@ -11,6 +11,7 @@ import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
+import org.bukkit.Input;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -37,41 +38,46 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Modern Minecraft Ore-UI custom-button renderer for Java Edition (1.19.4+ / 1.21.7-1.21.11).
+ * Celestia Console Showcase custom-UI renderer for Java Edition (1.19.4+ / 1.21.7-1.21.11).
  *
  * - ZERO Paper Dialog API (no gray vanilla dialog buttons).
  * - ZERO inventory / chest GUIs.
  * - ZERO GLSL core shaders or assets/minecraft/ overrides.
- * - Uses ONLY authentic vanilla item icons (GRASS_BLOCK, OAK_SAPLING, IRON_SWORD,
- *   LEATHER_CHESTPLATE, ENCHANTED_BOOK) + tactile custom Ore-UI panels & buttons.
- * - Private per-player ItemDisplay + TextDisplay + Interaction (visibleByDefault = false,
- *   persistent = false). Crosshair acts as a zero-latency cursor with hover swap & click sound.
+ * - Layout (440x248): sleek rounded obsidian frame, golden "CELESTIA" wordmark,
+ *   wide rounded Hero Stage with smooth left scrim + golden pill CTA, 5 rounded carousel
+ *   thumbnails (Survival, Skyblock, KitPvP, Wardrobe, Skills).
+ * - Controls: crosshair hover/click on any card or PLAY pill, A/D cycle carousel,
+ *   SPACE launch active card (via Paper 1.21+ PlayerInputEvent), F or X or walk-away close.
  */
 public final class JavaWorldScreenRenderer {
-    public static final float BOARD_W = 380f;
-    public static final float BOARD_H = 210f;
-    private static final float PX = 0.0090f;           // 380px = 3.42m, 210px = 1.89m
-    private static final float BOARD_DISTANCE = 2.75f;
+    public static final float BOARD_W = 440f;
+    public static final float BOARD_H = 248f;
+    private static final float PX = 0.0082f;           // 440px = 3.61m, 248px = 2.03m
+    private static final float BOARD_DISTANCE = 2.85f;
     private static final float MAX_WALK_SQ = 20.25f;   // auto-close if player walks > 4.5 blocks
     private static final long CLICK_DEDUPE_MS = 140L;
 
-    // Neutral modern Ore-UI text palette
-    private static final TextColor COL_TEXT = TextColor.color(0xF2F4F7);
-    private static final TextColor COL_MUTED = TextColor.color(0x929AA8);
+    // Console Showcase palette
+    private static final TextColor COL_GOLD_HI = TextColor.color(0xFFE07D);
+    private static final TextColor COL_EYEBROW = TextColor.color(0xD6BA7A);
+    private static final TextColor COL_TEXT = TextColor.color(0xF5F7FB);
+    private static final TextColor COL_DESC = TextColor.color(0xE0E6F0);
+    private static final TextColor COL_SUBTLE = TextColor.color(0x7B879B);
+    private static final TextColor COL_INK = TextColor.color(0x14100A);
     private static final TextColor COL_EM = TextColor.color(0x66BD4B);
     private static final TextColor COL_PERI = TextColor.color(0x7AA7FF);
 
-    // Fallback flat colors if player declined resource pack (still NO vanilla dialog!)
+    // Fallback flat dark colors if player declined resource pack (still NO vanilla dialog!)
     private static final Color BG_TRANSPARENT = Color.fromARGB(0, 0, 0, 0);
-    private static final Color FB_CHASSIS = Color.fromARGB(240, 30, 34, 43);
-    private static final Color FB_ROW = Color.fromARGB(240, 39, 44, 54);
-    private static final Color FB_ROW_HOV = Color.fromARGB(248, 47, 53, 65);
-    private static final Color FB_EM = Color.fromARGB(245, 60, 133, 39);
-    private static final Color FB_EM_HOV = Color.fromARGB(252, 71, 153, 47);
-    private static final Color FB_BTN = Color.fromARGB(245, 50, 56, 69);
-    private static final Color FB_BTN_HOV = Color.fromARGB(250, 60, 133, 39);
-    private static final Color FB_UTIL_HOV = Color.fromARGB(250, 63, 71, 87);
-    private static final Color FB_RED_HOV = Color.fromARGB(250, 163, 56, 56);
+    private static final Color FB_BG = Color.fromARGB(242, 10, 13, 20);
+    private static final Color FB_HERO = Color.fromARGB(240, 20, 26, 38);
+    private static final Color FB_TILE = Color.fromARGB(235, 22, 28, 40);
+    private static final Color FB_TILE_ACT = Color.fromARGB(248, 46, 38, 18);
+    private static final Color FB_TILE_HOV = Color.fromARGB(248, 34, 42, 58);
+    private static final Color FB_GOLD = Color.fromARGB(250, 240, 184, 52);
+    private static final Color FB_GOLD_HOV = Color.fromARGB(255, 255, 214, 92);
+    private static final Color FB_CHIP = Color.fromARGB(240, 22, 27, 38);
+    private static final Color FB_CHIP_HOV = Color.fromARGB(250, 68, 34, 40);
 
     private final CelestiaHubUIPlugin plugin;
     private final ActionDispatcher actions;
@@ -141,14 +147,22 @@ public final class JavaWorldScreenRenderer {
     }
 
     public void open(Player player, HubTab tab, boolean useCustomPack) {
+        int initialIndex = switch (tab) {
+            case INFO -> 3;
+            case LINKS -> 4;
+            case GAMES -> 0;
+        };
+        HubTab viewTab = (tab == HubTab.GAMES) ? HubTab.GAMES : HubTab.GAMES;
+
         ScreenSession existing = sessions.get(player.getUniqueId());
         if (existing != null && existing.world.equals(player.getWorld())
                 && existing.useCustomPack == useCustomPack
                 && player.getLocation().distanceSquared(existing.anchorPlayerLoc) <= MAX_WALK_SQ) {
-            existing.activeTab = tab;
+            existing.activeTab = viewTab;
+            existing.selectedIndex = Math.min(initialIndex, Math.max(0, buildEntries(plugin.hubConfig()).size() - 1));
             existing.hoveredId = null;
             rebuildContent(player, existing);
-            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.35f, 1.1f);
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.3f, 1.15f);
             return;
         }
 
@@ -167,21 +181,26 @@ public final class JavaWorldScreenRenderer {
 
         ScreenSession session = new ScreenSession(
                 player.getUniqueId(), world, player.getLocation().clone(),
-                origin, right, up, normal, boardYaw, tab, useCustomPack
+                origin, right, up, normal, boardYaw, viewTab, useCustomPack
         );
+        List<ShowcaseEntry> entries = buildEntries(plugin.hubConfig());
+        session.selectedIndex = Math.min(initialIndex, Math.max(0, entries.size() - 1));
         sessions.put(player.getUniqueId(), session);
 
         if (useCustomPack) {
             session.allEntities.add(spawnItem(world, player, session, 0f, 0f, BOARD_W, BOARD_H, 0.00f,
-                    customModelItem("celestiahub:panel_ore")));
+                    customModelItem("celestiahub:panel_showcase")));
+            session.allEntities.add(spawnItem(world, player, session, 19f, 12f, 108f, 17f, 0.015f,
+                    customModelItem("celestiahub:wordmark_celestia")));
         } else {
             session.allEntities.add(spawnText(world, player, session, 0f, 0f, BOARD_W, BOARD_H, 0.00f,
-                    Component.text(" "), FB_CHASSIS, 1.0f, 380));
+                    Component.text(" "), FB_BG, 1.0f, 440));
+            session.allEntities.add(addRawLabel(world, player, session, 19f, 12f, 140f, 16f, 0.025f,
+                    Component.text(plugin.hubConfig().title(), COL_GOLD_HI, TextDecoration.BOLD),
+                    0.78f, TextDisplay.TextAlignment.LEFT, true));
         }
 
-        // Interaction entity anchors at bottom-center
-        Location bottomLoc = toWorldLocation(session, BOARD_W / 2f, BOARD_H, 0.02f);
-        Interaction hitbox = world.spawn(bottomLoc, Interaction.class, inter -> {
+        Interaction hitbox = world.spawn(toWorldLocation(session, BOARD_W / 2f, BOARD_H, 0.02f), Interaction.class, inter -> {
             inter.setVisibleByDefault(false);
             inter.setPersistent(false);
             inter.setInteractionWidth(BOARD_W * PX);
@@ -194,6 +213,59 @@ public final class JavaWorldScreenRenderer {
 
         rebuildContent(player, session);
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.35f, 1.05f);
+    }
+
+    public boolean handleInput(Player player, Input input) {
+        ScreenSession session = sessions.get(player.getUniqueId());
+        if (session == null || input == null) {
+            return false;
+        }
+        boolean left = input.isLeft();
+        boolean right = input.isRight();
+        boolean jump = input.isJump();
+
+        boolean leftEdge = left && !session.prevLeft;
+        boolean rightEdge = right && !session.prevRight;
+        boolean jumpEdge = jump && !session.prevJump;
+
+        session.prevLeft = left;
+        session.prevRight = right;
+        session.prevJump = jump;
+
+        if (session.activeTab != HubTab.GAMES) {
+            if (jumpEdge) {
+                session.activeTab = HubTab.GAMES;
+                rebuildContent(player, session);
+                player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.3f, 1.0f);
+                return true;
+            }
+            return false;
+        }
+
+        List<ShowcaseEntry> entries = buildEntries(plugin.hubConfig());
+        if (entries.isEmpty()) {
+            return false;
+        }
+
+        if (leftEdge) {
+            session.selectedIndex = (session.selectedIndex - 1 + entries.size()) % entries.size();
+            session.hoveredId = null;
+            rebuildContent(player, session);
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.2f, 1.35f);
+            return true;
+        }
+        if (rightEdge) {
+            session.selectedIndex = (session.selectedIndex + 1) % entries.size();
+            session.hoveredId = null;
+            rebuildContent(player, session);
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.2f, 1.5f);
+            return true;
+        }
+        if (jumpEdge) {
+            activateEntry(player, session, entries.get(session.selectedIndex));
+            return true;
+        }
+        return false;
     }
 
     private void rebuildContent(Player player, ScreenSession session) {
@@ -210,213 +282,250 @@ public final class JavaWorldScreenRenderer {
         World world = session.world;
         boolean rp = session.useCustomPack;
 
-        // Clean minimal header: title left, plain online count + square close button right
-        String headerTitle = switch (session.activeTab) {
-            case INFO -> cfg.infoTab().title();
-            case LINKS -> cfg.linksTab().title();
-            case GAMES -> cfg.title();
-        };
-        addLabel(world, player, session, 18f, 14f, 200f, 16f, 0.036f,
-                Component.text(headerTitle, COL_TEXT, TextDecoration.BOLD),
-                0.62f, TextDisplay.TextAlignment.LEFT, true);
-
         int online = Bukkit.getOnlinePlayers().size();
-        addLabel(world, player, session, 266f, 18f, 68f, 12f, 0.036f,
-                Component.text(online + " online", COL_MUTED),
-                0.40f, TextDisplay.TextAlignment.RIGHT, false);
+        addLabel(world, player, session, 336f, 17f, 58f, 12f, 0.036f,
+                Component.text(online + " online", COL_SUBTLE),
+                0.36f, TextDisplay.TextAlignment.RIGHT, false);
 
-        addButton(world, player, session, "btn_close", 342f, 11f, 22f, 22f,
-                "×", rp ? "celestiahub:btn_close" : null, rp ? "celestiahub:btn_close_hover" : null,
-                FB_BTN, FB_RED_HOV, COL_TEXT, 0.56f, null, null,
+        addButton(world, player, session, "btn_close", 402f, 12f, 20f, 20f,
+                "×", rp ? "celestiahub:btn_close_x" : null, rp ? "celestiahub:btn_close_x_hover" : null,
+                FB_CHIP, FB_CHIP_HOV, COL_DESC, 0.50f, false,
                 () -> {
-                    player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.35f, 0.9f);
+                    player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.3f, 0.9f);
                     close(player.getUniqueId());
                 });
 
         switch (session.activeTab) {
-            case GAMES -> renderModeRows(world, player, session, cfg);
+            case GAMES -> renderShowcaseView(world, player, session, cfg);
             case INFO -> renderInfoView(world, player, session, cfg);
             case LINKS -> renderLinksView(world, player, session, cfg);
         }
-
-        // Bottom 2-up utility strip (Wardrobe | Skills) — or single Back button on sub-pages
-        if (session.activeTab == HubTab.GAMES) {
-            addUtilButton(world, player, session, "util_info", 16f, 177f, 171f, 21f,
-                    cfg.infoTab().label(), Material.LEATHER_CHESTPLATE,
-                    () -> {
-                        if (!cfg.infoTab().command().isBlank()) {
-                            close(player.getUniqueId());
-                            actions.executePlayerCommand(player, cfg.infoTab().command());
-                        } else {
-                            open(player, HubTab.INFO, session.useCustomPack);
-                        }
-                    });
-            addUtilButton(world, player, session, "util_links", 193f, 177f, 171f, 21f,
-                    cfg.linksTab().label(), Material.ENCHANTED_BOOK,
-                    () -> {
-                        if (!cfg.linksTab().command().isBlank()) {
-                            close(player.getUniqueId());
-                            actions.executePlayerCommand(player, cfg.linksTab().command());
-                        } else {
-                            open(player, HubTab.LINKS, session.useCustomPack);
-                        }
-                    });
-        } else {
-            addUtilButton(world, player, session, "util_back", 16f, 177f, 348f, 21f,
-                    "Back", Material.COMPASS,
-                    () -> open(player, HubTab.GAMES, session.useCustomPack));
-        }
     }
 
-    private void renderModeRows(World world, Player player, ScreenSession session, HubConfig cfg) {
-        List<GameCard> cards = cfg.enabledGames();
+    private void renderShowcaseView(World world, Player player, ScreenSession session, HubConfig cfg) {
         boolean rp = session.useCustomPack;
-        float y = 49f;
-        for (int i = 0; i < Math.min(3, cards.size()); i++) {
-            GameCard card = cards.get(i);
-            boolean primary = (i == 0);
-
-            ItemDisplay rowBg = null;
-            TextDisplay rowFb = null;
-            if (rp) {
-                rowBg = spawnItem(world, player, session, 16f, y, 348f, 36f, 0.014f,
-                        customModelItem("celestiahub:row_ore"));
-                trackContent(session, rowBg);
-            } else {
-                rowFb = spawnText(world, player, session, 16f, y, 348f, 36f, 0.012f,
-                        Component.text(" "), FB_ROW, 1.0f, 348);
-                trackContent(session, rowFb);
-            }
-
-            // Authentic vanilla Minecraft block/item icon inside recessed slot (never redrawn!)
-            trackContent(session, spawnItem(world, player, session, 25f, y + 8f, 20f, 20f, 0.026f,
-                    new ItemStack(card.javaVanillaMaterial())));
-
-            addLabel(world, player, session, 58f, y + 7f, 200f, 12f, 0.036f,
-                    Component.text(card.name(), COL_TEXT, TextDecoration.BOLD),
-                    0.50f, TextDisplay.TextAlignment.LEFT, true);
-            if (!card.description().isBlank()) {
-                addLabel(world, player, session, 58f, y + 20f, 200f, 10f, 0.036f,
-                        Component.text(card.description(), COL_MUTED),
-                        0.36f, TextDisplay.TextAlignment.LEFT, false);
-            }
-
-            String btnDef = rp ? (primary ? "celestiahub:btn_play_primary" : "celestiahub:btn_play_secondary") : null;
-            String btnHov = rp ? (primary ? "celestiahub:btn_play_primary_hover" : "celestiahub:btn_play_secondary_hover") : null;
-            Color fbDef = primary ? FB_EM : FB_BTN;
-            Color fbHov = primary ? FB_EM_HOV : FB_BTN_HOV;
-
-            // Entire horizontal row is clickable AND visually lifts both row + button on hover!
-            addButton(world, player, session, "row_" + card.id(), 292f, y + 7f, 62f, 22f,
-                    cfg.playButtonLabel(), btnDef, btnHov, fbDef, fbHov, COL_TEXT, 0.44f,
-                    rowBg, rowFb,
-                    () -> {
-                        player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.45f, 1.15f);
-                        close(player.getUniqueId());
-                        actions.executeGameAction(player, card, false);
-                    });
-
-            // Extend the hitRegion across the whole row width (x=16..364) so clicking anywhere on the row works
-            HitRegion last = session.hitRegions.get(session.hitRegions.size() - 1);
-            last.hitX = 16f;
-            last.hitY = y;
-            last.hitW = 348f;
-            last.hitH = 36f;
-
-            y += 42f;
+        List<ShowcaseEntry> entries = buildEntries(cfg);
+        if (entries.isEmpty()) {
+            return;
         }
+        if (session.selectedIndex < 0 || session.selectedIndex >= entries.size()) {
+            session.selectedIndex = 0;
+        }
+        ShowcaseEntry active = entries.get(session.selectedIndex);
+
+        // Wide rounded cinematic Hero Stage (x=18, y=42, w=404, h=118)
+        if (rp) {
+            trackContent(session, spawnItem(world, player, session, 18f, 42f, 404f, 118f, 0.014f,
+                    customModelItem("celestiahub:hero_" + active.artKey)));
+        } else {
+            trackContent(session, spawnText(world, player, session, 18f, 42f, 404f, 118f, 0.012f,
+                    Component.text(" "), FB_HERO, 1.0f, 404));
+        }
+
+        // Hero copy overlay on left scrim
+        addLabel(world, player, session, 35f, 55f, 180f, 10f, 0.036f,
+                Component.text(active.eyebrow, COL_EYEBROW, TextDecoration.BOLD),
+                0.36f, TextDisplay.TextAlignment.LEFT, true);
+        addLabel(world, player, session, 35f, 67f, 200f, 22f, 0.036f,
+                Component.text(active.title, COL_GOLD_HI, TextDecoration.BOLD),
+                0.86f, TextDisplay.TextAlignment.LEFT, true);
+        String[] lines = active.description.split("\\n");
+        float dy = 91f;
+        for (int i = 0; i < Math.min(2, lines.length); i++) {
+            addLabel(world, player, session, 35f, dy, 196f, 10f, 0.036f,
+                    Component.text(lines[i].trim(), COL_DESC),
+                    0.38f, TextDisplay.TextAlignment.LEFT, true);
+            dy += 10.5f;
+        }
+
+        // Golden pill CTA button
+        addButton(world, player, session, "btn_cta", 35f, 121f, 104f, 24f,
+                cfg.playButtonLabel(),
+                rp ? "celestiahub:btn_cta_gold" : null,
+                rp ? "celestiahub:btn_cta_gold_hover" : null,
+                FB_GOLD, FB_GOLD_HOV, COL_INK, 0.40f, false,
+                () -> activateEntry(player, session, active));
+
+        // 5 rounded carousel thumbnail cards underneath (76x58 each, 6px gap -> 404px exact!)
+        float ty = 170f;
+        for (int i = 0; i < entries.size(); i++) {
+            final int idx = i;
+            ShowcaseEntry ent = entries.get(i);
+            float tx = 18f + i * (76f + 6f);
+            boolean isAct = (i == session.selectedIndex);
+
+            String defMod = rp ? ("celestiahub:thumb_" + ent.artKey + (isAct ? "_active" : "")) : null;
+            String hovMod = rp ? ("celestiahub:thumb_" + ent.artKey + (isAct ? "_active" : "_hover")) : null;
+            ItemDisplay tileBg = null;
+            TextDisplay tileFb = null;
+            if (rp) {
+                tileBg = spawnItem(world, player, session, tx, ty, 76f, 58f, 0.018f, customModelItem(defMod));
+                trackContent(session, tileBg);
+            } else {
+                tileFb = spawnText(world, player, session, tx, ty, 76f, 58f, 0.016f,
+                        Component.text(" "), isAct ? FB_TILE_ACT : FB_TILE, 1.0f, 76);
+                trackContent(session, tileFb);
+            }
+
+            addLabel(world, player, session, tx + 2f, ty + 45f, 72f, 10f, 0.036f,
+                    isAct ? Component.text(ent.title, COL_GOLD_HI, TextDecoration.BOLD)
+                          : Component.text(ent.title, COL_TEXT),
+                    0.34f, TextDisplay.TextAlignment.CENTER, true);
+
+            session.hitRegions.add(new HitRegion("tile_" + idx, tx, ty, 76f, 58f,
+                    tileBg, tileFb, defMod, hovMod, isAct ? FB_TILE_ACT : FB_TILE, FB_TILE_HOV,
+                    () -> {
+                        if (session.selectedIndex == idx) {
+                            activateEntry(player, session, ent);
+                        } else {
+                            session.selectedIndex = idx;
+                            session.hoveredId = null;
+                            rebuildContent(player, session);
+                            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.22f, 1.45f);
+                        }
+                    }));
+        }
+
+        // Quiet bottom keybind hint bar
+        addLabel(world, player, session, 40f, 234f, 360f, 10f, 0.036f,
+                Component.text("A / D  pick mode  ·  SPACE / Click  play  ·  F  close", COL_SUBTLE),
+                0.31f, TextDisplay.TextAlignment.CENTER, false);
     }
 
     private void renderInfoView(World world, Player player, ScreenSession session, HubConfig cfg) {
         TabConfig.InfoTab info = cfg.infoTab();
-        float ly = 60f;
+        addLabel(world, player, session, 22f, 50f, 300f, 16f, 0.036f,
+                Component.text(info.title(), COL_GOLD_HI, TextDecoration.BOLD),
+                0.68f, TextDisplay.TextAlignment.LEFT, true);
+        float ly = 78f;
         for (String line : info.lines()) {
-            addLabel(world, player, session, 20f, ly, 340f, 14f, 0.036f,
-                    Component.text(plugin.placeholders().apply(player, line), COL_TEXT),
+            addLabel(world, player, session, 22f, ly, 396f, 12f, 0.036f,
+                    Component.text(plugin.placeholders().apply(player, line), COL_DESC),
                     0.42f, TextDisplay.TextAlignment.LEFT, false);
-            ly += 20f;
-            if (ly > 158f) {
+            ly += 18f;
+            if (ly > 180f) {
                 break;
             }
         }
+        renderBackPill(world, player, session);
     }
 
     private void renderLinksView(World world, Player player, ScreenSession session, HubConfig cfg) {
         TabConfig.LinksTab links = cfg.linksTab();
         boolean rp = session.useCustomPack;
-        float by = 54f;
+        addLabel(world, player, session, 22f, 50f, 300f, 16f, 0.036f,
+                Component.text(links.title(), COL_GOLD_HI, TextDecoration.BOLD),
+                0.68f, TextDisplay.TextAlignment.LEFT, true);
+        float by = 78f;
         for (TabConfig.LinkItem item : links.items()) {
-            addLabel(world, player, session, 22f, by + 6f, 220f, 12f, 0.036f,
-                    Component.text(item.label() + (item.description().isBlank() ? "" : " · " + item.description()), COL_TEXT),
+            addLabel(world, player, session, 24f, by + 6f, 250f, 12f, 0.036f,
+                    Component.text(item.label() + (item.description().isBlank() ? "" : " · " + item.description()), COL_DESC),
                     0.40f, TextDisplay.TextAlignment.LEFT, false);
-            addButton(world, player, session, "link_" + item.id(), 280f, by, 80f, 22f,
+            addButton(world, player, session, "link_" + item.id(), 326f, by, 92f, 22f,
                     HubConfig.isSafeHttpUrl(item.url()) ? "Open" : "Unset",
-                    rp ? "celestiahub:btn_play_secondary" : null,
-                    rp ? "celestiahub:btn_play_secondary_hover" : null,
-                    FB_BTN, FB_BTN_HOV, COL_TEXT, 0.40f, null, null,
+                    rp ? "celestiahub:btn_cta_gold" : null,
+                    rp ? "celestiahub:btn_cta_gold_hover" : null,
+                    FB_GOLD, FB_GOLD_HOV, COL_INK, 0.38f, false,
                     () -> {
                         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.4f, 1.1f);
                         actions.sendLinkToChat(player, item, false);
                     });
-            by += 34f;
-            if (by > 154f) {
+            by += 32f;
+            if (by > 182f) {
                 break;
+            }
+        }
+        renderBackPill(world, player, session);
+    }
+
+    private void renderBackPill(World world, Player player, ScreenSession session) {
+        boolean rp = session.useCustomPack;
+        addButton(world, player, session, "btn_back", 22f, 206f, 92f, 22f,
+                "Back",
+                rp ? "celestiahub:btn_cta_gold" : null,
+                rp ? "celestiahub:btn_cta_gold_hover" : null,
+                FB_GOLD, FB_GOLD_HOV, COL_INK, 0.38f, false,
+                () -> {
+                    session.activeTab = HubTab.GAMES;
+                    rebuildContent(player, session);
+                    player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.35f, 1.0f);
+                });
+    }
+
+    private void activateEntry(Player player, ScreenSession session, ShowcaseEntry entry) {
+        HubConfig cfg = plugin.hubConfig();
+        player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.45f, 1.18f);
+        switch (entry.kind) {
+            case GAME -> {
+                close(player.getUniqueId());
+                actions.executeGameAction(player, entry.game, false);
+            }
+            case WARDROBE -> {
+                if (!cfg.infoTab().command().isBlank()) {
+                    close(player.getUniqueId());
+                    actions.executePlayerCommand(player, cfg.infoTab().command());
+                } else {
+                    session.activeTab = HubTab.INFO;
+                    rebuildContent(player, session);
+                }
+            }
+            case SKILLS -> {
+                if (!cfg.linksTab().command().isBlank()) {
+                    close(player.getUniqueId());
+                    actions.executePlayerCommand(player, cfg.linksTab().command());
+                } else {
+                    session.activeTab = HubTab.LINKS;
+                    rebuildContent(player, session);
+                }
             }
         }
     }
 
-    private void addUtilButton(
-            World world, Player player, ScreenSession session, String id,
-            float x, float y, float w, float h, String label, Material iconMat, Runnable action
-    ) {
-        boolean rp = session.useCustomPack;
-        ItemDisplay bgItem = null;
-        TextDisplay fbBg = null;
-        if (rp) {
-            bgItem = spawnItem(world, player, session, x, y, w, h, 0.020f, customModelItem("celestiahub:btn_util"));
-            trackContent(session, bgItem);
-        } else {
-            fbBg = spawnText(world, player, session, x, y, w, h, 0.018f,
-                    Component.text(" "), FB_ROW, 1.0f, (int) w);
-            trackContent(session, fbBg);
+    private List<ShowcaseEntry> buildEntries(HubConfig cfg) {
+        List<ShowcaseEntry> list = new ArrayList<>();
+        for (GameCard g : cfg.enabledGames()) {
+            if (list.size() >= 3) {
+                break;
+            }
+            String eye = g.features().isBlank() ? "REALM" : g.features();
+            String key = switch (g.id().toLowerCase()) {
+                case "survival", "skyblock", "kitpvp" -> g.id().toLowerCase();
+                default -> "survival";
+            };
+            list.add(new ShowcaseEntry(EntryKind.GAME, key, g.name(), eye, g.description(), g));
         }
-
-        // Authentic vanilla Material icon beside concise label
-        float iconX = x + (w / 2f) - 28f;
-        trackContent(session, spawnItem(world, player, session, iconX, y + 4.5f, 12f, 12f, 0.030f, new ItemStack(iconMat)));
-        addLabel(world, player, session, iconX + 15f, y + 6.5f, 52f, 10f, 0.036f,
-                Component.text(label, COL_TEXT), 0.38f, TextDisplay.TextAlignment.LEFT, false);
-
-        session.hitRegions.add(new HitRegion(id, x, y, w, h, bgItem, fbBg,
-                rp ? "celestiahub:btn_util" : null,
-                rp ? "celestiahub:btn_util_hover" : null,
-                FB_ROW, FB_UTIL_HOV, null, null, action));
+        list.add(new ShowcaseEntry(
+                EntryKind.WARDROBE, "wardrobe", cfg.infoTab().label(), "COSMETICS",
+                "Equip royal armor sets, glowing elytra\nwings, crowns, and hub cosmetics.", null
+        ));
+        list.add(new ShowcaseEntry(
+                EntryKind.SKILLS, "skills", cfg.linksTab().label(), "PROGRESSION",
+                "Level up abilities, unlock arcane buffs,\nand track seasonal milestones.", null
+        ));
+        return list;
     }
 
     private void addButton(
             World world, Player player, ScreenSession session, String id,
             float x, float y, float w, float h, String label,
             String defModel, String hovModel, Color fbDef, Color fbHov,
-            TextColor textColor, float textScale,
-            ItemDisplay rowBgItem, TextDisplay rowBgFb, Runnable action
+            TextColor textColor, float textScale, boolean shadowed, Runnable action
     ) {
         ItemDisplay bgItem = null;
         TextDisplay fbBg = null;
         if (defModel != null) {
-            bgItem = spawnItem(world, player, session, x, y, w, h, 0.024f, customModelItem(defModel));
+            bgItem = spawnItem(world, player, session, x, y, w, h, 0.026f, customModelItem(defModel));
             trackContent(session, bgItem);
         } else {
-            fbBg = spawnText(world, player, session, x, y, w, h, 0.022f,
+            fbBg = spawnText(world, player, session, x, y, w, h, 0.024f,
                     Component.text(" "), fbDef, 1.0f, (int) w);
             trackContent(session, fbBg);
         }
-
-        addLabel(world, player, session, x + 2f, y + (h - 7f) / 2f, w - 4f, 9f, 0.038f,
+        addLabel(world, player, session, x + 2f, y + (h - 7f) / 2f, w - 4f, 9f, 0.040f,
                 Component.text(label, textColor, TextDecoration.BOLD),
-                textScale, TextDisplay.TextAlignment.CENTER, true);
-
+                textScale, TextDisplay.TextAlignment.CENTER, shadowed);
         session.hitRegions.add(new HitRegion(id, x, y, w, h, bgItem, fbBg,
-                defModel, hovModel, fbDef, fbHov, rowBgItem, rowBgFb, action));
+                defModel, hovModel, fbDef, fbHov, action));
     }
 
     private TextDisplay addLabel(
@@ -424,10 +533,20 @@ public final class JavaWorldScreenRenderer {
             float x, float y, float w, float h, float dz,
             Component text, float scale, TextDisplay.TextAlignment align, boolean shadowed
     ) {
+        TextDisplay td = addRawLabel(world, player, session, x, y, w, h, dz, text, scale, align, shadowed);
+        session.contentEntities.add(td);
+        return td;
+    }
+
+    private TextDisplay addRawLabel(
+            World world, Player player, ScreenSession session,
+            float x, float y, float w, float h, float dz,
+            Component text, float scale, TextDisplay.TextAlignment align, boolean shadowed
+    ) {
         TextDisplay td = spawnText(world, player, session, x, y, w, h, dz, text, BG_TRANSPARENT, scale, 320);
         td.setAlignment(align);
         td.setShadowed(shadowed);
-        trackContent(session, td);
+        session.allEntities.add(td);
         return td;
     }
 
@@ -448,7 +567,7 @@ public final class JavaWorldScreenRenderer {
             disp.setBrightness(new Display.Brightness(15, 15));
             disp.setShadowRadius(0f);
             disp.setShadowStrength(0f);
-            disp.setViewRange(0.75f);
+            disp.setViewRange(0.85f);
             disp.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
             disp.setItemStack(item);
             disp.setTransformation(new Transformation(
@@ -475,7 +594,7 @@ public final class JavaWorldScreenRenderer {
             disp.setBrightness(new Display.Brightness(15, 15));
             disp.setShadowRadius(0f);
             disp.setShadowStrength(0f);
-            disp.setViewRange(0.75f);
+            disp.setViewRange(0.85f);
             disp.setDefaultBackground(false);
             disp.setBackgroundColor(bg);
             disp.setLineWidth(lineWidth);
@@ -554,12 +673,6 @@ public final class JavaWorldScreenRenderer {
             if (r.fbBg != null && r.fbBg.isValid()) {
                 r.fbBg.setBackgroundColor(hovered ? r.fbHov : r.fbDef);
             }
-            if (r.rowBgItem != null && r.rowBgItem.isValid()) {
-                r.rowBgItem.setItemStack(customModelItem(hovered ? "celestiahub:row_ore_hover" : "celestiahub:row_ore"));
-            }
-            if (r.rowBgFb != null && r.rowBgFb.isValid()) {
-                r.rowBgFb.setBackgroundColor(hovered ? FB_ROW_HOV : FB_ROW);
-            }
         }
         if (hit != null) {
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.14f, 1.9f);
@@ -595,8 +708,8 @@ public final class JavaWorldScreenRenderer {
         HubConfig cfg = plugin.hubConfig();
         int online = Bukkit.getOnlinePlayers().size();
         player.sendMessage(Component.empty()
-                .append(Component.text(cfg.title(), COL_TEXT, TextDecoration.BOLD))
-                .append(Component.text(" · " + online + " online", COL_MUTED)));
+                .append(Component.text(cfg.title(), COL_GOLD_HI, TextDecoration.BOLD))
+                .append(Component.text(" · " + online + " online", COL_SUBTLE)));
 
         if (activeTab == HubTab.INFO && cfg.infoTab().enabled()) {
             for (String line : cfg.infoTab().lines()) {
@@ -608,20 +721,20 @@ public final class JavaWorldScreenRenderer {
                     player.sendMessage(Component.empty()
                             .append(Component.text(item.label(), COL_PERI, TextDecoration.UNDERLINED)
                                     .clickEvent(ClickEvent.openUrl(item.url().trim()))
-                                    .hoverEvent(HoverEvent.showText(Component.text(item.url().trim(), COL_MUTED))))
-                            .append(Component.text(" · " + item.description(), COL_MUTED)));
+                                    .hoverEvent(HoverEvent.showText(Component.text(item.url().trim(), COL_SUBTLE))))
+                            .append(Component.text(" · " + item.description(), COL_SUBTLE)));
                 } else {
-                    player.sendMessage(Component.text(item.label() + " (not configured)", COL_MUTED));
+                    player.sendMessage(Component.text(item.label() + " (not configured)", COL_SUBTLE));
                 }
             }
         } else {
             for (GameCard card : cfg.enabledGames()) {
                 player.sendMessage(Component.empty()
-                        .append(Component.text("[" + cfg.playButtonLabel() + "]", COL_EM, TextDecoration.BOLD)
+                        .append(Component.text("[PLAY]", COL_EM, TextDecoration.BOLD)
                                 .clickEvent(ClickEvent.runCommand("/chub play " + card.id()))
-                                .hoverEvent(HoverEvent.showText(Component.text(card.description(), COL_MUTED))))
+                                .hoverEvent(HoverEvent.showText(Component.text(card.description().replace("\n", " "), COL_SUBTLE))))
                         .append(Component.text(" " + card.name() + " · ", COL_TEXT))
-                        .append(Component.text(card.description(), COL_MUTED)));
+                        .append(Component.text(card.description().replace("\n", " "), COL_SUBTLE)));
             }
         }
     }
@@ -637,23 +750,36 @@ public final class JavaWorldScreenRenderer {
         return stack;
     }
 
+    private enum EntryKind {
+        GAME,
+        WARDROBE,
+        SKILLS
+    }
+
+    private record ShowcaseEntry(
+            EntryKind kind,
+            String artKey,
+            String title,
+            String eyebrow,
+            String description,
+            GameCard game
+    ) {
+    }
+
     private static final class HitRegion {
         final String id;
-        float hitX, hitY, hitW, hitH;
+        final float hitX, hitY, hitW, hitH;
         final ItemDisplay bgItem;
         final TextDisplay fbBg;
         final String defModel;
         final String hovModel;
         final Color fbDef;
         final Color fbHov;
-        final ItemDisplay rowBgItem;
-        final TextDisplay rowBgFb;
         final Runnable action;
 
         HitRegion(String id, float x, float y, float w, float h,
                   ItemDisplay bgItem, TextDisplay fbBg,
-                  String defModel, String hovModel, Color fbDef, Color fbHov,
-                  ItemDisplay rowBgItem, TextDisplay rowBgFb, Runnable action) {
+                  String defModel, String hovModel, Color fbDef, Color fbHov, Runnable action) {
             this.id = id;
             this.hitX = x;
             this.hitY = y;
@@ -665,8 +791,6 @@ public final class JavaWorldScreenRenderer {
             this.hovModel = hovModel;
             this.fbDef = fbDef;
             this.fbHov = fbHov;
-            this.rowBgItem = rowBgItem;
-            this.rowBgFb = rowBgFb;
             this.action = action;
         }
     }
@@ -681,6 +805,10 @@ public final class JavaWorldScreenRenderer {
         final Vector normal;
         final float boardYaw;
         HubTab activeTab;
+        int selectedIndex = 0;
+        boolean prevLeft;
+        boolean prevRight;
+        boolean prevJump;
         final boolean useCustomPack;
         UUID interactionId;
         String hoveredId;
