@@ -1,8 +1,8 @@
 {
   "format_version": 2,
   "header": {
-    "name": "CelestiaHubUI Atlas",
-    "description": "Original Astral Sea & Warm Oak Cartographer's Hub UI (isolated tags).",
+    "name": "CelestiaHubUI Ore-UI",
+    "description": "Modern compact Minecraft Ore-UI selector for Celestia Nation Hub.",
     "uuid": "9c4e7a12-5f3b-4d86-a21e-6c0b8d74e101",
     "version": [
       1,
@@ -17,7 +17,7 @@
   },
   "modules": [
     {
-      "description": "CelestiaHubUI Atlas textures and server_form JSON UI",
+      "description": "CelestiaHubUI Ore-UI textures and server_form JSON UI",
       "type": "resources",
       "uuid": "4a81d6c5-2e97-4b38-91f4-3e5d7a9c2b02",
       "version": [

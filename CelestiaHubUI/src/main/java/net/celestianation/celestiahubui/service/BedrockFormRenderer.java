@@ -20,7 +20,7 @@ import java.util.List;
  *   5    : Links tab (if enabled)
  *
  * Sub-screens (Info / Links) use cfg.bedrockSubTitleTag() so they render inside
- * the matching Celestia Nation Hub atlas panel with dynamic scrolling buttons.
+ * the matching CelestiaHubUI Ore-UI panel with dynamic scrolling buttons.
  * When the optional .mcpack is not installed, all forms still render cleanly as
  * standard vanilla Bedrock SimpleForms with verified Mojang texture paths.
  */

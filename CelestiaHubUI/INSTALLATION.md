@@ -7,7 +7,7 @@
 - **Present on Hub:** `CommandWhitelist`, `DeluxeHub`, `FancyHolograms`, `FancyNpcs`, `LuckPerms`, `PlaceholderAPI`, `Vault`, `ViaBackwards`, `ViaVersion`, `VoidGen`, etc.
 - **Notable observations:**
   - `Floodgate` / `Geyser-Spigot` were **not** listed on the Hub backend. If Geyser/Floodgate runs on **Velocity**, install `floodgate-spigot.jar` on the Hub backend (with the proxy's shared `key.pem` and `send-floodgate-data: true` on Velocity) so `CelestiaHubUI` can detect Bedrock players and send `SimpleForm` menus.
-  - `CommandWhitelist` is installed: `CelestiaHubUI` Java Dialog buttons use **packet-based `DialogAction.customClick`**, NOT `/paper callback`, so clicks work without whitelisting Paper callbacks. Remember to whitelist `/chub` (and optional aliases `hubui`, `gameselector`) if players should run them directly.
+  - `CommandWhitelist` is installed: `CelestiaHubUI` Java buttons use **`ItemDisplay` + `Interaction` entity clicks**, NOT `/paper callback`, so clicks work without whitelisting Paper callbacks. Remember to whitelist `/chub` (and optional aliases `hubui`, `gameselector`) if players should run them directly.
   - `DeluxeHub` is installed: `command-override.enabled` defaults to `false` so nothing conflicts. You can bind a `DeluxeHub` compass item or a `FancyNpcs` NPC action to execute `/chub` (or `/celestiahub open %player_name% games` from console).
 
 ## 2. Obtain the Build Artifacts
@@ -104,10 +104,10 @@ Host `dist/CelestiaHubUI-Java-RP-v1.0.0.zip` at a direct HTTPS download URL (ret
 
 1. Run `/celestiahub status` — confirm `Floodgate`, `PlaceholderAPI`, `CommandWhitelist`, `DeluxeHub`, and game count.
 2. Run `/celestiahub packinfo` — confirm pack URL + 40-hex SHA-1 state match `dist/CHECKSUMS.txt`.
-3. Test Java 1.21.7–1.21.11 client: `/chub` spawns the floating **Astral Sea & Warm Oak Atlas** board straight ahead (zero vanilla Dialog, zero chest GUI). With pack accepted, custom flat textured buttons swap on crosshair hover with a click sound; **Left/Right click** activates tabs/Join buttons; **`F`** or **Close** (or walking > 4.5 blocks) closes and removes all entities. If the pack is declined, colored `TextDisplay` buttons still render with zero gray vanilla dialogs.
+3. Test Java 1.21.7–1.21.11 client: `/chub` spawns the floating **Modern Ore-UI Minimal Stack** (`380×210`) straight ahead (zero vanilla Dialog, zero chest GUI). With pack accepted, custom beveled slate/emerald buttons highlight the whole row + button on crosshair hover with a click sound; **Left/Right click** activates rows or Wardrobe/Skills; **`F`** or **`×`** (or walking > 4.5 blocks) closes and removes all entities. If the pack is declined, flat colored `TextDisplay` buttons still render with zero gray vanilla dialogs.
 4. Test Java orientation/scale check: verify front-facing text & textures aren't mirrored in your client build (report back if `display.fixed.rotation` or `TextDisplay` offset needs a quick tweak).
 5. Test Java < 1.19.4 client (via ViaVersion): `/chub` falls back to clickable chat links.
-6. Test Bedrock client (phone/tablet/desktop/controller): `/chub` opens the same asymmetric **Astral Sea & Warm Oak Atlas** (`Realms`, `Wardrobe`, `Skills` left oak rail + wide `Survival` hero row + compact `Skyblock` & `KitPvP` tickets underneath); confirm unrelated plugin forms (e.g., `/warp`, Earth UI) remain untouched.
+6. Test Bedrock client (phone/tablet/desktop/controller): `/chub` opens the same compact **Ore-UI** stacked selector (`Survival`, `Skyblock`, `KitPvP` rows + `Wardrobe` & `Skills` bottom strip + `×` close); confirm unrelated plugin forms (e.g., `/warp`, Earth UI) remain untouched.
 
 ## 8. Rollback
 

@@ -149,37 +149,36 @@ def validate_java_rp(config_yml: dict) -> None:
         check(pk.get("min_format") == [64, 0], "pack.mcmeta min_format should be [64, 0]")
         check(pk.get("max_format") == [75, 0], "pack.mcmeta max_format should be [75, 0]")
 
-        # Validate font ui.json
+        # Optional font ui.json (only verified when present — v5 uses pure vanilla icons!)
         font_path = "assets/celestiahub/font/ui.json"
-        check(font_path in names, f"Java RP missing {font_path}")
-        font_json = json.loads(zf.read(font_path).decode("utf-8"))
-        mapped_chars = set()
-        for prov in font_json.get("providers", []):
-            ptype = prov.get("type")
-            if ptype == "space":
-                mapped_chars.update(prov.get("advances", {}).keys())
-            elif ptype == "bitmap":
-                h = prov["height"]
-                a = prov["ascent"]
-                check(a <= h, f"Bitmap font ascent {a} > height {h} for {prov['file']}")
-                ref = prov["file"]
-                ns, rel = ref.split(":", 1)
-                tex_name = f"assets/{ns}/textures/{rel}"
-                check(tex_name in names, f"Bitmap font references missing texture: {tex_name}")
-                w, img_h = check_png_quality(zf, tex_name, max_colors=16)
-                check(w <= 256 and img_h <= 256, f"Bitmap glyph exceeds 256x256: {tex_name} ({w}x{img_h})")
-                for ch_str in prov.get("chars", []):
-                    for ch in ch_str:
-                        mapped_chars.add(ch)
-                        hex_prefix = f"{ord(ch):04X}"[:2]
-                        check(hex_prefix not in FORBIDDEN_EARTH_GLYPHS,
-                              f"Java RP glyph U+{ord(ch):04X} collides with CelestiaEarth block {hex_prefix}")
-
-        # Verify every config.yml java-banner-glyph exists in ui.json
-        for g in config_yml.get("games", []):
-            glyph = str(g.get("java-banner-glyph", ""))
-            check(glyph in mapped_chars,
-                  f"config.yml game '{g.get('id')}' glyph {repr(glyph)} not present in {font_path}")
+        if font_path in names:
+            font_json = json.loads(zf.read(font_path).decode("utf-8"))
+            mapped_chars = set()
+            for prov in font_json.get("providers", []):
+                ptype = prov.get("type")
+                if ptype == "space":
+                    mapped_chars.update(prov.get("advances", {}).keys())
+                elif ptype == "bitmap":
+                    h = prov["height"]
+                    a = prov["ascent"]
+                    check(a <= h, f"Bitmap font ascent {a} > height {h} for {prov['file']}")
+                    ref = prov["file"]
+                    ns, rel = ref.split(":", 1)
+                    tex_name = f"assets/{ns}/textures/{rel}"
+                    check(tex_name in names, f"Bitmap font references missing texture: {tex_name}")
+                    w, img_h = check_png_quality(zf, tex_name, max_colors=16)
+                    check(w <= 256 and img_h <= 256, f"Bitmap glyph exceeds 256x256: {tex_name} ({w}x{img_h})")
+                    for ch_str in prov.get("chars", []):
+                        for ch in ch_str:
+                            mapped_chars.add(ch)
+                            hex_prefix = f"{ord(ch):04X}"[:2]
+                            check(hex_prefix not in FORBIDDEN_EARTH_GLYPHS,
+                                  f"Java RP glyph U+{ord(ch):04X} collides with CelestiaEarth block {hex_prefix}")
+            for g in config_yml.get("games", []):
+                glyph = str(g.get("java-banner-glyph", ""))
+                if glyph:
+                    check(glyph in mapped_chars,
+                          f"config.yml game '{g.get('id')}' glyph {repr(glyph)} not present in {font_path}")
 
         # Check all PNGs & 9-slice .png.mcmeta files
         pw, ph = check_png_quality(zf, "pack.png", max_colors=16)
@@ -307,7 +306,7 @@ def validate_bedrock_rp(config_yml: dict) -> None:
         for n in sorted(names):
             if n.endswith(".png") and n != "pack_icon.png":
                 check_png_quality(zf, n, max_colors=16)
-                if n.startswith("textures/ui/celestiahub/") and "/banners/" not in n and not n.endswith(("panel_atlas.png", "compass_crest.png", "scene_survival.png", "scene_skyblock.png", "scene_kitpvp.png", "hub_crest.png", "divider.png")):
+                if n.startswith("textures/ui/celestiahub/") and "/banners/" not in n and not n.endswith(("panel_ore.png", "row_ore.png", "row_ore_hover.png")):
                     sidecar = n[:-4] + ".json"
                     check(sidecar in names, f"Bedrock 9-slice sprite missing sidecar JSON: {sidecar}")
                     sc = json.loads(zf.read(sidecar).decode("utf-8"))
