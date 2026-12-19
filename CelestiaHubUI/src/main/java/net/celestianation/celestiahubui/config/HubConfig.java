@@ -142,9 +142,10 @@ public record HubConfig(
         }
         TabConfig.InfoTab infoTab = new TabConfig.InfoTab(
                 cfg.getBoolean("tabs.info.enabled", true),
-                cfg.getString("tabs.info.label", "Info"),
-                cfg.getString("tabs.info.title", "Hub Info"),
+                cfg.getString("tabs.info.label", "Wardrobe"),
+                cfg.getString("tabs.info.title", "Wardrobe"),
                 cfg.getString("tabs.info.bedrock-icon", "textures/ui/blue_info_glyph"),
+                cfg.getString("tabs.info.command", "").trim(),
                 List.copyOf(infoLines)
         );
 
@@ -159,14 +160,16 @@ public record HubConfig(
         }
         TabConfig.LinksTab linksTab = new TabConfig.LinksTab(
                 cfg.getBoolean("tabs.links.enabled", true),
-                cfg.getString("tabs.links.label", "Links"),
-                cfg.getString("tabs.links.title", "Links"),
+                cfg.getString("tabs.links.label", "Skills"),
+                cfg.getString("tabs.links.title", "Skills"),
                 cfg.getString("tabs.links.bedrock-icon", "textures/ui/external_link"),
+                cfg.getString("tabs.links.command", "").trim(),
                 List.copyOf(linkItems)
         );
 
         List<GameCard> games = new ArrayList<>();
         List<Map<?, ?>> rawGames = cfg.getMapList("games");
+        int gameIndex = 1;
         for (Map<?, ?> map : rawGames) {
             String id = asString(map.get("id"), "").trim().toLowerCase(Locale.ROOT);
             if (id.isEmpty()) {
@@ -175,6 +178,9 @@ public record HubConfig(
             boolean enabled = asBoolean(map.get("enabled"), true);
             String name = asString(map.get("name"), id);
             String description = asString(map.get("description"), "");
+            String features = asString(map.get("features"), "");
+            String detail = asString(map.get("detail"), description);
+            String hotkey = asString(map.get("hotkey"), String.valueOf(gameIndex));
             String glyph = asString(map.get("java-banner-glyph"), "");
             String matName = asString(map.get("java-vanilla-material"), "COMPASS").toUpperCase(Locale.ROOT);
             Material mat = Material.matchMaterial(matName);
@@ -182,7 +188,8 @@ public record HubConfig(
                 mat = Material.COMPASS;
             }
             String bedrockIcon = asString(map.get("bedrock-icon"), "textures/items/compass_item");
-            String accentColor = asString(map.get("accent-color"), "#7AA7FF");
+            String accentColor = asString(map.get("accent-color"), "#52A8FF");
+            String buttonTint = asString(map.get("button-tint"), "#1C324E");
 
             Object actionObj = map.get("action");
             String actionTypeRaw = "none";
@@ -206,15 +213,20 @@ public record HubConfig(
                     enabled,
                     name,
                     description,
+                    features,
+                    detail,
+                    hotkey,
                     glyph,
                     mat,
                     bedrockIcon,
                     accentColor,
+                    buttonTint,
                     GameCard.ActionType.parse(actionTypeRaw),
                     targetServer,
                     command,
                     message
             ));
+            gameIndex++;
         }
 
         BannerMode bannerMode = BannerMode.parse(cfg.getString("java.banner-mode", "auto"));
@@ -222,8 +234,8 @@ public record HubConfig(
         if (fontKey.isEmpty() || fontKey.equalsIgnoreCase("minecraft:default")) {
             fontKey = "celestiahub:ui";
         }
-        int bodyWidth = clamp(cfg.getInt("java.dialog-body-width", 396), 120, 1024);
-        int playWidth = clamp(cfg.getInt("java.play-button-width", 124), 60, 1024);
+        int bodyWidth = clamp(cfg.getInt("java.dialog-body-width", 448), 120, 1024);
+        int playWidth = clamp(cfg.getInt("java.play-button-width", 144), 60, 1024);
         boolean legacyChatFallback = cfg.getBoolean("java.legacy-chat-fallback", true);
         int legacyMinProtocol = cfg.getInt("java.legacy-min-protocol", 771);
 

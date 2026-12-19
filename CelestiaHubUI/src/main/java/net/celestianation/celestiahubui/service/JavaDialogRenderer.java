@@ -45,9 +45,7 @@ public final class JavaDialogRenderer {
     private static final TextColor COLOR_GREEN = TextColor.color(0x6BE875);
     private static final TextColor COLOR_OAK = TextColor.color(0xC7CFDC);
 
-    private static final String CREST_GLYPH = "\uE910";
     private static final String GAP_8PX = "\uE922";
-    private static final String GAP_4PX = "\uE920";
 
     private static final Duration CALLBACK_LIFETIME = Duration.ofMinutes(30);
 
@@ -68,10 +66,10 @@ public final class JavaDialogRenderer {
         body.add(DialogBody.plainMessage(buildHeaderLine(cfg, HubTab.GAMES, useBannerPack, uiFont), cfg.dialogBodyWidth()));
 
         if (useBannerPack && !cards.isEmpty()) {
-            // Render 128x80 isometric voxel diorama banners from celestiahub:ui side-by-side.
-            // 80px-tall bitmap glyphs (ascent 70) extend ~70px above baseline and ~10px below,
-            // so reserve 8 blank space-filled lines above (~72px) and 1 below to prevent overlap.
-            Component bannerRow = Component.text(" \n \n \n \n \n \n \n \n").font(DEFAULT_FONT);
+            // Render 144x81 (exact 16:9) branded pixel-art banners from celestiahub:ui side-by-side.
+            // 81px-tall bitmap glyphs (ascent 72) extend ~72px above baseline and ~9px below,
+            // so reserve 9 blank space-filled lines above (~81px) and 1 below to prevent overlap.
+            Component bannerRow = Component.text(" \n \n \n \n \n \n \n \n \n").font(DEFAULT_FONT);
             for (int i = 0; i < cards.size(); i++) {
                 GameCard card = cards.get(i);
                 if (i > 0) {
@@ -103,6 +101,10 @@ public final class JavaDialogRenderer {
                     summary = summary
                             .append(Component.text(" - " + card.description(), COLOR_MUTED).font(DEFAULT_FONT));
                 }
+                if (!card.features().isBlank()) {
+                    summary = summary
+                            .append(Component.text(" (" + card.features() + ")", TextColor.color(0x6E7789)).font(DEFAULT_FONT));
+                }
             }
             body.add(DialogBody.plainMessage(summary, cfg.dialogBodyWidth()));
         } else {
@@ -133,16 +135,25 @@ public final class JavaDialogRenderer {
         for (GameCard card : cards) {
             TextColor accent = parseHexColor(card.accentColor(), COLOR_GREEN);
             Component label = Component.empty()
-                    .append(Component.text(cfg.playButtonLabel() + " ", COLOR_GREEN, TextDecoration.BOLD).font(DEFAULT_FONT))
-                    .append(Component.text(card.name(), accent).font(DEFAULT_FONT));
+                    .append(Component.text(cfg.playButtonLabel() + " ", COLOR_PARCHMENT, TextDecoration.BOLD).font(DEFAULT_FONT))
+                    .append(Component.text(card.name(), accent, TextDecoration.BOLD).font(DEFAULT_FONT))
+                    .append(card.hotkey().isBlank() ? Component.empty()
+                            : Component.text("  " + card.hotkey(), COLOR_MUTED).font(DEFAULT_FONT));
             Component tooltip = Component.empty()
                     .append(Component.text(card.name(), accent, TextDecoration.BOLD).font(DEFAULT_FONT));
-            if (!card.description().isBlank()) {
+            if (!card.detail().isBlank()) {
+                tooltip = tooltip.append(Component.newline())
+                        .append(Component.text(card.detail(), COLOR_PARCHMENT).font(DEFAULT_FONT));
+            } else if (!card.description().isBlank()) {
                 tooltip = tooltip.append(Component.newline())
                         .append(Component.text(card.description(), COLOR_MUTED).font(DEFAULT_FONT));
             }
+            if (!card.features().isBlank()) {
+                tooltip = tooltip.append(Component.newline())
+                        .append(Component.text(card.features(), COLOR_MUTED).font(DEFAULT_FONT));
+            }
             tooltip = tooltip.append(Component.newline())
-                    .append(Component.text("Click to join", COLOR_GREEN).font(DEFAULT_FONT));
+                    .append(Component.text("Click to join", accent).font(DEFAULT_FONT));
 
             ActionButton playButton = ActionButton.builder(label)
                     .width(playWidth)
@@ -332,30 +343,12 @@ public final class JavaDialogRenderer {
 
     private Component buildHeaderLine(HubConfig cfg, HubTab activeTab, boolean useBannerPack, Key uiFont) {
         Component header = Component.empty();
-        if (useBannerPack) {
-            header = header.append(Component.text(CREST_GLYPH).font(uiFont).color(NamedTextColor.WHITE))
-                    .append(Component.text(GAP_4PX).font(uiFont));
-        }
         if (!cfg.subtitle().isBlank()) {
-            header = header.append(Component.text(cfg.subtitle(), COLOR_PERIWINKLE).font(DEFAULT_FONT))
-                    .append(Component.text("   |   ", COLOR_OAK).font(DEFAULT_FONT));
+            int online = org.bukkit.Bukkit.getOnlinePlayers().size();
+            String sub = cfg.subtitle().replace("{online}", String.valueOf(online));
+            header = header.append(Component.text(sub, COLOR_MUTED).font(DEFAULT_FONT));
         }
-        header = header.append(buildTabIndicator(cfg.gamesTab().enabled(), cfg.gamesTab().label(), activeTab == HubTab.GAMES))
-                .append(Component.text("  ", COLOR_OAK).font(DEFAULT_FONT))
-                .append(buildTabIndicator(cfg.infoTab().enabled(), cfg.infoTab().label(), activeTab == HubTab.INFO))
-                .append(Component.text("  ", COLOR_OAK).font(DEFAULT_FONT))
-                .append(buildTabIndicator(cfg.linksTab().enabled(), cfg.linksTab().label(), activeTab == HubTab.LINKS));
         return header;
-    }
-
-    private Component buildTabIndicator(boolean enabled, String label, boolean active) {
-        if (!enabled) {
-            return Component.empty();
-        }
-        if (active) {
-            return Component.text("[" + label + "]", COLOR_PERIWINKLE, TextDecoration.BOLD).font(DEFAULT_FONT);
-        }
-        return Component.text(label, COLOR_MUTED).font(DEFAULT_FONT);
     }
 
     private void appendNavButtons(List<ActionButton> buttons, HubConfig cfg, HubTab activeTab, boolean useBannerPack, int width) {
@@ -382,15 +375,20 @@ public final class JavaDialogRenderer {
             boolean active = activeTab == HubTab.INFO;
             buttons.add(ActionButton.builder(
                             Component.text(active ? "• " + cfg.infoTab().label() + " •" : cfg.infoTab().label(),
-                                    active ? COLOR_GREEN : COLOR_OAK)
+                                    active ? COLOR_PERIWINKLE : COLOR_OAK)
                                     .decoration(TextDecoration.BOLD, active)
                                     .font(DEFAULT_FONT))
                     .width(width)
-                    .tooltip(Component.text("Read Hub info", COLOR_MUTED).font(DEFAULT_FONT))
+                    .tooltip(Component.text(cfg.infoTab().title(), COLOR_MUTED).font(DEFAULT_FONT))
                     .action(DialogAction.customClick(
                             (view, audience) -> {
                                 if (audience instanceof Player target) {
-                                    openInfo(target, useBannerPack);
+                                    if (!cfg.infoTab().command().isBlank()) {
+                                        target.closeDialog();
+                                        actions.executePlayerCommand(target, cfg.infoTab().command());
+                                    } else {
+                                        openInfo(target, useBannerPack);
+                                    }
                                 }
                             },
                             onceCallback()
@@ -401,15 +399,20 @@ public final class JavaDialogRenderer {
             boolean active = activeTab == HubTab.LINKS;
             buttons.add(ActionButton.builder(
                             Component.text(active ? "• " + cfg.linksTab().label() + " •" : cfg.linksTab().label(),
-                                    active ? COLOR_GREEN : COLOR_OAK)
+                                    active ? COLOR_PERIWINKLE : COLOR_OAK)
                                     .decoration(TextDecoration.BOLD, active)
                                     .font(DEFAULT_FONT))
                     .width(width)
-                    .tooltip(Component.text("Open server links", COLOR_MUTED).font(DEFAULT_FONT))
+                    .tooltip(Component.text(cfg.linksTab().title(), COLOR_MUTED).font(DEFAULT_FONT))
                     .action(DialogAction.customClick(
                             (view, audience) -> {
                                 if (audience instanceof Player target) {
-                                    openLinks(target, useBannerPack);
+                                    if (!cfg.linksTab().command().isBlank()) {
+                                        target.closeDialog();
+                                        actions.executePlayerCommand(target, cfg.linksTab().command());
+                                    } else {
+                                        openLinks(target, useBannerPack);
+                                    }
                                 }
                             },
                             onceCallback()

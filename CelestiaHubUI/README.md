@@ -2,16 +2,16 @@
 
 Original crossplay game-selector UI plugin for **Celestia Nation Hub**, completely separate from Earth (`CelestiaUI`).
 
-- **Visual Theme:** Original *Sleek Deepslate* pixel UI (matte dark stone surfaces, subtle 1px hairline bevels, Minecraft emerald primary CTA, active-tab emerald underline) paired with three `128×80` isometric 3D voxel diorama banners (3-plane lighting, ambient occlusion, warm point lights, crisp zero-AA pixel art, zero AI imagery). Visually inspired by LocoUI's clean fullscreen game-selector layout with 100% original code, assets, and branding.
+- **Visual Theme:** Matte obsidian `#0B0E14` container (`#232A38` 1px rim, no crest), slate-blue pill nav tabs (**Games / Wardrobe / Skills / ×**), three color-accented mode cards (**Survival** emerald, **Skyblock** sky-blue, **KitPvP** amber) with `144×81` (exact 16:9) branded pixel-art banners (**SURVIVAL / SKYBLOCK / KITPVP** extruded wordmarks + sword/island emblems + tagline ribbons + colored double-bevel frames), tinted per-card **`PLAY`** buttons with `1 / 2 / 3` indicators, and a full-width bottom focus detail strip — 100% original code, assets, and branding matching the attached target layout.
 - **No Inventory GUIs:** Zero `Bukkit.createInventory` / chest screens anywhere in the plugin.
-- **No LocoUI Dependency:** Inspired conceptually by LocoUI's separation of Hub menu logic, resource pack delivery, and Bedrock form fallback. Contains zero LocoUI code, textures, branding, or proprietary assets.
+- **No LocoUI Dependency:** Inspired conceptually by LocoUI's clean game-selector layout. Contains zero LocoUI code, textures, branding, or proprietary assets.
 
 ## Honest Edition Comparison
 
 | Edition | Renderer Used | Visual Fidelity vs. Freeform Fullscreen (LocoUI) |
 | --- | --- | --- |
-| **Bedrock Edition** | Floodgate/Cumulus `SimpleForm` + isolated `.mcpack` JSON UI (`ui/server_form.json`) | Full custom 3-card layout (**Survival**, **Skyblock**, **KitPvP**), pixel-art banners, top-right tabs (**Games / Info / Links**), **Play** buttons, mouse/touch/controller support, native *Mojangles* font. |
-| **Java Edition (1.21.7+)** | Native Paper **Dialog API** (`DialogType.multiAction`) + isolated `celestiahub:ui` bitmap font RP | **Native Minecraft Dialog frame** (not a custom shader-positioned freeform cursor screen like LocoUI). Shows **Choose your game**, crest, three `128×80` isometric voxel banners (aligned above `128px` **Play** buttons), names & descriptions, **Games / Info / Links** tabs, and **Close**. Falls back cleanly to vanilla item icons when RP is declined or `banner-mode: never`. |
+| **Bedrock Edition** | Floodgate/Cumulus `SimpleForm` + isolated `.mcpack` JSON UI (`ui/server_form.json`) | Full custom obsidian 3-card layout (**Survival**, **Skyblock**, **KitPvP**), `144×81` branded banners, top-right **Games / Wardrobe / Skills / ×** pills, per-card tinted **`PLAY`** buttons (`1 / 2 / 3`), bottom focus detail strip, mouse/touch/controller support, native *Mojangles* font. |
+| **Java Edition (1.21.7+)** | Native Paper **Dialog API** (`DialogType.multiAction`) + isolated `celestiahub:ui` bitmap font RP | **Native Minecraft Dialog frame** (not a custom shader-positioned freeform cursor screen like LocoUI, which requires a boss-bar + GLSL core-shader renderer). Shows **Choose your game**, live `{online} players online · hover a mode, click to join`, three `144×81` branded banners aligned above `144px` **`PLAY`** buttons (`1 / 2 / 3`), names & descriptions, **Games / Wardrobe / Skills** tabs (executing optional `tabs.info.command` / `tabs.links.command` if set), and **Close**. Falls back cleanly to vanilla item icons when RP is declined or `banner-mode: never`. |
 | **Java Edition (≤ 1.21.6)** | Clickable chat fallback (detected via optional ViaVersion reflection) | Plain clickable chat links (Paper Dialog API was introduced in 1.21.7 / protocol `772`). |
 
 > **Preview notice:** `CelestiaHubUI/preview/celestiahub-preview.png` is an **illustrative representation** built directly from `config.yml` strings and the actual generated PNG assets. It is **not** a live Minecraft client screenshot.
@@ -20,7 +20,7 @@ Original crossplay game-selector UI plugin for **Celestia Nation Hub**, complete
 
 | Command | Aliases | Permission | Description |
 | --- | --- | --- | --- |
-| `/chub [games\|info\|links\|play <id>]` | `/hubui`, `/gameselector` | `celestiahub.use` (default: `true`) | Open the game selector, switch tabs, or run a game card action directly. |
+| `/chub [games\|wardrobe\|skills\|info\|links\|play <id>]` | `/hubui`, `/gameselector` | `celestiahub.use` (default: `true`) | Open the game selector, switch tabs / trigger configured Wardrobe or Skills command, or run a game card action directly. |
 | `/celestiahub reload` | `/chubadmin` | `celestiahub.admin` (default: `op`) | Reload `config.yml`. |
 | `/celestiahub status` | `/chubadmin` | `celestiahub.admin` (default: `op`) | Show detected hooks (Floodgate, PlaceholderAPI, DeluxeHub, CommandWhitelist), pack config state, and enabled games. |
 | `/celestiahub packinfo` | `/chubadmin` | `celestiahub.admin` (default: `op`) | Print the deterministic pack UUID, URL state, and SHA-1 check. |

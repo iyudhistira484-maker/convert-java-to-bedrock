@@ -2,7 +2,7 @@
   "format_version": 2,
   "header": {
     "name": "CelestiaHubUI Resources",
-    "description": "Original Celestia Nation Hub sleek game-selector UI for Floodgate SimpleForm (isolated tags).",
+    "description": "Original Celestia Nation Hub game-selector UI matching reference layout (isolated tags).",
     "uuid": "9c4e7a12-5f3b-4d86-a21e-6c0b8d74e101",
     "version": [
       1,

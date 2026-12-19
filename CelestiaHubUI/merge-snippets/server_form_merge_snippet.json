@@ -20,139 +20,11 @@
     "long_form": "@server_form.celestiahub_long_form_router"
   },
   "celestiahub_controls_to_copy": {
-    "celestiahub_play_button": {
-      "type": "button",
-      "size": [
-        "100%",
-        22
-      ],
-      "layer": 6,
-      "focus_enabled": true,
-      "focus_magnet_enabled": true,
-      "focus_wrap_enabled": true,
-      "default_control": "default",
-      "hover_control": "hover",
-      "pressed_control": "pressed",
-      "$play_text|default": "Play",
-      "button_mappings": [
-        {
-          "from_button_id": "button.menu_select",
-          "to_button_id": "button.form_button_click",
-          "mapping_type": "pressed"
-        },
-        {
-          "from_button_id": "button.menu_ok",
-          "to_button_id": "button.form_button_click",
-          "mapping_type": "focused"
-        }
-      ],
-      "bindings": [
-        {
-          "binding_type": "collection_details",
-          "binding_collection_name": "form_buttons"
-        }
-      ],
-      "controls": [
-        {
-          "default": {
-            "type": "image",
-            "texture": "textures/ui/celestiahub/btn_play",
-            "size": [
-              "100%",
-              "100%"
-            ],
-            "controls": [
-              {
-                "label": {
-                  "type": "label",
-                  "text": "$play_text",
-                  "color": [
-                    0.96,
-                    0.97,
-                    0.98
-                  ],
-                  "shadow": true,
-                  "anchor_from": "center",
-                  "anchor_to": "center",
-                  "offset": [
-                    0,
-                    -1
-                  ],
-                  "layer": 7
-                }
-              }
-            ]
-          }
-        },
-        {
-          "hover": {
-            "type": "image",
-            "texture": "textures/ui/celestiahub/btn_play_hover",
-            "size": [
-              "100%",
-              "100%"
-            ],
-            "controls": [
-              {
-                "label": {
-                  "type": "label",
-                  "text": "$play_text",
-                  "color": [
-                    1.0,
-                    1.0,
-                    1.0
-                  ],
-                  "shadow": true,
-                  "anchor_from": "center",
-                  "anchor_to": "center",
-                  "offset": [
-                    0,
-                    -1
-                  ],
-                  "layer": 7
-                }
-              }
-            ]
-          }
-        },
-        {
-          "pressed": {
-            "type": "image",
-            "texture": "textures/ui/celestiahub/btn_play_pressed",
-            "size": [
-              "100%",
-              "100%"
-            ],
-            "controls": [
-              {
-                "label": {
-                  "type": "label",
-                  "text": "$play_text",
-                  "color": [
-                    0.85,
-                    0.92,
-                    0.86
-                  ],
-                  "shadow": false,
-                  "anchor_from": "center",
-                  "anchor_to": "center",
-                  "offset": [
-                    1,
-                    1
-                  ],
-                  "layer": 7
-                }
-              }
-            ]
-          }
-        }
-      ]
-    },
     "celestiahub_nav_button": {
       "type": "button",
       "size": [
-        42,
-        18
+        48,
+        20
       ],
       "layer": 6,
       "focus_enabled": true,
@@ -205,11 +77,11 @@
                   "text": "#form_button_text",
                   "color": [
                     0.604,
-                    0.639,
-                    0.71
+                    0.643,
+                    0.714
                   ],
                   "shadow": false,
-                  "font_scale_factor": 0.85,
+                  "font_scale_factor": 0.8,
                   "anchor_from": "center",
                   "anchor_to": "center",
                   "layer": 7,
@@ -239,12 +111,12 @@
                   "type": "label",
                   "text": "#form_button_text",
                   "color": [
-                    0.96,
-                    0.97,
+                    0.957,
+                    0.965,
                     0.98
                   ],
                   "shadow": true,
-                  "font_scale_factor": 0.85,
+                  "font_scale_factor": 0.8,
                   "anchor_from": "center",
                   "anchor_to": "center",
                   "layer": 7,
@@ -279,7 +151,7 @@
                     1.0
                   ],
                   "shadow": false,
-                  "font_scale_factor": 0.85,
+                  "font_scale_factor": 0.8,
                   "anchor_from": "center",
                   "anchor_to": "center",
                   "offset": [
@@ -317,18 +189,14 @@
                   "type": "label",
                   "text": "#form_button_text",
                   "color": [
-                    0.96,
-                    0.97,
+                    0.957,
+                    0.965,
                     0.98
                   ],
                   "shadow": true,
-                  "font_scale_factor": 0.85,
+                  "font_scale_factor": 0.8,
                   "anchor_from": "center",
                   "anchor_to": "center",
-                  "offset": [
-                    0,
-                    -1
-                  ],
                   "layer": 7,
                   "bindings": [
                     {
@@ -361,13 +229,9 @@
                     1.0
                   ],
                   "shadow": true,
-                  "font_scale_factor": 0.85,
+                  "font_scale_factor": 0.8,
                   "anchor_from": "center",
                   "anchor_to": "center",
-                  "offset": [
-                    0,
-                    -1
-                  ],
                   "layer": 7,
                   "bindings": [
                     {
@@ -395,17 +259,17 @@
                   "type": "label",
                   "text": "#form_button_text",
                   "color": [
-                    0.96,
-                    0.97,
-                    0.98
+                    1.0,
+                    1.0,
+                    1.0
                   ],
                   "shadow": false,
-                  "font_scale_factor": 0.85,
+                  "font_scale_factor": 0.8,
                   "anchor_from": "center",
                   "anchor_to": "center",
                   "offset": [
                     0,
-                    0
+                    1
                   ],
                   "layer": 7,
                   "bindings": [
@@ -424,8 +288,8 @@
     },
     "celestiahub_close_button@common.close_button": {
       "size": [
-        18,
-        18
+        20,
+        20
       ],
       "anchor_from": "right_middle",
       "anchor_to": "right_middle",
@@ -477,7 +341,7 @@
           "dim_bg": {
             "type": "image",
             "texture": "textures/ui/Black",
-            "alpha": 0.68,
+            "alpha": 0.72,
             "size": [
               "100%",
               "100%"
@@ -490,16 +354,16 @@
             "type": "image",
             "texture": "textures/ui/celestiahub/panel_hub",
             "size": [
-              "94%",
-              "90%"
+              "96%",
+              "94%"
             ],
             "max_size": [
-              480,
-              238
+              488,
+              250
             ],
             "min_size": [
-              272,
-              182
+              280,
+              192
             ],
             "anchor_from": "center",
             "anchor_to": "center",
@@ -510,8 +374,8 @@
                   "type": "stack_panel",
                   "orientation": "vertical",
                   "size": [
-                    "100% - 20px",
-                    "100% - 18px"
+                    "100% - 26px",
+                    "100% - 22px"
                   ],
                   "anchor_from": "center",
                   "anchor_to": "center",
@@ -523,31 +387,9 @@
                         "orientation": "horizontal",
                         "size": [
                           "100%",
-                          24
+                          26
                         ],
                         "controls": [
-                          {
-                            "crest": {
-                              "type": "image",
-                              "texture": "textures/ui/celestiahub/hub_crest",
-                              "size": [
-                                16,
-                                16
-                              ],
-                              "anchor_from": "left_middle",
-                              "anchor_to": "left_middle",
-                              "layer": 5
-                            }
-                          },
-                          {
-                            "crest_gap": {
-                              "type": "panel",
-                              "size": [
-                                7,
-                                "100%"
-                              ]
-                            }
-                          },
                           {
                             "title_stack": {
                               "type": "stack_panel",
@@ -562,14 +404,14 @@
                                     "type": "label",
                                     "text": "#text",
                                     "color": [
-                                      0.96,
-                                      0.97,
+                                      0.957,
+                                      0.965,
                                       0.98
                                     ],
                                     "shadow": true,
                                     "size": [
                                       "100%",
-                                      11
+                                      12
                                     ],
                                     "layer": 5,
                                     "bindings": [
@@ -589,12 +431,12 @@
                                     "type": "label",
                                     "text": "#form_text",
                                     "color": [
-                                      0.604,
-                                      0.639,
-                                      0.71
+                                      0.56,
+                                      0.6,
+                                      0.69
                                     ],
                                     "shadow": false,
-                                    "font_scale_factor": 0.76,
+                                    "font_scale_factor": 0.72,
                                     "size": [
                                       "100%",
                                       9
@@ -616,7 +458,7 @@
                               "orientation": "horizontal",
                               "size": [
                                 "100%c",
-                                18
+                                20
                               ],
                               "controls": [
                                 {
@@ -625,7 +467,7 @@
                                     "orientation": "horizontal",
                                     "size": [
                                       "100%c",
-                                      18
+                                      20
                                     ],
                                     "collection_name": "form_buttons",
                                     "controls": [
@@ -641,23 +483,23 @@
                                   "nav_gap_1": {
                                     "type": "panel",
                                     "size": [
-                                      3,
+                                      4,
                                       1
                                     ]
                                   }
                                 },
                                 {
-                                  "tab_info_col": {
+                                  "tab_wardrobe_col": {
                                     "type": "stack_panel",
                                     "orientation": "horizontal",
                                     "size": [
                                       "100%c",
-                                      18
+                                      20
                                     ],
                                     "collection_name": "form_buttons",
                                     "controls": [
                                       {
-                                        "tab_info@server_form.celestiahub_nav_button": {
+                                        "tab_wardrobe@server_form.celestiahub_nav_button": {
                                           "collection_index": 4
                                         }
                                       }
@@ -668,23 +510,23 @@
                                   "nav_gap_2": {
                                     "type": "panel",
                                     "size": [
-                                      3,
+                                      4,
                                       1
                                     ]
                                   }
                                 },
                                 {
-                                  "tab_links_col": {
+                                  "tab_skills_col": {
                                     "type": "stack_panel",
                                     "orientation": "horizontal",
                                     "size": [
                                       "100%c",
-                                      18
+                                      20
                                     ],
                                     "collection_name": "form_buttons",
                                     "controls": [
                                       {
-                                        "tab_links@server_form.celestiahub_nav_button": {
+                                        "tab_skills@server_form.celestiahub_nav_button": {
                                           "collection_index": 5
                                         }
                                       }
@@ -710,32 +552,11 @@
                       }
                     },
                     {
-                      "header_gap_a": {
+                      "header_gap": {
                         "type": "panel",
                         "size": [
                           "100%",
-                          5
-                        ]
-                      }
-                    },
-                    {
-                      "divider": {
-                        "type": "image",
-                        "texture": "textures/ui/celestiahub/divider",
-                        "tiled": "x",
-                        "size": [
-                          "100%",
-                          1
-                        ],
-                        "layer": 4
-                      }
-                    },
-                    {
-                      "header_gap_b": {
-                        "type": "panel",
-                        "size": [
-                          "100%",
-                          9
+                          8
                         ]
                       }
                     },
@@ -751,7 +572,7 @@
                           {
                             "card_survival": {
                               "type": "image",
-                              "texture": "textures/ui/celestiahub/card_frame",
+                              "texture": "textures/ui/celestiahub/card_survival",
                               "size": [
                                 "fill",
                                 "100%"
@@ -763,8 +584,8 @@
                                     "type": "stack_panel",
                                     "orientation": "vertical",
                                     "size": [
-                                      "100% - 4px",
-                                      "100% - 4px"
+                                      "100% - 10px",
+                                      "100% - 10px"
                                     ],
                                     "anchor_from": "center",
                                     "anchor_to": "center",
@@ -775,7 +596,7 @@
                                           "texture": "textures/ui/celestiahub/banners/survival",
                                           "size": [
                                             "100%",
-                                            88
+                                            76
                                           ],
                                           "keep_ratio": true,
                                           "layer": 5
@@ -791,11 +612,36 @@
                                         }
                                       },
                                       {
+                                        "accent_dash": {
+                                          "type": "image",
+                                          "texture": "textures/ui/Black",
+                                          "color": [
+                                            0.447,
+                                            0.91,
+                                            0.325
+                                          ],
+                                          "size": [
+                                            18,
+                                            2
+                                          ],
+                                          "layer": 5
+                                        }
+                                      },
+                                      {
+                                        "gap_dash": {
+                                          "type": "panel",
+                                          "size": [
+                                            "100%",
+                                            3
+                                          ]
+                                        }
+                                      },
+                                      {
                                         "text_col": {
                                           "type": "stack_panel",
                                           "orientation": "vertical",
                                           "size": [
-                                            "100% - 10px",
+                                            "100%",
                                             "fill"
                                           ],
                                           "collection_name": "form_buttons",
@@ -809,14 +655,14 @@
                                                   "100%"
                                                 ],
                                                 "text": "#form_button_text",
-                                                "text_alignment": "center",
+                                                "text_alignment": "left",
                                                 "color": [
-                                                  0.96,
-                                                  0.97,
-                                                  0.98
+                                                  0.447,
+                                                  0.91,
+                                                  0.325
                                                 ],
                                                 "shadow": true,
-                                                "font_scale_factor": 0.92,
+                                                "font_scale_factor": 0.72,
                                                 "layer": 6,
                                                 "bindings": [
                                                   {
@@ -831,43 +677,22 @@
                                         }
                                       },
                                       {
-                                        "play_wrap": {
-                                          "type": "panel",
-                                          "size": [
-                                            "100% - 12px",
-                                            24
-                                          ],
-                                          "controls": [
-                                            {
-                                              "play_btn_col": {
-                                                "type": "stack_panel",
-                                                "orientation": "vertical",
-                                                "size": [
-                                                  "100%",
-                                                  22
-                                                ],
-                                                "anchor_from": "center",
-                                                "anchor_to": "center",
-                                                "collection_name": "form_buttons",
-                                                "controls": [
-                                                  {
-                                                    "play_button_0@server_form.celestiahub_play_button": {
-                                                      "collection_index": 0,
-                                                      "$play_text": "Play"
-                                                    }
-                                                  }
-                                                ]
-                                              }
-                                            }
-                                          ]
-                                        }
-                                      },
-                                      {
-                                        "gap_bot": {
-                                          "type": "panel",
+                                        "play_btn_col": {
+                                          "type": "stack_panel",
+                                          "orientation": "vertical",
                                           "size": [
                                             "100%",
-                                            4
+                                            22
+                                          ],
+                                          "collection_name": "form_buttons",
+                                          "controls": [
+                                            {
+                                              "play_button_0@server_form.celestiahub_play_btn_survival": {
+                                                "collection_index": 0,
+                                                "$play_text": "PLAY",
+                                                "$hotkey_text": "1"
+                                              }
+                                            }
                                           ]
                                         }
                                       }
@@ -881,7 +706,7 @@
                             "card_gap_1": {
                               "type": "panel",
                               "size": [
-                                8,
+                                7,
                                 "100%"
                               ]
                             }
@@ -889,7 +714,7 @@
                           {
                             "card_skyblock": {
                               "type": "image",
-                              "texture": "textures/ui/celestiahub/card_frame",
+                              "texture": "textures/ui/celestiahub/card_skyblock",
                               "size": [
                                 "fill",
                                 "100%"
@@ -901,8 +726,8 @@
                                     "type": "stack_panel",
                                     "orientation": "vertical",
                                     "size": [
-                                      "100% - 4px",
-                                      "100% - 4px"
+                                      "100% - 10px",
+                                      "100% - 10px"
                                     ],
                                     "anchor_from": "center",
                                     "anchor_to": "center",
@@ -913,7 +738,7 @@
                                           "texture": "textures/ui/celestiahub/banners/skyblock",
                                           "size": [
                                             "100%",
-                                            88
+                                            76
                                           ],
                                           "keep_ratio": true,
                                           "layer": 5
@@ -929,11 +754,36 @@
                                         }
                                       },
                                       {
+                                        "accent_dash": {
+                                          "type": "image",
+                                          "texture": "textures/ui/Black",
+                                          "color": [
+                                            0.322,
+                                            0.659,
+                                            1.0
+                                          ],
+                                          "size": [
+                                            18,
+                                            2
+                                          ],
+                                          "layer": 5
+                                        }
+                                      },
+                                      {
+                                        "gap_dash": {
+                                          "type": "panel",
+                                          "size": [
+                                            "100%",
+                                            3
+                                          ]
+                                        }
+                                      },
+                                      {
                                         "text_col": {
                                           "type": "stack_panel",
                                           "orientation": "vertical",
                                           "size": [
-                                            "100% - 10px",
+                                            "100%",
                                             "fill"
                                           ],
                                           "collection_name": "form_buttons",
@@ -947,14 +797,14 @@
                                                   "100%"
                                                 ],
                                                 "text": "#form_button_text",
-                                                "text_alignment": "center",
+                                                "text_alignment": "left",
                                                 "color": [
-                                                  0.96,
-                                                  0.97,
-                                                  0.98
+                                                  0.322,
+                                                  0.659,
+                                                  1.0
                                                 ],
                                                 "shadow": true,
-                                                "font_scale_factor": 0.92,
+                                                "font_scale_factor": 0.72,
                                                 "layer": 6,
                                                 "bindings": [
                                                   {
@@ -969,43 +819,22 @@
                                         }
                                       },
                                       {
-                                        "play_wrap": {
-                                          "type": "panel",
-                                          "size": [
-                                            "100% - 12px",
-                                            24
-                                          ],
-                                          "controls": [
-                                            {
-                                              "play_btn_col": {
-                                                "type": "stack_panel",
-                                                "orientation": "vertical",
-                                                "size": [
-                                                  "100%",
-                                                  22
-                                                ],
-                                                "anchor_from": "center",
-                                                "anchor_to": "center",
-                                                "collection_name": "form_buttons",
-                                                "controls": [
-                                                  {
-                                                    "play_button_1@server_form.celestiahub_play_button": {
-                                                      "collection_index": 1,
-                                                      "$play_text": "Play"
-                                                    }
-                                                  }
-                                                ]
-                                              }
-                                            }
-                                          ]
-                                        }
-                                      },
-                                      {
-                                        "gap_bot": {
-                                          "type": "panel",
+                                        "play_btn_col": {
+                                          "type": "stack_panel",
+                                          "orientation": "vertical",
                                           "size": [
                                             "100%",
-                                            4
+                                            22
+                                          ],
+                                          "collection_name": "form_buttons",
+                                          "controls": [
+                                            {
+                                              "play_button_1@server_form.celestiahub_play_btn_skyblock": {
+                                                "collection_index": 1,
+                                                "$play_text": "PLAY",
+                                                "$hotkey_text": "2"
+                                              }
+                                            }
                                           ]
                                         }
                                       }
@@ -1019,7 +848,7 @@
                             "card_gap_2": {
                               "type": "panel",
                               "size": [
-                                8,
+                                7,
                                 "100%"
                               ]
                             }
@@ -1027,7 +856,7 @@
                           {
                             "card_kitpvp": {
                               "type": "image",
-                              "texture": "textures/ui/celestiahub/card_frame",
+                              "texture": "textures/ui/celestiahub/card_kitpvp",
                               "size": [
                                 "fill",
                                 "100%"
@@ -1039,8 +868,8 @@
                                     "type": "stack_panel",
                                     "orientation": "vertical",
                                     "size": [
-                                      "100% - 4px",
-                                      "100% - 4px"
+                                      "100% - 10px",
+                                      "100% - 10px"
                                     ],
                                     "anchor_from": "center",
                                     "anchor_to": "center",
@@ -1051,7 +880,7 @@
                                           "texture": "textures/ui/celestiahub/banners/kitpvp",
                                           "size": [
                                             "100%",
-                                            88
+                                            76
                                           ],
                                           "keep_ratio": true,
                                           "layer": 5
@@ -1067,11 +896,36 @@
                                         }
                                       },
                                       {
+                                        "accent_dash": {
+                                          "type": "image",
+                                          "texture": "textures/ui/Black",
+                                          "color": [
+                                            0.91,
+                                            0.588,
+                                            0.227
+                                          ],
+                                          "size": [
+                                            18,
+                                            2
+                                          ],
+                                          "layer": 5
+                                        }
+                                      },
+                                      {
+                                        "gap_dash": {
+                                          "type": "panel",
+                                          "size": [
+                                            "100%",
+                                            3
+                                          ]
+                                        }
+                                      },
+                                      {
                                         "text_col": {
                                           "type": "stack_panel",
                                           "orientation": "vertical",
                                           "size": [
-                                            "100% - 10px",
+                                            "100%",
                                             "fill"
                                           ],
                                           "collection_name": "form_buttons",
@@ -1085,14 +939,14 @@
                                                   "100%"
                                                 ],
                                                 "text": "#form_button_text",
-                                                "text_alignment": "center",
+                                                "text_alignment": "left",
                                                 "color": [
-                                                  0.96,
-                                                  0.97,
-                                                  0.98
+                                                  0.91,
+                                                  0.588,
+                                                  0.227
                                                 ],
                                                 "shadow": true,
-                                                "font_scale_factor": 0.92,
+                                                "font_scale_factor": 0.72,
                                                 "layer": 6,
                                                 "bindings": [
                                                   {
@@ -1107,49 +961,141 @@
                                         }
                                       },
                                       {
-                                        "play_wrap": {
-                                          "type": "panel",
-                                          "size": [
-                                            "100% - 12px",
-                                            24
-                                          ],
-                                          "controls": [
-                                            {
-                                              "play_btn_col": {
-                                                "type": "stack_panel",
-                                                "orientation": "vertical",
-                                                "size": [
-                                                  "100%",
-                                                  22
-                                                ],
-                                                "anchor_from": "center",
-                                                "anchor_to": "center",
-                                                "collection_name": "form_buttons",
-                                                "controls": [
-                                                  {
-                                                    "play_button_2@server_form.celestiahub_play_button": {
-                                                      "collection_index": 2,
-                                                      "$play_text": "Play"
-                                                    }
-                                                  }
-                                                ]
-                                              }
-                                            }
-                                          ]
-                                        }
-                                      },
-                                      {
-                                        "gap_bot": {
-                                          "type": "panel",
+                                        "play_btn_col": {
+                                          "type": "stack_panel",
+                                          "orientation": "vertical",
                                           "size": [
                                             "100%",
-                                            4
+                                            22
+                                          ],
+                                          "collection_name": "form_buttons",
+                                          "controls": [
+                                            {
+                                              "play_button_2@server_form.celestiahub_play_btn_kitpvp": {
+                                                "collection_index": 2,
+                                                "$play_text": "PLAY",
+                                                "$hotkey_text": "3"
+                                              }
+                                            }
                                           ]
                                         }
                                       }
                                     ]
                                   }
                                 }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "strip_gap": {
+                        "type": "panel",
+                        "size": [
+                          "100%",
+                          7
+                        ]
+                      }
+                    },
+                    {
+                      "detail_strip": {
+                        "type": "image",
+                        "texture": "textures/ui/celestiahub/detail_strip",
+                        "size": [
+                          "100%",
+                          26
+                        ],
+                        "layer": 4,
+                        "controls": [
+                          {
+                            "strip_accent": {
+                              "type": "image",
+                              "texture": "textures/ui/Black",
+                              "color": [
+                                0.447,
+                                0.91,
+                                0.325
+                              ],
+                              "size": [
+                                3,
+                                "100% - 2px"
+                              ],
+                              "anchor_from": "left_middle",
+                              "anchor_to": "left_middle",
+                              "offset": [
+                                1,
+                                0
+                              ],
+                              "layer": 5
+                            }
+                          },
+                          {
+                            "strip_texts": {
+                              "type": "stack_panel",
+                              "orientation": "vertical",
+                              "size": [
+                                "100% - 90px",
+                                "100%c"
+                              ],
+                              "anchor_from": "left_middle",
+                              "anchor_to": "left_middle",
+                              "offset": [
+                                10,
+                                0
+                              ],
+                              "controls": [
+                                {
+                                  "strip_title": {
+                                    "type": "label",
+                                    "text": "Survival",
+                                    "color": [
+                                      0.447,
+                                      0.91,
+                                      0.325
+                                    ],
+                                    "shadow": true,
+                                    "font_scale_factor": 0.78,
+                                    "size": [
+                                      "100%",
+                                      9
+                                    ]
+                                  }
+                                },
+                                {
+                                  "strip_desc": {
+                                    "type": "label",
+                                    "text": "Build your base, trade with players, and claim land in a persistent world.",
+                                    "color": [
+                                      0.72,
+                                      0.76,
+                                      0.83
+                                    ],
+                                    "font_scale_factor": 0.7,
+                                    "size": [
+                                      "100%",
+                                      9
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "strip_hint": {
+                              "type": "label",
+                              "text": "TAP TO JOIN",
+                              "color": [
+                                0.46,
+                                0.51,
+                                0.6
+                              ],
+                              "font_scale_factor": 0.7,
+                              "anchor_from": "right_middle",
+                              "anchor_to": "right_middle",
+                              "offset": [
+                                -10,
+                                0
                               ]
                             }
                           }
@@ -1185,7 +1131,7 @@
           "dim_bg": {
             "type": "image",
             "texture": "textures/ui/Black",
-            "alpha": 0.68,
+            "alpha": 0.72,
             "size": [
               "100%",
               "100%"
@@ -1235,32 +1181,12 @@
                         ],
                         "controls": [
                           {
-                            "crest": {
-                              "type": "image",
-                              "texture": "textures/ui/celestiahub/hub_crest",
-                              "size": [
-                                14,
-                                14
-                              ],
-                              "layer": 5
-                            }
-                          },
-                          {
-                            "gap": {
-                              "type": "panel",
-                              "size": [
-                                6,
-                                1
-                              ]
-                            }
-                          },
-                          {
                             "sub_title": {
                               "type": "label",
                               "text": "#text",
                               "color": [
-                                0.96,
-                                0.97,
+                                0.957,
+                                0.965,
                                 0.98
                               ],
                               "shadow": true,
@@ -1289,26 +1215,6 @@
                     },
                     {
                       "gap_a": {
-                        "type": "panel",
-                        "size": [
-                          "100%",
-                          5
-                        ]
-                      }
-                    },
-                    {
-                      "divider": {
-                        "type": "image",
-                        "texture": "textures/ui/celestiahub/divider",
-                        "tiled": "x",
-                        "size": [
-                          "100%",
-                          1
-                        ]
-                      }
-                    },
-                    {
-                      "gap_b": {
                         "type": "panel",
                         "size": [
                           "100%",
@@ -1343,6 +1249,492 @@
                       }
                     }
                   ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "celestiahub_play_btn_survival": {
+      "type": "button",
+      "size": [
+        "100%",
+        22
+      ],
+      "layer": 6,
+      "focus_enabled": true,
+      "focus_magnet_enabled": true,
+      "focus_wrap_enabled": true,
+      "default_control": "default",
+      "hover_control": "hover",
+      "pressed_control": "pressed",
+      "$play_text|default": "PLAY",
+      "$hotkey_text|default": "",
+      "button_mappings": [
+        {
+          "from_button_id": "button.menu_select",
+          "to_button_id": "button.form_button_click",
+          "mapping_type": "pressed"
+        },
+        {
+          "from_button_id": "button.menu_ok",
+          "to_button_id": "button.form_button_click",
+          "mapping_type": "focused"
+        }
+      ],
+      "bindings": [
+        {
+          "binding_type": "collection_details",
+          "binding_collection_name": "form_buttons"
+        }
+      ],
+      "controls": [
+        {
+          "default": {
+            "type": "image",
+            "texture": "textures/ui/celestiahub/btn_play_survival",
+            "size": [
+              "100%",
+              "100%"
+            ],
+            "controls": [
+              {
+                "label": {
+                  "type": "label",
+                  "text": "$play_text",
+                  "color": [
+                    0.957,
+                    0.965,
+                    0.98
+                  ],
+                  "shadow": true,
+                  "font_scale_factor": 0.9,
+                  "anchor_from": "center",
+                  "anchor_to": "center",
+                  "layer": 7
+                }
+              },
+              {
+                "hotkey": {
+                  "type": "label",
+                  "text": "$hotkey_text",
+                  "color": [
+                    0.447,
+                    0.91,
+                    0.325
+                  ],
+                  "font_scale_factor": 0.78,
+                  "anchor_from": "right_middle",
+                  "anchor_to": "right_middle",
+                  "offset": [
+                    -6,
+                    0
+                  ],
+                  "layer": 7
+                }
+              }
+            ]
+          }
+        },
+        {
+          "hover": {
+            "type": "image",
+            "texture": "textures/ui/celestiahub/btn_play_survival_hover",
+            "size": [
+              "100%",
+              "100%"
+            ],
+            "controls": [
+              {
+                "label": {
+                  "type": "label",
+                  "text": "$play_text",
+                  "color": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "shadow": true,
+                  "font_scale_factor": 0.9,
+                  "anchor_from": "center",
+                  "anchor_to": "center",
+                  "layer": 7
+                }
+              },
+              {
+                "hotkey": {
+                  "type": "label",
+                  "text": "$hotkey_text",
+                  "color": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "font_scale_factor": 0.78,
+                  "anchor_from": "right_middle",
+                  "anchor_to": "right_middle",
+                  "offset": [
+                    -6,
+                    0
+                  ],
+                  "layer": 7
+                }
+              }
+            ]
+          }
+        },
+        {
+          "pressed": {
+            "type": "image",
+            "texture": "textures/ui/celestiahub/btn_play_survival_pressed",
+            "size": [
+              "100%",
+              "100%"
+            ],
+            "controls": [
+              {
+                "label": {
+                  "type": "label",
+                  "text": "$play_text",
+                  "color": [
+                    0.85,
+                    0.88,
+                    0.92
+                  ],
+                  "shadow": false,
+                  "font_scale_factor": 0.9,
+                  "anchor_from": "center",
+                  "anchor_to": "center",
+                  "offset": [
+                    0,
+                    1
+                  ],
+                  "layer": 7
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "celestiahub_play_btn_skyblock": {
+      "type": "button",
+      "size": [
+        "100%",
+        22
+      ],
+      "layer": 6,
+      "focus_enabled": true,
+      "focus_magnet_enabled": true,
+      "focus_wrap_enabled": true,
+      "default_control": "default",
+      "hover_control": "hover",
+      "pressed_control": "pressed",
+      "$play_text|default": "PLAY",
+      "$hotkey_text|default": "",
+      "button_mappings": [
+        {
+          "from_button_id": "button.menu_select",
+          "to_button_id": "button.form_button_click",
+          "mapping_type": "pressed"
+        },
+        {
+          "from_button_id": "button.menu_ok",
+          "to_button_id": "button.form_button_click",
+          "mapping_type": "focused"
+        }
+      ],
+      "bindings": [
+        {
+          "binding_type": "collection_details",
+          "binding_collection_name": "form_buttons"
+        }
+      ],
+      "controls": [
+        {
+          "default": {
+            "type": "image",
+            "texture": "textures/ui/celestiahub/btn_play_skyblock",
+            "size": [
+              "100%",
+              "100%"
+            ],
+            "controls": [
+              {
+                "label": {
+                  "type": "label",
+                  "text": "$play_text",
+                  "color": [
+                    0.957,
+                    0.965,
+                    0.98
+                  ],
+                  "shadow": true,
+                  "font_scale_factor": 0.9,
+                  "anchor_from": "center",
+                  "anchor_to": "center",
+                  "layer": 7
+                }
+              },
+              {
+                "hotkey": {
+                  "type": "label",
+                  "text": "$hotkey_text",
+                  "color": [
+                    0.322,
+                    0.659,
+                    1.0
+                  ],
+                  "font_scale_factor": 0.78,
+                  "anchor_from": "right_middle",
+                  "anchor_to": "right_middle",
+                  "offset": [
+                    -6,
+                    0
+                  ],
+                  "layer": 7
+                }
+              }
+            ]
+          }
+        },
+        {
+          "hover": {
+            "type": "image",
+            "texture": "textures/ui/celestiahub/btn_play_skyblock_hover",
+            "size": [
+              "100%",
+              "100%"
+            ],
+            "controls": [
+              {
+                "label": {
+                  "type": "label",
+                  "text": "$play_text",
+                  "color": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "shadow": true,
+                  "font_scale_factor": 0.9,
+                  "anchor_from": "center",
+                  "anchor_to": "center",
+                  "layer": 7
+                }
+              },
+              {
+                "hotkey": {
+                  "type": "label",
+                  "text": "$hotkey_text",
+                  "color": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "font_scale_factor": 0.78,
+                  "anchor_from": "right_middle",
+                  "anchor_to": "right_middle",
+                  "offset": [
+                    -6,
+                    0
+                  ],
+                  "layer": 7
+                }
+              }
+            ]
+          }
+        },
+        {
+          "pressed": {
+            "type": "image",
+            "texture": "textures/ui/celestiahub/btn_play_skyblock_pressed",
+            "size": [
+              "100%",
+              "100%"
+            ],
+            "controls": [
+              {
+                "label": {
+                  "type": "label",
+                  "text": "$play_text",
+                  "color": [
+                    0.85,
+                    0.88,
+                    0.92
+                  ],
+                  "shadow": false,
+                  "font_scale_factor": 0.9,
+                  "anchor_from": "center",
+                  "anchor_to": "center",
+                  "offset": [
+                    0,
+                    1
+                  ],
+                  "layer": 7
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "celestiahub_play_btn_kitpvp": {
+      "type": "button",
+      "size": [
+        "100%",
+        22
+      ],
+      "layer": 6,
+      "focus_enabled": true,
+      "focus_magnet_enabled": true,
+      "focus_wrap_enabled": true,
+      "default_control": "default",
+      "hover_control": "hover",
+      "pressed_control": "pressed",
+      "$play_text|default": "PLAY",
+      "$hotkey_text|default": "",
+      "button_mappings": [
+        {
+          "from_button_id": "button.menu_select",
+          "to_button_id": "button.form_button_click",
+          "mapping_type": "pressed"
+        },
+        {
+          "from_button_id": "button.menu_ok",
+          "to_button_id": "button.form_button_click",
+          "mapping_type": "focused"
+        }
+      ],
+      "bindings": [
+        {
+          "binding_type": "collection_details",
+          "binding_collection_name": "form_buttons"
+        }
+      ],
+      "controls": [
+        {
+          "default": {
+            "type": "image",
+            "texture": "textures/ui/celestiahub/btn_play_kitpvp",
+            "size": [
+              "100%",
+              "100%"
+            ],
+            "controls": [
+              {
+                "label": {
+                  "type": "label",
+                  "text": "$play_text",
+                  "color": [
+                    0.957,
+                    0.965,
+                    0.98
+                  ],
+                  "shadow": true,
+                  "font_scale_factor": 0.9,
+                  "anchor_from": "center",
+                  "anchor_to": "center",
+                  "layer": 7
+                }
+              },
+              {
+                "hotkey": {
+                  "type": "label",
+                  "text": "$hotkey_text",
+                  "color": [
+                    0.91,
+                    0.588,
+                    0.227
+                  ],
+                  "font_scale_factor": 0.78,
+                  "anchor_from": "right_middle",
+                  "anchor_to": "right_middle",
+                  "offset": [
+                    -6,
+                    0
+                  ],
+                  "layer": 7
+                }
+              }
+            ]
+          }
+        },
+        {
+          "hover": {
+            "type": "image",
+            "texture": "textures/ui/celestiahub/btn_play_kitpvp_hover",
+            "size": [
+              "100%",
+              "100%"
+            ],
+            "controls": [
+              {
+                "label": {
+                  "type": "label",
+                  "text": "$play_text",
+                  "color": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "shadow": true,
+                  "font_scale_factor": 0.9,
+                  "anchor_from": "center",
+                  "anchor_to": "center",
+                  "layer": 7
+                }
+              },
+              {
+                "hotkey": {
+                  "type": "label",
+                  "text": "$hotkey_text",
+                  "color": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "font_scale_factor": 0.78,
+                  "anchor_from": "right_middle",
+                  "anchor_to": "right_middle",
+                  "offset": [
+                    -6,
+                    0
+                  ],
+                  "layer": 7
+                }
+              }
+            ]
+          }
+        },
+        {
+          "pressed": {
+            "type": "image",
+            "texture": "textures/ui/celestiahub/btn_play_kitpvp_pressed",
+            "size": [
+              "100%",
+              "100%"
+            ],
+            "controls": [
+              {
+                "label": {
+                  "type": "label",
+                  "text": "$play_text",
+                  "color": [
+                    0.85,
+                    0.88,
+                    0.92
+                  ],
+                  "shadow": false,
+                  "font_scale_factor": 0.9,
+                  "anchor_from": "center",
+                  "anchor_to": "center",
+                  "offset": [
+                    0,
+                    1
+                  ],
+                  "layer": 7
                 }
               }
             ]

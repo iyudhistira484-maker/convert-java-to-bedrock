@@ -47,8 +47,20 @@ public final class ChubCommand implements CommandExecutor, TabCompleter {
         String sub = args[0].toLowerCase(Locale.ROOT);
         switch (sub) {
             case "games" -> uiService.open(player, JavaDialogRenderer.HubTab.GAMES);
-            case "info" -> uiService.open(player, JavaDialogRenderer.HubTab.INFO);
-            case "links" -> uiService.open(player, JavaDialogRenderer.HubTab.LINKS);
+            case "info", "wardrobe" -> {
+                if (!cfg.infoTab().command().isBlank()) {
+                    actions.executePlayerCommand(player, cfg.infoTab().command());
+                } else {
+                    uiService.open(player, JavaDialogRenderer.HubTab.INFO);
+                }
+            }
+            case "links", "skills" -> {
+                if (!cfg.linksTab().command().isBlank()) {
+                    actions.executePlayerCommand(player, cfg.linksTab().command());
+                } else {
+                    uiService.open(player, JavaDialogRenderer.HubTab.LINKS);
+                }
+            }
             case "play" -> {
                 if (args.length < 2) {
                     uiService.open(player, JavaDialogRenderer.HubTab.GAMES);
@@ -76,7 +88,7 @@ public final class ChubCommand implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             String prefix = args[0].toLowerCase(Locale.ROOT);
             List<String> out = new ArrayList<>();
-            for (String candidate : List.of("games", "info", "links", "play")) {
+            for (String candidate : List.of("games", "wardrobe", "skills", "info", "links", "play")) {
                 if (candidate.startsWith(prefix)) {
                     out.add(candidate);
                 }

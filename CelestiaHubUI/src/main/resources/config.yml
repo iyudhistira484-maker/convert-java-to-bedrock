@@ -17,10 +17,10 @@
 ui:
   # Judul utama pemilih game (Java Dialog & Bedrock SimpleForm)
   title: "Choose your game"
-  # Subjudul pendek opsional di bawah header (kosongkan "" jika tidak diinginkan)
-  subtitle: "Celestia Nation Hub"
+  # Subjudul dinamis ({online} diganti otomatis dengan jumlah pemain online di Hub)
+  subtitle: "{online} players online · hover a mode, click to join"
   # Label tombol aksi utama di setiap kartu
-  play-button-label: "Play"
+  play-button-label: "PLAY"
   # Label tombol tutup di Java Dialog
   close-button-label: "Close"
   # Cooldown klik/buka menu per pemain (milidetik, minimal 500 direkomendasikan)
@@ -30,7 +30,7 @@ ui:
   # Delay tick sebelum open-on-join jika diaktifkan (20 tick = 1 detik)
   open-on-join-delay-ticks: 40
 
-# Tab/navigasi kanan atas (hanya tab yang enabled=true yang dirender dan bisa diklik)
+# Tab/navigasi kanan atas (Games | Wardrobe | Skills)
 tabs:
   games:
     enabled: true
@@ -38,34 +38,35 @@ tabs:
     bedrock-icon: "textures/items/compass_item"
   info:
     enabled: true
-    label: "Info"
-    title: "Hub Info"
+    label: "Wardrobe"
+    title: "Wardrobe"
+    # TODO: Isi command kosmetik Anda (mis. command dari UltraCosmetics) tanpa tanda "/",
+    # kosong = membuka panel informasi di bawah.
+    command: ""
     bedrock-icon: "textures/ui/blue_info_glyph"
     lines:
-      - "Welcome to Celestia Nation Hub."
-      - "Pick a realm from the Games tab to start playing."
-      - "Java 1.21.6+ uses native Dialog UI; older Java uses chat menu."
-      - "Bedrock uses Floodgate SimpleForm with optional Hub JSON UI."
+      - "Wardrobe command is not configured yet."
+      - "Set tabs.info.command in CelestiaHubUI/config.yml (e.g., your cosmetics plugin command)."
   links:
     enabled: true
-    label: "Links"
-    title: "Links"
+    label: "Skills"
+    title: "Skills"
+    # TODO: Isi command skills/level Anda (mis. command dari CyberLevels) tanpa tanda "/",
+    # kosong = membuka panel di bawah.
+    command: ""
     bedrock-icon: "textures/ui/external_link"
     items:
       - id: "discord"
         label: "Discord"
         description: "Community chat and announcements"
-        # TODO: Isi dengan URL https:// Discord resmi Anda (kosong = pesan belum dikonfigurasi)
         url: ""
       - id: "store"
         label: "Store"
         description: "Server store"
-        # TODO: Isi dengan URL https:// Store resmi Anda
         url: ""
       - id: "vote"
         label: "Vote"
         description: "Support Celestia Nation"
-        # TODO: Isi dengan URL https:// Vote resmi Anda
         url: ""
 
 # Kartu game (urutan dan ID harus cocok dengan banner di resource pack: survival, skyblock, kitpvp)
@@ -73,49 +74,59 @@ games:
   - id: "survival"
     enabled: true
     name: "Survival"
-    description: "Build, trade & claim land"
+    description: "Build anywhere, keep everything."
+    features: "Claims · Shops · Monthly events"
+    detail: "Build your base, trade with players, and claim land in a persistent world."
+    hotkey: "1"
     java-banner-glyph: "\uE901"
     java-vanilla-material: "GRASS_BLOCK"
     bedrock-icon: "textures/blocks/grass_side_carried"
-    accent-color: "#73CF5B"
-    # Mode aksi: connect | player-command | console-command | message | none
+    accent-color: "#72E853"
+    button-tint: "#1E3A25"
     action:
       type: "connect"
       # TODO: WAJIB sesuaikan dengan nama server di velocity.toml proxy Anda!
-      # Contoh placeholder: "survival" (atau "earth" bila mode tersebut menuju server Earth)
       target-server: "survival"
       command: ""
-      message: "<gray>[Hub]</gray> <yellow>Connecting to <white>Survival</white>...</yellow>"
+      message: "<gray>[Hub]</gray> <green>Connecting to <white>Survival</white>...</green>"
 
   - id: "skyblock"
     enabled: true
     name: "Skyblock"
-    description: "Build up from a sky island"
+    description: "One island. A long way down."
+    features: "Island levels · Co-op · Weekly top"
+    detail: "Start on one island with one tree. Level it up alone or with friends."
+    hotkey: "2"
     java-banner-glyph: "\uE902"
     java-vanilla-material: "OAK_SAPLING"
     bedrock-icon: "textures/blocks/sapling_oak"
-    accent-color: "#5EB7F7"
+    accent-color: "#52A8FF"
+    button-tint: "#1C324E"
     action:
       type: "connect"
       # TODO: WAJIB sesuaikan dengan nama server di velocity.toml proxy Anda!
       target-server: "skyblock"
       command: ""
-      message: "<gray>[Hub]</gray> <yellow>Connecting to <white>Skyblock</white>...</yellow>"
+      message: "<gray>[Hub]</gray> <aqua>Connecting to <white>Skyblock</white>...</aqua>"
 
   - id: "kitpvp"
     enabled: true
     name: "KitPvP"
-    description: "Choose a kit & fight in the arena"
+    description: "Pick a kit, drop in, fight."
+    features: "Ranked · Kit upgrades · Duels"
+    detail: "Select your kit, drop into the arena, and climb the leaderboards."
+    hotkey: "3"
     java-banner-glyph: "\uE903"
     java-vanilla-material: "DIAMOND_SWORD"
     bedrock-icon: "textures/items/diamond_sword"
-    accent-color: "#EC6B63"
+    accent-color: "#E8963A"
+    button-tint: "#3D281A"
     action:
       type: "connect"
       # TODO: WAJIB sesuaikan dengan nama server di velocity.toml proxy Anda!
       target-server: "kitpvp"
       command: ""
-      message: "<gray>[Hub]</gray> <yellow>Connecting to <white>KitPvP</white>...</yellow>"
+      message: "<gray>[Hub]</gray> <gold>Connecting to <white>KitPvP</white>...</gold>"
 
 # Pengaturan renderer Java
 java:
@@ -126,10 +137,10 @@ java:
   banner-mode: "auto"
   # Font namespace di Java resource pack (JANGAN ubah ke minecraft:default)
   font-key: "celestiahub:ui"
-  # Lebar plain_message body Dialog (1..1024; 3 banner x 128px + 2 gap x 8px = 400px exact)
-  dialog-body-width: 400
-  # Lebar tombol aksi di grid 3 kolom (1..1024; tepat sejajar dengan banner 128px)
-  play-button-width: 128
+  # Lebar plain_message body Dialog (1..1024; 3 banner x 144px + 2 gap x 8px = 448px exact)
+  dialog-body-width: 448
+  # Lebar tombol aksi di grid 3 kolom (1..1024; tepat sejajar dengan banner 144px)
+  play-button-width: 144
   # Kirim fallback chat interaktif jika klien Java < 1.21.6 (protocol < 771 via ViaBackwards)
   legacy-chat-fallback: true
   legacy-min-protocol: 771

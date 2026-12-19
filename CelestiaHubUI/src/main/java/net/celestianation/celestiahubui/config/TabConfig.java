@@ -9,12 +9,12 @@ public final class TabConfig {
     public record GamesTab(boolean enabled, String label, String bedrockIcon) {
     }
 
-    public record InfoTab(boolean enabled, String label, String title, String bedrockIcon, List<String> lines) {
+    public record InfoTab(boolean enabled, String label, String title, String bedrockIcon, String command, List<String> lines) {
     }
 
     public record LinkItem(String id, String label, String description, String url) {
     }
 
-    public record LinksTab(boolean enabled, String label, String title, String bedrockIcon, List<LinkItem> items) {
+    public record LinksTab(boolean enabled, String label, String title, String bedrockIcon, String command, List<LinkItem> items) {
     }
 }

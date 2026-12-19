@@ -17,8 +17,8 @@
     {
       "type": "bitmap",
       "file": "celestiahub:font/survival_banner.png",
-      "height": 80,
-      "ascent": 70,
+      "height": 81,
+      "ascent": 72,
       "chars": [
         ""
       ]
@@ -26,8 +26,8 @@
     {
       "type": "bitmap",
       "file": "celestiahub:font/skyblock_banner.png",
-      "height": 80,
-      "ascent": 70,
+      "height": 81,
+      "ascent": 72,
       "chars": [
         ""
       ]
@@ -35,19 +35,10 @@
     {
       "type": "bitmap",
       "file": "celestiahub:font/kitpvp_banner.png",
-      "height": 80,
-      "ascent": 70,
+      "height": 81,
+      "ascent": 72,
       "chars": [
         ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "celestiahub:font/hub_crest.png",
-      "height": 16,
-      "ascent": 12,
-      "chars": [
-        ""
       ]
     }
   ]

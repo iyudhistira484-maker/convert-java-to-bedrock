@@ -28,6 +28,17 @@ public final class ActionDispatcher {
         this.plugin = plugin;
     }
 
+    public void executePlayerCommand(Player player, String command) {
+        if (command == null || command.isBlank()) {
+            return;
+        }
+        String sanitized = sanitizeCommand(command.replace("{player}", player.getName()));
+        if (sanitized.isEmpty()) {
+            return;
+        }
+        Bukkit.getScheduler().runTask(plugin, () -> player.performCommand(sanitized));
+    }
+
     public boolean tryAcquireCooldown(Player player, long cooldownMs) {
         if (cooldownMs <= 0L) {
             return true;

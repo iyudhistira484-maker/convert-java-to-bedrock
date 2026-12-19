@@ -43,9 +43,15 @@ public final class BedrockFormRenderer {
 
         // Game cards (indices 0, 1, 2 in custom 3-column JSON UI)
         for (GameCard card : cards) {
-            String label = "§f§l" + card.name()
-                    + (card.description().isBlank() ? "" : "\n§7" + card.description());
-            buttons.add(new BedrockBridge.FormButtonSpec(label, card.bedrockIcon()));
+            StringBuilder label = new StringBuilder();
+            label.append("§l").append(card.name());
+            if (!card.description().isBlank()) {
+                label.append("\n§7").append(card.description());
+            }
+            if (!card.features().isBlank()) {
+                label.append("\n§8").append(card.features());
+            }
+            buttons.add(new BedrockBridge.FormButtonSpec(label.toString(), card.bedrockIcon()));
             handlers.add(() -> actions.executeGameAction(player, card, true));
         }
 
@@ -56,15 +62,28 @@ public final class BedrockFormRenderer {
         }
         if (cfg.infoTab().enabled()) {
             buttons.add(new BedrockBridge.FormButtonSpec(cfg.infoTab().label(), cfg.infoTab().bedrockIcon()));
-            handlers.add(() -> openInfo(player));
+            handlers.add(() -> {
+                if (!cfg.infoTab().command().isBlank()) {
+                    actions.executePlayerCommand(player, cfg.infoTab().command());
+                } else {
+                    openInfo(player);
+                }
+            });
         }
         if (cfg.linksTab().enabled()) {
             buttons.add(new BedrockBridge.FormButtonSpec(cfg.linksTab().label(), cfg.linksTab().bedrockIcon()));
-            handlers.add(() -> openLinks(player));
+            handlers.add(() -> {
+                if (!cfg.linksTab().command().isBlank()) {
+                    actions.executePlayerCommand(player, cfg.linksTab().command());
+                } else {
+                    openLinks(player);
+                }
+            });
         }
 
         String title = cfg.bedrockGamesTitleTag() + cfg.title();
-        String content = cfg.subtitle() == null ? "" : cfg.subtitle();
+        int online = org.bukkit.Bukkit.getOnlinePlayers().size();
+        String content = (cfg.subtitle() == null ? "" : cfg.subtitle().replace("{online}", String.valueOf(online)));
 
         return bridge.sendSimpleForm(player, title, content, buttons, idx -> {
             if (idx >= 0 && idx < handlers.size()) {
