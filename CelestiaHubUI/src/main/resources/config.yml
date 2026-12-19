@@ -1,0 +1,175 @@
+# ==============================================================================
+# CelestiaHubUI v1.0.0 - Konfigurasi Celestia Nation Hub (Java + Bedrock)
+# ==============================================================================
+# CATATAN PENTING:
+# 1. Plugin ini KHUSUS untuk server Hub. Tidak bergantung pada CelestiaUI/Earth.
+# 2. Jangan mengarang nilai jaringan: semua target server dan URL di bawah ini
+#    adalah PLACEHOLDER aman yang WAJIB disesuaikan dengan velocity.toml / hosting
+#    milik Anda sebelum digunakan di produksi.
+# 3. Karena DeluxeHub & CommandWhitelist terpasang di Hub Anda:
+#    - Command utama adalah /chub (alias: /hubui, /gameselector) agar tidak
+#      bentrok dengan /hub atau /lobby milik DeluxeHub.
+#    - Tambahkan "chub", "hubui", "gameselector" ke config CommandWhitelist agar
+#      pemain non-OP dapat membukanya.
+# 4. Untuk pemain Bedrock di belakang Velocity + Geyser/Floodgate, Floodgate
+#    wajib terpasang juga di server Hub (dengan key.pem sama & send-floodgate-data: true).
+
+ui:
+  # Judul utama pemilih game (Java Dialog & Bedrock SimpleForm)
+  title: "Choose your game"
+  # Subjudul pendek opsional di bawah header (kosongkan "" jika tidak diinginkan)
+  subtitle: "Celestia Nation Hub"
+  # Label tombol aksi utama di setiap kartu
+  play-button-label: "Play"
+  # Label tombol tutup di Java Dialog
+  close-button-label: "Close"
+  # Cooldown klik/buka menu per pemain (milidetik, minimal 500 direkomendasikan)
+  cooldown-ms: 750
+  # Apakah menu otomatis terbuka saat pemain join Hub (default false agar tidak mengganggu DeluxeHub)
+  open-on-join: false
+  # Delay tick sebelum open-on-join jika diaktifkan (20 tick = 1 detik)
+  open-on-join-delay-ticks: 40
+
+# Tab/navigasi kanan atas (hanya tab yang enabled=true yang dirender dan bisa diklik)
+tabs:
+  games:
+    enabled: true
+    label: "Games"
+    bedrock-icon: "textures/items/compass_item"
+  info:
+    enabled: true
+    label: "Info"
+    title: "Hub Info"
+    bedrock-icon: "textures/ui/blue_info_glyph"
+    lines:
+      - "Welcome to Celestia Nation Hub."
+      - "Pick a realm from the Games tab to start playing."
+      - "Java 1.21.6+ uses native Dialog UI; older Java uses chat menu."
+      - "Bedrock uses Floodgate SimpleForm with optional Hub JSON UI."
+  links:
+    enabled: true
+    label: "Links"
+    title: "Links"
+    bedrock-icon: "textures/ui/external_link"
+    items:
+      - id: "discord"
+        label: "Discord"
+        description: "Community chat and announcements"
+        # TODO: Isi dengan URL https:// Discord resmi Anda (kosong = pesan belum dikonfigurasi)
+        url: ""
+      - id: "store"
+        label: "Store"
+        description: "Server store"
+        # TODO: Isi dengan URL https:// Store resmi Anda
+        url: ""
+      - id: "vote"
+        label: "Vote"
+        description: "Support Celestia Nation"
+        # TODO: Isi dengan URL https:// Vote resmi Anda
+        url: ""
+
+# Kartu game (urutan dan ID harus cocok dengan banner di resource pack: survival, skyblock, kitpvp)
+games:
+  - id: "survival"
+    enabled: true
+    name: "Survival"
+    description: "Build, trade & claim land"
+    java-banner-glyph: "\uE901"
+    java-vanilla-material: "GRASS_BLOCK"
+    bedrock-icon: "textures/blocks/grass_side_carried"
+    accent-color: "#58C14D"
+    # Mode aksi: connect | player-command | console-command | message | none
+    action:
+      type: "connect"
+      # TODO: WAJIB sesuaikan dengan nama server di velocity.toml proxy Anda!
+      # Contoh placeholder: "survival" (atau "earth" bila mode tersebut menuju server Earth)
+      target-server: "survival"
+      command: ""
+      message: "<gray>[Hub]</gray> <yellow>Connecting to <white>Survival</white>...</yellow>"
+
+  - id: "skyblock"
+    enabled: true
+    name: "Skyblock"
+    description: "Build up from a sky island"
+    java-banner-glyph: "\uE902"
+    java-vanilla-material: "OAK_SAPLING"
+    bedrock-icon: "textures/blocks/sapling_oak"
+    accent-color: "#56B4D3"
+    action:
+      type: "connect"
+      # TODO: WAJIB sesuaikan dengan nama server di velocity.toml proxy Anda!
+      target-server: "skyblock"
+      command: ""
+      message: "<gray>[Hub]</gray> <yellow>Connecting to <white>Skyblock</white>...</yellow>"
+
+  - id: "kitpvp"
+    enabled: true
+    name: "KitPvP"
+    description: "Choose a kit & fight in the arena"
+    java-banner-glyph: "\uE903"
+    java-vanilla-material: "DIAMOND_SWORD"
+    bedrock-icon: "textures/items/diamond_sword"
+    accent-color: "#E88B5D"
+    action:
+      type: "connect"
+      # TODO: WAJIB sesuaikan dengan nama server di velocity.toml proxy Anda!
+      target-server: "kitpvp"
+      command: ""
+      message: "<gray>[Hub]</gray> <yellow>Connecting to <white>KitPvP</white>...</yellow>"
+
+# Pengaturan renderer Java
+java:
+  # Mode banner bitmap dari resource pack CelestiaHubUI-Java-RP-v1.0.0.zip:
+  #   auto   = tampilkan banner hanya jika player berhasil memuat resource pack dari plugin ini
+  #   always = selalu tampilkan glyph banner (gunakan jika pack dikirim via server.properties / Velocity)
+  #   never  = selalu pakai mode fallback vanilla (ItemStack, tanpa glyph custom)
+  banner-mode: "auto"
+  # Font namespace di Java resource pack (JANGAN ubah ke minecraft:default)
+  font-key: "celestiahub:ui"
+  # Lebar plain_message body Dialog (1..1024; 3 banner x 120px + 2 gap x 8px = 376px -> 396px aman)
+  dialog-body-width: 396
+  # Lebar tombol aksi di grid 3 kolom (1..1024)
+  play-button-width: 124
+  # Kirim fallback chat interaktif jika klien Java < 1.21.6 (protocol < 771 via ViaBackwards)
+  legacy-chat-fallback: true
+  legacy-min-protocol: 771
+
+# Distribusi Java Resource Pack (opsional, biarkan url kosong jika dikirim lewat Velocity/server.properties)
+resource-pack:
+  send-on-join: false
+  required: false
+  # TODO: Isi URL HTTPS langsung ke CelestiaHubUI-Java-RP-v1.0.0.zip (JANGAN isi URL palsu)
+  url: ""
+  # TODO: Isi hash SHA-1 40 hex karakter dari dist/CHECKSUMS.txt
+  sha1: ""
+  prompt: "<#7AA7FF>Celestia Nation Hub</#7AA7FF> <gray>UI resources</gray>"
+
+# Pengaturan Bedrock (Floodgate SimpleForm + optional CelestiaHubUI-Bedrock-RP-v1.0.0.mcpack)
+bedrock:
+  enabled: true
+  # Tag tak terlihat di #title_text untuk mengisolasi ui/server_form.json CelestiaHubUI.
+  # JANGAN diubah kecuali Anda juga mengubah $hub_tag / $info_tag di ui/server_form.json.
+  games-title-tag: "§c§h§u§b"
+  sub-title-tag: "§c§h§u§i"
+  # Kirim pesan peringatan ke console saat startup jika Floodgate tidak ditemukan di server Hub
+  warn-if-floodgate-missing: true
+
+# Integrasi opsional DeluxeHub / command override (OFF secara default untuk mencegah bentrok)
+command-override:
+  enabled: false
+  # Jika true, /hubui-override bisa disesuaikan; JANGAN masukkan "hub" atau "lobby" kecuali disengaja
+  commands: []
+
+messages:
+  no-permission: "<red>You do not have permission to use this command.</red>"
+  player-only: "<red>This command can only be used in-game.</red>"
+  cooldown: "<gray>Please wait a moment before clicking again.</gray>"
+  reloaded: "<green>CelestiaHubUI configuration reloaded.</green>"
+  action-disabled: "<yellow>This game mode is currently disabled.</yellow>"
+  action-unconfigured: "<red>Target server/action is not configured yet. Ask staff to edit CelestiaHubUI/config.yml.</red>"
+  link-unconfigured: "<yellow>Link URL is not configured yet in CelestiaHubUI/config.yml.</yellow>"
+  link-chat: "<gray>[Hub]</gray> <aqua>{label}:</aqua> <underlined><click:open_url:'{url}'>{url}</click></underlined>"
+  link-chat-bedrock: "§7[Hub] §b{label}: §f{url}"
+  connect-error: "<red>Failed to queue server transfer for '{server}'.</red>"
+  unknown-game: "<red>Unknown game ID: {id}</red>"
+  bedrock-unavailable: "<yellow>Bedrock UI bridge (Floodgate) is not installed on this Hub server.</yellow>"

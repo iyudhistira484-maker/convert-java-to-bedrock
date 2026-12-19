@@ -1,0 +1,54 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        "": 4,
+        "": 6,
+        "": 8,
+        "": 12,
+        "": 16,
+        "": 40,
+        "": -1,
+        "": -4,
+        "": -8
+      }
+    },
+    {
+      "type": "bitmap",
+      "file": "celestiahub:font/survival_banner.png",
+      "height": 60,
+      "ascent": 52,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "celestiahub:font/skyblock_banner.png",
+      "height": 60,
+      "ascent": 52,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "celestiahub:font/kitpvp_banner.png",
+      "height": 60,
+      "ascent": 52,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "celestiahub:font/hub_crest.png",
+      "height": 16,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    }
+  ]
+}

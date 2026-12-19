@@ -1,0 +1,18 @@
+{
+  "pack": {
+    "description": "Celestia Nation Hub UI Resources v1.0.0 (namespace: celestiahub)",
+    "pack_format": 64,
+    "supported_formats": [
+      64,
+      75
+    ],
+    "min_format": [
+      64,
+      0
+    ],
+    "max_format": [
+      75,
+      0
+    ]
+  }
+}

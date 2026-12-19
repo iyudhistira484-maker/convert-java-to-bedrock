@@ -1,0 +1,33 @@
+name: CelestiaHubUI
+version: '${version}'
+main: net.celestianation.celestiahubui.CelestiaHubUIPlugin
+api-version: '1.21.7'
+description: Hub-only non-inventory game selector for Celestia Nation (Java Paper Dialog API + Bedrock Floodgate JSON UI)
+author: Celestia Nation
+softdepend:
+  - PlaceholderAPI
+  - floodgate
+  - Geyser-Spigot
+  - ViaVersion
+  - DeluxeHub
+  - FancyNpcs
+
+commands:
+  chub:
+    description: Buka pemilih game Celestia Nation Hub
+    usage: /chub [games|info|links]
+    permission: celestiahub.use
+    aliases: [hubui, gameselector]
+  celestiahub:
+    description: Perintah admin CelestiaHubUI (reload, status, packinfo, open)
+    usage: /celestiahub <reload|status|packinfo|open [player] [tab]>
+    permission: celestiahub.admin
+    aliases: [chubadmin]
+
+permissions:
+  celestiahub.use:
+    description: Membuka UI pemilih game Celestia Nation Hub
+    default: true
+  celestiahub.admin:
+    description: Mengelola CelestiaHubUI (reload, status, packinfo, membuka UI untuk pemain lain)
+    default: op
