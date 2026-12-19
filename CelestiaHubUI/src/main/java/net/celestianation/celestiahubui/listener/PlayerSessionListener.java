@@ -44,18 +44,34 @@ public final class PlayerSessionListener implements Listener {
             sentPack = sendJavaPack(player, cfg);
         }
 
-        if (cfg.openOnJoin() && player.hasPermission("celestiahub.use")) {
+        if (shouldAutoOpenOnJoin(player, cfg)) {
+            HubTab targetTab = resolveJoinTab(player, cfg);
             if (sentPack) {
                 // Wait for pack SUCCESSFULLY_LOADED / decline so Java players see the full canvas UI, not the fallback
                 pendingJoinOpen.add(player.getUniqueId());
             } else {
                 Bukkit.getScheduler().runTaskLater(plugin, () -> {
                     if (player.isOnline()) {
-                        uiService.open(player, HubTab.GAMES);
+                        uiService.open(player, targetTab);
                     }
                 }, cfg.openOnJoinDelayTicks());
             }
         }
+    }
+
+    private boolean shouldAutoOpenOnJoin(Player player, HubConfig cfg) {
+        if (!player.hasPermission("celestiahub.use")) {
+            return false;
+        }
+        boolean wantWelcome = cfg.welcomeOnJoin() && (!cfg.welcomeFirstJoinOnly() || !player.hasPlayedBefore());
+        return wantWelcome || cfg.openOnJoin();
+    }
+
+    private HubTab resolveJoinTab(Player player, HubConfig cfg) {
+        if (cfg.welcomeOnJoin() && (!cfg.welcomeFirstJoinOnly() || !player.hasPlayedBefore())) {
+            return HubTab.WELCOME;
+        }
+        return HubTab.GAMES;
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -78,11 +94,12 @@ public final class PlayerSessionListener implements Listener {
             uiService.setPackLoaded(uuid, false);
             done = true;
         }
-        if (done && pendingJoinOpen.remove(uuid) && plugin.hubConfig().openOnJoin()
-                && player.hasPermission("celestiahub.use")) {
+        HubConfig cfg = plugin.hubConfig();
+        if (done && pendingJoinOpen.remove(uuid) && shouldAutoOpenOnJoin(player, cfg)) {
+            HubTab targetTab = resolveJoinTab(player, cfg);
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (player.isOnline()) {
-                    uiService.open(player, HubTab.GAMES);
+                    uiService.open(player, targetTab);
                 }
             }, 10L);
         }

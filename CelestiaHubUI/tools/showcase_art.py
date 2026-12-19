@@ -363,6 +363,85 @@ def build_pack_crest() -> Image.Image:
     return hi.resize((w, h), Image.Resampling.LANCZOS)
 
 
+def build_welcome_hero(w: int = 808, h: int = 296, r: int = 18) -> Image.Image:
+    """Sunlit floating Celestia citadel Welcome banner (404x148 logical @ 2x)."""
+    raw = Image.open(RAW_DIR / "welcome.png").convert("RGBA")
+    bg = cover_crop(raw, w, h, focus_x=0.60, focus_y=0.45)
+    bg = ImageEnhance.Contrast(bg).enhance(1.06)
+    bg = ImageEnhance.Color(bg).enhance(1.08)
+
+    scrim = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ps = scrim.load()
+    for x in range(w):
+        t = x / float(w)
+        if t < 0.34:
+            a = 236
+        elif t < 0.66:
+            p = (t - 0.34) / 0.32
+            a = int(round(236 * ((1.0 - p) ** 1.8)))
+        else:
+            a = 0
+        for y in range(h):
+            by = max(0.0, (y - h * 0.76) / (h * 0.24))
+            ba = int(round(90 * (by ** 1.5)))
+            ps[x, y] = (10, 14, 22, min(244, max(a, ba)))
+    bg.alpha_composite(scrim)
+
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    out.paste(bg, (0, 0), rounded_mask(w, h, r))
+    ss = 4
+    rh = Image.new("RGBA", (w * ss, h * ss), (0, 0, 0, 0))
+    ImageDraw.Draw(rh).rounded_rectangle(
+        [1, 1, w * ss - 2, h * ss - 2], radius=r * ss,
+        outline=(255, 255, 255, 42), width=2 * ss)
+    out.alpha_composite(rh.resize((w, h), Image.Resampling.LANCZOS))
+
+    draw_mc_text(out, 40, 42, "CELESTIA NATION HUB", (224, 198, 134, 255),
+                 scale=2, shadow=(16, 18, 26, 255), shadow_offset=(0, 1))
+    draw_mc_text(out, 40, 72, "WELCOME", PALETTE["gold_hi"],
+                 scale=5, shadow=PALETTE["gold_sh"], shadow_offset=(0, 1))
+    draw_mc_text(out, 40, 130, "YOUR NEXT ADVENTURE STARTS HERE.", (236, 240, 248, 255),
+                 scale=2, shadow=(14, 16, 24, 255), shadow_offset=(0, 1))
+    draw_mc_text(out, 40, 152, "PICK A REALM OR EXPLORE THE HUB.", (196, 206, 222, 255),
+                 scale=2, shadow=(14, 16, 24, 255), shadow_offset=(0, 1))
+    return out
+
+
+def build_welcome_explore_btn(state: str, label: str = "EXPLORE HUB") -> Image.Image:
+    """Sleek dark rounded secondary button (196x48 @ 2x -> 98x24 logical px)."""
+    img = build_nav_chip(196, 48, 10, state, False, "")
+    lbl = label.upper()
+    if state == "hover":
+        col, sh = PALETTE["gold_hi"], PALETTE["text_sh"]
+    elif state == "pressed":
+        col, sh = PALETTE["gold"], None
+    else:
+        col, sh = PALETTE["text"], PALETTE["text_sh"]
+    py = 17 + (1 if state == "pressed" else 0)
+    draw_mc_text(img, 196 // 2 - measure_mc_text(lbl, 2) // 2, py, lbl, col, scale=2, shadow=sh, shadow_offset=(0, 1))
+    return img
+
+
+def build_welcome_chip(sub: str, name: str, accent: RGBA, state: str = "default") -> Image.Image:
+    """Compact realm highlight pill for Welcome screen (260x60 @ 2x -> 130x30 logical px)."""
+    w, h, r, ss = 260, 60, 10, 4
+    bg = (24, 31, 46, 255) if state == "hover" else ((14, 18, 28, 255) if state == "pressed" else (18, 23, 34, 255))
+    rim = accent if state == "hover" else (40, 50, 70, 255)
+    hi = Image.new("RGBA", (w * ss, h * ss), (0, 0, 0, 0))
+    d = ImageDraw.Draw(hi)
+    d.rounded_rectangle([0, 0, w * ss - 1, h * ss - 1], radius=r * ss, fill=rim)
+    d.rounded_rectangle([2 * ss, 2 * ss, w * ss - 1 - 2 * ss, h * ss - 1 - 2 * ss],
+                        radius=(r - 2) * ss, fill=bg)
+    d.rounded_rectangle([14 * ss, 16 * ss, 19 * ss, 44 * ss], radius=2 * ss, fill=accent)
+    img = hi.resize((w, h), Image.Resampling.LANCZOS)
+    draw_mc_text(img, 30, 15, sub.upper(), (158, 170, 192, 255), scale=1)
+    n_up = name.upper()
+    tr = 1 if measure_mc_text(n_up, 2, tracking=1) <= 214 else 0
+    draw_mc_text(img, 30, 31, n_up, PALETTE["gold_hi"] if state == "hover" else PALETTE["text"],
+                 scale=2, shadow=PALETTE["text_sh"], shadow_offset=(0, 1), tracking=tr)
+    return img
+
+
 def build_all_sprites(cfg: dict | None = None) -> Dict[str, Image.Image]:
     if cfg is not None:
         title_text = str(cfg["ui"].get("title", "CELESTIA")).upper()
@@ -421,8 +500,23 @@ def build_all_sprites(cfg: dict | None = None) -> Dict[str, Image.Image]:
         # Baked pixel-font bottom hint strips (404x12 logical @ 2x)
         "hint_java": build_hint_strip("CLICK CARD TO PREVIEW  ·  PLAY TO ENTER  ·  ESC CLOSE"),
         "hint_bedrock": build_hint_strip("TAP CARD TO PREVIEW  ·  TAP AGAIN OR PLAY TO ENTER"),
+        # Dedicated Welcome Join screen sprites
+        "welcome_hero": build_welcome_hero(808, 296, 18),
+        "btn_welcome_cta": build_cta_gold("default", "CHOOSE REALM"),
+        "btn_welcome_cta_hover": build_cta_gold("hover", "CHOOSE REALM"),
+        "btn_welcome_cta_pressed": build_cta_gold("pressed", "CHOOSE REALM"),
+        "btn_welcome_explore": build_welcome_explore_btn("default", "EXPLORE HUB"),
+        "btn_welcome_explore_hover": build_welcome_explore_btn("hover", "EXPLORE HUB"),
+        "btn_welcome_explore_pressed": build_welcome_explore_btn("pressed", "EXPLORE HUB"),
+        "hint_welcome": build_hint_strip("CHOOSE REALM OPENS SELECTOR  ·  EXPLORE HUB OR ESC TO DISMISS"),
         "pack_crest": build_pack_crest(),
     }
+    chip_accents = ((245, 197, 66, 255), (167, 139, 250, 255), (245, 158, 66, 255))
+    for i, key in enumerate(MODE_IDS):
+        meta = mode_meta[key]
+        out[f"chip_welcome_{i}"] = build_welcome_chip(meta["eyebrow"], meta["title"], chip_accents[i], "default")
+        out[f"chip_welcome_{i}_hover"] = build_welcome_chip(meta["eyebrow"], meta["title"], chip_accents[i], "hover")
+        out[f"chip_welcome_{i}_pressed"] = build_welcome_chip(meta["eyebrow"], meta["title"], chip_accents[i], "pressed")
     for key in MODE_IDS:
         meta = mode_meta[key]
         out[f"hero_{key}"] = build_hero_banner(

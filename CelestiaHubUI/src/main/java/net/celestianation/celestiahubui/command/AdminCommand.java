@@ -89,6 +89,7 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
 
     private HubTab parseTab(String raw) {
         return switch (raw.toLowerCase(Locale.ROOT)) {
+            case "welcome" -> HubTab.WELCOME;
             case "info", "wardrobe" -> HubTab.INFO;
             case "links", "skills" -> HubTab.LINKS;
             default -> HubTab.GAMES;
@@ -123,7 +124,7 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
         if (args.length == 3 && args[0].equalsIgnoreCase("open")) {
             String prefix = args[2].toLowerCase(Locale.ROOT);
             List<String> out = new ArrayList<>();
-            for (String s : List.of("games", "info", "links")) {
+            for (String s : List.of("welcome", "games", "info", "links")) {
                 if (s.startsWith(prefix)) {
                     out.add(s);
                 }

@@ -82,6 +82,13 @@ public final class JavaCanvasScreenRenderer {
     private static final int CP_CARD_ACT_BASE = 0xE846;       // + modeIdx*2 + col (2x1 tiles of 65x64)
     private static final char CP_HINT_BASE = '\uE850';        // 4x1 tiles of 101x12
 
+    // Dedicated Welcome Join screen PUA glyphs (U+E884..E897)
+    private static final int CP_WELCOME_HERO_BASE = 0xE890;   // 4x2 tiles of 101x74 (202x148 @ 2x <= 256!)
+    private static final char CP_WELCOME_CTA = '\uE884';      // 112x24 CHOOSE REALM
+    private static final char CP_WELCOME_EXPLORE = '\uE885';  // 98x24 EXPLORE HUB
+    private static final int CP_WELCOME_CHIP_BASE = 0xE886;   // 3 chips x 2 tiles (65x30 each)
+    private static final int CP_WELCOME_HINT_BASE = 0xE88C;   // 4x1 tiles of 101x12
+
     // Invisible hitbox glyphs (height 9, ascent 7)
     private static final char CP_HIT_130 = '\uE860';
     private static final char CP_HIT_112 = '\uE861';
@@ -90,6 +97,7 @@ public final class JavaCanvasScreenRenderer {
     private static final char CP_HIT_58 = '\uE864';
     private static final char CP_HIT_46 = '\uE865';
     private static final char CP_HIT_19 = '\uE866';
+    private static final char CP_HIT_98 = '\uE867';
 
     private final CelestiaHubUIPlugin plugin;
     private final ActionDispatcher actions;
@@ -110,10 +118,69 @@ public final class JavaCanvasScreenRenderer {
             return;
         }
         switch (tab) {
+            case WELCOME -> openWelcomeDialog(player, cfg);
             case INFO -> openInfoDialog(player, cfg);
             case LINKS -> openLinksDialog(player, cfg);
             case GAMES -> openShowcaseDialog(player, selectedIndex, cfg);
         }
+    }
+
+    private void openWelcomeDialog(Player player, HubConfig cfg) {
+        List<GameCard> cards = modeCards(cfg);
+        CanvasBuilder b = new CanvasBuilder();
+
+        // 1. Wordmark (104x17 at x=18, y=6)
+        b.sprite(CP_WORDMARK, 105, OFF_X + 18, null, null);
+
+        // 2. Top-right DISCORD pill + close [x] (y=6..25 -> hit rows 1..2)
+        TabConfig.LinkItem discordLink = cfg.findLink("discord");
+        ClickEvent discClick = linkClick(player, discordLink);
+        HoverEvent<Component> discTip = tooltip("DISCORD",
+                discordLink != null && HubConfig.isSafeHttpUrl(discordLink.url()) ? "Join Celestia Discord" : "Link URL not configured yet");
+        b.button(CP_BTN_DISCORD, 59, OFF_X + 341, 0, 2, CP_HIT_58, discClick, discTip);
+        b.button(CP_BTN_CLOSE, 20, OFF_X + 403, 0, 2, CP_HIT_19, closeClick(), tooltip("CLOSE", "ESC"));
+
+        // 3. Welcome Hero Stage banner (404x148 at x=18, y=30 -> 4x2 tiles of 101x74, <=256x256 PNG!)
+        for (int r = 0; r < 2; r++) {
+            for (int c = 0; c < 4; c++) {
+                b.sprite((char) (CP_WELCOME_HERO_BASE + r * 4 + c), 102, OFF_X + 18 + c * 101, null, null);
+            }
+        }
+
+        // 4. CHOOSE REALM (112x24 at x=38, y=132 -> hit rows 15..17) + EXPLORE HUB (98x24 at x=157, y=132)
+        ClickEvent chooseRealm = switchClick(() -> {
+            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.45f, 1.18f);
+            openShowcaseDialog(player, 0, cfg);
+        });
+        b.button(CP_WELCOME_CTA, 113, OFF_X + 38, 15, 17, CP_HIT_112, chooseRealm,
+                tooltip("CHOOSE REALM", "Open the 3-realm selector"));
+        b.button(CP_WELCOME_EXPLORE, 99, OFF_X + 157, 15, 17, CP_HIT_98, closeClick(),
+                tooltip("EXPLORE HUB", "Close and roam the Hub"));
+
+        // 5. 3 compact realm highlight chips (130x30 each, 7px gap at y=186..216 -> hit rows 21..23)
+        for (int i = 0; i < Math.min(3, cards.size()); i++) {
+            final int idx = i;
+            GameCard card = cards.get(i);
+            int tx = OFF_X + 18 + i * (130 + 7);
+            int base = CP_WELCOME_CHIP_BASE + i * 2;
+            ClickEvent openRealm = switchClick(() -> {
+                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.30f, 1.35f);
+                openShowcaseDialog(player, idx, cfg);
+            });
+            HoverEvent<Component> tip = tooltip(card.name().toUpperCase(Locale.ROOT), "Click to preview realm");
+            b.sprite((char) base, 66, tx, openRealm, tip);
+            b.sprite((char) (base + 1), 66, tx + 65, openRealm, tip);
+            for (int hr = 21; hr <= 23; hr++) {
+                b.hitRow(hr, tx, CP_HIT_130, 131, openRealm, tip);
+            }
+        }
+
+        // 6. Bottom hint strip (404x12 at x=18, y=224 -> 4x1 tiles of 101x12)
+        for (int c = 0; c < 4; c++) {
+            b.sprite((char) (CP_WELCOME_HINT_BASE + c), 102, OFF_X + 18 + c * 101, null, null);
+        }
+
+        showDialog(player, cfg.title(), b.build(449, LAST_ROW, CP_MASK), BODY_W);
     }
 
     private void openShowcaseDialog(Player player, int selectedIndex, HubConfig cfg) {
@@ -274,6 +341,33 @@ public final class JavaCanvasScreenRenderer {
     }
 
     private void openPlainDialogFallback(Player player, HubTab tab, int selectedIndex, HubConfig cfg) {
+        if (tab == HubTab.WELCOME) {
+            Component welcomeBody = Component.text("WELCOME TO " + cfg.title(), COL_GOLD_HI, TextDecoration.BOLD)
+                    .append(Component.newline())
+                    .append(Component.text("Your next adventure starts here. Pick a realm or explore the Hub.", COL_MUTED));
+            ActionButton chooseBtn = ActionButton.builder(Component.text("Choose Realm", COL_GOLD_HI))
+                    .width(140)
+                    .action(DialogAction.customClick((view, audience) -> {
+                        if (audience instanceof Player p) {
+                            Bukkit.getScheduler().runTaskLater(plugin,
+                                    () -> openPlainDialogFallback(p, HubTab.GAMES, 0, cfg), 1L);
+                        }
+                    }, SINGLE_USE))
+                    .build();
+            ActionButton exploreBtn = ActionButton.builder(Component.text("Explore Hub", COL_TEXT))
+                    .width(120)
+                    .action(DialogAction.customClick((view, audience) -> audience.closeDialog(), SINGLE_USE))
+                    .build();
+            player.showDialog(Dialog.create(factory -> factory.empty()
+                    .base(DialogBase.builder(Component.text(cfg.title(), COL_GOLD_HI))
+                            .canCloseWithEscape(true)
+                            .pause(false)
+                            .afterAction(DialogBase.DialogAfterAction.NONE)
+                            .body(List.of(DialogBody.plainMessage(welcomeBody, 360)))
+                            .build())
+                    .type(DialogType.multiAction(List.of(chooseBtn)).columns(1).exitAction(exploreBtn).build())));
+            return;
+        }
         if (tab == HubTab.INFO) {
             openInfoDialog(player, cfg);
             return;

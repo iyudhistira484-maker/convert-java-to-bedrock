@@ -326,6 +326,186 @@
     },
     {
       "type": "bitmap",
+      "file": "celestiahub:font/canvas/welcome_hero_c0r0.png",
+      "ascent": -23,
+      "height": 74,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "celestiahub:font/canvas/welcome_hero_c1r0.png",
+      "ascent": -23,
+      "height": 74,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "celestiahub:font/canvas/welcome_hero_c2r0.png",
+      "ascent": -23,
+      "height": 74,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "celestiahub:font/canvas/welcome_hero_c3r0.png",
+      "ascent": -23,
+      "height": 74,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "celestiahub:font/canvas/welcome_hero_c0r1.png",
+      "ascent": -97,
+      "height": 74,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "celestiahub:font/canvas/welcome_hero_c1r1.png",
+      "ascent": -97,
+      "height": 74,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "celestiahub:font/canvas/welcome_hero_c2r1.png",
+      "ascent": -97,
+      "height": 74,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "celestiahub:font/canvas/welcome_hero_c3r1.png",
+      "ascent": -97,
+      "height": 74,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "celestiahub:font/canvas/btn_welcome_cta.png",
+      "ascent": -125,
+      "height": 24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "celestiahub:font/canvas/btn_welcome_explore.png",
+      "ascent": -125,
+      "height": 24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "celestiahub:font/canvas/chip_welcome_0_c0r0.png",
+      "ascent": -179,
+      "height": 30,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "celestiahub:font/canvas/chip_welcome_0_c1r0.png",
+      "ascent": -179,
+      "height": 30,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "celestiahub:font/canvas/chip_welcome_1_c0r0.png",
+      "ascent": -179,
+      "height": 30,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "celestiahub:font/canvas/chip_welcome_1_c1r0.png",
+      "ascent": -179,
+      "height": 30,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "celestiahub:font/canvas/chip_welcome_2_c0r0.png",
+      "ascent": -179,
+      "height": 30,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "celestiahub:font/canvas/chip_welcome_2_c1r0.png",
+      "ascent": -179,
+      "height": 30,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "celestiahub:font/canvas/hint_welcome_c0r0.png",
+      "ascent": -217,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "celestiahub:font/canvas/hint_welcome_c1r0.png",
+      "ascent": -217,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "celestiahub:font/canvas/hint_welcome_c2r0.png",
+      "ascent": -217,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "celestiahub:font/canvas/hint_welcome_c3r0.png",
+      "ascent": -217,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "celestiahub:font/canvas/hit_130.png",
       "ascent": 7,
       "height": 9,
@@ -385,6 +565,15 @@
       "height": 9,
       "chars": [
         ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "celestiahub:font/canvas/hit_98.png",
+      "ascent": 7,
+      "height": 9,
+      "chars": [
+        ""
       ]
     }
   ]

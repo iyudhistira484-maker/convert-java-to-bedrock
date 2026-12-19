@@ -45,6 +45,7 @@ public final class HubUiService {
 
         if (cfg.bedrockEnabled() && bedrockBridge.isBedrockPlayer(player)) {
             boolean sent = switch (tab) {
+                case WELCOME -> bedrockRenderer.openWelcome(player);
                 case INFO -> cfg.infoTab().enabled()
                         ? bedrockRenderer.openInfo(player)
                         : bedrockRenderer.openGames(player);

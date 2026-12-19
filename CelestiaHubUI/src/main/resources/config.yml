@@ -16,6 +16,10 @@ ui:
   # Apakah menu otomatis terbuka saat pemain join Hub (Java menunggu pack selesai dimuat)
   open-on-join: true
   open-on-join-delay-ticks: 40
+  # Tampilkan layar Welcome Join khusus saat masuk Hub (tombol CHOOSE REALM / EXPLORE HUB)
+  welcome-on-join: true
+  # Set true jika ingin layar Welcome hanya muncul sekali untuk pemain baru (hasPlayedBefore == false)
+  welcome-first-join-only: false
 
 # 4 tombol pill menu tambahan di pojok kanan atas header:
 #   - WARDROBE -> UltraCosmetics (/uc menu)
@@ -147,6 +151,7 @@ bedrock:
   enabled: true
   games-title-tag: "§c§h§u§b"
   sub-title-tag: "§c§h§u§i"
+  welcome-title-tag: "§c§h§u§w"
   warn-if-floodgate-missing: true
 
 command-override:

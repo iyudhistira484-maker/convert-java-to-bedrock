@@ -46,6 +46,7 @@ public final class ChubCommand implements CommandExecutor, TabCompleter {
 
         String sub = args[0].toLowerCase(Locale.ROOT);
         switch (sub) {
+            case "welcome" -> uiService.open(player, HubTab.WELCOME);
             case "games", "realms" -> uiService.open(player, HubTab.GAMES);
             case "close" -> uiService.closeJavaScreen(player.getUniqueId());
             case "info", "wardrobe" -> {
@@ -105,7 +106,7 @@ public final class ChubCommand implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             String prefix = args[0].toLowerCase(Locale.ROOT);
             List<String> out = new ArrayList<>();
-            for (String candidate : List.of("realms", "games", "wardrobe", "parkour", "store", "discord", "info", "links", "play", "close")) {
+            for (String candidate : List.of("welcome", "realms", "games", "wardrobe", "parkour", "store", "discord", "info", "links", "play", "close")) {
                 if (candidate.startsWith(prefix)) {
                     out.add(candidate);
                 }

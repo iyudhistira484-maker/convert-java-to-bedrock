@@ -20,6 +20,8 @@ public record HubConfig(
         long cooldownMs,
         boolean openOnJoin,
         long openOnJoinDelayTicks,
+        boolean welcomeOnJoin,
+        boolean welcomeFirstJoinOnly,
         TabConfig.GamesTab gamesTab,
         TabConfig.InfoTab infoTab,
         TabConfig.LinksTab linksTab,
@@ -39,6 +41,7 @@ public record HubConfig(
         boolean bedrockEnabled,
         String bedrockGamesTitleTag,
         String bedrockSubTitleTag,
+        String bedrockWelcomeTitleTag,
         boolean warnIfFloodgateMissing,
         boolean commandOverrideEnabled,
         List<String> commandOverrideNames,
@@ -140,8 +143,10 @@ public record HubConfig(
         String playLabel = cfg.getString("ui.play-button-label", "Play");
         String closeLabel = cfg.getString("ui.close-button-label", "Close");
         long cooldownMs = Math.max(0L, cfg.getLong("ui.cooldown-ms", 750L));
-        boolean openOnJoin = cfg.getBoolean("ui.open-on-join", false);
+        boolean openOnJoin = cfg.getBoolean("ui.open-on-join", true);
         long openOnJoinDelayTicks = Math.max(1L, cfg.getLong("ui.open-on-join-delay-ticks", 40L));
+        boolean welcomeOnJoin = cfg.getBoolean("ui.welcome-on-join", true);
+        boolean welcomeFirstJoinOnly = cfg.getBoolean("ui.welcome-first-join-only", false);
 
         TabConfig.GamesTab gamesTab = new TabConfig.GamesTab(
                 cfg.getBoolean("tabs.games.enabled", true),
@@ -266,6 +271,7 @@ public record HubConfig(
         boolean bedrockEnabled = cfg.getBoolean("bedrock.enabled", true);
         String gamesTag = cfg.getString("bedrock.games-title-tag", "§c§h§u§b");
         String subTag = cfg.getString("bedrock.sub-title-tag", "§c§h§u§i");
+        String welcomeTag = cfg.getString("bedrock.welcome-title-tag", "§c§h§u§w");
         boolean warnMissingFloodgate = cfg.getBoolean("bedrock.warn-if-floodgate-missing", true);
 
         boolean cmdOverrideEnabled = cfg.getBoolean("command-override.enabled", false);
@@ -303,6 +309,8 @@ public record HubConfig(
                 cooldownMs,
                 openOnJoin,
                 openOnJoinDelayTicks,
+                welcomeOnJoin,
+                welcomeFirstJoinOnly,
                 gamesTab,
                 infoTab,
                 linksTab,
@@ -322,6 +330,7 @@ public record HubConfig(
                 bedrockEnabled,
                 gamesTag,
                 subTag,
+                welcomeTag,
                 warnMissingFloodgate,
                 cmdOverrideEnabled,
                 Collections.unmodifiableList(cmdOverrideNames),

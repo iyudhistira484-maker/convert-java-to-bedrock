@@ -38,6 +38,44 @@ public final class BedrockFormRenderer {
         this.actions = actions;
     }
 
+    public boolean openWelcome(Player player) {
+        HubConfig cfg = plugin.hubConfig();
+        List<GameCard> cards = cfg.enabledGames();
+        List<GameCard> top3 = cards.size() > 3 ? cards.subList(0, 3) : cards;
+
+        List<BedrockBridge.FormButtonSpec> buttons = new ArrayList<>();
+        List<Runnable> handlers = new ArrayList<>();
+
+        // 0: CHOOSE REALM -> open showcase at index 0
+        buttons.add(new BedrockBridge.FormButtonSpec("CHOOSE REALM", "textures/ui/celestiahub/btn_welcome_cta"));
+        handlers.add(() -> openGames(player, 0));
+
+        // 1: EXPLORE HUB -> dismiss form
+        buttons.add(new BedrockBridge.FormButtonSpec("EXPLORE HUB", "textures/ui/celestiahub/btn_welcome_explore"));
+        handlers.add(() -> {});
+
+        // 2: DISCORD -> send discord link to chat
+        TabConfig.LinkItem discordLink = cfg.findLink("discord");
+        String discLabel = (discordLink != null && !discordLink.label().isBlank() ? discordLink.label() : "Discord").toUpperCase(Locale.ROOT);
+        buttons.add(new BedrockBridge.FormButtonSpec(discLabel, "textures/ui/celestiahub/btn_nav_sm"));
+        handlers.add(() -> actions.sendLinkToChat(player, discordLink, true));
+
+        // 3..5: 3 realm highlight chips -> open showcase pre-selected on that realm
+        for (int i = 0; i < 3; i++) {
+            final int idx = Math.min(i, Math.max(0, top3.size() - 1));
+            String lbl = i < top3.size() ? top3.get(i).name().toUpperCase(Locale.ROOT) : "REALM";
+            buttons.add(new BedrockBridge.FormButtonSpec(lbl, "textures/ui/celestiahub/chip_welcome_" + i));
+            handlers.add(() -> openGames(player, idx));
+        }
+
+        String title = cfg.bedrockWelcomeTitleTag() + cfg.title();
+        return bridge.sendSimpleForm(player, title, "WELCOME TO CELESTIA NATION HUB", buttons, idx -> {
+            if (idx >= 0 && idx < handlers.size()) {
+                handlers.get(idx).run();
+            }
+        });
+    }
+
     public boolean openGames(Player player) {
         return openGames(player, 0);
     }

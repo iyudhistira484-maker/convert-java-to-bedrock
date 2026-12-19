@@ -119,6 +119,41 @@ def bedrock_nineslice_json(w: int, h: int, border: int) -> dict:
 def build_bedrock_server_form(cfg: dict) -> dict:
     games_tag = str(cfg["bedrock"]["games-title-tag"])
     sub_tag = str(cfg["bedrock"]["sub-title-tag"])
+    welcome_tag = str(cfg["bedrock"].get("welcome-title-tag", "§c§h§u§w"))
+
+    def make_static_btn(ctrl_name: str, index: int, w: int, h: int, tex_prefix: str) -> dict:
+        return {
+            f"{ctrl_name}_wrap": {
+                "type": "stack_panel",
+                "orientation": "vertical",
+                "size": [w, h],
+                "collection_name": "form_buttons",
+                "controls": [{
+                    f"{ctrl_name}": {
+                        "type": "button",
+                        "collection_index": index,
+                        "size": [w, h],
+                        "layer": 8,
+                        "focus_enabled": True,
+                        "focus_magnet_enabled": True,
+                        "focus_wrap_enabled": True,
+                        "default_control": "default",
+                        "hover_control": "hover",
+                        "pressed_control": "pressed",
+                        "button_mappings": [
+                            {"from_button_id": "button.menu_select", "to_button_id": "button.form_button_click", "mapping_type": "pressed"},
+                            {"from_button_id": "button.menu_ok", "to_button_id": "button.form_button_click", "mapping_type": "focused"},
+                        ],
+                        "bindings": [{"binding_type": "collection_details", "binding_collection_name": "form_buttons"}],
+                        "controls": [
+                            {"default": {"type": "image", "texture": f"textures/ui/celestiahub/{tex_prefix}", "size": ["100%", "100%"]}},
+                            {"hover": {"type": "image", "texture": f"textures/ui/celestiahub/{tex_prefix}_hover", "size": ["100%", "100%"]}},
+                            {"pressed": {"type": "image", "texture": f"textures/ui/celestiahub/{tex_prefix}_pressed", "size": ["100%", "100%"]}},
+                        ],
+                    }
+                }],
+            }
+        }
 
     def make_header_nav_btn(index: int, w: int, tex_prefix: str) -> dict:
         return {
@@ -250,7 +285,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                     {"binding_name": "#title_text"},
                     {
                         "binding_type": "view",
-                        "source_property_name": f"((#title_text - '{games_tag}' - '{sub_tag}') = #title_text)",
+                        "source_property_name": f"((#title_text - '{games_tag}' - '{sub_tag}' - '{welcome_tag}') = #title_text)",
                         "target_property_name": "#visible",
                     },
                 ],
@@ -273,8 +308,132 @@ def build_bedrock_server_form(cfg: dict) -> dict:
             "type": "panel",
             "size": ["100%", "100%"],
             "controls": [
+                {"welcome_screen@server_form.celestiahub_welcome_screen": {}},
                 {"games_screen@server_form.celestiahub_games_screen": {}},
                 {"sub_screen@server_form.celestiahub_sub_screen": {}},
+            ],
+        },
+        "celestiahub_welcome_screen": {
+            "type": "panel",
+            "size": ["100%", "100%"],
+            "bindings": [
+                {"binding_name": "#title_text"},
+                {
+                    "binding_type": "view",
+                    "source_property_name": f"(not ((#title_text - '{welcome_tag}') = #title_text))",
+                    "target_property_name": "#visible",
+                },
+            ],
+            "controls": [
+                {"dim_bg": {"type": "image", "texture": "textures/ui/Black", "alpha": 0.72, "size": ["100%", "100%"], "layer": 1}},
+                {
+                    "welcome_frame": {
+                        "type": "image",
+                        "texture": "textures/ui/celestiahub/panel_showcase",
+                        "size": [440, 248],
+                        "anchor_from": "center",
+                        "anchor_to": "center",
+                        "layer": 2,
+                        "controls": [{
+                            "w_inner": {
+                                "type": "stack_panel",
+                                "orientation": "vertical",
+                                "size": [404, 248],
+                                "anchor_from": "top_middle",
+                                "anchor_to": "top_middle",
+                                "layer": 3,
+                                "controls": [
+                                    {"w_top_pad": {"type": "panel", "size": ["100%", 12]}},
+                                    {
+                                        "w_header": {
+                                            "type": "panel",
+                                            "size": ["100%", 19],
+                                            "controls": [
+                                                {
+                                                    "w_wordmark": {
+                                                        "type": "image",
+                                                        "texture": "textures/ui/celestiahub/wordmark_celestia",
+                                                        "size": [104, 17],
+                                                        "anchor_from": "left_middle",
+                                                        "anchor_to": "left_middle",
+                                                        "layer": 5,
+                                                    }
+                                                },
+                                                {
+                                                    "w_right_nav": {
+                                                        "type": "stack_panel",
+                                                        "orientation": "horizontal",
+                                                        "size": ["100%c", 19],
+                                                        "anchor_from": "right_middle",
+                                                        "anchor_to": "right_middle",
+                                                        "layer": 6,
+                                                        "controls": [
+                                                            make_static_btn("w_discord", 2, 58, 19, "btn_nav_sm"),
+                                                            {"wg1": {"type": "panel", "size": [4, 1]}},
+                                                            {"w_close@server_form.celestiahub_close_button": {}},
+                                                        ],
+                                                    }
+                                                },
+                                            ],
+                                        }
+                                    },
+                                    {"w_h_gap": {"type": "panel", "size": ["100%", 11]}},
+                                    {
+                                        "w_hero": {
+                                            "type": "image",
+                                            "texture": "textures/ui/celestiahub/welcome_hero",
+                                            "size": [404, 148],
+                                            "layer": 4,
+                                            "controls": [
+                                                {
+                                                    "w_btn_row": {
+                                                        "type": "stack_panel",
+                                                        "orientation": "horizontal",
+                                                        "size": ["100%c", 24],
+                                                        "anchor_from": "top_left",
+                                                        "anchor_to": "top_left",
+                                                        "offset": [20, 102],
+                                                        "layer": 7,
+                                                        "controls": [
+                                                            make_static_btn("w_choose", 0, 112, 24, "btn_welcome_cta"),
+                                                            {"wbg": {"type": "panel", "size": [7, 1]}},
+                                                            make_static_btn("w_explore", 1, 98, 24, "btn_welcome_explore"),
+                                                        ],
+                                                    }
+                                                }
+                                            ],
+                                        }
+                                    },
+                                    {"w_m_gap": {"type": "panel", "size": ["100%", 8]}},
+                                    {
+                                        "w_chips": {
+                                            "type": "stack_panel",
+                                            "orientation": "horizontal",
+                                            "size": [404, 30],
+                                            "controls": [
+                                                make_static_btn("w_chip_0", 3, 130, 30, "chip_welcome_0"),
+                                                {"wc1": {"type": "panel", "size": [7, 1]}},
+                                                make_static_btn("w_chip_1", 4, 130, 30, "chip_welcome_1"),
+                                                {"wc2": {"type": "panel", "size": [7, 1]}},
+                                                make_static_btn("w_chip_2", 5, 130, 30, "chip_welcome_2"),
+                                            ],
+                                        }
+                                    },
+                                    {"w_b_gap": {"type": "panel", "size": ["100%", 4]}},
+                                    {
+                                        "w_hint_img": {
+                                            "type": "image",
+                                            "texture": "textures/ui/celestiahub/hint_welcome",
+                                            "size": [404, 12],
+                                            "layer": 5,
+                                        }
+                                    },
+                                    {"w_bot_pad": {"type": "panel", "size": ["100%", 4]}},
+                                ],
+                            }
+                        }],
+                    }
+                },
             ],
         },
         "celestiahub_games_screen": {
@@ -788,9 +947,17 @@ def _add_java_canvas_pack(java_root: Path, sprites: Dict[str, Image.Image]) -> N
     # 7. Bottom hint strip (808x24 @ 2x -> 4x1 tiles of 202x24, logical 101x12 each -> 404x12 at y=226)
     add_tiled(0xE850, "hint_java", sprites["hint_java"], 4, 1, 12, 226)
 
-    # 8. Invisible clickable hitbox glyphs (height 9, ascent 7)
+    # 8. Dedicated Welcome Join screen glyphs (U+E884..E897, zero overlap! 4x2 tiles keep each <=202x148)
+    add_tiled(0xE890, "welcome_hero", sprites["welcome_hero"], 4, 2, 74, 30)
+    add_glyph(0xE884, "btn_welcome_cta", sprites["btn_welcome_cta"], 24, 132)
+    add_glyph(0xE885, "btn_welcome_explore", sprites["btn_welcome_explore"], 24, 132)
+    for idx in range(3):
+        add_tiled(0xE886 + idx * 2, f"chip_welcome_{idx}", sprites[f"chip_welcome_{idx}"], 2, 1, 30, 186)
+    add_tiled(0xE88C, "hint_welcome", sprites["hint_welcome"], 4, 1, 12, 224)
+
+    # 9. Invisible clickable hitbox glyphs (height 9, ascent 7)
     for cp, hw in ((0xE860, 130), (0xE861, 112), (0xE862, 68), (0xE863, 60),
-                   (0xE864, 58), (0xE865, 46), (0xE866, 19)):
+                   (0xE864, 58), (0xE865, 46), (0xE866, 19), (0xE867, 98)):
         add_glyph(cp, f"hit_{hw}", make_hit_rect(hw, 9), 9, 0, pin=False)
 
     write_json(j_font_dir / "canvas.json", {"providers": providers})
@@ -868,6 +1035,12 @@ def main() -> None:
         "btn_nav_xs", "btn_nav_xs_hover", "btn_nav_xs_pressed",
         "btn_nav_sm", "btn_nav_sm_hover", "btn_nav_sm_pressed",
         "btn_close_x", "btn_close_x_hover", "btn_close_x_pressed",
+        "welcome_hero", "hint_welcome",
+        "btn_welcome_cta", "btn_welcome_cta_hover", "btn_welcome_cta_pressed",
+        "btn_welcome_explore", "btn_welcome_explore_hover", "btn_welcome_explore_pressed",
+        "chip_welcome_0", "chip_welcome_0_hover", "chip_welcome_0_pressed",
+        "chip_welcome_1", "chip_welcome_1_hover", "chip_welcome_1_pressed",
+        "chip_welcome_2", "chip_welcome_2_hover", "chip_welcome_2_pressed",
     ):
         sprites[name].save(b_ui_tex / f"{name}.png", optimize=True)
 
@@ -881,6 +1054,7 @@ def main() -> None:
 
     games_tag = str(cfg["bedrock"]["games-title-tag"])
     sub_tag = str(cfg["bedrock"]["sub-title-tag"])
+    welcome_tag = str(cfg["bedrock"].get("welcome-title-tag", "§c§h§u§w"))
     MERGE_OUT.mkdir(parents=True, exist_ok=True)
     write_json(MERGE_OUT / "server_form_merge_snippet.json", {
         "_readme": (
@@ -888,7 +1062,7 @@ def main() -> None:
             "(mis. CelestiaUI/Earth), JANGAN menimpa file tersebut. Gabungkan isi folder textures/ui/celestiahub/ "
             "lalu tambahkan factory, binding AND-chain pengaman long_form, dan semua kontrol celestiahub_* di bawah ini."
         ),
-        "long_form_visibility_condition_to_and_chain": f"((#title_text - '{games_tag}' - '{sub_tag}') = #title_text)",
+        "long_form_visibility_condition_to_and_chain": f"((#title_text - '{games_tag}' - '{sub_tag}' - '{welcome_tag}') = #title_text)",
         "main_screen_content_modification_to_append": server_form["main_screen_content"]["modifications"][0]["value"][0],
         "control_ids_to_merge_into_server_form_factory": {"long_form": "@server_form.celestiahub_long_form_router"},
         "celestiahub_controls_to_copy": {k: v for k, v in server_form.items() if k.startswith("celestiahub_")},

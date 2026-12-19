@@ -267,9 +267,11 @@ def validate_bedrock_rp(config_yml: dict) -> None:
 
         games_tag = str(config_yml["bedrock"]["games-title-tag"])
         sub_tag = str(config_yml["bedrock"]["sub-title-tag"])
+        welcome_tag = str(config_yml["bedrock"].get("welcome-title-tag", "§c§h§u§w"))
         sf_text = json.dumps(sf, ensure_ascii=False)
         check(games_tag in sf_text, f"server_form.json missing games tag {games_tag}")
         check(sub_tag in sf_text, f"server_form.json missing sub tag {sub_tag}")
+        check(welcome_tag in sf_text, f"server_form.json missing welcome tag {welcome_tag}")
         check("common.close_button" in sf_text, "server_form.json should reference verified common.close_button")
         check("common_buttons.close_button" not in sf_text, "Invalid template common_buttons.close_button found")
         check("textures/ui/black\"" not in sf_text, "Use case-sensitive textures/ui/Black (uppercase B)")
