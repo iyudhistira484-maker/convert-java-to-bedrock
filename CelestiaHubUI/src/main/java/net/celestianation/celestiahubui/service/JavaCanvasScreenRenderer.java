@@ -234,12 +234,13 @@ public final class JavaCanvasScreenRenderer {
                     }
                 }, SINGLE_USE))
                 .build();
+        final Component infoBody = body;
         player.showDialog(Dialog.create(factory -> factory.empty()
                 .base(DialogBase.builder(Component.text(info.title(), COL_GOLD_HI))
                         .canCloseWithEscape(true)
                         .pause(false)
                         .afterAction(DialogBase.DialogAfterAction.NONE)
-                        .body(List.of(DialogBody.plainMessage(body, 340)))
+                        .body(List.of(DialogBody.plainMessage(infoBody, 340)))
                         .build())
                 .type(DialogType.notice(back))));
     }
@@ -267,12 +268,13 @@ public final class JavaCanvasScreenRenderer {
                     }
                 }, SINGLE_USE))
                 .build();
+        final Component linksBody = body;
         player.showDialog(Dialog.create(factory -> factory.empty()
                 .base(DialogBase.builder(Component.text(links.title(), COL_GOLD_HI))
                         .canCloseWithEscape(true)
                         .pause(false)
                         .afterAction(DialogBase.DialogAfterAction.NONE)
-                        .body(List.of(DialogBody.plainMessage(body, 340)))
+                        .body(List.of(DialogBody.plainMessage(linksBody, 340)))
                         .build())
                 .type(DialogType.notice(back))));
     }
