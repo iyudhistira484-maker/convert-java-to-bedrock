@@ -67,8 +67,7 @@ public final class JavaCanvasScreenRenderer {
             .build();
 
     // Isolated PUA glyph map (U+E800..E8FF — completely outside celestiaearth U+E000..E3FF)
-    private static final char CP_MASK = '\uE800';             // 464x272 opaque #0A0D14 backdrop
-    private static final char CP_PANEL_BASE = '\uE810';       // 4x4 tiles (116x68 logical @ 2x -> 464x272)
+    private static final char CP_MASK = '\uE800';             // 460x270 single-glyph flush frame + outline mask (line 0 alone!)
     private static final char CP_WORDMARK = '\uE870';         // 104x17 logical @ 2x
 
     private static final char CP_BTN_WARDROBE = '\uE820';     // 68x19
@@ -127,12 +126,8 @@ public final class JavaCanvasScreenRenderer {
 
         CanvasBuilder b = new CanvasBuilder();
 
-        // 1. Flush matte obsidian frame (4x4 tiles of 116x68 logical @ 2x -> 464x272, x=-7..457, y=-14..258)
-        for (int r = 0; r < 4; r++) {
-            for (int c = 0; c < 4; c++) {
-                b.sprite((char) (CP_PANEL_BASE + r * 4 + c), 117, -7 + c * 116, null, null);
-            }
-        }
+        // 1. Frame backdrop (panel_frame_460x270) is drawn ALONE on line 0 via CP_MASK —
+        //    ZERO negative X, ZERO wrapping, ALL r=0 content stays strictly inside [23..428] (< 450)!
 
         // 2. Golden CELESTIA wordmark (104x17 at x=18, y=6)
         b.sprite(CP_WORDMARK, 105, OFF_X + 18, null, null);
@@ -462,7 +457,8 @@ public final class JavaCanvasScreenRenderer {
         void button(char cp, int advance, int x, int rowStart, int rowEnd,
                     char hitCp, ClickEvent click, HoverEvent<Component> hover) {
             sprite(cp, advance, x, click, hover);
-            for (int r = rowStart; r <= rowEnd; r++) {
+            // Row 0 sprite already carries click + hover; skip duplicate hitbox on line 0
+            for (int r = Math.max(1, rowStart); r <= rowEnd; r++) {
                 hitRow(r, x, hitCp, advance, click, hover);
             }
         }

@@ -2,9 +2,9 @@
 # Use the Java SHA-1 in CelestiaHubUI/config.yml -> resource-pack.sha1
 
 CelestiaHubUI-Java-RP-v1.0.0.zip
-  size:   1417247 bytes
-  sha1:   9817c204539145b5d56948cf649e35e9acc8c8eb
-  sha256: 83ad68a8b3da318469b5574a5fc617bf5e7447324345a76c0e119850cef26a8b
+  size:   1407285 bytes
+  sha1:   5fe24097ffbd8e72f69b5f52154f9e9cf9772ac1
+  sha256: 61dffccb714547eb4cd55cbf015d0ad2746acc9efa2abba25722cdc9e6d74999
 
 CelestiaHubUI-Bedrock-RP-v1.0.0.mcpack
   size:   1449167 bytes

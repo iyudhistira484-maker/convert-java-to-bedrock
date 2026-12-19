@@ -22,14 +22,14 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 import yaml
-from PIL import Image
+from PIL import Image, ImageDraw
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from mc_font import build_java_font_sheet, draw_mc_text, measure_mc_text  # noqa: E402
-from showcase_art import MODE_IDS, PALETTE, SUB_IDS, build_all_sprites  # noqa: E402
+from showcase_art import MODE_IDS, PALETTE, SUB_IDS, build_all_sprites, build_panel_showcase  # noqa: E402
 
 ROOT = SCRIPT_DIR.parent
 REPO_ROOT = ROOT.parent
@@ -735,21 +735,26 @@ def _add_java_canvas_pack(java_root: Path, sprites: Dict[str, Image.Image]) -> N
                 add_glyph(base_cp + r * cols + c, f"{name}_c{c}r{r}", crop,
                           logical_tile_h, y_offset + r * logical_tile_h)
 
-    # 2. Opaque #0A0D14 line-0 backdrop mask (232x136 PNG -> 464x272 @ 2x, hides FocusableTextWidget white outline)
-    mask_img = Image.new("RGBA", (232, 136), PALETTE["bg"])
+    # 2. Single-glyph flush obsidian window frame (230x135 PNG -> 460x270 @ 2x, height=270, ascent=12).
+    # Alone on line 0 with ZERO spaces -> never wraps in StringSplitter, covers FocusableTextWidget's
+    # 458x269 white outline completely on all 4 edges (x: widget.x-1..+459, y: widget.y-1..+269)!
+    panel_frame = build_panel_showcase(460, 270, radius=0).resize((230, 135), Image.Resampling.NEAREST)
+    # Guarantee crisp 100%-opaque 1px #222A3A outer rim on the 230x135 sheet
+    ImageDraw.Draw(panel_frame).rectangle([0, 0, 229, 134], outline=PALETTE["rim"], width=1)
+    # Ensure exact alpha=255 on every pixel so 0% of the white focus outline leaks through
+    px_r, px_g, px_b, _ = panel_frame.split()
+    panel_frame = Image.merge("RGBA", (px_r, px_g, px_b, Image.new("L", panel_frame.size, 255)))
     used_cps.add(0xE800)
-    mask_img.save(j_canvas_tex / "mask_464x272.png", optimize=True)
+    panel_frame.save(j_canvas_tex / "panel_frame_460x270.png", optimize=True)
     providers.append({
         "type": "bitmap",
-        "file": "celestiahub:font/canvas/mask_464x272.png",
+        "file": "celestiahub:font/canvas/panel_frame_460x270.png",
         "ascent": 12,
-        "height": 272,
+        "height": 270,
         "chars": [chr(0xE800)],
     })
 
-    # 3. Flush matte obsidian window frame (928x544 @ 2x -> 4x4 tiles of 232x136, logical 116x68 -> 464x272)
-    # Covers widget.x-1..widget.x+459 and widget.y-1..widget.y+271 completely (0px double-frame, 0px white outline!)
-    add_tiled(0xE810, "panel_showcase_java", sprites["panel_showcase_java"], 4, 4, 68, -14)
+    # 3. Inner showcase content ONLY on r=0 (all x in [23..428], strictly inside [0..450] wrap width!)
     add_glyph(0xE870, "wordmark_celestia", sprites["wordmark_celestia"], 17, 6)
 
     # 4. Header pills + close [x] + golden PLAY CTA (shifted OFF_Y=-6 to center vertically inside 464x272)
