@@ -17,9 +17,10 @@ import java.util.Locale;
  * Button index contract for showcase screen (title prefixed with cfg.bedrockGamesTitleTag()):
  *   0..2 : Survival, Skyblock, KitPvP wide landscape cards (active card uses card_<id>_active)
  *   3    : Top-right WARDROBE nav pill (/uc menu)
- *   4    : Top-right LEVELS nav pill (/clv)
- *   5    : Top-right PARKOUR nav pill (/ajparkour start)
- *   6    : Active Hero Stage button carrying hero_<activeId> artwork + PLAY pill
+ *   4    : Top-right PARKOUR nav pill (/ajparkour start)
+ *   5    : Top-right STORE nav pill (chat link from tabs.links.items[id=store])
+ *   6    : Top-right DISCORD nav pill (chat link from tabs.links.items[id=discord])
+ *   7    : Active Hero Stage button carrying hero_<activeId> artwork + PLAY pill
  *
  * Tapping an inactive card reopens the showcase with THAT realm's hero stage active.
  * Tapping the active card OR tapping the Hero Stage CTA launches immediately.
@@ -83,19 +84,7 @@ public final class BedrockFormRenderer {
             }
         });
 
-        // 4 top-right LEVELS nav pill (wired to CyberLevels /clv)
-        buttons.add(new BedrockBridge.FormButtonSpec(
-                cfg.linksTab().label().toUpperCase(Locale.ROOT),
-                "textures/ui/celestiahub/btn_nav_sm"));
-        handlers.add(() -> {
-            if (!cfg.linksTab().command().isBlank()) {
-                actions.executePlayerCommand(player, cfg.linksTab().command());
-            } else {
-                openLinks(player);
-            }
-        });
-
-        // 5 top-right PARKOUR nav pill (wired to ajParkour /ajparkour start)
+        // 4 top-right PARKOUR nav pill (wired to ajParkour /ajparkour start)
         buttons.add(new BedrockBridge.FormButtonSpec(
                 cfg.parkourTab().label().toUpperCase(Locale.ROOT),
                 "textures/ui/celestiahub/btn_nav_md"));
@@ -107,7 +96,19 @@ public final class BedrockFormRenderer {
             }
         });
 
-        // 6 active Hero Stage CTA
+        // 5 top-right STORE nav pill (sends store link to chat)
+        TabConfig.LinkItem storeLink = cfg.findLink("store");
+        String storeLabel = (storeLink != null && !storeLink.label().isBlank() ? storeLink.label() : "Store").toUpperCase(Locale.ROOT);
+        buttons.add(new BedrockBridge.FormButtonSpec(storeLabel, "textures/ui/celestiahub/btn_nav_xs"));
+        handlers.add(() -> actions.sendLinkToChat(player, storeLink, true));
+
+        // 6 top-right DISCORD nav pill (sends discord link to chat)
+        TabConfig.LinkItem discordLink = cfg.findLink("discord");
+        String discordLabel = (discordLink != null && !discordLink.label().isBlank() ? discordLink.label() : "Discord").toUpperCase(Locale.ROOT);
+        buttons.add(new BedrockBridge.FormButtonSpec(discordLabel, "textures/ui/celestiahub/btn_nav_sm"));
+        handlers.add(() -> actions.sendLinkToChat(player, discordLink, true));
+
+        // 7 active Hero Stage CTA
         GameCard active = top3.get(safeIdx);
         String eye = (active.features().isBlank() ? "REALM" : active.features()).toUpperCase(Locale.ROOT);
         String heroCopy = "§e" + eye + "\n§6§l" + active.name().toUpperCase(Locale.ROOT)

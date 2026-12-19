@@ -56,12 +56,15 @@ def java_display_model_names() -> List[str]:
         "btn_nav_pill",
         "btn_nav_pill_hover",
         "btn_nav_pill_pressed",
-        "btn_nav_sm",
-        "btn_nav_sm_hover",
-        "btn_nav_sm_pressed",
         "btn_nav_md",
         "btn_nav_md_hover",
         "btn_nav_md_pressed",
+        "btn_nav_xs",
+        "btn_nav_xs_hover",
+        "btn_nav_xs_pressed",
+        "btn_nav_sm",
+        "btn_nav_sm_hover",
+        "btn_nav_sm_pressed",
         "btn_close_x",
         "btn_close_x_hover",
         "btn_close_x_pressed",
@@ -102,9 +105,11 @@ def bedrock_nineslice_json(w: int, h: int, border: int) -> dict:
 # Bedrock ui/server_form.json — Exact 440x248 v7 Console Showcase
 # Button indices:
 #   0..2 : Survival, Skyblock, KitPvP wide landscape cards
-#   3    : Top-right WARDROBE nav button
-#   4    : Top-right SKILLS nav button
-#   5    : Active Hero Stage button carrying hero_<activeId> artwork + PLAY pill
+#   3    : Top-right WARDROBE nav button (/uc menu)
+#   4    : Top-right PARKOUR nav button (/ajparkour start)
+#   5    : Top-right STORE nav button (tabs.links.items[id=store])
+#   6    : Top-right DISCORD nav button (tabs.links.items[id=discord])
+#   7    : Active Hero Stage button carrying hero_<activeId> artwork + PLAY pill
 # ---------------------------------------------------------------------------
 
 def build_bedrock_server_form(cfg: dict) -> dict:
@@ -416,12 +421,14 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                                         "anchor_to": "right_middle",
                                                         "layer": 6,
                                                         "controls": [
-                                                            make_header_nav_btn(3, 72, "btn_nav_pill"),
-                                                            {"ng1": {"type": "panel", "size": [5, 1]}},
-                                                            make_header_nav_btn(4, 55, "btn_nav_sm"),
-                                                            {"ng2": {"type": "panel", "size": [5, 1]}},
-                                                            make_header_nav_btn(5, 60, "btn_nav_md"),
-                                                            {"ng3": {"type": "panel", "size": [5, 1]}},
+                                                            make_header_nav_btn(3, 68, "btn_nav_pill"),
+                                                            {"ng1": {"type": "panel", "size": [4, 1]}},
+                                                            make_header_nav_btn(4, 60, "btn_nav_md"),
+                                                            {"ng2": {"type": "panel", "size": [4, 1]}},
+                                                            make_header_nav_btn(5, 46, "btn_nav_xs"),
+                                                            {"ng3": {"type": "panel", "size": [4, 1]}},
+                                                            make_header_nav_btn(6, 58, "btn_nav_sm"),
+                                                            {"ng4": {"type": "panel", "size": [4, 1]}},
                                                             {"close_btn@server_form.celestiahub_close_button": {}},
                                                         ],
                                                     }
@@ -439,7 +446,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                             "controls": [{
                                                 "hero_cta": {
                                                     "type": "button",
-                                                    "collection_index": 6,
+                                                    "collection_index": 7,
                                                     "size": ["100%", 116],
                                                     "layer": 4,
                                                     "focus_enabled": True,
@@ -716,7 +723,7 @@ def render_showcase_instance(
     oy: int,
     sprites: Dict[str, Image.Image],
     modes: List[dict],
-    nav_labels: Tuple[str, str, str],
+    nav_labels: Tuple[str, str, str, str],
     active_idx: int,
     edition: str,
 ) -> None:
@@ -731,36 +738,39 @@ def render_showcase_instance(
     wm_w = int(round(wm.width * (wm_h / wm.height)))
     canvas.alpha_composite(wm.resize((wm_w, wm_h), Image.Resampling.NEAREST), (ox + 36, oy + 24))
 
-    # Header right: [ WARDROBE ] [ LEVELS ] [ PARKOUR ] [ × ]
+    # Header right: [ WARDROBE ] [ PARKOUR ] [ STORE ] [ DISCORD ] [ × ]
+    # Matches Java 1x (x=155..422, 4px gaps) and Bedrock right_nav exactly!
     close_x, nav_y = ox + 806, oy + 24
-    park_x = close_x - 10 - 120
-    levels_x = park_x - 10 - 110
-    ward_x = levels_x - 10 - 144
+    disc_x = close_x - 8 - 116
+    store_x = disc_x - 8 - 92
+    park_x = store_x - 8 - 120
+    ward_x = park_x - 8 - 136
 
-    # Subtle CyberLevels PlaceholderAPI readout left of WARDROBE
-    lvl_txt = "LVL 12"
-    draw_mc_text(canvas, ward_x - 14 - measure_mc_text(lvl_txt, 1), nav_y + 15,
-                 lvl_txt, (224, 198, 134, 255), scale=1)
-
-    # Wardrobe pill (144x38)
+    # Wardrobe pill (136x38 -> /uc menu)
     canvas.alpha_composite(sprites["btn_nav_pill"], (ward_x, nav_y))
     w_lbl = nav_labels[0].upper()
-    draw_mc_text(canvas, ward_x + 72 - measure_mc_text(w_lbl, 2) // 2, nav_y + 12,
+    draw_mc_text(canvas, ward_x + 68 - measure_mc_text(w_lbl, 2) // 2, nav_y + 12,
                  w_lbl, PALETTE["text"], scale=2, shadow=PALETTE["text_sh"], shadow_offset=(0, 1))
 
-    # Levels pill (110x38) — hover state preview on Java
-    s_key = "btn_nav_sm_hover" if edition == "java" else "btn_nav_sm"
-    canvas.alpha_composite(sprites[s_key], (levels_x, nav_y))
-    s_lbl = nav_labels[1].upper()
-    s_col = PALETTE["gold_hi"] if edition == "java" else PALETTE["text"]
-    draw_mc_text(canvas, levels_x + 55 - measure_mc_text(s_lbl, 2) // 2, nav_y + 12,
-                 s_lbl, s_col, scale=2, shadow=PALETTE["text_sh"], shadow_offset=(0, 1))
-
-    # Parkour pill (120x38) — ajParkour /ajparkour start
-    canvas.alpha_composite(sprites["btn_nav_md"], (park_x, nav_y))
-    p_lbl = nav_labels[2].upper()
+    # Parkour pill (120x38 -> /ajparkour start) — hover state preview on Java
+    p_key = "btn_nav_md_hover" if edition == "java" else "btn_nav_md"
+    canvas.alpha_composite(sprites[p_key], (park_x, nav_y))
+    p_lbl = nav_labels[1].upper()
+    p_col = PALETTE["gold_hi"] if edition == "java" else PALETTE["text"]
     draw_mc_text(canvas, park_x + 60 - measure_mc_text(p_lbl, 2) // 2, nav_y + 12,
-                 p_lbl, PALETTE["text"], scale=2, shadow=PALETTE["text_sh"], shadow_offset=(0, 1))
+                 p_lbl, p_col, scale=2, shadow=PALETTE["text_sh"], shadow_offset=(0, 1))
+
+    # Store pill (92x38 -> tabs.links.items[id=store])
+    canvas.alpha_composite(sprites["btn_nav_xs"], (store_x, nav_y))
+    st_lbl = nav_labels[2].upper()
+    draw_mc_text(canvas, store_x + 46 - measure_mc_text(st_lbl, 2) // 2, nav_y + 12,
+                 st_lbl, PALETTE["text"], scale=2, shadow=PALETTE["text_sh"], shadow_offset=(0, 1))
+
+    # Discord pill (116x38 -> tabs.links.items[id=discord])
+    canvas.alpha_composite(sprites["btn_nav_sm"], (disc_x, nav_y))
+    dc_lbl = nav_labels[3].upper()
+    draw_mc_text(canvas, disc_x + 58 - measure_mc_text(dc_lbl, 2) // 2, nav_y + 12,
+                 dc_lbl, PALETTE["text"], scale=2, shadow=PALETTE["text_sh"], shadow_offset=(0, 1))
 
     # Close chip
     canvas.alpha_composite(sprites["btn_close_x"], (close_x, nav_y))
@@ -823,10 +833,12 @@ def render_preview(cfg: dict, sprites: Dict[str, Image.Image]) -> Path:
             "eyebrow": str(g.get("features") or "REALM"),
             "desc": str(g["description"]),
         })
+    link_map = {str(it["id"]).lower(): str(it["label"]) for it in cfg["tabs"]["links"]["items"]}
     nav_labels = (
         str(cfg["tabs"]["info"]["label"]),
-        str(cfg["tabs"]["links"]["label"]),
         str(cfg["tabs"]["parkour"]["label"]),
+        link_map.get("store", "Store"),
+        link_map.get("discord", "Discord"),
     )
 
     W, H = 960, 1140
@@ -947,15 +959,19 @@ def main() -> None:
 
     for name in ("btn_nav_pill", "btn_nav_pill_hover", "btn_nav_pill_pressed"):
         sprites[name].save(b_ui_tex / f"{name}.png", optimize=True)
-        write_json(b_ui_tex / f"{name}.json", bedrock_nineslice_json(144, 38, 10))
-
-    for name in ("btn_nav_sm", "btn_nav_sm_hover", "btn_nav_sm_pressed"):
-        sprites[name].save(b_ui_tex / f"{name}.png", optimize=True)
-        write_json(b_ui_tex / f"{name}.json", bedrock_nineslice_json(110, 38, 10))
+        write_json(b_ui_tex / f"{name}.json", bedrock_nineslice_json(136, 38, 10))
 
     for name in ("btn_nav_md", "btn_nav_md_hover", "btn_nav_md_pressed"):
         sprites[name].save(b_ui_tex / f"{name}.png", optimize=True)
         write_json(b_ui_tex / f"{name}.json", bedrock_nineslice_json(120, 38, 10))
+
+    for name in ("btn_nav_xs", "btn_nav_xs_hover", "btn_nav_xs_pressed"):
+        sprites[name].save(b_ui_tex / f"{name}.png", optimize=True)
+        write_json(b_ui_tex / f"{name}.json", bedrock_nineslice_json(92, 38, 10))
+
+    for name in ("btn_nav_sm", "btn_nav_sm_hover", "btn_nav_sm_pressed"):
+        sprites[name].save(b_ui_tex / f"{name}.png", optimize=True)
+        write_json(b_ui_tex / f"{name}.json", bedrock_nineslice_json(116, 38, 10))
 
     for name in ("btn_close_x", "btn_close_x_hover", "btn_close_x_pressed"):
         sprites[name].save(b_ui_tex / f"{name}.png", optimize=True)

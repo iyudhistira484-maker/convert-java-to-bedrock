@@ -4,7 +4,7 @@ Asset composer for CelestiaHubUI v7 — Celestia Console Showcase (3-mode widesc
 
   - Rounded matte obsidian glass window (880x496 @ 2x)
   - Bold golden geometric wordmark ("CELESTIA") matching image-3.png pixel font geometry
-  - Compact top-right nav pill chips (WARDROBE, SKILLS) + rounded close chip (x)
+  - Compact top-right nav pill chips (WARDROBE, PARKOUR, STORE, DISCORD) + rounded close chip (x)
   - Wide rounded Hero Stage banners (808x232 @ 2x) for the 3 realms (Survival, Skyblock, KitPvP)
     + sleek sub-page header banners for Wardrobe & Skills
   - 3 generous wide landscape carousel cards (260x128 @ 2x -> 130x64 logical!) in default/hover/active
@@ -279,15 +279,18 @@ def build_all_sprites() -> Dict[str, Image.Image]:
         "btn_cta_gold": build_cta_gold("default"),
         "btn_cta_gold_hover": build_cta_gold("hover"),
         "btn_cta_gold_pressed": build_cta_gold("pressed"),
-        "btn_nav_pill": build_nav_chip(144, 38, 8, "default", False),
-        "btn_nav_pill_hover": build_nav_chip(144, 38, 8, "hover", False),
-        "btn_nav_pill_pressed": build_nav_chip(144, 38, 8, "pressed", False),
-        "btn_nav_sm": build_nav_chip(110, 38, 8, "default", False),
-        "btn_nav_sm_hover": build_nav_chip(110, 38, 8, "hover", False),
-        "btn_nav_sm_pressed": build_nav_chip(110, 38, 8, "pressed", False),
+        "btn_nav_pill": build_nav_chip(136, 38, 8, "default", False),
+        "btn_nav_pill_hover": build_nav_chip(136, 38, 8, "hover", False),
+        "btn_nav_pill_pressed": build_nav_chip(136, 38, 8, "pressed", False),
         "btn_nav_md": build_nav_chip(120, 38, 8, "default", False),
         "btn_nav_md_hover": build_nav_chip(120, 38, 8, "hover", False),
         "btn_nav_md_pressed": build_nav_chip(120, 38, 8, "pressed", False),
+        "btn_nav_xs": build_nav_chip(92, 38, 8, "default", False),
+        "btn_nav_xs_hover": build_nav_chip(92, 38, 8, "hover", False),
+        "btn_nav_xs_pressed": build_nav_chip(92, 38, 8, "pressed", False),
+        "btn_nav_sm": build_nav_chip(116, 38, 8, "default", False),
+        "btn_nav_sm_hover": build_nav_chip(116, 38, 8, "hover", False),
+        "btn_nav_sm_pressed": build_nav_chip(116, 38, 8, "pressed", False),
         "btn_close_x": build_nav_chip(38, 38, 8, "default", True),
         "btn_close_x_hover": build_nav_chip(38, 38, 8, "hover", True),
         "btn_close_x_pressed": build_nav_chip(38, 38, 8, "pressed", True),

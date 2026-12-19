@@ -64,7 +64,12 @@ public final class ChubCommand implements CommandExecutor, TabCompleter {
                     uiService.open(player, HubTab.GAMES);
                 }
             }
-            case "links", "skills", "levels" -> {
+            case "store", "discord" -> {
+                uiService.closeJavaScreen(player.getUniqueId());
+                boolean bedrock = cfg.bedrockEnabled() && plugin.bedrockBridge().isBedrockPlayer(player);
+                actions.sendLinkToChat(player, cfg.findLink(sub), bedrock);
+            }
+            case "links" -> {
                 if (!cfg.linksTab().command().isBlank()) {
                     uiService.closeJavaScreen(player.getUniqueId());
                     actions.executePlayerCommand(player, cfg.linksTab().command());
@@ -100,7 +105,7 @@ public final class ChubCommand implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             String prefix = args[0].toLowerCase(Locale.ROOT);
             List<String> out = new ArrayList<>();
-            for (String candidate : List.of("realms", "games", "wardrobe", "levels", "parkour", "skills", "info", "links", "play", "close")) {
+            for (String candidate : List.of("realms", "games", "wardrobe", "parkour", "store", "discord", "info", "links", "play", "close")) {
                 if (candidate.startsWith(prefix)) {
                     out.add(candidate);
                 }

@@ -14,8 +14,6 @@ softdepend:
   - FancyHolograms
   - CommandWhitelist
   - UltraCosmetics
-  - CyberLevels
-  - CyberLevelsAddon
   - ajParkour
   - LuckPerms
   - Vault
@@ -23,7 +21,7 @@ softdepend:
 commands:
   chub:
     description: Buka pemilih game Celestia Nation Hub
-    usage: /chub [games|wardrobe|levels|parkour|info|links|play <id>|close]
+    usage: /chub [games|wardrobe|parkour|store|discord|info|links|play <id>|close]
     permission: celestiahub.use
     aliases: [hubui, gameselector]
   celestiahub:

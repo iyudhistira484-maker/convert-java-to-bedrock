@@ -17,10 +17,11 @@ ui:
   open-on-join: false
   open-on-join-delay-ticks: 40
 
-# 3 tombol pill menu tambahan di pojok kanan atas header — disambungkan ke plugin Hub Anda:
+# 4 tombol pill menu tambahan di pojok kanan atas header:
 #   - WARDROBE -> UltraCosmetics (/uc menu)
-#   - LEVELS   -> CyberLevels (/clv)
 #   - PARKOUR  -> ajParkour (/ajparkour start)
+#   - STORE    -> kirim link Store ke chat (isi url di tabs.links.items[id=store])
+#   - DISCORD  -> kirim link Discord ke chat (isi url di tabs.links.items[id=discord])
 tabs:
   games:
     enabled: true
@@ -44,19 +45,21 @@ tabs:
     command: "ajparkour start"
   links:
     enabled: true
-    label: "Levels"
-    title: "Levels"
-    # CyberLevels terdeteksi di Hub pl Anda -> default /clv (aliases: /levels, /level, /lvl)
-    command: "clv"
+    label: "Links"
+    title: "Links"
+    # Kosongkan agar tombol STORE & DISCORD langsung mengirim URL dari daftar items di bawah
+    command: ""
     bedrock-icon: "textures/ui/celestiahub/btn_nav_sm"
     items:
-      - id: "discord"
-        label: "Discord"
-        description: "Community"
-        url: ""
       - id: "store"
         label: "Store"
         description: "Server store"
+        # TODO: Isi URL HTTPS toko resmi Celestia Nation (mis. https://store.contoh.com)
+        url: ""
+      - id: "discord"
+        label: "Discord"
+        description: "Community"
+        # TODO: Isi URL undangan Discord resmi Celestia Nation (mis. https://discord.gg/...)
         url: ""
       - id: "vote"
         label: "Vote"

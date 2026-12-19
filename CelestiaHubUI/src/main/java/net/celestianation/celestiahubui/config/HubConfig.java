@@ -101,6 +101,18 @@ public record HubConfig(
         return null;
     }
 
+    public TabConfig.LinkItem findLink(String id) {
+        if (id == null || linksTab == null) {
+            return null;
+        }
+        for (TabConfig.LinkItem item : linksTab.items()) {
+            if (item.id().equalsIgnoreCase(id)) {
+                return item;
+            }
+        }
+        return null;
+    }
+
     public boolean hasValidPackConfig() {
         return isSafeHttpUrl(packUrl) && SHA1_PATTERN.matcher(packSha1).matches();
     }
@@ -161,8 +173,8 @@ public record HubConfig(
         }
         TabConfig.LinksTab linksTab = new TabConfig.LinksTab(
                 cfg.getBoolean("tabs.links.enabled", true),
-                cfg.getString("tabs.links.label", "Levels"),
-                cfg.getString("tabs.links.title", "Levels"),
+                cfg.getString("tabs.links.label", "Links"),
+                cfg.getString("tabs.links.title", "Links"),
                 cfg.getString("tabs.links.bedrock-icon", "textures/ui/external_link"),
                 cfg.getString("tabs.links.command", "").trim(),
                 List.copyOf(linkItems)
