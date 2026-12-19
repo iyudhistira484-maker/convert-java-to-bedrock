@@ -317,7 +317,7 @@ public final class JavaCanvasScreenRenderer {
                         .afterAction(DialogBase.DialogAfterAction.NONE)
                         .body(List.of(DialogBody.plainMessage(header, 360)))
                         .build())
-                .type(DialogType.multiAction(buttons, exit, 3))));
+                .type(DialogType.multiAction(buttons).columns(3).exitAction(exit).build())));
     }
 
     public void openLegacyChatFallback(Player player, HubTab activeTab) {
