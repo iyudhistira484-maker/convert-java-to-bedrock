@@ -738,6 +738,11 @@ def render_showcase_instance(
     draw_mc_text(canvas, ward_x + 72 - measure_mc_text(w_lbl, 2) // 2, nav_y + 12,
                  w_lbl, PALETTE["text"], scale=2, shadow=PALETTE["text_sh"], shadow_offset=(0, 1))
 
+    # Subtle CyberLevels PlaceholderAPI readout left of WARDROBE
+    lvl_txt = "LVL 12"
+    draw_mc_text(canvas, ward_x - 16 - measure_mc_text(lvl_txt, 1), nav_y + 15,
+                 lvl_txt, (224, 198, 134, 255), scale=1)
+
     # Skills pill (hover preview on Java just to show gold highlight!) — exact 110x38 aspect!
     s_key = "btn_nav_sm_hover" if edition == "java" else "btn_nav_sm"
     canvas.alpha_composite(sprites[s_key], (skills_x, nav_y))
@@ -823,7 +828,7 @@ def render_preview(cfg: dict, sprites: Dict[str, Image.Image]) -> Path:
                  PALETTE["gold_hi"], scale=1, shadow=PALETTE["gold_sh"])
     render_showcase_instance(canvas, 40, 68, sprites, modes, nav_labels, active_idx=0, edition="java")
 
-    draw_mc_text(canvas, 40, 594, "BEDROCK EDITION  ·  FLOODGATE SIMPLEFORM + UI/SERVER FORM.JSON (KITPVP SELECTED)",
+    draw_mc_text(canvas, 40, 594, "BEDROCK EDITION  ·  FLOODGATE SIMPLEFORM + UI/SERVER_FORM.JSON (KITPVP SELECTED)",
                  (130, 178, 255, 255), scale=1)
     render_showcase_instance(canvas, 40, 614, sprites, modes, nav_labels, active_idx=2, edition="bedrock")
 

@@ -70,7 +70,7 @@ public final class BedrockFormRenderer {
             handlers.add(() -> openGames(player, 0));
         }
 
-        // 3 top-right WARDROBE nav pill
+        // 3 top-right WARDROBE nav pill (wired to UltraCosmetics /uc menu)
         buttons.add(new BedrockBridge.FormButtonSpec(
                 cfg.infoTab().label().toUpperCase(Locale.ROOT),
                 "textures/ui/celestiahub/btn_nav_pill"));
@@ -82,7 +82,7 @@ public final class BedrockFormRenderer {
             }
         });
 
-        // 4 top-right SKILLS nav pill
+        // 4 top-right LEVELS nav pill (wired to CyberLevels /clv)
         buttons.add(new BedrockBridge.FormButtonSpec(
                 cfg.linksTab().label().toUpperCase(Locale.ROOT),
                 "textures/ui/celestiahub/btn_nav_sm"));

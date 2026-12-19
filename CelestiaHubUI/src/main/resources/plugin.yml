@@ -2,7 +2,7 @@ name: CelestiaHubUI
 version: '${version}'
 main: net.celestianation.celestiahubui.CelestiaHubUIPlugin
 api-version: '1.21.7'
-description: Hub-only non-inventory game selector for Celestia Nation (Java Paper Dialog API + Bedrock Floodgate JSON UI)
+description: Hub-only non-inventory game selector for Celestia Nation (Java custom ItemDisplay Showcase + Bedrock Floodgate JSON UI)
 author: Celestia Nation
 softdepend:
   - PlaceholderAPI
@@ -11,11 +11,18 @@ softdepend:
   - ViaVersion
   - DeluxeHub
   - FancyNpcs
+  - FancyHolograms
+  - CommandWhitelist
+  - UltraCosmetics
+  - CyberLevels
+  - CyberLevelsAddon
+  - LuckPerms
+  - Vault
 
 commands:
   chub:
     description: Buka pemilih game Celestia Nation Hub
-    usage: /chub [games|info|links]
+    usage: /chub [games|wardrobe|levels|info|links|play <id>|close]
     permission: celestiahub.use
     aliases: [hubui, gameselector]
   celestiahub:

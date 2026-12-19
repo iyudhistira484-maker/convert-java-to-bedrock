@@ -17,8 +17,9 @@ ui:
   open-on-join: false
   open-on-join-delay-ticks: 40
 
-# 2 tombol pill menu tambahan di pojok kanan atas header (Wardrobe & Skills)
-# Isi command tanpa "/" untuk membuka plugin eksternal; kosong = membuka panel info/link
+# 2 tombol pill menu tambahan di pojok kanan atas header — disambungkan ke plugin Hub Anda:
+#   - WARDROBE -> UltraCosmetics (/uc menu)
+#   - LEVELS   -> CyberLevels (/clv)
 tabs:
   games:
     enabled: true
@@ -28,21 +29,19 @@ tabs:
     enabled: true
     label: "Wardrobe"
     title: "Wardrobe"
-    # TODO: Isi command kosmetik Anda (mis. command dari UltraCosmetics) tanpa tanda "/",
-    # kosong = membuka panel informasi.
-    command: ""
+    # UltraCosmetics terdeteksi di Hub pl Anda -> default /uc menu (perm: ultracosmetics.command.menu)
+    command: "uc menu"
     bedrock-icon: "textures/ui/celestiahub/btn_nav_pill"
     lines:
-      - "Equip royal armor sets, glowing elytra wings,"
-      - "crowns, and hub cosmetics from one gallery."
+      - "Open UltraCosmetics wardrobe menu"
+      - "with /uc menu (hats, suits, pets, effects)."
   links:
     enabled: true
-    label: "Skills"
-    title: "Skills"
-    # TODO: Isi command skills/level Anda (mis. command dari CyberLevels) tanpa tanda "/",
-    # kosong = membuka daftar link.
-    command: ""
-    bedrock-icon: "textures/ui/celestiahub/btn_nav_pill"
+    label: "Levels"
+    title: "Levels"
+    # CyberLevels terdeteksi di Hub pl Anda -> default /clv (aliases: /levels, /level, /lvl)
+    command: "clv"
+    bedrock-icon: "textures/ui/celestiahub/btn_nav_sm"
     items:
       - id: "discord"
         label: "Discord"

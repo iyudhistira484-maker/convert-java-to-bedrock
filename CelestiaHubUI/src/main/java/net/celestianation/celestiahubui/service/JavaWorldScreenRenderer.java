@@ -275,7 +275,15 @@ public final class JavaWorldScreenRenderer {
         World world = session.world;
         boolean rp = session.useCustomPack;
 
-        // Top-right header buttons: [ WARDROBE ] [ SKILLS ] [ × ]
+        // Subtle CyberLevels + PlaceholderAPI readout in header (auto-hidden if unresolved)
+        String rawLvl = plugin.placeholders().apply(player, "%clv_player_level%");
+        if (rawLvl != null && !rawLvl.isBlank() && !rawLvl.contains("%")) {
+            addLabel(world, player, session, 198f, 17f, 62f, 10f, 0.036f,
+                    styled("LVL " + rawLvl.trim().toUpperCase(Locale.ROOT), COL_EYEBROW, rp, false),
+                    0.30f, TextDisplay.TextAlignment.RIGHT, false);
+        }
+
+        // Top-right header buttons: [ WARDROBE ] [ LEVELS ] [ × ]
         addButton(world, player, session, "nav_wardrobe", 266f, 12f, 72f, 19f,
                 cfg.infoTab().label().toUpperCase(Locale.ROOT),
                 rp ? (session.activeTab == HubTab.INFO ? "celestiahub:btn_nav_pill_hover" : "celestiahub:btn_nav_pill") : null,

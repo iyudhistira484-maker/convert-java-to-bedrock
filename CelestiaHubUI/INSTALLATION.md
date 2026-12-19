@@ -2,13 +2,23 @@
 
 > **No server configs were modified automatically.** Every network-specific value (proxy server names, pack hosting URL, social links, Geyser/Floodgate deployment) is marked `<OWNER_SUPPLIED_...>` for you to fill in.
 
-## 1. Current Hub Plugin Snapshot (from your `pl` output)
+## 1. Hub Plugin Integration Matrix (Matched to Your Exact `pl` Output)
 
-- **Present on Hub:** `CommandWhitelist`, `DeluxeHub`, `FancyHolograms`, `FancyNpcs`, `LuckPerms`, `PlaceholderAPI`, `Vault`, `ViaBackwards`, `ViaVersion`, `VoidGen`, etc.
-- **Notable observations:**
-  - `Floodgate` / `Geyser-Spigot` were **not** listed on the Hub backend. If Geyser/Floodgate runs on **Velocity**, install `floodgate-spigot.jar` on the Hub backend (with the proxy's shared `key.pem` and `send-floodgate-data: true` on Velocity) so `CelestiaHubUI` can detect Bedrock players and send `SimpleForm` menus.
-  - `CommandWhitelist` is installed: `CelestiaHubUI` Java buttons use **`ItemDisplay` + `Interaction` entity clicks**, NOT `/paper callback`, so clicks work without whitelisting Paper callbacks. Remember to whitelist `/chub` (and optional aliases `hubui`, `gameselector`) if players should run them directly.
-  - `DeluxeHub` is installed: `command-override.enabled` defaults to `false` so nothing conflicts. You can bind a `DeluxeHub` compass item or a `FancyNpcs` NPC action to execute `/chub` (or `/celestiahub open %player_name% games` from console).
+Your Hub runs **20 plugins**: Paper (`FancyHolograms`, `FancyNpcs`, `MiniMOTD`) and Bukkit (`AdvancedHunt`, `ajParkour`, `CommandWhitelist`, `CyberLevels`, `CyberLevelsAddon`, `DeluxeHub`, `FastAsyncWorldEdit`, `HubPVP`, `LPC`, `LuckPerms`, `NBTAPI`, `PlaceholderAPI`, `UltraCosmetics`, `Vault`, `ViaBackwards`, `ViaVersion`, `VoidGen`).
+
+| Hub Plugin | Integration in `CelestiaHubUI` | Required Owner Action |
+| --- | --- | --- |
+| **`UltraCosmetics`** | Top-right **`WARDROBE`** pill pre-wired to **`uc menu`** (`tabs.info.command: "uc menu"`) | Grant `ultracosmetics.command.menu` via `LuckPerms` if not already set; allow `uc` in `CommandWhitelist`. |
+| **`CyberLevels` + `CyberLevelsAddon`** | Top-right **`LEVELS`** pill pre-wired to **`clv`** (`tabs.links.command: "clv"`) | Allow `clv` / `levels` in `CommandWhitelist`. |
+| **`PlaceholderAPI`** | Header auto-displays **`LVL %clv_player_level%`** left of `WARDROBE` when resolved (auto-hides if missing) | None — detected automatically via `softdepend`. |
+| **`CommandWhitelist`** | Clicks on the Java `ItemDisplay` board execute actions directly without `/paper callback` | Add `chub`, `hubui`, `gameselector`, `uc`, `clv`, `levels` to your player group allowlist. |
+| **`DeluxeHub`** | `command-override.enabled` stays `false` so nothing conflicts | Bind your selector hotbar compass to `"[PLAYER] chub"` (or leave as-is). |
+| **`FancyNpcs` / `FancyHolograms`** | Clean NPC/hologram trigger support | Optional NPC action: `player_command chub`. |
+| **`ViaVersion` + `ViaBackwards`** | Clients `< 1.19.4` (proto `< 762`) automatically receive clickable chat fallback | None — handled automatically. |
+| **`Floodgate` / `Geyser-Spigot`** | **⚠️ MISSING from your Hub `pl` output** | Install **`floodgate-spigot.jar`** on Hub backend with your Velocity proxy's `key.pem` (`send-floodgate-data: true`) so Bedrock players receive the `SimpleForm` UI! |
+| **`ItemsAdder` / `Nexo` / `Oraxen`** | None installed — zero resource-pack namespace conflict | Host `dist/CelestiaHubUI-Java-RP-v1.0.0.zip` (`~1.9 MB`) directly via HTTPS and paste its SHA-1 into `config.yml`. |
+
+*(Optional future buttons: `ajParkour`, `AdvancedHunt`, and `HubPVP` are also on your Hub — if you want a lobby button for any of them in the header or sub-menu, just tell me the exact command you configured.)*
 
 ## 2. Obtain the Build Artifacts
 
