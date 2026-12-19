@@ -10,8 +10,9 @@ Your Hub runs **20 plugins**: Paper (`FancyHolograms`, `FancyNpcs`, `MiniMOTD`) 
 | --- | --- | --- |
 | **`UltraCosmetics`** | Top-right **`WARDROBE`** pill pre-wired to **`uc menu`** (`tabs.info.command: "uc menu"`) | Grant `ultracosmetics.command.menu` via `LuckPerms` if not already set; allow `uc` in `CommandWhitelist`. |
 | **`CyberLevels` + `CyberLevelsAddon`** | Top-right **`LEVELS`** pill pre-wired to **`clv`** (`tabs.links.command: "clv"`) | Allow `clv` / `levels` in `CommandWhitelist`. |
+| **`ajParkour`** | Top-right **`PARKOUR`** pill pre-wired to **`ajparkour start`** (`tabs.parkour.command: "ajparkour start"`) | Grant `ajparkour.start` via `LuckPerms`; allow `ajparkour` / `ajpk` in `CommandWhitelist`. Set area name if needed (e.g. `ajparkour start spawn`). |
 | **`PlaceholderAPI`** | Header auto-displays **`LVL %clv_player_level%`** left of `WARDROBE` when resolved (auto-hides if missing) | None — detected automatically via `softdepend`. |
-| **`CommandWhitelist`** | Clicks on the Java `ItemDisplay` board execute actions directly without `/paper callback` | Add `chub`, `hubui`, `gameselector`, `uc`, `clv`, `levels` to your player group allowlist. |
+| **`CommandWhitelist`** | Clicks on the Java `ItemDisplay` board execute actions directly without `/paper callback` | Add `chub`, `hubui`, `gameselector`, `uc`, `clv`, `levels`, `ajparkour`, `ajpk` to your player group allowlist. |
 | **`DeluxeHub`** | `command-override.enabled` stays `false` so nothing conflicts | Bind your selector hotbar compass to `"[PLAYER] chub"` (or leave as-is). |
 | **`FancyNpcs` / `FancyHolograms`** | Clean NPC/hologram trigger support | Optional NPC action: `player_command chub`. |
 | **`ViaVersion` + `ViaBackwards`** | Clients `< 1.19.4` (proto `< 762`) automatically receive clickable chat fallback | None — handled automatically. |
@@ -117,7 +118,7 @@ Host `dist/CelestiaHubUI-Java-RP-v1.0.0.zip` at a direct HTTPS download URL (ret
 3. Test Java 1.21.7–1.21.11 client: `/chub` spawns the floating **v7 Celestia Console Showcase** (`440×248`) with crisp `celestiahub:ui` small-caps pixel text, top-right **`WARDROBE`**, **`SKILLS`**, and **`×`** pills, wide Hero Stage, and 3 wide mode cards (**`SURVIVAL`**, **`SKYBLOCK`**, **`KITPVP`**). Press **`A`/`D`** to cycle the 3 modes, **`SPACE`** or click the gold CTA / active card to connect, or **`F`** / **`×`** / walk > 4.5 blocks to close.
 4. Test Java orientation/scale check: verify front-facing text & textures aren't mirrored in your client build (report back if `display.fixed.rotation` or `TextDisplay` offset needs a quick tweak).
 5. Test Java < 1.19.4 client (via ViaVersion): `/chub` falls back to clickable chat links.
-6. Test Bedrock client (phone/tablet/desktop/controller): `/chub` opens the same `440×248` **v7 Showcase** (`0..2` = 3 mode cards, `3` = `WARDROBE`, `4` = `SKILLS`, `5` = live Hero Stage `PLAY` button); confirm unrelated plugin forms (e.g., `/warp`, Earth UI) remain untouched.
+6. Test Bedrock client (phone/tablet/desktop/controller): `/chub` opens the same `440×248` **v7 Showcase** (`0..2` = 3 mode cards, `3` = `WARDROBE`, `4` = `LEVELS`, `5` = `PARKOUR`, `6` = live Hero Stage `PLAY` button); confirm unrelated plugin forms (e.g., `/warp`, Earth UI) remain untouched.
 
 ## 8. Rollback
 

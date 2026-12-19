@@ -17,4 +17,7 @@ public final class TabConfig {
 
     public record LinksTab(boolean enabled, String label, String title, String bedrockIcon, String command, List<LinkItem> items) {
     }
+
+    public record ParkourTab(boolean enabled, String label, String command) {
+    }
 }

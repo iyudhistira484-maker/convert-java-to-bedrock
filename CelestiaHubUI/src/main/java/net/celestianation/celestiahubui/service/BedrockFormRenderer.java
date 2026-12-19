@@ -16,9 +16,10 @@ import java.util.Locale;
  *
  * Button index contract for showcase screen (title prefixed with cfg.bedrockGamesTitleTag()):
  *   0..2 : Survival, Skyblock, KitPvP wide landscape cards (active card uses card_<id>_active)
- *   3    : Top-right WARDROBE nav pill
- *   4    : Top-right SKILLS nav pill
- *   5    : Active Hero Stage button carrying hero_<activeId> artwork + PLAY pill
+ *   3    : Top-right WARDROBE nav pill (/uc menu)
+ *   4    : Top-right LEVELS nav pill (/clv)
+ *   5    : Top-right PARKOUR nav pill (/ajparkour start)
+ *   6    : Active Hero Stage button carrying hero_<activeId> artwork + PLAY pill
  *
  * Tapping an inactive card reopens the showcase with THAT realm's hero stage active.
  * Tapping the active card OR tapping the Hero Stage CTA launches immediately.
@@ -94,7 +95,19 @@ public final class BedrockFormRenderer {
             }
         });
 
-        // 5 active Hero Stage CTA
+        // 5 top-right PARKOUR nav pill (wired to ajParkour /ajparkour start)
+        buttons.add(new BedrockBridge.FormButtonSpec(
+                cfg.parkourTab().label().toUpperCase(Locale.ROOT),
+                "textures/ui/celestiahub/btn_nav_md"));
+        handlers.add(() -> {
+            if (!cfg.parkourTab().command().isBlank()) {
+                actions.executePlayerCommand(player, cfg.parkourTab().command());
+            } else {
+                openGames(player, safeIdx);
+            }
+        });
+
+        // 6 active Hero Stage CTA
         GameCard active = top3.get(safeIdx);
         String eye = (active.features().isBlank() ? "REALM" : active.features()).toUpperCase(Locale.ROOT);
         String heroCopy = "§e" + eye + "\n§6§l" + active.name().toUpperCase(Locale.ROOT)

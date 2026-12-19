@@ -17,9 +17,10 @@ ui:
   open-on-join: false
   open-on-join-delay-ticks: 40
 
-# 2 tombol pill menu tambahan di pojok kanan atas header — disambungkan ke plugin Hub Anda:
+# 3 tombol pill menu tambahan di pojok kanan atas header — disambungkan ke plugin Hub Anda:
 #   - WARDROBE -> UltraCosmetics (/uc menu)
 #   - LEVELS   -> CyberLevels (/clv)
+#   - PARKOUR  -> ajParkour (/ajparkour start)
 tabs:
   games:
     enabled: true
@@ -35,6 +36,12 @@ tabs:
     lines:
       - "Open UltraCosmetics wardrobe menu"
       - "with /uc menu (hats, suits, pets, effects)."
+  parkour:
+    enabled: true
+    label: "Parkour"
+    # ajParkour terdeteksi di Hub pl Anda -> default /ajparkour start (perm: ajparkour.start)
+    # Bisa diganti mis. "ajparkour start spawn" jika memakai nama area tertentu
+    command: "ajparkour start"
   links:
     enabled: true
     label: "Levels"

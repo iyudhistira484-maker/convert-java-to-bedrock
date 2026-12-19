@@ -496,6 +496,169 @@
                                 }
                               },
                               {
+                                "nav_5": {
+                                  "type": "stack_panel",
+                                  "orientation": "vertical",
+                                  "size": [
+                                    60,
+                                    19
+                                  ],
+                                  "collection_name": "form_buttons",
+                                  "controls": [
+                                    {
+                                      "btn_5": {
+                                        "type": "button",
+                                        "collection_index": 5,
+                                        "size": [
+                                          60,
+                                          19
+                                        ],
+                                        "layer": 6,
+                                        "focus_enabled": true,
+                                        "default_control": "default",
+                                        "hover_control": "hover",
+                                        "pressed_control": "pressed",
+                                        "button_mappings": [
+                                          {
+                                            "from_button_id": "button.menu_select",
+                                            "to_button_id": "button.form_button_click",
+                                            "mapping_type": "pressed"
+                                          },
+                                          {
+                                            "from_button_id": "button.menu_ok",
+                                            "to_button_id": "button.form_button_click",
+                                            "mapping_type": "focused"
+                                          }
+                                        ],
+                                        "bindings": [
+                                          {
+                                            "binding_type": "collection_details",
+                                            "binding_collection_name": "form_buttons"
+                                          }
+                                        ],
+                                        "controls": [
+                                          {
+                                            "default": {
+                                              "type": "image",
+                                              "texture": "textures/ui/celestiahub/btn_nav_md",
+                                              "size": [
+                                                "100%",
+                                                "100%"
+                                              ],
+                                              "controls": [
+                                                {
+                                                  "lbl": {
+                                                    "type": "label",
+                                                    "text": "#form_button_text",
+                                                    "color": [
+                                                      0.92,
+                                                      0.94,
+                                                      0.97
+                                                    ],
+                                                    "shadow": true,
+                                                    "font_scale_factor": 0.68,
+                                                    "anchor_from": "center",
+                                                    "anchor_to": "center",
+                                                    "bindings": [
+                                                      {
+                                                        "binding_name": "#form_button_text",
+                                                        "binding_type": "collection",
+                                                        "binding_collection_name": "form_buttons"
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "hover": {
+                                              "type": "image",
+                                              "texture": "textures/ui/celestiahub/btn_nav_md_hover",
+                                              "size": [
+                                                "100%",
+                                                "100%"
+                                              ],
+                                              "controls": [
+                                                {
+                                                  "lbl": {
+                                                    "type": "label",
+                                                    "text": "#form_button_text",
+                                                    "color": [
+                                                      1.0,
+                                                      0.89,
+                                                      0.5
+                                                    ],
+                                                    "shadow": true,
+                                                    "font_scale_factor": 0.68,
+                                                    "anchor_from": "center",
+                                                    "anchor_to": "center",
+                                                    "bindings": [
+                                                      {
+                                                        "binding_name": "#form_button_text",
+                                                        "binding_type": "collection",
+                                                        "binding_collection_name": "form_buttons"
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "pressed": {
+                                              "type": "image",
+                                              "texture": "textures/ui/celestiahub/btn_nav_md_pressed",
+                                              "size": [
+                                                "100%",
+                                                "100%"
+                                              ],
+                                              "controls": [
+                                                {
+                                                  "lbl": {
+                                                    "type": "label",
+                                                    "text": "#form_button_text",
+                                                    "color": [
+                                                      0.96,
+                                                      0.77,
+                                                      0.26
+                                                    ],
+                                                    "shadow": false,
+                                                    "font_scale_factor": 0.68,
+                                                    "anchor_from": "center",
+                                                    "anchor_to": "center",
+                                                    "offset": [
+                                                      0,
+                                                      1
+                                                    ],
+                                                    "bindings": [
+                                                      {
+                                                        "binding_name": "#form_button_text",
+                                                        "binding_type": "collection",
+                                                        "binding_collection_name": "form_buttons"
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "ng3": {
+                                  "type": "panel",
+                                  "size": [
+                                    5,
+                                    1
+                                  ]
+                                }
+                              },
+                              {
                                 "close_btn@server_form.celestiahub_close_button": {}
                               }
                             ]
@@ -526,7 +689,7 @@
                         {
                           "hero_cta": {
                             "type": "button",
-                            "collection_index": 5,
+                            "collection_index": 6,
                             "size": [
                               "100%",
                               116

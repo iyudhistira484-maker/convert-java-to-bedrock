@@ -56,6 +56,14 @@ public final class ChubCommand implements CommandExecutor, TabCompleter {
                     uiService.open(player, HubTab.INFO);
                 }
             }
+            case "parkour" -> {
+                if (!cfg.parkourTab().command().isBlank()) {
+                    uiService.closeJavaScreen(player.getUniqueId());
+                    actions.executePlayerCommand(player, cfg.parkourTab().command());
+                } else {
+                    uiService.open(player, HubTab.GAMES);
+                }
+            }
             case "links", "skills", "levels" -> {
                 if (!cfg.linksTab().command().isBlank()) {
                     uiService.closeJavaScreen(player.getUniqueId());
@@ -92,7 +100,7 @@ public final class ChubCommand implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             String prefix = args[0].toLowerCase(Locale.ROOT);
             List<String> out = new ArrayList<>();
-            for (String candidate : List.of("realms", "games", "wardrobe", "levels", "skills", "info", "links", "play", "close")) {
+            for (String candidate : List.of("realms", "games", "wardrobe", "levels", "parkour", "skills", "info", "links", "play", "close")) {
                 if (candidate.startsWith(prefix)) {
                     out.add(candidate);
                 }

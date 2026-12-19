@@ -308,6 +308,7 @@ def validate_bedrock_rp(config_yml: dict) -> None:
                         "btn_cta_gold", "btn_cta_gold_hover", "btn_cta_gold_pressed",
                         "btn_nav_pill", "btn_nav_pill_hover", "btn_nav_pill_pressed",
                         "btn_nav_sm", "btn_nav_sm_hover", "btn_nav_sm_pressed",
+                        "btn_nav_md", "btn_nav_md_hover", "btn_nav_md_pressed",
                         "btn_close_x", "btn_close_x_hover", "btn_close_x_pressed",
                     )
                 ):

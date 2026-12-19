@@ -275,20 +275,20 @@ public final class JavaWorldScreenRenderer {
         World world = session.world;
         boolean rp = session.useCustomPack;
 
-        // Subtle CyberLevels + PlaceholderAPI readout in header (auto-hidden if unresolved)
+        // Subtle CyberLevels + PlaceholderAPI readout left of [ WARDROBE ] (auto-hidden if unresolved)
         String rawLvl = plugin.placeholders().apply(player, "%clv_player_level%");
         if (rawLvl != null && !rawLvl.isBlank() && !rawLvl.contains("%")) {
-            addLabel(world, player, session, 198f, 17f, 62f, 10f, 0.036f,
+            addLabel(world, player, session, 134f, 17f, 60f, 10f, 0.036f,
                     styled("LVL " + rawLvl.trim().toUpperCase(Locale.ROOT), COL_EYEBROW, rp, false),
-                    0.30f, TextDisplay.TextAlignment.RIGHT, false);
+                    0.29f, TextDisplay.TextAlignment.RIGHT, false);
         }
 
-        // Top-right header buttons: [ WARDROBE ] [ LEVELS ] [ × ]
-        addButton(world, player, session, "nav_wardrobe", 266f, 12f, 72f, 19f,
+        // Top-right header buttons: [ WARDROBE ] [ LEVELS ] [ PARKOUR ] [ × ]
+        addButton(world, player, session, "nav_wardrobe", 201f, 12f, 72f, 19f,
                 cfg.infoTab().label().toUpperCase(Locale.ROOT),
                 rp ? (session.activeTab == HubTab.INFO ? "celestiahub:btn_nav_pill_hover" : "celestiahub:btn_nav_pill") : null,
                 rp ? "celestiahub:btn_nav_pill_hover" : null,
-                FB_CHIP, FB_CHIP_HOV, session.activeTab == HubTab.INFO ? COL_GOLD_HI : COL_TEXT, 0.34f, true,
+                FB_CHIP, FB_CHIP_HOV, session.activeTab == HubTab.INFO ? COL_GOLD_HI : COL_TEXT, 0.31f, true,
                 () -> {
                     if (!cfg.infoTab().command().isBlank()) {
                         close(player.getUniqueId());
@@ -300,11 +300,11 @@ public final class JavaWorldScreenRenderer {
                     }
                 });
 
-        addButton(world, player, session, "nav_skills", 343f, 12f, 55f, 19f,
+        addButton(world, player, session, "nav_levels", 278f, 12f, 55f, 19f,
                 cfg.linksTab().label().toUpperCase(Locale.ROOT),
                 rp ? (session.activeTab == HubTab.LINKS ? "celestiahub:btn_nav_sm_hover" : "celestiahub:btn_nav_sm") : null,
                 rp ? "celestiahub:btn_nav_sm_hover" : null,
-                FB_CHIP, FB_CHIP_HOV, session.activeTab == HubTab.LINKS ? COL_GOLD_HI : COL_TEXT, 0.34f, true,
+                FB_CHIP, FB_CHIP_HOV, session.activeTab == HubTab.LINKS ? COL_GOLD_HI : COL_TEXT, 0.31f, true,
                 () -> {
                     if (!cfg.linksTab().command().isBlank()) {
                         close(player.getUniqueId());
@@ -313,6 +313,18 @@ public final class JavaWorldScreenRenderer {
                         session.activeTab = (session.activeTab == HubTab.LINKS) ? HubTab.GAMES : HubTab.LINKS;
                         rebuildContent(player, session);
                         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.3f, 1.15f);
+                    }
+                });
+
+        addButton(world, player, session, "nav_parkour", 338f, 12f, 60f, 19f,
+                cfg.parkourTab().label().toUpperCase(Locale.ROOT),
+                rp ? "celestiahub:btn_nav_md" : null,
+                rp ? "celestiahub:btn_nav_md_hover" : null,
+                FB_CHIP, FB_CHIP_HOV, COL_TEXT, 0.31f, true,
+                () -> {
+                    if (!cfg.parkourTab().command().isBlank()) {
+                        close(player.getUniqueId());
+                        actions.executePlayerCommand(player, cfg.parkourTab().command());
                     }
                 });
 

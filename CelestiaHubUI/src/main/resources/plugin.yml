@@ -16,13 +16,14 @@ softdepend:
   - UltraCosmetics
   - CyberLevels
   - CyberLevelsAddon
+  - ajParkour
   - LuckPerms
   - Vault
 
 commands:
   chub:
     description: Buka pemilih game Celestia Nation Hub
-    usage: /chub [games|wardrobe|levels|info|links|play <id>|close]
+    usage: /chub [games|wardrobe|levels|parkour|info|links|play <id>|close]
     permission: celestiahub.use
     aliases: [hubui, gameselector]
   celestiahub:

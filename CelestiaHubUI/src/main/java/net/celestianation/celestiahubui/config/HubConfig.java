@@ -23,6 +23,7 @@ public record HubConfig(
         TabConfig.GamesTab gamesTab,
         TabConfig.InfoTab infoTab,
         TabConfig.LinksTab linksTab,
+        TabConfig.ParkourTab parkourTab,
         List<GameCard> games,
         BannerMode bannerMode,
         String fontKey,
@@ -160,11 +161,16 @@ public record HubConfig(
         }
         TabConfig.LinksTab linksTab = new TabConfig.LinksTab(
                 cfg.getBoolean("tabs.links.enabled", true),
-                cfg.getString("tabs.links.label", "Skills"),
-                cfg.getString("tabs.links.title", "Skills"),
+                cfg.getString("tabs.links.label", "Levels"),
+                cfg.getString("tabs.links.title", "Levels"),
                 cfg.getString("tabs.links.bedrock-icon", "textures/ui/external_link"),
                 cfg.getString("tabs.links.command", "").trim(),
                 List.copyOf(linkItems)
+        );
+        TabConfig.ParkourTab parkourTab = new TabConfig.ParkourTab(
+                cfg.getBoolean("tabs.parkour.enabled", true),
+                cfg.getString("tabs.parkour.label", "Parkour"),
+                cfg.getString("tabs.parkour.command", "ajparkour start").trim()
         );
 
         List<GameCard> games = new ArrayList<>();
@@ -288,6 +294,7 @@ public record HubConfig(
                 gamesTab,
                 infoTab,
                 linksTab,
+                parkourTab,
                 Collections.unmodifiableList(games),
                 bannerMode,
                 fontKey,
