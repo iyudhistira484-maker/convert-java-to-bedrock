@@ -45,10 +45,9 @@ import java.util.TreeMap;
 public final class JavaCanvasScreenRenderer {
     public static final int CANVAS_W = 440;
     public static final int CANVAS_H = 248;
-    private static final int BODY_W = 458; // CANVAS_W + 18 -> exact width of mask_458x264
-    private static final int OFF_X = 9;    // centers 440px frame symmetrically inside 458px mask
-    private static final int LINE_HEIGHT = 9;
-    private static final int LAST_ROW = 27; // 28 rows * 9px = 252px (+ mask line 0 = 261px inside 264px mask)
+    private static final int BODY_W = 458; // FocusableTextWidget width (inner wrap width 450, padding 4)
+    private static final int OFF_X = 5;    // centers 440px inner layout cleanly inside 450px line width
+    private static final int LAST_ROW = 27; // 1 mask line + 28 rows = 29 lines -> widget_h = 269px
     private static final int EXIT_WIDTH = 104;
 
     private static final Key FONT_SPACE = Key.key("celestiahub", "space");
@@ -68,9 +67,9 @@ public final class JavaCanvasScreenRenderer {
             .build();
 
     // Isolated PUA glyph map (U+E800..E8FF — completely outside celestiaearth U+E000..E3FF)
-    private static final char CP_MASK = '\uE800';             // 458x264 opaque #0A0D14 backdrop
-    private static final char CP_PANEL_BASE = '\uE810';       // 4x2 tiles (110x124 logical @ 2x)
-    private static final char CP_WORDMARK = '\uE818';         // 104x17 logical @ 2x
+    private static final char CP_MASK = '\uE800';             // 464x272 opaque #0A0D14 backdrop
+    private static final char CP_PANEL_BASE = '\uE810';       // 4x4 tiles (116x68 logical @ 2x -> 464x272)
+    private static final char CP_WORDMARK = '\uE870';         // 104x17 logical @ 2x
 
     private static final char CP_BTN_WARDROBE = '\uE820';     // 68x19
     private static final char CP_BTN_PARKOUR = '\uE821';      // 60x19
@@ -128,61 +127,61 @@ public final class JavaCanvasScreenRenderer {
 
         CanvasBuilder b = new CanvasBuilder();
 
-        // 1. Matte obsidian frame (4x2 tiles of 110x124 logical @ 2x)
-        for (int r = 0; r < 2; r++) {
+        // 1. Flush matte obsidian frame (4x4 tiles of 116x68 logical @ 2x -> 464x272, x=-7..457, y=-14..258)
+        for (int r = 0; r < 4; r++) {
             for (int c = 0; c < 4; c++) {
-                b.sprite((char) (CP_PANEL_BASE + r * 4 + c), 111, OFF_X + c * 110, null, null);
+                b.sprite((char) (CP_PANEL_BASE + r * 4 + c), 117, -7 + c * 116, null, null);
             }
         }
 
-        // 2. Golden CELESTIA wordmark (104x17 at x=18, y=12)
+        // 2. Golden CELESTIA wordmark (104x17 at x=18, y=6)
         b.sprite(CP_WORDMARK, 105, OFF_X + 18, null, null);
 
-        // 3. Top-right header pills + close [x] (y=12..31 -> hit rows 1..3)
+        // 3. Top-right header pills + close [x] (y=6..25 -> hit rows 0..2)
         ClickEvent wardClick = cfg.infoTab().command().isBlank()
                 ? switchClick(() -> open(player, HubTab.INFO, safeIdx, true))
                 : closeAndRunClick(() -> actions.executePlayerCommand(player, cfg.infoTab().command()));
         HoverEvent<Component> wardTip = tooltip(cfg.infoTab().label().toUpperCase(Locale.ROOT),
                 cfg.infoTab().command().isBlank() ? "Open info menu" : "/" + cfg.infoTab().command());
-        b.button(CP_BTN_WARDROBE, 69, OFF_X + 155, 1, 3, CP_HIT_68, wardClick, wardTip);
+        b.button(CP_BTN_WARDROBE, 69, OFF_X + 155, 0, 2, CP_HIT_68, wardClick, wardTip);
 
         ClickEvent parkClick = cfg.parkourTab().command().isBlank()
                 ? switchClick(() -> open(player, HubTab.GAMES, safeIdx, true))
                 : closeAndRunClick(() -> actions.executePlayerCommand(player, cfg.parkourTab().command()));
         HoverEvent<Component> parkTip = tooltip(cfg.parkourTab().label().toUpperCase(Locale.ROOT),
                 cfg.parkourTab().command().isBlank() ? "Parkour" : "/" + cfg.parkourTab().command());
-        b.button(CP_BTN_PARKOUR, 61, OFF_X + 227, 1, 3, CP_HIT_60, parkClick, parkTip);
+        b.button(CP_BTN_PARKOUR, 61, OFF_X + 227, 0, 2, CP_HIT_60, parkClick, parkTip);
 
         TabConfig.LinkItem storeLink = cfg.findLink("store");
         ClickEvent storeClick = linkClick(player, storeLink);
         HoverEvent<Component> storeTip = tooltip("STORE",
                 storeLink != null && HubConfig.isSafeHttpUrl(storeLink.url()) ? "Open server store" : "Link URL not configured yet");
-        b.button(CP_BTN_STORE, 47, OFF_X + 291, 1, 3, CP_HIT_46, storeClick, storeTip);
+        b.button(CP_BTN_STORE, 47, OFF_X + 291, 0, 2, CP_HIT_46, storeClick, storeTip);
 
         TabConfig.LinkItem discordLink = cfg.findLink("discord");
         ClickEvent discClick = linkClick(player, discordLink);
         HoverEvent<Component> discTip = tooltip("DISCORD",
                 discordLink != null && HubConfig.isSafeHttpUrl(discordLink.url()) ? "Join Celestia Discord" : "Link URL not configured yet");
-        b.button(CP_BTN_DISCORD, 59, OFF_X + 341, 1, 3, CP_HIT_58, discClick, discTip);
+        b.button(CP_BTN_DISCORD, 59, OFF_X + 341, 0, 2, CP_HIT_58, discClick, discTip);
 
-        b.button(CP_BTN_CLOSE, 20, OFF_X + 403, 1, 3, CP_HIT_19,
+        b.button(CP_BTN_CLOSE, 20, OFF_X + 403, 0, 2, CP_HIT_19,
                 closeClick(), tooltip("CLOSE", "ESC"));
 
-        // 4. Active Hero Stage banner (404x116 at x=18, y=42 -> 4x1 tiles of 101x116)
+        // 4. Active Hero Stage banner (404x116 at x=18, y=36 -> 4x1 tiles of 101x116)
         int activeArtIdx = modeIndex(active.id());
         for (int c = 0; c < 4; c++) {
             b.sprite((char) (CP_HERO_BASE + activeArtIdx * 4 + c), 102, OFF_X + 18 + c * 101, null, null);
         }
 
-        // 5. Golden PLAY CTA button (112x24 at x=35, y=121 -> hit rows 13..16)
+        // 5. Golden PLAY CTA button (112x24 at x=35, y=115 -> hit rows 12..15)
         ClickEvent launchActive = closeAndRunClick(() -> {
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.45f, 1.18f);
             actions.executeGameAction(player, active, false);
         });
         HoverEvent<Component> playTip = tooltip(active.name().toUpperCase(Locale.ROOT), "Click to enter realm");
-        b.button(CP_BTN_CTA, 113, OFF_X + 35, 13, 16, CP_HIT_112, launchActive, playTip);
+        b.button(CP_BTN_CTA, 113, OFF_X + 35, 12, 15, CP_HIT_112, launchActive, playTip);
 
-        // 6. 3 wide mode cards (130x64 each, 7px gap at y=166..230 -> hit rows 18..25)
+        // 6. 3 wide mode cards (130x64 each, 7px gap at y=160..224 -> hit rows 17..24)
         for (int i = 0; i < cards.size(); i++) {
             final int idx = i;
             GameCard card = cards.get(i);
@@ -205,17 +204,17 @@ public final class JavaCanvasScreenRenderer {
             );
             b.sprite((char) base, 66, tx, cardClick, cardTip);
             b.sprite((char) (base + 1), 66, tx + 65, cardClick, cardTip);
-            for (int hr = 18; hr <= 25; hr++) {
+            for (int hr = 17; hr <= 24; hr++) {
                 b.hitRow(hr, tx, CP_HIT_130, 131, cardClick, cardTip);
             }
         }
 
-        // 7. Bottom control hint strip (404x12 at x=18, y=232 -> 4x1 tiles of 101x12)
+        // 7. Bottom control hint strip (404x12 at x=18, y=226 -> 4x1 tiles of 101x12)
         for (int c = 0; c < 4; c++) {
             b.sprite((char) (CP_HINT_BASE + c), 102, OFF_X + 18 + c * 101, null, null);
         }
 
-        showDialog(player, cfg.title(), b.build(OFF_X + CANVAS_W, LAST_ROW, CP_MASK), BODY_W);
+        showDialog(player, cfg.title(), b.build(449, LAST_ROW, CP_MASK), BODY_W);
     }
 
     private void openInfoDialog(Player player, HubConfig cfg) {

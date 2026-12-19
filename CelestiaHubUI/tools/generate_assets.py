@@ -735,41 +735,42 @@ def _add_java_canvas_pack(java_root: Path, sprites: Dict[str, Image.Image]) -> N
                 add_glyph(base_cp + r * cols + c, f"{name}_c{c}r{r}", crop,
                           logical_tile_h, y_offset + r * logical_tile_h)
 
-    # 2. Opaque #0A0D14 line-0 backdrop mask (229x132 PNG -> 458x264 @ 2x, hides FocusableTextWidget white outline)
-    mask_img = Image.new("RGBA", (229, 132), PALETTE["bg"])
+    # 2. Opaque #0A0D14 line-0 backdrop mask (232x136 PNG -> 464x272 @ 2x, hides FocusableTextWidget white outline)
+    mask_img = Image.new("RGBA", (232, 136), PALETTE["bg"])
     used_cps.add(0xE800)
-    mask_img.save(j_canvas_tex / "mask_458x264.png", optimize=True)
+    mask_img.save(j_canvas_tex / "mask_464x272.png", optimize=True)
     providers.append({
         "type": "bitmap",
-        "file": "celestiahub:font/canvas/mask_458x264.png",
-        "ascent": 11,
-        "height": 264,
+        "file": "celestiahub:font/canvas/mask_464x272.png",
+        "ascent": 12,
+        "height": 272,
         "chars": [chr(0xE800)],
     })
 
-    # 3. Showcase window frame (880x496 @ 2x -> 4x2 tiles of 220x248, logical 110x124 each -> 440x248)
-    add_tiled(0xE810, "panel_showcase", sprites["panel_showcase"], 4, 2, 124, 0)
-    add_glyph(0xE818, "wordmark_celestia", sprites["wordmark_celestia"], 17, 12)
+    # 3. Flush matte obsidian window frame (928x544 @ 2x -> 4x4 tiles of 232x136, logical 116x68 -> 464x272)
+    # Covers widget.x-1..widget.x+459 and widget.y-1..widget.y+271 completely (0px double-frame, 0px white outline!)
+    add_tiled(0xE810, "panel_showcase_java", sprites["panel_showcase_java"], 4, 4, 68, -14)
+    add_glyph(0xE870, "wordmark_celestia", sprites["wordmark_celestia"], 17, 6)
 
-    # 4. Header pills + close [x] + golden PLAY CTA
-    add_glyph(0xE820, "btn_nav_pill", sprites["btn_nav_pill"], 19, 12)
-    add_glyph(0xE821, "btn_nav_md", sprites["btn_nav_md"], 19, 12)
-    add_glyph(0xE822, "btn_nav_xs", sprites["btn_nav_xs"], 19, 12)
-    add_glyph(0xE823, "btn_nav_sm", sprites["btn_nav_sm"], 19, 12)
-    add_glyph(0xE824, "btn_close_x", sprites["btn_close_x"], 19, 12)
-    add_glyph(0xE825, "btn_cta_java", sprites["btn_cta_java"], 24, 121)
+    # 4. Header pills + close [x] + golden PLAY CTA (shifted OFF_Y=-6 to center vertically inside 464x272)
+    add_glyph(0xE820, "btn_nav_pill", sprites["btn_nav_pill"], 19, 6)
+    add_glyph(0xE821, "btn_nav_md", sprites["btn_nav_md"], 19, 6)
+    add_glyph(0xE822, "btn_nav_xs", sprites["btn_nav_xs"], 19, 6)
+    add_glyph(0xE823, "btn_nav_sm", sprites["btn_nav_sm"], 19, 6)
+    add_glyph(0xE824, "btn_close_x", sprites["btn_close_x"], 19, 6)
+    add_glyph(0xE825, "btn_cta_java", sprites["btn_cta_java"], 24, 115)
 
-    # 5. Hero Stage banners (808x232 @ 2x -> 4x1 tiles of 202x232, logical 101x116 each -> 404x116 at y=42)
+    # 5. Hero Stage banners (808x232 @ 2x -> 4x1 tiles of 202x232, logical 101x116 each -> 404x116 at y=36)
     for idx, key in enumerate(MODE_IDS):
-        add_tiled(0xE830 + idx * 4, f"hero_{key}", sprites[f"hero_{key}"], 4, 1, 116, 42)
+        add_tiled(0xE830 + idx * 4, f"hero_{key}", sprites[f"hero_{key}"], 4, 1, 116, 36)
 
-    # 6. Wide 3-up cards (260x128 @ 2x -> 2x1 tiles of 130x128, logical 65x64 each -> 130x64 at y=166)
+    # 6. Wide 3-up cards (260x128 @ 2x -> 2x1 tiles of 130x128, logical 65x64 each -> 130x64 at y=160)
     for idx, key in enumerate(MODE_IDS):
-        add_tiled(0xE840 + idx * 2, f"card_{key}", sprites[f"card_{key}"], 2, 1, 64, 166)
-        add_tiled(0xE846 + idx * 2, f"card_{key}_active", sprites[f"card_{key}_active"], 2, 1, 64, 166)
+        add_tiled(0xE840 + idx * 2, f"card_{key}", sprites[f"card_{key}"], 2, 1, 64, 160)
+        add_tiled(0xE846 + idx * 2, f"card_{key}_active", sprites[f"card_{key}_active"], 2, 1, 64, 160)
 
-    # 7. Bottom hint strip (808x24 @ 2x -> 4x1 tiles of 202x24, logical 101x12 each -> 404x12 at y=232)
-    add_tiled(0xE850, "hint_java", sprites["hint_java"], 4, 1, 12, 232)
+    # 7. Bottom hint strip (808x24 @ 2x -> 4x1 tiles of 202x24, logical 101x12 each -> 404x12 at y=226)
+    add_tiled(0xE850, "hint_java", sprites["hint_java"], 4, 1, 12, 226)
 
     # 8. Invisible clickable hitbox glyphs (height 9, ascent 7)
     for cp, hw in ((0xE860, 130), (0xE861, 112), (0xE862, 68), (0xE863, 60),

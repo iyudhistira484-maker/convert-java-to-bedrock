@@ -70,25 +70,31 @@ def cover_crop(img: Image.Image, target_w: int, target_h: int, focus_x: float = 
     return img.crop((x0, y0, x0 + crop_w, y0 + crop_h)).resize((target_w, target_h), Image.Resampling.LANCZOS)
 
 
-def build_panel_showcase() -> Image.Image:
-    """Sleek rounded matte obsidian console window (440x248 rendered @ 2x -> 880x496)."""
-    w, h, r, ss = 880, 496, 22, 4
-    hi = Image.new("RGBA", (w * ss, h * ss), (0, 0, 0, 0))
-    d = ImageDraw.Draw(hi)
-    d.rounded_rectangle([0, 0, w * ss - 1, h * ss - 1], radius=r * ss, fill=PALETTE["rim"])
-    d.rounded_rectangle([2 * ss, 2 * ss, w * ss - 1 - 2 * ss, h * ss - 1 - 2 * ss],
-                        radius=(r - 2) * ss, fill=PALETTE["bg"])
-    img = hi.resize((w, h), Image.Resampling.LANCZOS)
+def build_panel_showcase(w: int = 880, h: int = 496, radius: int = 0) -> Image.Image:
+    """Flush matte obsidian console window (radius=0 hides FocusableTextWidget outline cleanly)."""
+    if radius > 0:
+        ss = 4
+        hi = Image.new("RGBA", (w * ss, h * ss), (0, 0, 0, 0))
+        d = ImageDraw.Draw(hi)
+        d.rounded_rectangle([0, 0, w * ss - 1, h * ss - 1], radius=radius * ss, fill=PALETTE["rim"])
+        d.rounded_rectangle([2 * ss, 2 * ss, w * ss - 1 - 2 * ss, h * ss - 1 - 2 * ss],
+                            radius=(radius - 2) * ss, fill=PALETTE["bg"])
+        img = hi.resize((w, h), Image.Resampling.LANCZOS)
+    else:
+        img = Image.new("RGBA", (w, h), PALETTE["bg"])
+        ImageDraw.Draw(img).rectangle([0, 0, w - 1, h - 1], outline=PALETTE["rim"], width=2)
 
     glow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     gd = ImageDraw.Draw(glow)
     gd.ellipse([-140, -190, 560, 170], fill=(245, 197, 66, 14))
     glow = glow.filter(ImageFilter.GaussianBlur(48))
-    mask = rounded_mask(w - 4, h - 4, r - 2)
     clipped = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     clipped.paste(glow, (0, 0))
     clip_mask = Image.new("L", (w, h), 0)
-    clip_mask.paste(mask, (2, 2))
+    if radius > 0:
+        clip_mask.paste(rounded_mask(w - 4, h - 4, radius - 2), (2, 2))
+    else:
+        ImageDraw.Draw(clip_mask).rectangle([2, 2, w - 3, h - 3], fill=255)
     clipped.putalpha(Image.composite(glow.getchannel("A"), Image.new("L", (w, h), 0), clip_mask))
     img.alpha_composite(clipped)
     return img
@@ -357,7 +363,8 @@ def build_all_sprites(cfg: dict | None = None) -> Dict[str, Image.Image]:
         mode_meta = {k: {"title": k.upper(), "eyebrow": "REALM", "desc": ""} for k in MODE_IDS}
 
     out: Dict[str, Image.Image] = {
-        "panel_showcase": build_panel_showcase(),
+        "panel_showcase": build_panel_showcase(880, 496, radius=0),
+        "panel_showcase_java": build_panel_showcase(928, 544, radius=0),
         "wordmark_celestia": build_wordmark(title_text),
         # Blank gold pill for variable sub-screen buttons (BACK / OPEN)
         "btn_cta_gold": build_cta_gold("default"),
