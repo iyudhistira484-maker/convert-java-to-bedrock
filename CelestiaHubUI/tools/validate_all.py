@@ -306,6 +306,8 @@ def validate_bedrock_rp(config_yml: dict) -> None:
                 if n.startswith("textures/ui/celestiahub/") and any(
                     n.endswith(f"{b}.png") for b in (
                         "btn_cta_gold", "btn_cta_gold_hover", "btn_cta_gold_pressed",
+                        "btn_nav_pill", "btn_nav_pill_hover", "btn_nav_pill_pressed",
+                        "btn_nav_sm", "btn_nav_sm_hover", "btn_nav_sm_pressed",
                         "btn_close_x", "btn_close_x_hover", "btn_close_x_pressed",
                     )
                 ):

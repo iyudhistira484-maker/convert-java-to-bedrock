@@ -2,7 +2,7 @@
   "format_version": 2,
   "header": {
     "name": "CelestiaHubUI Showcase",
-    "description": "Sleek console-launcher Hub selector for Celestia Nation.",
+    "description": "3-mode console showcase with top-right menu pills for Celestia Nation.",
     "uuid": "9c4e7a12-5f3b-4d86-a21e-6c0b8d74e101",
     "version": [
       1,

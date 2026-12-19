@@ -17,13 +17,13 @@ ui:
   open-on-join: false
   open-on-join-delay-ticks: 40
 
-# 2 tile utilitas di sebelah kanan strip carousel bawah (Wardrobe & Skills)
+# 2 tombol pill menu tambahan di pojok kanan atas header (Wardrobe & Skills)
 # Isi command tanpa "/" untuk membuka plugin eksternal; kosong = membuka panel info/link
 tabs:
   games:
     enabled: true
     label: "Realms"
-    bedrock-icon: "textures/ui/celestiahub/thumb_survival"
+    bedrock-icon: "textures/ui/celestiahub/card_survival"
   info:
     enabled: true
     label: "Wardrobe"
@@ -31,7 +31,7 @@ tabs:
     # TODO: Isi command kosmetik Anda (mis. command dari UltraCosmetics) tanpa tanda "/",
     # kosong = membuka panel informasi.
     command: ""
-    bedrock-icon: "textures/ui/celestiahub/thumb_wardrobe"
+    bedrock-icon: "textures/ui/celestiahub/btn_nav_pill"
     lines:
       - "Equip royal armor sets, glowing elytra wings,"
       - "crowns, and hub cosmetics from one gallery."
@@ -42,7 +42,7 @@ tabs:
     # TODO: Isi command skills/level Anda (mis. command dari CyberLevels) tanpa tanda "/",
     # kosong = membuka daftar link.
     command: ""
-    bedrock-icon: "textures/ui/celestiahub/thumb_skills"
+    bedrock-icon: "textures/ui/celestiahub/btn_nav_pill"
     items:
       - id: "discord"
         label: "Discord"
@@ -62,13 +62,13 @@ games:
   - id: "survival"
     enabled: true
     name: "Survival"
-    description: "Build towns, claim land, and trade\nacross a living sunlit valley."
+    description: "Claim land and trade across\na living sunlit valley."
     features: "CO-OP REALM"
     detail: "Persistent survival world with land claims and player shops."
     hotkey: "1"
     java-banner-glyph: ""
     java-vanilla-material: "GRASS_BLOCK"
-    bedrock-icon: "textures/ui/celestiahub/thumb_survival"
+    bedrock-icon: "textures/ui/celestiahub/card_survival"
     accent-color: "#F5C542"
     button-tint: "#F5C542"
     action:
@@ -81,13 +81,13 @@ games:
   - id: "skyblock"
     enabled: true
     name: "Skyblock"
-    description: "Expand a floating blossom island\nand bridge toward new ore skies."
+    description: "Grow a floating island and\nbridge to new ore skies."
     features: "SKY ISLANDS"
     detail: "Starter sky island with co-op teams and rankings."
     hotkey: "2"
     java-banner-glyph: ""
     java-vanilla-material: "OAK_SAPLING"
-    bedrock-icon: "textures/ui/celestiahub/thumb_skyblock"
+    bedrock-icon: "textures/ui/celestiahub/card_skyblock"
     accent-color: "#F5C542"
     button-tint: "#F5C542"
     action:
@@ -100,13 +100,13 @@ games:
   - id: "kitpvp"
     enabled: true
     name: "KitPvP"
-    description: "Step into the dusk colosseum for\nfast loadout duels and streaks."
+    description: "Enter the dusk colosseum\nfor fast duels and streaks."
     features: "ARENA DUELS"
     detail: "Loadout kits and fast arena duels."
     hotkey: "3"
     java-banner-glyph: ""
     java-vanilla-material: "IRON_SWORD"
-    bedrock-icon: "textures/ui/celestiahub/thumb_kitpvp"
+    bedrock-icon: "textures/ui/celestiahub/card_kitpvp"
     accent-color: "#F5C542"
     button-tint: "#F5C542"
     action:

@@ -9,17 +9,18 @@ import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * Bedrock SimpleForm renderer matching the v6 Celestia Console Showcase JSON UI contract.
+ * Bedrock SimpleForm renderer matching the v7 Celestia Console Showcase JSON UI contract.
  *
  * Button index contract for showcase screen (title prefixed with cfg.bedrockGamesTitleTag()):
- *   0..2 : Survival, Skyblock, KitPvP thumbnail cards (active card uses thumb_<id>_active)
- *   3    : Wardrobe thumbnail card
- *   4    : Skills thumbnail card
- *   5    : Active Hero Stage button carrying hero_<activeId> artwork + eyebrow/title/desc
+ *   0..2 : Survival, Skyblock, KitPvP wide landscape cards (active card uses card_<id>_active)
+ *   3    : Top-right WARDROBE nav pill
+ *   4    : Top-right SKILLS nav pill
+ *   5    : Active Hero Stage button carrying hero_<activeId> artwork + PLAY pill
  *
- * Tapping an inactive card reopens the showcase with THAT hero stage active.
+ * Tapping an inactive card reopens the showcase with THAT realm's hero stage active.
  * Tapping the active card OR tapping the Hero Stage CTA launches immediately.
  */
 public final class BedrockFormRenderer {
@@ -39,36 +40,68 @@ public final class BedrockFormRenderer {
 
     public boolean openGames(Player player, int activeIndex) {
         HubConfig cfg = plugin.hubConfig();
-        List<ShowcaseItem> items = buildItems(cfg);
-        if (items.isEmpty()) {
+        List<GameCard> cards = cfg.enabledGames();
+        if (cards.isEmpty()) {
             return false;
         }
-        int safeIdx = Math.max(0, Math.min(activeIndex, items.size() - 1));
+        List<GameCard> top3 = cards.size() > 3 ? cards.subList(0, 3) : cards;
+        int safeIdx = Math.max(0, Math.min(activeIndex, top3.size() - 1));
 
         List<BedrockBridge.FormButtonSpec> buttons = new ArrayList<>();
         List<Runnable> handlers = new ArrayList<>();
 
-        // 0..4 carousel thumbnail cards
-        for (int i = 0; i < items.size(); i++) {
+        // 0..2 wide landscape mode cards
+        for (int i = 0; i < top3.size(); i++) {
             final int idx = i;
-            ShowcaseItem it = items.get(i);
-            String tex = "textures/ui/celestiahub/thumb_" + it.artKey + (i == safeIdx ? "_active" : "");
-            buttons.add(new BedrockBridge.FormButtonSpec(it.title, tex));
+            GameCard card = top3.get(i);
+            String key = artKey(card.id());
+            String tex = "textures/ui/celestiahub/card_" + key + (i == safeIdx ? "_active" : "");
+            buttons.add(new BedrockBridge.FormButtonSpec(card.name().toUpperCase(Locale.ROOT), tex));
             handlers.add(() -> {
                 if (idx == safeIdx) {
-                    activate(player, it);
+                    actions.executeGameAction(player, card, true);
                 } else {
                     openGames(player, idx);
                 }
             });
         }
+        while (buttons.size() < 3) {
+            buttons.add(new BedrockBridge.FormButtonSpec("", "textures/ui/celestiahub/card_survival"));
+            handlers.add(() -> openGames(player, 0));
+        }
+
+        // 3 top-right WARDROBE nav pill
+        buttons.add(new BedrockBridge.FormButtonSpec(
+                cfg.infoTab().label().toUpperCase(Locale.ROOT),
+                "textures/ui/celestiahub/btn_nav_pill"));
+        handlers.add(() -> {
+            if (!cfg.infoTab().command().isBlank()) {
+                actions.executePlayerCommand(player, cfg.infoTab().command());
+            } else {
+                openInfo(player);
+            }
+        });
+
+        // 4 top-right SKILLS nav pill
+        buttons.add(new BedrockBridge.FormButtonSpec(
+                cfg.linksTab().label().toUpperCase(Locale.ROOT),
+                "textures/ui/celestiahub/btn_nav_sm"));
+        handlers.add(() -> {
+            if (!cfg.linksTab().command().isBlank()) {
+                actions.executePlayerCommand(player, cfg.linksTab().command());
+            } else {
+                openLinks(player);
+            }
+        });
 
         // 5 active Hero Stage CTA
-        ShowcaseItem active = items.get(safeIdx);
-        String heroCopy = "§e§l" + active.eyebrow + "\n§6§l" + active.title + "\n§f" + active.description;
-        String heroTex = "textures/ui/celestiahub/hero_" + active.artKey;
+        GameCard active = top3.get(safeIdx);
+        String eye = (active.features().isBlank() ? "REALM" : active.features()).toUpperCase(Locale.ROOT);
+        String heroCopy = "§e" + eye + "\n§6§l" + active.name().toUpperCase(Locale.ROOT)
+                + "\n§f" + active.description().toUpperCase(Locale.ROOT);
+        String heroTex = "textures/ui/celestiahub/hero_" + artKey(active.id());
         buttons.add(new BedrockBridge.FormButtonSpec(heroCopy, heroTex));
-        handlers.add(() -> activate(player, active));
+        handlers.add(() -> actions.executeGameAction(player, active, true));
 
         String title = cfg.bedrockGamesTitleTag() + cfg.title();
         int online = org.bukkit.Bukkit.getOnlinePlayers().size();
@@ -90,15 +123,15 @@ public final class BedrockFormRenderer {
             if (i > 0) {
                 content.append('\n');
             }
-            content.append(plugin.placeholders().apply(player, info.lines().get(i)));
+            content.append(plugin.placeholders().apply(player, info.lines().get(i)).toUpperCase(Locale.ROOT));
         }
 
         List<BedrockBridge.FormButtonSpec> buttons = new ArrayList<>();
         List<Runnable> handlers = new ArrayList<>();
-        buttons.add(new BedrockBridge.FormButtonSpec("§lBack to Showcase", "textures/ui/celestiahub/thumb_survival"));
-        handlers.add(() -> openGames(player, 3));
+        buttons.add(new BedrockBridge.FormButtonSpec("§lBACK TO SHOWCASE", "textures/ui/celestiahub/btn_cta_gold"));
+        handlers.add(() -> openGames(player, 0));
 
-        String title = cfg.bedrockSubTitleTag() + info.title();
+        String title = cfg.bedrockSubTitleTag() + info.title().toUpperCase(Locale.ROOT);
         return bridge.sendSimpleForm(player, title, content.toString(), buttons, idx -> {
             if (idx >= 0 && idx < handlers.size()) {
                 handlers.get(idx).run();
@@ -115,80 +148,27 @@ public final class BedrockFormRenderer {
 
         for (TabConfig.LinkItem item : links.items()) {
             boolean configured = HubConfig.isSafeHttpUrl(item.url());
-            String text = "§l" + item.label() + (item.description().isBlank() ? "" : "\n§7" + item.description())
-                    + (configured ? "" : "\n§8(Not configured)");
+            String text = "§l" + item.label().toUpperCase(Locale.ROOT)
+                    + (item.description().isBlank() ? "" : "\n§7" + item.description().toUpperCase(Locale.ROOT))
+                    + (configured ? "" : "\n§8(NOT CONFIGURED)");
             buttons.add(new BedrockBridge.FormButtonSpec(text, links.bedrockIcon()));
             handlers.add(() -> actions.sendLinkToChat(player, item, true));
         }
-        buttons.add(new BedrockBridge.FormButtonSpec("§lBack to Showcase", "textures/ui/celestiahub/thumb_survival"));
-        handlers.add(() -> openGames(player, 4));
+        buttons.add(new BedrockBridge.FormButtonSpec("§lBACK TO SHOWCASE", "textures/ui/celestiahub/btn_cta_gold"));
+        handlers.add(() -> openGames(player, 0));
 
-        String title = cfg.bedrockSubTitleTag() + links.title();
-        return bridge.sendSimpleForm(player, title, "Select a link to copy from chat.", buttons, idx -> {
+        String title = cfg.bedrockSubTitleTag() + links.title().toUpperCase(Locale.ROOT);
+        return bridge.sendSimpleForm(player, title, "SELECT A LINK TO COPY FROM CHAT.", buttons, idx -> {
             if (idx >= 0 && idx < handlers.size()) {
                 handlers.get(idx).run();
             }
         });
     }
 
-    private void activate(Player player, ShowcaseItem item) {
-        HubConfig cfg = plugin.hubConfig();
-        switch (item.kind) {
-            case GAME -> actions.executeGameAction(player, item.game, true);
-            case WARDROBE -> {
-                if (!cfg.infoTab().command().isBlank()) {
-                    actions.executePlayerCommand(player, cfg.infoTab().command());
-                } else {
-                    openInfo(player);
-                }
-            }
-            case SKILLS -> {
-                if (!cfg.linksTab().command().isBlank()) {
-                    actions.executePlayerCommand(player, cfg.linksTab().command());
-                } else {
-                    openLinks(player);
-                }
-            }
-        }
-    }
-
-    private List<ShowcaseItem> buildItems(HubConfig cfg) {
-        List<ShowcaseItem> list = new ArrayList<>();
-        for (GameCard g : cfg.enabledGames()) {
-            if (list.size() >= 3) {
-                break;
-            }
-            String eye = g.features().isBlank() ? "REALM" : g.features();
-            String key = switch (g.id().toLowerCase()) {
-                case "survival", "skyblock", "kitpvp" -> g.id().toLowerCase();
-                default -> "survival";
-            };
-            list.add(new ShowcaseItem(ItemKind.GAME, key, g.name(), eye, g.description(), g));
-        }
-        list.add(new ShowcaseItem(
-                ItemKind.WARDROBE, "wardrobe", cfg.infoTab().label(), "COSMETICS",
-                "Equip royal armor sets, glowing elytra\nwings, crowns, and hub cosmetics.", null
-        ));
-        list.add(new ShowcaseItem(
-                ItemKind.SKILLS, "skills", cfg.linksTab().label(), "PROGRESSION",
-                "Level up abilities, unlock arcane buffs,\nand track seasonal milestones.", null
-        ));
-        return list;
-    }
-
-    private enum ItemKind {
-        GAME,
-        WARDROBE,
-        SKILLS
-    }
-
-    private record ShowcaseItem(
-            ItemKind kind,
-            String artKey,
-            String title,
-            String eyebrow,
-            String description,
-            GameCard game
-    ) {
+    private static String artKey(String id) {
+        return switch (id.toLowerCase(Locale.ROOT)) {
+            case "survival", "skyblock", "kitpvp" -> id.toLowerCase(Locale.ROOT);
+            default -> "survival";
+        };
     }
 }

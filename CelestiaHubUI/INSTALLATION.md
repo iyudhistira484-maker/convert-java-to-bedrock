@@ -104,10 +104,10 @@ Host `dist/CelestiaHubUI-Java-RP-v1.0.0.zip` at a direct HTTPS download URL (ret
 
 1. Run `/celestiahub status` — confirm `Floodgate`, `PlaceholderAPI`, `CommandWhitelist`, `DeluxeHub`, and game count.
 2. Run `/celestiahub packinfo` — confirm pack URL + 40-hex SHA-1 state match `dist/CHECKSUMS.txt`.
-3. Test Java 1.21.7–1.21.11 client: `/chub` spawns the floating **v6 Celestia Console Showcase** (`440×248`) straight ahead (zero vanilla Dialog, zero chest GUI). With pack accepted, press **`A`/`D`** to cycle the 5 carousel thumbnails (`Survival`, `Skyblock`, `KitPvP`, `Wardrobe`, `Skills`) and swap the live Hero Stage banner, **`SPACE`** or click the golden **`SPACE to play`** pill / active card to launch, or **`F`** / **`×`** / walk > 4.5 blocks to close. If the pack is declined, flat dark `TextDisplay` cards still render with zero gray vanilla dialogs.
+3. Test Java 1.21.7–1.21.11 client: `/chub` spawns the floating **v7 Celestia Console Showcase** (`440×248`) with crisp `celestiahub:ui` small-caps pixel text, top-right **`WARDROBE`**, **`SKILLS`**, and **`×`** pills, wide Hero Stage, and 3 wide mode cards (**`SURVIVAL`**, **`SKYBLOCK`**, **`KITPVP`**). Press **`A`/`D`** to cycle the 3 modes, **`SPACE`** or click the gold CTA / active card to connect, or **`F`** / **`×`** / walk > 4.5 blocks to close.
 4. Test Java orientation/scale check: verify front-facing text & textures aren't mirrored in your client build (report back if `display.fixed.rotation` or `TextDisplay` offset needs a quick tweak).
 5. Test Java < 1.19.4 client (via ViaVersion): `/chub` falls back to clickable chat links.
-6. Test Bedrock client (phone/tablet/desktop/controller): `/chub` opens the same `440×248` **Celestia Console Showcase** (tap an inactive thumbnail card `0..4` to update the live Hero Stage banner; tap the active card or `PLAY` hero button `5` to enter); confirm unrelated plugin forms (e.g., `/warp`, Earth UI) remain untouched.
+6. Test Bedrock client (phone/tablet/desktop/controller): `/chub` opens the same `440×248` **v7 Showcase** (`0..2` = 3 mode cards, `3` = `WARDROBE`, `4` = `SKILLS`, `5` = live Hero Stage `PLAY` button); confirm unrelated plugin forms (e.g., `/warp`, Earth UI) remain untouched.
 
 ## 8. Rollback
 

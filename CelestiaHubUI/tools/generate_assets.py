@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """
 Deterministic asset, resource-pack, and illustrative preview builder for
-CelestiaHubUI v6 — Celestia Console Showcase (inspired by modern console launchers).
+CelestiaHubUI v7 — Celestia Console Showcase (3-mode widescreen layout).
 
-Layout (440x248 logical px):
-  - Sleek matte dark-obsidian rounded frame (#0A0D14) — ZERO Minecraft bevels/stone noise!
-  - Bold golden block display wordmark ("CELESTIA") + subtle close chip (x)
-  - Wide rounded cinematic Hero Stage (404x118) with dark-left scrim, eyebrow tag,
-    bold golden title, 2-line description, and golden pill CTA ("SPACE to play" / "PLAY")
-  - 5 rounded carousel thumbnail cards underneath (Survival, Skyblock, KitPvP, Wardrobe, Skills)
-  - Subtle bottom keybind hint (Java only) / touch hint (Bedrock only)
+Changes per user request:
+  - Geometric Minecraft-style small-caps pixel font matching image-3.png (both preview AND
+    live Java RP under isolated celestiahub:ui font key — ZERO assets/minecraft/ override!)
+  - Wardrobe & Skills moved to sleek compact pill buttons in the TOP-RIGHT header beside X
+  - Main showcase body displays ONLY the 3 realms (Survival, Skyblock, KitPvP) as a wide
+    Hero Stage above 3 generous landscape cards (130x64 each, 7px gap -> 404px exact)
 """
 
 from __future__ import annotations
@@ -23,13 +22,14 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 import yaml
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from showcase_art import HERO_IDS, PALETTE, build_all_sprites  # noqa: E402
+from mc_font import build_java_font_sheet, draw_mc_text, measure_mc_text  # noqa: E402
+from showcase_art import MODE_IDS, PALETTE, SUB_IDS, build_all_sprites  # noqa: E402
 
 ROOT = SCRIPT_DIR.parent
 REPO_ROOT = ROOT.parent
@@ -45,9 +45,6 @@ BEDROCK_PACK_NAME = "CelestiaHubUI-Bedrock-RP-v1.0.0.mcpack"
 BEDROCK_HEADER_UUID = "9c4e7a12-5f3b-4d86-a21e-6c0b8d74e101"
 BEDROCK_MODULE_UUID = "4a81d6c5-2e97-4b38-91f4-3e5d7a9c2b02"
 
-FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-FONT_REG = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-
 
 def java_display_model_names() -> List[str]:
     names = [
@@ -56,12 +53,20 @@ def java_display_model_names() -> List[str]:
         "btn_cta_gold",
         "btn_cta_gold_hover",
         "btn_cta_gold_pressed",
+        "btn_nav_pill",
+        "btn_nav_pill_hover",
+        "btn_nav_pill_pressed",
+        "btn_nav_sm",
+        "btn_nav_sm_hover",
+        "btn_nav_sm_pressed",
         "btn_close_x",
         "btn_close_x_hover",
         "btn_close_x_pressed",
     ]
-    for key in HERO_IDS:
-        names.extend([f"hero_{key}", f"thumb_{key}", f"thumb_{key}_hover", f"thumb_{key}_active"])
+    for key in MODE_IDS:
+        names.extend([f"hero_{key}", f"card_{key}", f"card_{key}_hover", f"card_{key}_active"])
+    for key in SUB_IDS:
+        names.append(f"sub_{key}")
     return names
 
 
@@ -91,27 +96,118 @@ def bedrock_nineslice_json(w: int, h: int, border: int) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Bedrock ui/server_form.json — Exact 440x248 Celestia Console Showcase
-# Button indices: 0..4 = 5 carousel thumbnails, 5 = active Hero Stage CTA
+# Bedrock ui/server_form.json — Exact 440x248 v7 Console Showcase
+# Button indices:
+#   0..2 : Survival, Skyblock, KitPvP wide landscape cards
+#   3    : Top-right WARDROBE nav button
+#   4    : Top-right SKILLS nav button
+#   5    : Active Hero Stage button carrying hero_<activeId> artwork + PLAY pill
 # ---------------------------------------------------------------------------
 
 def build_bedrock_server_form(cfg: dict) -> dict:
     games_tag = str(cfg["bedrock"]["games-title-tag"])
     sub_tag = str(cfg["bedrock"]["sub-title-tag"])
-    play_lbl = str(cfg["ui"].get("bedrock-play-label", "PLAY"))
+    play_lbl = str(cfg["ui"].get("bedrock-play-label", "PLAY")).upper()
 
-    def make_thumb_tile(index: int) -> dict:
+    def make_header_nav_btn(index: int, w: int, tex_prefix: str) -> dict:
         return {
-            f"tile_{index}": {
+            f"nav_{index}": {
                 "type": "stack_panel",
                 "orientation": "vertical",
-                "size": ["fill", 58],
+                "size": [w, 19],
                 "collection_name": "form_buttons",
                 "controls": [{
                     f"btn_{index}": {
                         "type": "button",
                         "collection_index": index,
-                        "size": ["100%", 58],
+                        "size": [w, 19],
+                        "layer": 6,
+                        "focus_enabled": True,
+                        "default_control": "default",
+                        "hover_control": "hover",
+                        "pressed_control": "pressed",
+                        "button_mappings": [
+                            {"from_button_id": "button.menu_select", "to_button_id": "button.form_button_click", "mapping_type": "pressed"},
+                            {"from_button_id": "button.menu_ok", "to_button_id": "button.form_button_click", "mapping_type": "focused"},
+                        ],
+                        "bindings": [{"binding_type": "collection_details", "binding_collection_name": "form_buttons"}],
+                        "controls": [
+                            {
+                                "default": {
+                                    "type": "image",
+                                    "texture": f"textures/ui/celestiahub/{tex_prefix}",
+                                    "size": ["100%", "100%"],
+                                    "controls": [{
+                                        "lbl": {
+                                            "type": "label",
+                                            "text": "#form_button_text",
+                                            "color": [0.92, 0.94, 0.97],
+                                            "shadow": True,
+                                            "font_scale_factor": 0.68,
+                                            "anchor_from": "center",
+                                            "anchor_to": "center",
+                                            "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
+                                        }
+                                    }],
+                                }
+                            },
+                            {
+                                "hover": {
+                                    "type": "image",
+                                    "texture": f"textures/ui/celestiahub/{tex_prefix}_hover",
+                                    "size": ["100%", "100%"],
+                                    "controls": [{
+                                        "lbl": {
+                                            "type": "label",
+                                            "text": "#form_button_text",
+                                            "color": [1.0, 0.89, 0.50],
+                                            "shadow": True,
+                                            "font_scale_factor": 0.68,
+                                            "anchor_from": "center",
+                                            "anchor_to": "center",
+                                            "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
+                                        }
+                                    }],
+                                }
+                            },
+                            {
+                                "pressed": {
+                                    "type": "image",
+                                    "texture": f"textures/ui/celestiahub/{tex_prefix}_pressed",
+                                    "size": ["100%", "100%"],
+                                    "controls": [{
+                                        "lbl": {
+                                            "type": "label",
+                                            "text": "#form_button_text",
+                                            "color": [0.96, 0.77, 0.26],
+                                            "shadow": False,
+                                            "font_scale_factor": 0.68,
+                                            "anchor_from": "center",
+                                            "anchor_to": "center",
+                                            "offset": [0, 1],
+                                            "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
+                                        }
+                                    }],
+                                }
+                            },
+                        ],
+                    }
+                }],
+            }
+        }
+
+    def make_mode_card(index: int) -> dict:
+        return {
+            f"card_{index}": {
+                "type": "stack_panel",
+                "orientation": "vertical",
+                "size": ["fill", 64],
+                "collection_name": "form_buttons",
+                "controls": [{
+                    f"btn_{index}": {
+                        "type": "button",
+                        "collection_index": index,
+                        "size": ["100%", 64],
                         "layer": 6,
                         "focus_enabled": True,
                         "focus_magnet_enabled": True,
@@ -140,12 +236,12 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                         "lbl": {
                                             "type": "label",
                                             "text": "#form_button_text",
-                                            "color": [0.95, 0.96, 0.98],
+                                            "color": [0.96, 0.97, 0.98],
                                             "shadow": True,
-                                            "font_scale_factor": 0.68,
-                                            "anchor_from": "bottom_middle",
-                                            "anchor_to": "bottom_middle",
-                                            "offset": [0, -5],
+                                            "font_scale_factor": 0.78,
+                                            "anchor_from": "bottom_left",
+                                            "anchor_to": "bottom_left",
+                                            "offset": [10, -7],
                                             "layer": 8,
                                             "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
                                         }
@@ -167,12 +263,12 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                         "lbl": {
                                             "type": "label",
                                             "text": "#form_button_text",
-                                            "color": [0.96, 0.77, 0.26],
+                                            "color": [1.0, 0.89, 0.50],
                                             "shadow": True,
-                                            "font_scale_factor": 0.68,
-                                            "anchor_from": "bottom_middle",
-                                            "anchor_to": "bottom_middle",
-                                            "offset": [0, -5],
+                                            "font_scale_factor": 0.78,
+                                            "anchor_from": "bottom_left",
+                                            "anchor_to": "bottom_left",
+                                            "offset": [10, -7],
                                             "layer": 8,
                                             "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
                                         }
@@ -183,7 +279,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                 "pressed": {
                                     "type": "image",
                                     "texture": "#texture",
-                                    "alpha": 0.85,
+                                    "alpha": 0.88,
                                     "size": ["100%", "100%"],
                                     "bindings": [{
                                         "binding_name": "#form_button_texture",
@@ -195,12 +291,12 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                         "lbl": {
                                             "type": "label",
                                             "text": "#form_button_text",
-                                            "color": [1.0, 0.88, 0.49],
+                                            "color": [1.0, 0.89, 0.50],
                                             "shadow": False,
-                                            "font_scale_factor": 0.68,
-                                            "anchor_from": "bottom_middle",
-                                            "anchor_to": "bottom_middle",
-                                            "offset": [0, -4],
+                                            "font_scale_factor": 0.78,
+                                            "anchor_from": "bottom_left",
+                                            "anchor_to": "bottom_left",
+                                            "offset": [10, -6],
                                             "layer": 8,
                                             "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
                                         }
@@ -246,9 +342,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
             }]
         },
         "celestiahub_close_button@common.close_button": {
-            "size": [20, 20],
-            "anchor_from": "right_middle",
-            "anchor_to": "right_middle",
+            "size": [19, 19],
             "focus_enabled": True,
             "$close_button_offset": [0, 0],
             "$close_button_panel_size": [10, 10],
@@ -304,13 +398,29 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                                     "wordmark": {
                                                         "type": "image",
                                                         "texture": "textures/ui/celestiahub/wordmark_celestia",
-                                                        "size": [108, 16],
+                                                        "size": [108, 17],
                                                         "anchor_from": "left_middle",
                                                         "anchor_to": "left_middle",
                                                         "layer": 5,
                                                     }
                                                 },
-                                                {"close_btn@server_form.celestiahub_close_button": {}},
+                                                {
+                                                    "right_nav": {
+                                                        "type": "stack_panel",
+                                                        "orientation": "horizontal",
+                                                        "size": ["100%c", 19],
+                                                        "anchor_from": "right_middle",
+                                                        "anchor_to": "right_middle",
+                                                        "layer": 6,
+                                                        "controls": [
+                                                            make_header_nav_btn(3, 72, "btn_nav_pill"),
+                                                            {"ng1": {"type": "panel", "size": [5, 1]}},
+                                                            make_header_nav_btn(4, 55, "btn_nav_sm"),
+                                                            {"ng2": {"type": "panel", "size": [5, 1]}},
+                                                            {"close_btn@server_form.celestiahub_close_button": {}},
+                                                        ],
+                                                    }
+                                                },
                                             ],
                                         }
                                     },
@@ -319,13 +429,13 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                         "hero_holder": {
                                             "type": "stack_panel",
                                             "orientation": "vertical",
-                                            "size": ["100%", 118],
+                                            "size": ["100%", 116],
                                             "collection_name": "form_buttons",
                                             "controls": [{
                                                 "hero_cta": {
                                                     "type": "button",
                                                     "collection_index": 5,
-                                                    "size": ["100%", 118],
+                                                    "size": ["100%", 116],
                                                     "layer": 4,
                                                     "focus_enabled": True,
                                                     "default_control": "default",
@@ -358,7 +468,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                                                             "size": ["56%", "default"],
                                                                             "anchor_from": "top_left",
                                                                             "anchor_to": "top_left",
-                                                                            "offset": [16, 16],
+                                                                            "offset": [16, 15],
                                                                             "layer": 7,
                                                                             "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
                                                                         }
@@ -370,7 +480,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                                                             "size": [78, 20],
                                                                             "anchor_from": "bottom_left",
                                                                             "anchor_to": "bottom_left",
-                                                                            "offset": [16, -15],
+                                                                            "offset": [16, -14],
                                                                             "layer": 8,
                                                                             "controls": [{
                                                                                 "lbl": {
@@ -378,7 +488,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                                                                     "text": play_lbl,
                                                                                     "color": [0.08, 0.06, 0.04],
                                                                                     "shadow": False,
-                                                                                    "font_scale_factor": 0.8,
+                                                                                    "font_scale_factor": 0.78,
                                                                                     "anchor_from": "center",
                                                                                     "anchor_to": "center",
                                                                                 }
@@ -409,7 +519,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                                                             "size": ["56%", "default"],
                                                                             "anchor_from": "top_left",
                                                                             "anchor_to": "top_left",
-                                                                            "offset": [16, 16],
+                                                                            "offset": [16, 15],
                                                                             "layer": 7,
                                                                             "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
                                                                         }
@@ -421,7 +531,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                                                             "size": [78, 20],
                                                                             "anchor_from": "bottom_left",
                                                                             "anchor_to": "bottom_left",
-                                                                            "offset": [16, -15],
+                                                                            "offset": [16, -14],
                                                                             "layer": 8,
                                                                             "controls": [{
                                                                                 "lbl": {
@@ -429,7 +539,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                                                                     "text": play_lbl,
                                                                                     "color": [0.06, 0.05, 0.03],
                                                                                     "shadow": False,
-                                                                                    "font_scale_factor": 0.8,
+                                                                                    "font_scale_factor": 0.78,
                                                                                     "anchor_from": "center",
                                                                                     "anchor_to": "center",
                                                                                 }
@@ -457,7 +567,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                                                         "size": [78, 20],
                                                                         "anchor_from": "bottom_left",
                                                                         "anchor_to": "bottom_left",
-                                                                        "offset": [16, -14],
+                                                                        "offset": [16, -13],
                                                                         "layer": 8,
                                                                         "controls": [{
                                                                             "lbl": {
@@ -465,7 +575,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                                                                 "text": play_lbl,
                                                                                 "color": [0.08, 0.06, 0.04],
                                                                                 "shadow": False,
-                                                                                "font_scale_factor": 0.8,
+                                                                                "font_scale_factor": 0.78,
                                                                                 "anchor_from": "center",
                                                                                 "anchor_to": "center",
                                                                             }
@@ -479,33 +589,29 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                             }],
                                         }
                                     },
-                                    {"m_gap": {"type": "panel", "size": ["100%", 10]}},
+                                    {"m_gap": {"type": "panel", "size": ["100%", 8]}},
                                     {
-                                        "carousel": {
+                                        "carousel_3": {
                                             "type": "stack_panel",
                                             "orientation": "horizontal",
-                                            "size": ["100%", 58],
+                                            "size": ["100%", 64],
                                             "controls": [
-                                                make_thumb_tile(0),
-                                                {"s1": {"type": "panel", "size": [6, 1]}},
-                                                make_thumb_tile(1),
-                                                {"s2": {"type": "panel", "size": [6, 1]}},
-                                                make_thumb_tile(2),
-                                                {"s3": {"type": "panel", "size": [6, 1]}},
-                                                make_thumb_tile(3),
-                                                {"s4": {"type": "panel", "size": [6, 1]}},
-                                                make_thumb_tile(4),
+                                                make_mode_card(0),
+                                                {"s1": {"type": "panel", "size": [7, 1]}},
+                                                make_mode_card(1),
+                                                {"s2": {"type": "panel", "size": [7, 1]}},
+                                                make_mode_card(2),
                                             ],
                                         }
                                     },
-                                    {"b_gap": {"type": "panel", "size": ["100%", 5]}},
+                                    {"b_gap": {"type": "panel", "size": ["100%", 4]}},
                                     {
                                         "hint": {
                                             "type": "label",
-                                            "size": ["100%", 10],
-                                            "text": "Tap card to preview  ·  Tap again or PLAY to enter",
-                                            "color": [0.43, 0.48, 0.56],
-                                            "font_scale_factor": 0.65,
+                                            "size": ["100%", 9],
+                                            "text": "TAP CARD TO PREVIEW  ·  TAP AGAIN OR PLAY TO ENTER",
+                                            "color": [0.46, 0.51, 0.60],
+                                            "font_scale_factor": 0.62,
                                             "text_alignment": "center",
                                             "layer": 5,
                                         }
@@ -558,7 +664,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                                     "sub_title": {
                                                         "type": "label",
                                                         "text": "#text",
-                                                        "color": [0.96, 0.77, 0.26],
+                                                        "color": [1.0, 0.89, 0.50],
                                                         "shadow": True,
                                                         "anchor_from": "left_middle",
                                                         "anchor_to": "left_middle",
@@ -596,7 +702,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# High-craft preview renderer (uses exact generated RP sprites @ 2x!)
+# Crisp pixel-font illustrative preview renderer (matches image-3.png!)
 # ---------------------------------------------------------------------------
 
 def render_showcase_instance(
@@ -604,116 +710,122 @@ def render_showcase_instance(
     ox: int,
     oy: int,
     sprites: Dict[str, Image.Image],
-    entries: List[dict],
+    modes: List[dict],
+    nav_labels: Tuple[str, str],
     active_idx: int,
     edition: str,
 ) -> None:
-    f_eyebrow = ImageFont.truetype(FONT_BOLD, 13)
-    f_title = ImageFont.truetype(FONT_BOLD, 34)
-    f_desc = ImageFont.truetype(FONT_REG, 15)
-    f_cta = ImageFont.truetype(FONT_BOLD, 15)
-    f_tile = ImageFont.truetype(FONT_BOLD, 13)
-    f_hint = ImageFont.truetype(FONT_REG, 12)
-    f_close = ImageFont.truetype(FONT_BOLD, 16)
-    f_online = ImageFont.truetype(FONT_REG, 13)
-
-    d = ImageDraw.Draw(canvas)
-    active = entries[active_idx]
+    active = modes[active_idx]
 
     # Outer sleek matte obsidian rounded window (880x496)
     canvas.alpha_composite(sprites["panel_showcase"], (ox, oy))
 
-    # Golden "CELESTIA" block wordmark (scaled crisp to 216x32)
+    # Header left: gold geometric pixel wordmark "CELESTIA"
     wm = sprites["wordmark_celestia"]
     wm_h = 34
     wm_w = int(round(wm.width * (wm_h / wm.height)))
-    canvas.alpha_composite(wm.resize((wm_w, wm_h), Image.Resampling.NEAREST), (ox + 38, oy + 24))
+    canvas.alpha_composite(wm.resize((wm_w, wm_h), Image.Resampling.NEAREST), (ox + 36, oy + 24))
 
-    # Quiet online count + sleek close button
-    online_txt = "2 online"
-    ob = d.textbbox((0, 0), online_txt, font=f_online)
-    d.text((ox + 786 - (ob[2] - ob[0]), oy + 35), online_txt, font=f_online, fill=PALETTE["subtle"])
-    canvas.alpha_composite(sprites["btn_close_x"], (ox + 804, oy + 24))
-    cb = d.textbbox((0, 0), "×", font=f_close)
-    d.text((ox + 824 - (cb[2] - cb[0]) // 2 - cb[0], oy + 44 - (cb[3] - cb[1]) // 2 - cb[1]), "×", font=f_close, fill=PALETTE["muted"])
+    # Header right: [ WARDROBE ] [ SKILLS ] [ × ]
+    close_x, nav_y = ox + 806, oy + 24
+    skills_x = close_x - 10 - 110
+    ward_x = skills_x - 10 - 144
 
-    # Wide rounded cinematic Hero Stage (808x236 at ox+36, oy+84)
+    # Wardrobe pill
+    w_pill = sprites["btn_nav_pill"].resize((144, 38), Image.Resampling.LANCZOS)
+    canvas.alpha_composite(w_pill, (ward_x, nav_y))
+    w_lbl = nav_labels[0].upper()
+    draw_mc_text(canvas, ward_x + 72 - measure_mc_text(w_lbl, 2) // 2, nav_y + 12,
+                 w_lbl, PALETTE["text"], scale=2, shadow=PALETTE["text_sh"], shadow_offset=(0, 1))
+
+    # Skills pill (hover preview on Java just to show gold highlight!) — exact 110x38 aspect!
+    s_key = "btn_nav_sm_hover" if edition == "java" else "btn_nav_sm"
+    canvas.alpha_composite(sprites[s_key], (skills_x, nav_y))
+    s_lbl = nav_labels[1].upper()
+    s_col = PALETTE["gold_hi"] if edition == "java" else PALETTE["text"]
+    draw_mc_text(canvas, skills_x + 55 - measure_mc_text(s_lbl, 2) // 2, nav_y + 12,
+                 s_lbl, s_col, scale=2, shadow=PALETTE["text_sh"], shadow_offset=(0, 1))
+
+    # Close chip
+    canvas.alpha_composite(sprites["btn_close_x"], (close_x, nav_y))
+    draw_mc_text(canvas, close_x + 19 - measure_mc_text("×", 2) // 2, nav_y + 12,
+                 "×", PALETTE["muted"], scale=2)
+
+    # Wide rounded Hero Stage (808x232 at ox+36, oy+84)
     hero_x, hero_y = ox + 36, oy + 84
     canvas.alpha_composite(sprites[f"hero_{active['id']}"], (hero_x, hero_y))
 
-    # Hero text overlay (eyebrow + big warm gold title + 2-line description)
-    d.text((hero_x + 34, hero_y + 28), active["eyebrow"], font=f_eyebrow, fill=(214, 186, 122, 255))
-    d.text((hero_x + 34, hero_y + 47), active["title"], font=f_title, fill=PALETTE["gold_hi"])
-    d.multiline_text((hero_x + 34, hero_y + 92), active["desc"], font=f_desc, fill=(224, 230, 240, 255), spacing=6)
+    # Small-caps pixel font hero text matching image-3.png!
+    draw_mc_text(canvas, hero_x + 34, hero_y + 26, active["eyebrow"],
+                 (224, 198, 134, 255), scale=2, shadow=(16, 18, 26, 255), shadow_offset=(0, 1))
+    draw_mc_text(canvas, hero_x + 34, hero_y + 50, active["title"],
+                 PALETTE["gold_hi"], scale=5, shadow=PALETTE["gold_sh"], shadow_offset=(0, 1))
+
+    dlines = active["desc"].split("\n")
+    dy = hero_y + 102
+    for dl in dlines[:2]:
+        draw_mc_text(canvas, hero_x + 34, dy, dl.strip(),
+                     (224, 232, 244, 255), scale=2, shadow=(14, 16, 24, 255), shadow_offset=(0, 1))
+        dy += 20
 
     # Golden pill CTA button
     cta_x, cta_y = hero_x + 34, hero_y + 158
     canvas.alpha_composite(sprites["btn_cta_gold"], (cta_x, cta_y))
-    cta_label = "SPACE to play" if edition == "java" else "PLAY"
-    tb = d.textbbox((0, 0), cta_label, font=f_cta)
-    tw, th = tb[2] - tb[0], tb[3] - tb[1]
-    d.text((cta_x + 104 - tw // 2, cta_y + 24 - th // 2 - tb[1]), cta_label, font=f_cta, fill=PALETTE["dark_ink"])
+    cta_label = "SPACE TO PLAY" if edition == "java" else "PLAY"
+    draw_mc_text(canvas, cta_x + 112 - measure_mc_text(cta_label, 2) // 2, cta_y + 17,
+                 cta_label, PALETTE["dark_ink"], scale=2)
 
-    # 5 rounded carousel thumbnail cards (152x116 each, 12px gap -> 5*152 + 4*12 = 808px EXACT!)
-    ty = oy + 340
-    for idx, ent in enumerate(entries):
-        tx = ox + 36 + idx * (152 + 12)
+    # Bottom 3 generous wide landscape cards (260x128 each, 14px gap -> 808px EXACT!)
+    ty = oy + 332
+    for idx, mode in enumerate(modes):
+        tx = ox + 36 + idx * (260 + 14)
         state = "active" if idx == active_idx else "default"
-        canvas.alpha_composite(sprites[f"thumb_{ent['id']}" + ("" if state == "default" else f"_{state}")], (tx, ty))
-        tl = ent["title"]
-        lb = d.textbbox((0, 0), tl, font=f_tile)
-        t_col = PALETTE["gold_hi"] if idx == active_idx else (228, 233, 242, 255)
-        d.text((tx + 76 - (lb[2] - lb[0]) // 2, ty + 91), tl, font=f_tile, fill=t_col)
+        canvas.alpha_composite(sprites[f"card_{mode['id']}" + ("" if state == "default" else f"_{state}")], (tx, ty))
+        m_lbl = mode["title"].upper()
+        t_col = PALETTE["gold_hi"] if idx == active_idx else PALETTE["text"]
+        t_sh = PALETTE["gold_sh"] if idx == active_idx else PALETTE["text_sh"]
+        draw_mc_text(canvas, tx + 20, ty + 94, m_lbl, t_col, scale=2, shadow=t_sh, shadow_offset=(0, 1))
+        sub_lbl = mode["eyebrow"].upper()
+        draw_mc_text(canvas, tx + 240 - measure_mc_text(sub_lbl, 1), ty + 99, sub_lbl, (176, 186, 204, 255), scale=1)
 
-    # Quiet bottom hint bar
+    # Bottom hint bar (crisp small-caps pixel font)
     hint = (
-        "A / D  pick mode    ·    SPACE / Click  play    ·    F  close"
+        "A / D  PICK  ·  SPACE / CLICK  PLAY  ·  F  CLOSE"
         if edition == "java"
-        else "Tap card to preview    ·    Tap again or PLAY to enter"
+        else "TAP CARD TO PREVIEW  ·  TAP AGAIN OR PLAY TO ENTER"
     )
-    hb = d.textbbox((0, 0), hint, font=f_hint)
-    d.text((ox + 440 - (hb[2] - hb[0]) // 2, oy + 467), hint, font=f_hint, fill=PALETTE["subtle"])
+    draw_mc_text(canvas, ox + 440 - measure_mc_text(hint, 1) // 2, oy + 471,
+                 hint, PALETTE["subtle"], scale=1)
 
 
 def render_preview(cfg: dict, sprites: Dict[str, Image.Image]) -> Path:
-    entries = []
+    modes = []
     for g in cfg["games"][:3]:
-        entries.append({
+        modes.append({
             "id": str(g["id"]),
             "title": str(g["name"]),
             "eyebrow": str(g.get("features") or "REALM"),
             "desc": str(g["description"]),
         })
-    entries.append({
-        "id": "wardrobe",
-        "title": str(cfg["tabs"]["info"]["label"]),
-        "eyebrow": "COSMETICS",
-        "desc": "Equip royal armor sets, glowing elytra\nwings, crowns, and hub cosmetics.",
-    })
-    entries.append({
-        "id": "skills",
-        "title": str(cfg["tabs"]["links"]["label"]),
-        "eyebrow": "PROGRESSION",
-        "desc": "Level up abilities, unlock arcane buffs,\nand track seasonal milestones.",
-    })
+    nav_labels = (str(cfg["tabs"]["info"]["label"]), str(cfg["tabs"]["links"]["label"]))
 
     W, H = 960, 1140
     canvas = Image.new("RGBA", (W, H), (6, 8, 12, 255))
-    d = ImageDraw.Draw(canvas)
-    f_bar = ImageFont.truetype(FONT_REG, 12)
-    f_sec = ImageFont.truetype(FONT_BOLD, 14)
 
-    d.rectangle([0, 0, W, 32], fill=(12, 15, 22, 255))
-    d.line([(0, 32), (W, 32)], fill=(30, 36, 50, 255))
-    disc = "Illustrative preview  ·  Built from exact generated RP textures (live in-game text uses native Minecraft / Mojangles fonts)"
-    db = d.textbbox((0, 0), disc, font=f_bar)
-    d.text(((W - (db[2] - db[0])) // 2, 9), disc, font=f_bar, fill=PALETTE["muted"])
+    # Top disclaimer bar
+    for y in range(32):
+        for x in range(W):
+            canvas.putpixel((x, y), (12, 15, 22, 255))
+    disc = "ILLUSTRATIVE PREVIEW  ·  PIXEL SMALL-CAPS FONT MATCHED LIVE VIA CELESTIAHUB:UI"
+    draw_mc_text(canvas, (W - measure_mc_text(disc, 1)) // 2, 12, disc, PALETTE["muted"], scale=1)
 
-    d.text((40, 48), "JAVA EDITION (1.21.7+)  ·  ItemDisplay + Interaction + A/D/SPACE (NO vanilla Dialog)", font=f_sec, fill=PALETTE["gold"])
-    render_showcase_instance(canvas, 40, 74, sprites, entries, active_idx=0, edition="java")
+    draw_mc_text(canvas, 40, 48, "JAVA EDITION 1.21.7+  ·  ITEMDISPLAY + INTERACTION + A/D/SPACE (NO VANILLA DIALOG)",
+                 PALETTE["gold_hi"], scale=1, shadow=PALETTE["gold_sh"])
+    render_showcase_instance(canvas, 40, 68, sprites, modes, nav_labels, active_idx=0, edition="java")
 
-    d.text((40, 594), "BEDROCK EDITION  ·  Floodgate SimpleForm + isolated ui/server_form.json (showing KitPvP selected)", font=f_sec, fill=(130, 178, 255, 255))
-    render_showcase_instance(canvas, 40, 620, sprites, entries, active_idx=2, edition="bedrock")
+    draw_mc_text(canvas, 40, 594, "BEDROCK EDITION  ·  FLOODGATE SIMPLEFORM + UI/SERVER FORM.JSON (KITPVP SELECTED)",
+                 (130, 178, 255, 255), scale=1)
+    render_showcase_instance(canvas, 40, 614, sprites, modes, nav_labels, active_idx=2, edition="bedrock")
 
     PREVIEW_OUT.mkdir(parents=True, exist_ok=True)
     out = PREVIEW_OUT / "celestiahub-preview.png"
@@ -759,12 +871,14 @@ def main() -> None:
     j_item_defs = java_root / "assets" / "celestiahub" / "items"
     j_item_models = java_root / "assets" / "celestiahub" / "models" / "item"
     j_item_tex = java_root / "assets" / "celestiahub" / "textures" / "item"
-    for d in (j_item_defs, j_item_models, j_item_tex):
+    j_font_tex = java_root / "assets" / "celestiahub" / "textures" / "font"
+    j_font_dir = java_root / "assets" / "celestiahub" / "font"
+    for d in (j_item_defs, j_item_models, j_item_tex, j_font_tex, j_font_dir):
         d.mkdir(parents=True, exist_ok=True)
 
     write_json(java_root / "pack.mcmeta", {
         "pack": {
-            "description": "CelestiaHubUI Console Showcase v6 (namespace: celestiahub)",
+            "description": "CelestiaHubUI Console Showcase v7 (namespace: celestiahub)",
             "pack_format": 64,
             "supported_formats": [64, 75],
             "min_format": [64, 0],
@@ -778,6 +892,11 @@ def main() -> None:
         write_json(j_item_defs / f"{name}.json", java_item_definition(name))
         write_json(j_item_models / f"{name}.json", java_flat_quad_model(name))
 
+    # Isolated custom pixel small-caps font (celestiahub:ui — matches image-3.png!)
+    font_sheet, font_json = build_java_font_sheet()
+    font_sheet.save(j_font_tex / "mc_small.png", optimize=True)
+    write_json(j_font_dir / "ui.json", font_json)
+
     # --- Bedrock Resource Pack (.mcpack) ---
     b_ui_tex = bedrock_root / "textures" / "ui" / "celestiahub"
     b_ui_tex.mkdir(parents=True, exist_ok=True)
@@ -785,7 +904,7 @@ def main() -> None:
         "format_version": 2,
         "header": {
             "name": "CelestiaHubUI Showcase",
-            "description": "Sleek console-launcher Hub selector for Celestia Nation.",
+            "description": "3-mode console showcase with top-right menu pills for Celestia Nation.",
             "uuid": BEDROCK_HEADER_UUID,
             "version": [1, 0, 0],
             "min_engine_version": [1, 21, 0],
@@ -804,16 +923,24 @@ def main() -> None:
 
     for name in ("btn_cta_gold", "btn_cta_gold_hover", "btn_cta_gold_pressed"):
         sprites[name].save(b_ui_tex / f"{name}.png", optimize=True)
-        write_json(b_ui_tex / f"{name}.json", bedrock_nineslice_json(208, 48, 12))
+        write_json(b_ui_tex / f"{name}.json", bedrock_nineslice_json(224, 48, 12))
+
+    for name in ("btn_nav_pill", "btn_nav_pill_hover", "btn_nav_pill_pressed"):
+        sprites[name].save(b_ui_tex / f"{name}.png", optimize=True)
+        write_json(b_ui_tex / f"{name}.json", bedrock_nineslice_json(144, 38, 10))
+
+    for name in ("btn_nav_sm", "btn_nav_sm_hover", "btn_nav_sm_pressed"):
+        sprites[name].save(b_ui_tex / f"{name}.png", optimize=True)
+        write_json(b_ui_tex / f"{name}.json", bedrock_nineslice_json(110, 38, 10))
 
     for name in ("btn_close_x", "btn_close_x_hover", "btn_close_x_pressed"):
         sprites[name].save(b_ui_tex / f"{name}.png", optimize=True)
-        write_json(b_ui_tex / f"{name}.json", bedrock_nineslice_json(40, 40, 10))
+        write_json(b_ui_tex / f"{name}.json", bedrock_nineslice_json(38, 38, 10))
 
-    for key in HERO_IDS:
+    for key in MODE_IDS:
         sprites[f"hero_{key}"].save(b_ui_tex / f"hero_{key}.png", optimize=True)
-        sprites[f"thumb_{key}"].save(b_ui_tex / f"thumb_{key}.png", optimize=True)
-        sprites[f"thumb_{key}_active"].save(b_ui_tex / f"thumb_{key}_active.png", optimize=True)
+        sprites[f"card_{key}"].save(b_ui_tex / f"card_{key}.png", optimize=True)
+        sprites[f"card_{key}_active"].save(b_ui_tex / f"card_{key}_active.png", optimize=True)
 
     server_form = build_bedrock_server_form(cfg)
     write_json(bedrock_root / "ui" / "server_form.json", server_form)
@@ -841,7 +968,7 @@ def main() -> None:
     j_s1, j_s256 = sha1_sha256(java_zip)
     b_s1, b_s256 = sha1_sha256(bedrock_mcpack)
     (DIST_OUT / "CHECKSUMS.txt").write_text(
-        f"# CelestiaHubUI v1.0.0 (Console Showcase v6) Resource Pack Checksums\n"
+        f"# CelestiaHubUI v1.0.0 (Console Showcase v7) Resource Pack Checksums\n"
         f"# Use the Java SHA-1 in CelestiaHubUI/config.yml -> resource-pack.sha1\n\n"
         f"{JAVA_PACK_NAME}\n  size:   {java_zip.stat().st_size} bytes\n  sha1:   {j_s1}\n  sha256: {j_s256}\n\n"
         f"{BEDROCK_PACK_NAME}\n  size:   {bedrock_mcpack.stat().st_size} bytes\n  sha1:   {b_s1}\n  sha256: {b_s256}\n",

@@ -1,16 +1,14 @@
 # CelestiaHubUI
 
-Original crossplay Hub game-selector plugin for **Celestia Nation**, built as the **v6 Celestia Console Showcase** — sleek matte dark-obsidian rounded glass launcher with custom studio pixel-art key illustrations, dynamic widescreen Hero Stage, golden pill CTA, 5-card bottom thumbnail carousel, **zero Minecraft bevel GUI look**, zero inventory/chest GUIs, and **zero vanilla Paper Dialog API buttons on Java Edition**.
+Original crossplay Hub game-selector plugin for **Celestia Nation**, built as the **v7 Celestia Console Showcase** — sleek matte dark-obsidian rounded glass launcher with crisp Minecraft-style small-caps pixel typography (`celestiahub:ui`), top-right menu pill buttons (`WARDROBE`, `SKILLS`, `×`), wide dynamic Hero Stage over 3 generous landscape mode cards (**Survival**, **Skyblock**, **KitPvP**), zero inventory/chest GUIs, and **zero vanilla Paper Dialog API buttons on Java Edition**.
 
-## Design & Architecture (v6 — Celestia Console Showcase)
+## Design & Architecture (v7 — 3-Mode Widescreen Showcase)
 
-- **Console Showcase Frame (`440×248` logical px):**
-  - Matte dark obsidian-navy rounded frame (`#0A0D14`, subtle `#222A3A` hairline rim, gentle warm ambient sheen).
-  - Shaded golden block display wordmark (**`CELESTIA`**), quiet `{online} online` label, sleek rounded `×` close chip.
-  - **Dynamic Wide Rounded Hero Stage (`404×118`):** swaps live to the selected mode's bespoke pixel-art illustration (`Survival`, `Skyblock`, `KitPvP`, `Wardrobe`, `Skills`) with a smooth dark-left readability scrim, uppercase eyebrow tag, large golden title, crisp 2-line description, and amber-gold rounded pill CTA (**`SPACE to play`** on Java, **`PLAY`** on Bedrock).
-  - **5-Tile Carousel Strip (`76×58` each):** rounded thumbnail cards for **Survival**, **Skyblock**, **KitPvP**, **Wardrobe**, and **Skills**. Active card lights up with a crisp warm-gold `#F5C542` border; inactive cards dim subtly and brighten on hover.
-- **Zero Collisions with Earth (`CelestiaUI`):** Isolated namespace `celestiahub:*`, zero `assets/minecraft/` overrides, tag-isolated Bedrock `ui/server_form.json`.
-- **Native Fonts In-Game:** Java renders dynamic text on `minecraft:default`, Bedrock uses *Mojangles*.
+- **Console Showcase Frame (`440×248` logical px):** Matte dark obsidian-navy rounded window (`#0A0D14`, hairline `#222A3A` rim, subtle warm ambient sheen).
+- **Header:** Shaded golden pixel wordmark (**`CELESTIA`**) on the left; sleek dark rounded pill buttons (**`WARDROBE`**, **`SKILLS`**) and close chip (**`×`**) in the **top-right corner** (hover highlights border & label in gold `#F5C542`).
+- **Hero Stage (`404×116`):** Displays the active realm (`SURVIVAL` / `SKYBLOCK` / `KITPVP`) with bespoke pixel-art key art, smooth dark-left scrim, small-caps pixel eyebrow, big golden title, crisp 2-line description, and golden pill CTA (**`SPACE TO PLAY`** on Java / **`PLAY`** on Bedrock).
+- **3-Mode Widescreen Strip (`130×64` each, `7px` gap):** Only the 3 main realms (**`SURVIVAL`**, **`SKYBLOCK`**, **`KITPVP`**) in balanced wide rounded cards. Active card illuminates with a `#F5C542` gold border.
+- **Custom Small-Caps Pixel Font (`celestiahub:ui`):** Java RP bundles an isolated `80×64` ASCII bitmap font (`assets/celestiahub/font/ui.json` — zero `assets/minecraft/font/default.json` override, zero PUA collision with `CelestiaEarth`). Bedrock uses native *Mojangles* in matching uppercase small-caps style.
 
 ## Crossplay Renderers (No Vanilla Dialog & No Chest GUIs)
 

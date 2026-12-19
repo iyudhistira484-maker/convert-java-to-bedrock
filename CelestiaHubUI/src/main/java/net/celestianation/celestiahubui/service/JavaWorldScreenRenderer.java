@@ -4,6 +4,7 @@ import net.celestianation.celestiahubui.CelestiaHubUIPlugin;
 import net.celestianation.celestiahubui.config.GameCard;
 import net.celestianation.celestiahubui.config.HubConfig;
 import net.celestianation.celestiahubui.config.TabConfig;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
@@ -33,51 +34,53 @@ import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Celestia Console Showcase custom-UI renderer for Java Edition (1.19.4+ / 1.21.7-1.21.11).
+ * Celestia Console Showcase v7 custom-UI renderer for Java Edition (1.19.4+ / 1.21.7-1.21.11).
  *
  * - ZERO Paper Dialog API (no gray vanilla dialog buttons).
  * - ZERO inventory / chest GUIs.
- * - ZERO GLSL core shaders or assets/minecraft/ overrides.
- * - Layout (440x248): sleek rounded obsidian frame, golden "CELESTIA" wordmark,
- *   wide rounded Hero Stage with smooth left scrim + golden pill CTA, 5 rounded carousel
- *   thumbnails (Survival, Skyblock, KitPvP, Wardrobe, Skills).
- * - Controls: crosshair hover/click on any card or PLAY pill, A/D cycle carousel,
- *   SPACE launch active card (via Paper 1.21+ PlayerInputEvent), F or X or walk-away close.
+ * - ZERO assets/minecraft/ overrides (isolated celestiahub:ui pixel small-caps font!).
+ * - Header: golden CELESTIA wordmark (left) + [ WARDROBE ] [ SKILLS ] [ × ] pills (top-right).
+ * - Main body: 3 realms only (Survival, Skyblock, KitPvP) as a wide Hero Stage above
+ *   3 generous landscape cards (130x64 each, 7px gap -> 404px exact).
+ * - Controls: A/D cycle 3 modes, SPACE or click active card / PLAY pill to enter,
+ *   F / × / walk-away close.
  */
 public final class JavaWorldScreenRenderer {
     public static final float BOARD_W = 440f;
     public static final float BOARD_H = 248f;
-    private static final float PX = 0.0082f;           // 440px = 3.61m, 248px = 2.03m
+    private static final float PX = 0.0082f;
     private static final float BOARD_DISTANCE = 2.85f;
-    private static final float MAX_WALK_SQ = 20.25f;   // auto-close if player walks > 4.5 blocks
+    private static final float MAX_WALK_SQ = 20.25f;
     private static final long CLICK_DEDUPE_MS = 140L;
+    private static final Key SMALL_CAPS_FONT = Key.key("celestiahub", "ui");
 
-    // Console Showcase palette
-    private static final TextColor COL_GOLD_HI = TextColor.color(0xFFE07D);
-    private static final TextColor COL_EYEBROW = TextColor.color(0xD6BA7A);
+    private static final TextColor COL_GOLD_HI = TextColor.color(0xFFE280);
+    private static final TextColor COL_EYEBROW = TextColor.color(0xE0C686);
     private static final TextColor COL_TEXT = TextColor.color(0xF5F7FB);
-    private static final TextColor COL_DESC = TextColor.color(0xE0E6F0);
-    private static final TextColor COL_SUBTLE = TextColor.color(0x7B879B);
+    private static final TextColor COL_DESC = TextColor.color(0xE0E8F4);
+    private static final TextColor COL_MUTED = TextColor.color(0xB0BACC);
+    private static final TextColor COL_SUBTLE = TextColor.color(0x768298);
     private static final TextColor COL_INK = TextColor.color(0x14100A);
     private static final TextColor COL_EM = TextColor.color(0x66BD4B);
     private static final TextColor COL_PERI = TextColor.color(0x7AA7FF);
 
-    // Fallback flat dark colors if player declined resource pack (still NO vanilla dialog!)
     private static final Color BG_TRANSPARENT = Color.fromARGB(0, 0, 0, 0);
     private static final Color FB_BG = Color.fromARGB(242, 10, 13, 20);
     private static final Color FB_HERO = Color.fromARGB(240, 20, 26, 38);
-    private static final Color FB_TILE = Color.fromARGB(235, 22, 28, 40);
-    private static final Color FB_TILE_ACT = Color.fromARGB(248, 46, 38, 18);
-    private static final Color FB_TILE_HOV = Color.fromARGB(248, 34, 42, 58);
+    private static final Color FB_CARD = Color.fromARGB(235, 22, 28, 40);
+    private static final Color FB_CARD_ACT = Color.fromARGB(248, 46, 38, 18);
+    private static final Color FB_CARD_HOV = Color.fromARGB(248, 34, 42, 58);
     private static final Color FB_GOLD = Color.fromARGB(250, 240, 184, 52);
-    private static final Color FB_GOLD_HOV = Color.fromARGB(255, 255, 214, 92);
+    private static final Color FB_GOLD_HOV = Color.fromARGB(255, 255, 218, 102);
     private static final Color FB_CHIP = Color.fromARGB(240, 22, 27, 38);
-    private static final Color FB_CHIP_HOV = Color.fromARGB(250, 68, 34, 40);
+    private static final Color FB_CHIP_HOV = Color.fromARGB(250, 44, 52, 70);
+    private static final Color FB_CLOSE_HOV = Color.fromARGB(250, 68, 34, 40);
 
     private final CelestiaHubUIPlugin plugin;
     private final ActionDispatcher actions;
@@ -147,19 +150,11 @@ public final class JavaWorldScreenRenderer {
     }
 
     public void open(Player player, HubTab tab, boolean useCustomPack) {
-        int initialIndex = switch (tab) {
-            case INFO -> 3;
-            case LINKS -> 4;
-            case GAMES -> 0;
-        };
-        HubTab viewTab = (tab == HubTab.GAMES) ? HubTab.GAMES : HubTab.GAMES;
-
         ScreenSession existing = sessions.get(player.getUniqueId());
         if (existing != null && existing.world.equals(player.getWorld())
                 && existing.useCustomPack == useCustomPack
                 && player.getLocation().distanceSquared(existing.anchorPlayerLoc) <= MAX_WALK_SQ) {
-            existing.activeTab = viewTab;
-            existing.selectedIndex = Math.min(initialIndex, Math.max(0, buildEntries(plugin.hubConfig()).size() - 1));
+            existing.activeTab = tab;
             existing.hoveredId = null;
             rebuildContent(player, existing);
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.3f, 1.15f);
@@ -181,22 +176,20 @@ public final class JavaWorldScreenRenderer {
 
         ScreenSession session = new ScreenSession(
                 player.getUniqueId(), world, player.getLocation().clone(),
-                origin, right, up, normal, boardYaw, viewTab, useCustomPack
+                origin, right, up, normal, boardYaw, tab, useCustomPack
         );
-        List<ShowcaseEntry> entries = buildEntries(plugin.hubConfig());
-        session.selectedIndex = Math.min(initialIndex, Math.max(0, entries.size() - 1));
         sessions.put(player.getUniqueId(), session);
 
         if (useCustomPack) {
             session.allEntities.add(spawnItem(world, player, session, 0f, 0f, BOARD_W, BOARD_H, 0.00f,
                     customModelItem("celestiahub:panel_showcase")));
-            session.allEntities.add(spawnItem(world, player, session, 19f, 12f, 108f, 17f, 0.015f,
+            session.allEntities.add(spawnItem(world, player, session, 18f, 12f, 108f, 17f, 0.015f,
                     customModelItem("celestiahub:wordmark_celestia")));
         } else {
             session.allEntities.add(spawnText(world, player, session, 0f, 0f, BOARD_W, BOARD_H, 0.00f,
                     Component.text(" "), FB_BG, 1.0f, 440));
-            session.allEntities.add(addRawLabel(world, player, session, 19f, 12f, 140f, 16f, 0.025f,
-                    Component.text(plugin.hubConfig().title(), COL_GOLD_HI, TextDecoration.BOLD),
+            session.allEntities.add(addRawLabel(world, player, session, 18f, 12f, 140f, 16f, 0.025f,
+                    styled(plugin.hubConfig().title().toUpperCase(Locale.ROOT), COL_GOLD_HI, false, true),
                     0.78f, TextDisplay.TextAlignment.LEFT, true));
         }
 
@@ -242,27 +235,27 @@ public final class JavaWorldScreenRenderer {
             return false;
         }
 
-        List<ShowcaseEntry> entries = buildEntries(plugin.hubConfig());
-        if (entries.isEmpty()) {
+        List<GameCard> cards = modeCards(plugin.hubConfig());
+        if (cards.isEmpty()) {
             return false;
         }
 
         if (leftEdge) {
-            session.selectedIndex = (session.selectedIndex - 1 + entries.size()) % entries.size();
+            session.selectedIndex = (session.selectedIndex - 1 + cards.size()) % cards.size();
             session.hoveredId = null;
             rebuildContent(player, session);
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.2f, 1.35f);
             return true;
         }
         if (rightEdge) {
-            session.selectedIndex = (session.selectedIndex + 1) % entries.size();
+            session.selectedIndex = (session.selectedIndex + 1) % cards.size();
             session.hoveredId = null;
             rebuildContent(player, session);
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.2f, 1.5f);
             return true;
         }
         if (jumpEdge) {
-            activateEntry(player, session, entries.get(session.selectedIndex));
+            launchGame(player, cards.get(session.selectedIndex));
             return true;
         }
         return false;
@@ -282,14 +275,42 @@ public final class JavaWorldScreenRenderer {
         World world = session.world;
         boolean rp = session.useCustomPack;
 
-        int online = Bukkit.getOnlinePlayers().size();
-        addLabel(world, player, session, 336f, 17f, 58f, 12f, 0.036f,
-                Component.text(online + " online", COL_SUBTLE),
-                0.36f, TextDisplay.TextAlignment.RIGHT, false);
+        // Top-right header buttons: [ WARDROBE ] [ SKILLS ] [ × ]
+        addButton(world, player, session, "nav_wardrobe", 266f, 12f, 72f, 19f,
+                cfg.infoTab().label().toUpperCase(Locale.ROOT),
+                rp ? (session.activeTab == HubTab.INFO ? "celestiahub:btn_nav_pill_hover" : "celestiahub:btn_nav_pill") : null,
+                rp ? "celestiahub:btn_nav_pill_hover" : null,
+                FB_CHIP, FB_CHIP_HOV, session.activeTab == HubTab.INFO ? COL_GOLD_HI : COL_TEXT, 0.34f, true,
+                () -> {
+                    if (!cfg.infoTab().command().isBlank()) {
+                        close(player.getUniqueId());
+                        actions.executePlayerCommand(player, cfg.infoTab().command());
+                    } else {
+                        session.activeTab = (session.activeTab == HubTab.INFO) ? HubTab.GAMES : HubTab.INFO;
+                        rebuildContent(player, session);
+                        player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.3f, 1.15f);
+                    }
+                });
 
-        addButton(world, player, session, "btn_close", 402f, 12f, 20f, 20f,
+        addButton(world, player, session, "nav_skills", 343f, 12f, 55f, 19f,
+                cfg.linksTab().label().toUpperCase(Locale.ROOT),
+                rp ? (session.activeTab == HubTab.LINKS ? "celestiahub:btn_nav_sm_hover" : "celestiahub:btn_nav_sm") : null,
+                rp ? "celestiahub:btn_nav_sm_hover" : null,
+                FB_CHIP, FB_CHIP_HOV, session.activeTab == HubTab.LINKS ? COL_GOLD_HI : COL_TEXT, 0.34f, true,
+                () -> {
+                    if (!cfg.linksTab().command().isBlank()) {
+                        close(player.getUniqueId());
+                        actions.executePlayerCommand(player, cfg.linksTab().command());
+                    } else {
+                        session.activeTab = (session.activeTab == HubTab.LINKS) ? HubTab.GAMES : HubTab.LINKS;
+                        rebuildContent(player, session);
+                        player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.3f, 1.15f);
+                    }
+                });
+
+        addButton(world, player, session, "btn_close", 403f, 12f, 19f, 19f,
                 "×", rp ? "celestiahub:btn_close_x" : null, rp ? "celestiahub:btn_close_x_hover" : null,
-                FB_CHIP, FB_CHIP_HOV, COL_DESC, 0.50f, false,
+                FB_CHIP, FB_CLOSE_HOV, COL_MUTED, 0.44f, false,
                 () -> {
                     player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.3f, 0.9f);
                     close(player.getUniqueId());
@@ -304,79 +325,88 @@ public final class JavaWorldScreenRenderer {
 
     private void renderShowcaseView(World world, Player player, ScreenSession session, HubConfig cfg) {
         boolean rp = session.useCustomPack;
-        List<ShowcaseEntry> entries = buildEntries(cfg);
-        if (entries.isEmpty()) {
+        List<GameCard> cards = modeCards(cfg);
+        if (cards.isEmpty()) {
             return;
         }
-        if (session.selectedIndex < 0 || session.selectedIndex >= entries.size()) {
+        if (session.selectedIndex < 0 || session.selectedIndex >= cards.size()) {
             session.selectedIndex = 0;
         }
-        ShowcaseEntry active = entries.get(session.selectedIndex);
+        GameCard active = cards.get(session.selectedIndex);
+        String activeKey = artKey(active.id());
 
-        // Wide rounded cinematic Hero Stage (x=18, y=42, w=404, h=118)
+        // Wide rounded Hero Stage (x=18, y=42, w=404, h=116)
         if (rp) {
-            trackContent(session, spawnItem(world, player, session, 18f, 42f, 404f, 118f, 0.014f,
-                    customModelItem("celestiahub:hero_" + active.artKey)));
+            trackContent(session, spawnItem(world, player, session, 18f, 42f, 404f, 116f, 0.014f,
+                    customModelItem("celestiahub:hero_" + activeKey)));
         } else {
-            trackContent(session, spawnText(world, player, session, 18f, 42f, 404f, 118f, 0.012f,
+            trackContent(session, spawnText(world, player, session, 18f, 42f, 404f, 116f, 0.012f,
                     Component.text(" "), FB_HERO, 1.0f, 404));
         }
 
-        // Hero copy overlay on left scrim
-        addLabel(world, player, session, 35f, 55f, 180f, 10f, 0.036f,
-                Component.text(active.eyebrow, COL_EYEBROW, TextDecoration.BOLD),
-                0.36f, TextDisplay.TextAlignment.LEFT, true);
-        addLabel(world, player, session, 35f, 67f, 200f, 22f, 0.036f,
-                Component.text(active.title, COL_GOLD_HI, TextDecoration.BOLD),
+        // Small-caps pixel font hero copy (celestiahub:ui when RP loaded!)
+        String eyebrow = (active.features().isBlank() ? "REALM" : active.features()).toUpperCase(Locale.ROOT);
+        addLabel(world, player, session, 35f, 54f, 180f, 10f, 0.036f,
+                styled(eyebrow, COL_EYEBROW, rp, false),
+                0.35f, TextDisplay.TextAlignment.LEFT, true);
+        addLabel(world, player, session, 35f, 67f, 210f, 22f, 0.036f,
+                styled(active.name().toUpperCase(Locale.ROOT), COL_GOLD_HI, rp, !rp),
                 0.86f, TextDisplay.TextAlignment.LEFT, true);
-        String[] lines = active.description.split("\\n");
+
+        String[] lines = active.description().toUpperCase(Locale.ROOT).split("\\n");
         float dy = 91f;
         for (int i = 0; i < Math.min(2, lines.length); i++) {
-            addLabel(world, player, session, 35f, dy, 196f, 10f, 0.036f,
-                    Component.text(lines[i].trim(), COL_DESC),
-                    0.38f, TextDisplay.TextAlignment.LEFT, true);
+            addLabel(world, player, session, 35f, dy, 198f, 10f, 0.036f,
+                    styled(lines[i].trim(), COL_DESC, rp, false),
+                    0.34f, TextDisplay.TextAlignment.LEFT, true);
             dy += 10.5f;
         }
 
         // Golden pill CTA button
-        addButton(world, player, session, "btn_cta", 35f, 121f, 104f, 24f,
-                cfg.playButtonLabel(),
+        addButton(world, player, session, "btn_cta", 35f, 121f, 112f, 24f,
+                cfg.playButtonLabel().toUpperCase(Locale.ROOT),
                 rp ? "celestiahub:btn_cta_gold" : null,
                 rp ? "celestiahub:btn_cta_gold_hover" : null,
-                FB_GOLD, FB_GOLD_HOV, COL_INK, 0.40f, false,
-                () -> activateEntry(player, session, active));
+                FB_GOLD, FB_GOLD_HOV, COL_INK, 0.36f, false,
+                () -> launchGame(player, active));
 
-        // 5 rounded carousel thumbnail cards underneath (76x58 each, 6px gap -> 404px exact!)
-        float ty = 170f;
-        for (int i = 0; i < entries.size(); i++) {
+        // 3 generous wide landscape cards underneath (130x64 each, 7px gap -> 404px exact!)
+        float ty = 166f;
+        for (int i = 0; i < cards.size(); i++) {
             final int idx = i;
-            ShowcaseEntry ent = entries.get(i);
-            float tx = 18f + i * (76f + 6f);
+            GameCard card = cards.get(i);
+            String key = artKey(card.id());
+            float tx = 18f + i * (130f + 7f);
             boolean isAct = (i == session.selectedIndex);
 
-            String defMod = rp ? ("celestiahub:thumb_" + ent.artKey + (isAct ? "_active" : "")) : null;
-            String hovMod = rp ? ("celestiahub:thumb_" + ent.artKey + (isAct ? "_active" : "_hover")) : null;
-            ItemDisplay tileBg = null;
-            TextDisplay tileFb = null;
+            String defMod = rp ? ("celestiahub:card_" + key + (isAct ? "_active" : "")) : null;
+            String hovMod = rp ? ("celestiahub:card_" + key + (isAct ? "_active" : "_hover")) : null;
+            ItemDisplay cardBg = null;
+            TextDisplay cardFb = null;
             if (rp) {
-                tileBg = spawnItem(world, player, session, tx, ty, 76f, 58f, 0.018f, customModelItem(defMod));
-                trackContent(session, tileBg);
+                cardBg = spawnItem(world, player, session, tx, ty, 130f, 64f, 0.018f, customModelItem(defMod));
+                trackContent(session, cardBg);
             } else {
-                tileFb = spawnText(world, player, session, tx, ty, 76f, 58f, 0.016f,
-                        Component.text(" "), isAct ? FB_TILE_ACT : FB_TILE, 1.0f, 76);
-                trackContent(session, tileFb);
+                cardFb = spawnText(world, player, session, tx, ty, 130f, 64f, 0.016f,
+                        Component.text(" "), isAct ? FB_CARD_ACT : FB_CARD, 1.0f, 130);
+                trackContent(session, cardFb);
             }
 
-            addLabel(world, player, session, tx + 2f, ty + 45f, 72f, 10f, 0.036f,
-                    isAct ? Component.text(ent.title, COL_GOLD_HI, TextDecoration.BOLD)
-                          : Component.text(ent.title, COL_TEXT),
-                    0.34f, TextDisplay.TextAlignment.CENTER, true);
+            addLabel(world, player, session, tx + 10f, ty + 47f, 70f, 10f, 0.036f,
+                    styled(card.name().toUpperCase(Locale.ROOT), isAct ? COL_GOLD_HI : COL_TEXT, rp, isAct && !rp),
+                    0.37f, TextDisplay.TextAlignment.LEFT, true);
+            String subLbl = (card.features().isBlank() ? "" : card.features()).toUpperCase(Locale.ROOT);
+            if (!subLbl.isBlank()) {
+                addLabel(world, player, session, tx + 72f, ty + 49f, 50f, 8f, 0.036f,
+                        styled(subLbl, COL_MUTED, rp, false),
+                        0.23f, TextDisplay.TextAlignment.RIGHT, true);
+            }
 
-            session.hitRegions.add(new HitRegion("tile_" + idx, tx, ty, 76f, 58f,
-                    tileBg, tileFb, defMod, hovMod, isAct ? FB_TILE_ACT : FB_TILE, FB_TILE_HOV,
+            session.hitRegions.add(new HitRegion("card_" + idx, tx, ty, 130f, 64f,
+                    cardBg, cardFb, defMod, hovMod, isAct ? FB_CARD_ACT : FB_CARD, FB_CARD_HOV,
                     () -> {
                         if (session.selectedIndex == idx) {
-                            activateEntry(player, session, ent);
+                            launchGame(player, card);
                         } else {
                             session.selectedIndex = idx;
                             session.hoveredId = null;
@@ -386,24 +416,30 @@ public final class JavaWorldScreenRenderer {
                     }));
         }
 
-        // Quiet bottom keybind hint bar
-        addLabel(world, player, session, 40f, 234f, 360f, 10f, 0.036f,
-                Component.text("A / D  pick mode  ·  SPACE / Click  play  ·  F  close", COL_SUBTLE),
-                0.31f, TextDisplay.TextAlignment.CENTER, false);
+        // Bottom crisp hint bar
+        addLabel(world, player, session, 40f, 235f, 360f, 10f, 0.036f,
+                styled("A / D  PICK  ·  SPACE / CLICK  PLAY  ·  F  CLOSE", COL_SUBTLE, rp, false),
+                0.28f, TextDisplay.TextAlignment.CENTER, false);
     }
 
     private void renderInfoView(World world, Player player, ScreenSession session, HubConfig cfg) {
+        boolean rp = session.useCustomPack;
         TabConfig.InfoTab info = cfg.infoTab();
-        addLabel(world, player, session, 22f, 50f, 300f, 16f, 0.036f,
-                Component.text(info.title(), COL_GOLD_HI, TextDecoration.BOLD),
+        if (rp) {
+            trackContent(session, spawnItem(world, player, session, 18f, 42f, 404f, 58f, 0.014f,
+                    customModelItem("celestiahub:sub_wardrobe")));
+        }
+        addLabel(world, player, session, 32f, 60f, 260f, 16f, 0.036f,
+                styled(info.title().toUpperCase(Locale.ROOT), COL_GOLD_HI, rp, !rp),
                 0.68f, TextDisplay.TextAlignment.LEFT, true);
-        float ly = 78f;
+
+        float ly = 116f;
         for (String line : info.lines()) {
             addLabel(world, player, session, 22f, ly, 396f, 12f, 0.036f,
-                    Component.text(plugin.placeholders().apply(player, line), COL_DESC),
-                    0.42f, TextDisplay.TextAlignment.LEFT, false);
+                    styled(plugin.placeholders().apply(player, line).toUpperCase(Locale.ROOT), COL_DESC, rp, false),
+                    0.36f, TextDisplay.TextAlignment.LEFT, false);
             ly += 18f;
-            if (ly > 180f) {
+            if (ly > 190f) {
                 break;
             }
         }
@@ -411,27 +447,33 @@ public final class JavaWorldScreenRenderer {
     }
 
     private void renderLinksView(World world, Player player, ScreenSession session, HubConfig cfg) {
-        TabConfig.LinksTab links = cfg.linksTab();
         boolean rp = session.useCustomPack;
-        addLabel(world, player, session, 22f, 50f, 300f, 16f, 0.036f,
-                Component.text(links.title(), COL_GOLD_HI, TextDecoration.BOLD),
+        TabConfig.LinksTab links = cfg.linksTab();
+        if (rp) {
+            trackContent(session, spawnItem(world, player, session, 18f, 42f, 404f, 58f, 0.014f,
+                    customModelItem("celestiahub:sub_skills")));
+        }
+        addLabel(world, player, session, 32f, 60f, 260f, 16f, 0.036f,
+                styled(links.title().toUpperCase(Locale.ROOT), COL_GOLD_HI, rp, !rp),
                 0.68f, TextDisplay.TextAlignment.LEFT, true);
-        float by = 78f;
+
+        float by = 114f;
         for (TabConfig.LinkItem item : links.items()) {
+            String row = (item.label() + (item.description().isBlank() ? "" : " · " + item.description())).toUpperCase(Locale.ROOT);
             addLabel(world, player, session, 24f, by + 6f, 250f, 12f, 0.036f,
-                    Component.text(item.label() + (item.description().isBlank() ? "" : " · " + item.description()), COL_DESC),
-                    0.40f, TextDisplay.TextAlignment.LEFT, false);
-            addButton(world, player, session, "link_" + item.id(), 326f, by, 92f, 22f,
-                    HubConfig.isSafeHttpUrl(item.url()) ? "Open" : "Unset",
+                    styled(row, COL_DESC, rp, false),
+                    0.35f, TextDisplay.TextAlignment.LEFT, false);
+            addButton(world, player, session, "link_" + item.id(), 326f, by, 92f, 21f,
+                    HubConfig.isSafeHttpUrl(item.url()) ? "OPEN" : "UNSET",
                     rp ? "celestiahub:btn_cta_gold" : null,
                     rp ? "celestiahub:btn_cta_gold_hover" : null,
-                    FB_GOLD, FB_GOLD_HOV, COL_INK, 0.38f, false,
+                    FB_GOLD, FB_GOLD_HOV, COL_INK, 0.34f, false,
                     () -> {
                         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.4f, 1.1f);
                         actions.sendLinkToChat(player, item, false);
                     });
-            by += 32f;
-            if (by > 182f) {
+            by += 29f;
+            if (by > 192f) {
                 break;
             }
         }
@@ -440,11 +482,11 @@ public final class JavaWorldScreenRenderer {
 
     private void renderBackPill(World world, Player player, ScreenSession session) {
         boolean rp = session.useCustomPack;
-        addButton(world, player, session, "btn_back", 22f, 206f, 92f, 22f,
-                "Back",
+        addButton(world, player, session, "btn_back", 22f, 208f, 92f, 22f,
+                "BACK",
                 rp ? "celestiahub:btn_cta_gold" : null,
                 rp ? "celestiahub:btn_cta_gold_hover" : null,
-                FB_GOLD, FB_GOLD_HOV, COL_INK, 0.38f, false,
+                FB_GOLD, FB_GOLD_HOV, COL_INK, 0.35f, false,
                 () -> {
                     session.activeTab = HubTab.GAMES;
                     rebuildContent(player, session);
@@ -452,57 +494,33 @@ public final class JavaWorldScreenRenderer {
                 });
     }
 
-    private void activateEntry(Player player, ScreenSession session, ShowcaseEntry entry) {
-        HubConfig cfg = plugin.hubConfig();
+    private void launchGame(Player player, GameCard card) {
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.45f, 1.18f);
-        switch (entry.kind) {
-            case GAME -> {
-                close(player.getUniqueId());
-                actions.executeGameAction(player, entry.game, false);
-            }
-            case WARDROBE -> {
-                if (!cfg.infoTab().command().isBlank()) {
-                    close(player.getUniqueId());
-                    actions.executePlayerCommand(player, cfg.infoTab().command());
-                } else {
-                    session.activeTab = HubTab.INFO;
-                    rebuildContent(player, session);
-                }
-            }
-            case SKILLS -> {
-                if (!cfg.linksTab().command().isBlank()) {
-                    close(player.getUniqueId());
-                    actions.executePlayerCommand(player, cfg.linksTab().command());
-                } else {
-                    session.activeTab = HubTab.LINKS;
-                    rebuildContent(player, session);
-                }
-            }
-        }
+        close(player.getUniqueId());
+        actions.executeGameAction(player, card, false);
     }
 
-    private List<ShowcaseEntry> buildEntries(HubConfig cfg) {
-        List<ShowcaseEntry> list = new ArrayList<>();
-        for (GameCard g : cfg.enabledGames()) {
-            if (list.size() >= 3) {
-                break;
-            }
-            String eye = g.features().isBlank() ? "REALM" : g.features();
-            String key = switch (g.id().toLowerCase()) {
-                case "survival", "skyblock", "kitpvp" -> g.id().toLowerCase();
-                default -> "survival";
-            };
-            list.add(new ShowcaseEntry(EntryKind.GAME, key, g.name(), eye, g.description(), g));
+    private static List<GameCard> modeCards(HubConfig cfg) {
+        List<GameCard> all = cfg.enabledGames();
+        return all.size() > 3 ? all.subList(0, 3) : all;
+    }
+
+    private static String artKey(String id) {
+        return switch (id.toLowerCase(Locale.ROOT)) {
+            case "survival", "skyblock", "kitpvp" -> id.toLowerCase(Locale.ROOT);
+            default -> "survival";
+        };
+    }
+
+    private static Component styled(String text, TextColor color, boolean useCustomFont, boolean bold) {
+        Component c = Component.text(text, color);
+        if (useCustomFont) {
+            c = c.font(SMALL_CAPS_FONT);
         }
-        list.add(new ShowcaseEntry(
-                EntryKind.WARDROBE, "wardrobe", cfg.infoTab().label(), "COSMETICS",
-                "Equip royal armor sets, glowing elytra\nwings, crowns, and hub cosmetics.", null
-        ));
-        list.add(new ShowcaseEntry(
-                EntryKind.SKILLS, "skills", cfg.linksTab().label(), "PROGRESSION",
-                "Level up abilities, unlock arcane buffs,\nand track seasonal milestones.", null
-        ));
-        return list;
+        if (bold) {
+            c = c.decorate(TextDecoration.BOLD);
+        }
+        return c;
     }
 
     private void addButton(
@@ -511,6 +529,7 @@ public final class JavaWorldScreenRenderer {
             String defModel, String hovModel, Color fbDef, Color fbHov,
             TextColor textColor, float textScale, boolean shadowed, Runnable action
     ) {
+        boolean rp = session.useCustomPack;
         ItemDisplay bgItem = null;
         TextDisplay fbBg = null;
         if (defModel != null) {
@@ -521,8 +540,8 @@ public final class JavaWorldScreenRenderer {
                     Component.text(" "), fbDef, 1.0f, (int) w);
             trackContent(session, fbBg);
         }
-        addLabel(world, player, session, x + 2f, y + (h - 7f) / 2f, w - 4f, 9f, 0.040f,
-                Component.text(label, textColor, TextDecoration.BOLD),
+        addLabel(world, player, session, x + 2f, y + (h - 6.5f) / 2f, w - 4f, 9f, 0.040f,
+                styled(label, textColor, rp, !rp),
                 textScale, TextDisplay.TextAlignment.CENTER, shadowed);
         session.hitRegions.add(new HitRegion(id, x, y, w, h, bgItem, fbBg,
                 defModel, hovModel, fbDef, fbHov, action));
@@ -728,7 +747,7 @@ public final class JavaWorldScreenRenderer {
                 }
             }
         } else {
-            for (GameCard card : cfg.enabledGames()) {
+            for (GameCard card : modeCards(cfg)) {
                 player.sendMessage(Component.empty()
                         .append(Component.text("[PLAY]", COL_EM, TextDecoration.BOLD)
                                 .clickEvent(ClickEvent.runCommand("/chub play " + card.id()))
@@ -748,22 +767,6 @@ public final class JavaWorldScreenRenderer {
             stack.setItemMeta(meta);
         }
         return stack;
-    }
-
-    private enum EntryKind {
-        GAME,
-        WARDROBE,
-        SKILLS
-    }
-
-    private record ShowcaseEntry(
-            EntryKind kind,
-            String artKey,
-            String title,
-            String eyebrow,
-            String description,
-            GameCard game
-    ) {
     }
 
     private static final class HitRegion {
