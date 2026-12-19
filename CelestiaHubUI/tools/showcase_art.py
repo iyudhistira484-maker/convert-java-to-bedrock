@@ -363,8 +363,8 @@ def build_all_sprites(cfg: dict | None = None) -> Dict[str, Image.Image]:
         mode_meta = {k: {"title": k.upper(), "eyebrow": "REALM", "desc": ""} for k in MODE_IDS}
 
     out: Dict[str, Image.Image] = {
-        "panel_showcase": build_panel_showcase(880, 496, radius=0),
-        "panel_showcase_java": build_panel_showcase(928, 544, radius=0),
+        "panel_showcase": build_panel_showcase(880, 496, radius=22),
+        "panel_showcase_java": build_panel_showcase(928, 544, radius=24),
         "wordmark_celestia": build_wordmark(title_text),
         # Blank gold pill for variable sub-screen buttons (BACK / OPEN)
         "btn_cta_gold": build_cta_gold("default"),

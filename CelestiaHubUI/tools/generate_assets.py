@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 import yaml
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
@@ -735,15 +735,26 @@ def _add_java_canvas_pack(java_root: Path, sprites: Dict[str, Image.Image]) -> N
                 add_glyph(base_cp + r * cols + c, f"{name}_c{c}r{r}", crop,
                           logical_tile_h, y_offset + r * logical_tile_h)
 
-    # 2. Single-glyph flush obsidian window frame (230x135 PNG -> 460x270 @ 2x, height=270, ascent=12).
-    # Alone on line 0 with ZERO spaces -> never wraps in StringSplitter, covers FocusableTextWidget's
-    # 458x269 white outline completely on all 4 edges (x: widget.x-1..+459, y: widget.y-1..+269)!
-    panel_frame = build_panel_showcase(460, 270, radius=0).resize((230, 135), Image.Resampling.NEAREST)
-    # Guarantee crisp 100%-opaque 1px #222A3A outer rim on the 230x135 sheet
-    ImageDraw.Draw(panel_frame).rectangle([0, 0, 229, 134], outline=PALETTE["rim"], width=1)
-    # Ensure exact alpha=255 on every pixel so 0% of the white focus outline leaks through
-    px_r, px_g, px_b, _ = panel_frame.split()
-    panel_frame = Image.merge("RGBA", (px_r, px_g, px_b, Image.new("L", panel_frame.size, 255)))
+    # 2. Single-glyph rounded obsidian window frame (230x135 PNG -> 460x270 @ 2x, height=270, ascent=12).
+    # Drawn directly at 230x135 (4x supersampled) with radius=7 (14px logical) + crisp 1px #222A3A rim.
+    # Alone on line 0 with ZERO spaces -> never wraps in StringSplitter, corners match Hero Stage & cards!
+    fw, fh, fr, fss = 230, 135, 7, 4
+    fhi = Image.new("RGBA", (fw * fss, fh * fss), (0, 0, 0, 0))
+    fd = ImageDraw.Draw(fhi)
+    fd.rounded_rectangle([0, 0, fw * fss - 1, fh * fss - 1], radius=fr * fss, fill=PALETTE["rim"])
+    fd.rounded_rectangle([fss, fss, fw * fss - 1 - fss, fh * fss - 1 - fss],
+                         radius=(fr - 1) * fss, fill=PALETTE["bg"])
+    panel_frame = fhi.resize((fw, fh), Image.Resampling.LANCZOS)
+    # Soft warm gold top-left ambient sheen clipped strictly inside the rounded inner cavity
+    fglow = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
+    ImageDraw.Draw(fglow).ellipse([-36, -50, 146, 46], fill=(245, 197, 66, 14))
+    fglow = fglow.filter(ImageFilter.GaussianBlur(14))
+    fglow_mask_hi = Image.new("L", (fw * fss, fh * fss), 0)
+    ImageDraw.Draw(fglow_mask_hi).rounded_rectangle(
+        [fss, fss, fw * fss - 1 - fss, fh * fss - 1 - fss], radius=(fr - 1) * fss, fill=255)
+    fglow_mask = fglow_mask_hi.resize((fw, fh), Image.Resampling.LANCZOS)
+    fglow.putalpha(Image.composite(fglow.getchannel("A"), Image.new("L", (fw, fh), 0), fglow_mask))
+    panel_frame.alpha_composite(fglow)
     used_cps.add(0xE800)
     panel_frame.save(j_canvas_tex / "panel_frame_460x270.png", optimize=True)
     providers.append({
