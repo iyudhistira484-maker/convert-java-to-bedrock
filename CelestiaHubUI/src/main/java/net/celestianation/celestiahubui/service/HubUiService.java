@@ -12,11 +12,11 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class HubUiService {
-    public static final UUID HUB_PACK_UUID = UUID.nameUUIDFromBytes("celestiahub:java-resource-pack:v1".getBytes(StandardCharsets.UTF_8));
+    public static final UUID HUB_PACK_UUID = UUID.nameUUIDFromBytes("celestiahub:java-resource-pack:v4".getBytes(StandardCharsets.UTF_8));
 
     private final CelestiaHubUIPlugin plugin;
     private final BedrockBridge bedrockBridge;
-    private final JavaDialogRenderer javaRenderer;
+    private final JavaWorldScreenRenderer javaRenderer;
     private final BedrockFormRenderer bedrockRenderer;
     private final ActionDispatcher actions;
     private final Map<UUID, Boolean> packLoaded = new ConcurrentHashMap<>();
@@ -24,7 +24,7 @@ public final class HubUiService {
     public HubUiService(
             CelestiaHubUIPlugin plugin,
             BedrockBridge bedrockBridge,
-            JavaDialogRenderer javaRenderer,
+            JavaWorldScreenRenderer javaRenderer,
             BedrockFormRenderer bedrockRenderer,
             ActionDispatcher actions
     ) {
@@ -35,7 +35,7 @@ public final class HubUiService {
         this.actions = actions;
     }
 
-    public void open(Player player, JavaDialogRenderer.HubTab tab) {
+    public void open(Player player, HubTab tab) {
         HubConfig cfg = plugin.hubConfig();
         if (!actions.tryAcquireCooldown(player, cfg.cooldownMs())) {
             player.sendMessage(ActionDispatcher.parse(cfg.messages().cooldown()));
@@ -58,39 +58,44 @@ public final class HubUiService {
             return;
         }
 
-        // Java path: check ViaVersion protocol for pre-1.21.6 clients (< 771)
+        // Java path: Display entities exist from 1.19.4 (proto 762)+.
+        // Ultra-legacy ViaVersion clients (< 762) fall back to clickable chat links.
         if (cfg.legacyChatFallback()) {
             int proto = ViaProtocolChecker.getPlayerProtocol(player.getUniqueId());
-            if (proto > 0 && proto < cfg.legacyMinProtocol()) {
+            if (proto > 0 && proto < 762) {
                 javaRenderer.openLegacyChatFallback(player, tab);
                 return;
             }
         }
 
-        boolean useBannerPack = shouldUseBannerPack(player, cfg);
+        boolean useCustomPack = shouldUseBannerPack(player, cfg);
         try {
-            switch (tab) {
-                case INFO -> {
-                    if (cfg.infoTab().enabled()) {
-                        javaRenderer.openInfo(player, useBannerPack);
-                    } else {
-                        javaRenderer.openGames(player, useBannerPack);
-                    }
-                }
-                case LINKS -> {
-                    if (cfg.linksTab().enabled()) {
-                        javaRenderer.openLinks(player, useBannerPack);
-                    } else {
-                        javaRenderer.openGames(player, useBannerPack);
-                    }
-                }
-                case GAMES -> javaRenderer.openGames(player, useBannerPack);
-            }
+            javaRenderer.open(player, tab, useCustomPack);
         } catch (Throwable ex) {
-            plugin.getLogger().warning("Paper Dialog failed for " + player.getName() + " (" + ex.getMessage()
+            plugin.getLogger().warning("Java world screen UI failed for " + player.getName() + " (" + ex.getMessage()
                     + "); falling back to clickable chat selector.");
             javaRenderer.openLegacyChatFallback(player, tab);
         }
+    }
+
+    public boolean handleJavaClick(Player player) {
+        return javaRenderer.handleClick(player);
+    }
+
+    public boolean hasOpenJavaScreen(UUID uuid) {
+        return javaRenderer.hasOpenScreen(uuid);
+    }
+
+    public boolean isInteractionEntity(UUID entityId) {
+        return javaRenderer.isInteractionEntity(entityId);
+    }
+
+    public void closeJavaScreen(UUID uuid) {
+        javaRenderer.close(uuid);
+    }
+
+    public void shutdown() {
+        javaRenderer.shutdown();
     }
 
     public boolean shouldUseBannerPack(Player player, HubConfig cfg) {
@@ -109,6 +114,7 @@ public final class HubUiService {
 
     public void clearPlayer(UUID uuid) {
         if (uuid != null) {
+            javaRenderer.close(uuid);
             packLoaded.remove(uuid);
             actions.clearCooldown(uuid);
         }

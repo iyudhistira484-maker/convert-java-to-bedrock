@@ -104,10 +104,10 @@ Host `dist/CelestiaHubUI-Java-RP-v1.0.0.zip` at a direct HTTPS download URL (ret
 
 1. Run `/celestiahub status` — confirm `Floodgate`, `PlaceholderAPI`, `CommandWhitelist`, `DeluxeHub`, and game count.
 2. Run `/celestiahub packinfo` — confirm pack URL + 40-hex SHA-1 state match `dist/CHECKSUMS.txt`.
-3. Test Java 1.21.7–1.21.11 client: `/chub` opens the native Paper Dialog; with pack accepted, banners render cleanly without overlapping the header or summary text; **Play** connects to the configured backend server; **Info** and **Links** open sub-dialogs; **Close** exits.
-4. Test Java client declining the pack: `/chub` falls back cleanly to vanilla item icons (`grass_block`, `oak_sapling`, `diamond_sword`).
-5. Test Java ≤ 1.21.6 client (via ViaVersion): `/chub` shows clickable chat fallback.
-6. Test Bedrock client (phone/tablet/desktop/controller): `/chub` opens the custom obsidian 3-card screen with **Survival**, **Skyblock**, **KitPvP**, top-right **Games / Wardrobe / Skills** tabs, close `×`, bottom focus detail strip, and working **PLAY** buttons; confirm unrelated plugin forms (e.g., `/warp`, Earth UI) still render vanilla/Earth frames untouched.
+3. Test Java 1.21.7–1.21.11 client: `/chub` spawns the floating **Astral Sea & Warm Oak Atlas** board straight ahead (zero vanilla Dialog, zero chest GUI). With pack accepted, custom flat textured buttons swap on crosshair hover with a click sound; **Left/Right click** activates tabs/Join buttons; **`F`** or **Close** (or walking > 4.5 blocks) closes and removes all entities. If the pack is declined, colored `TextDisplay` buttons still render with zero gray vanilla dialogs.
+4. Test Java orientation/scale check: verify front-facing text & textures aren't mirrored in your client build (report back if `display.fixed.rotation` or `TextDisplay` offset needs a quick tweak).
+5. Test Java < 1.19.4 client (via ViaVersion): `/chub` falls back to clickable chat links.
+6. Test Bedrock client (phone/tablet/desktop/controller): `/chub` opens the same asymmetric **Astral Sea & Warm Oak Atlas** (`Realms`, `Wardrobe`, `Skills` left oak rail + wide `Survival` hero row + compact `Skyblock` & `KitPvP` tickets underneath); confirm unrelated plugin forms (e.g., `/warp`, Earth UI) remain untouched.
 
 ## 8. Rollback
 

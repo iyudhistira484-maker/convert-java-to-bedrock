@@ -1,24 +1,20 @@
 #!/usr/bin/env python3
 """
 Deterministic pixel-art asset, resource-pack, and illustrative preview builder
-for CelestiaHubUI (Celestia Nation Hub) — v3 Reference-Matched Edition.
+for CelestiaHubUI v4 — "Astral Sea & Warm Oak Cartographer's Atlas".
 
-Matches the exact visual layout and hierarchy of the user's attached reference:
-- Dark matte obsidian container (#0B0E14), crisp 1px border (#232A38), NO crest.
-- Bold white "Choose your game" + live "{online} players online · hover a mode, click to join".
-- Top-right slate-blue tab buttons ("Games" | "Wardrobe" | "Skills" | "x").
-- Three tall color-coded cards:
-  * Survival: bright emerald rim (#72E853), 144x81 branded banner, green title, forest PLAY [1]
-  * Skyblock: subtle slate / sky-blue hover rim (#52A8FF), 144x81 branded banner, blue title, navy PLAY [2]
-  * KitPvP:   subtle slate / warm amber hover rim (#E8963A), 144x81 branded banner, amber title, bronze PLAY [3]
-- Full-width bottom detail strip with left vertical accent bar & right join hint.
-
-Design guardrails honored:
-- Zero AI imagery, zero anti-aliasing, zero blur/glow, nearest-neighbor scaling.
-- Strict <= 16 colors per UI sprite/icon, <= 48 crisp opaque colors per 144x81 banner.
-- Every 9-slice UI panel/button ships Java .png.mcmeta + Bedrock .json sidecars.
-- Zero text fonts bundled in packs (Java stays on minecraft:default, Bedrock on Mojangles).
-- Zero collisions with CelestiaEarth Java/Bedrock packs.
+100% original, anti-AI-slop, completely distinct from LocoUI:
+- Warm Oak timber noticeboard with brass corner rivets & left vertical nav rail.
+- Deep Astral Sea-Blue chart canvas with nautical meridian dotted grid lines.
+- Asymmetric layout: wide top Survival hero row + 2 compact horizontal tickets below
+  (Skyblock & KitPvP).
+- Strict <= 16 hue-shifted colors per sprite AND per realm vignette painting.
+- Zero AI imagery, zero anti-aliasing, zero blur, zero radial glow, zero baked text.
+- Java Edition: ZERO vanilla Dialog API, ZERO gray vanilla buttons, ZERO assets/minecraft/ overrides.
+  Ships 1.21.4+/1.21.7+ item definitions (assets/celestiahub/items/*.json) + flat UV quad models
+  (assets/celestiahub/models/item/*.json) rendered as private in-world ItemDisplay + TextDisplay +
+  Interaction buttons.
+- Bedrock Edition: Isolated tag-gated ui/server_form.json using the exact same Atlas layout.
 """
 
 from __future__ import annotations
@@ -38,10 +34,16 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from voxel_banners import (  # noqa: E402
-    build_kitpvp_banner,
-    build_skyblock_banner,
-    build_survival_banner,
+from atlas_art import (  # noqa: E402
+    PAL,
+    RGBA,
+    build_all_sprites,
+    hline,
+    hx,
+    new_img,
+    px,
+    rect,
+    vline,
 )
 
 ROOT = SCRIPT_DIR.parent
@@ -58,126 +60,29 @@ BEDROCK_PACK_NAME = "CelestiaHubUI-Bedrock-RP-v1.0.0.mcpack"
 BEDROCK_HEADER_UUID = "9c4e7a12-5f3b-4d86-a21e-6c0b8d74e101"
 BEDROCK_MODULE_UUID = "4a81d6c5-2e97-4b38-91f4-3e5d7a9c2b02"
 
-RGBA = Tuple[int, int, int, int]
-
-
-def hex_rgba(h: str, a: int = 255) -> RGBA:
-    h = h.lstrip("#")
-    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
-
-
-# Palette matching the user's reference screenshot (strict <= 16 colors per UI sprite)
-P = {
-    "outer": hex_rgba("#06080C"),
-    "bg": hex_rgba("#0B0E14"),
-    "panel_rim": hex_rgba("#232A38"),
-    "card_bg": hex_rgba("#10141D"),
-    "card_rim": hex_rgba("#293242"),
-    "strip_bg": hex_rgba("#111622"),
-    "strip_rim": hex_rgba("#222A3A"),
-    "nav_bg": hex_rgba("#141923"),
-    "nav_rim": hex_rgba("#273041"),
-    "nav_act": hex_rgba("#222C3E"),
-    "nav_act_rim": hex_rgba("#3D4D68"),
-    "nav_hov": hex_rgba("#1B2331"),
-    "text": hex_rgba("#F4F6FA"),
-    "muted": hex_rgba("#9AA4B6"),
-    "dim": hex_rgba("#6A7488"),
-    # Mode accents & button tints
-    "surv_rim": hex_rgba("#7AE856"),
-    "surv_btn": hex_rgba("#1E3A25"),
-    "surv_btn_hov": hex_rgba("#295033"),
-    "surv_btn_prs": hex_rgba("#152A1B"),
-    "surv_btn_rim": hex_rgba("#3B6B46"),
-    "sky_rim": hex_rgba("#52A8FF"),
-    "sky_btn": hex_rgba("#1C324E"),
-    "sky_btn_hov": hex_rgba("#274469"),
-    "sky_btn_prs": hex_rgba("#132338"),
-    "sky_btn_rim": hex_rgba("#3E628E"),
-    "pvp_rim": hex_rgba("#E8963A"),
-    "pvp_btn": hex_rgba("#3D281A"),
-    "pvp_btn_hov": hex_rgba("#543622"),
-    "pvp_btn_prs": hex_rgba("#291A11"),
-    "pvp_btn_rim": hex_rgba("#734C2C"),
-}
-
-
-def new_canvas(w: int, h: int, fill: RGBA = (0, 0, 0, 0)) -> Image.Image:
-    return Image.new("RGBA", (w, h), fill)
-
-
-def px(img: Image.Image, x: int, y: int, c: RGBA) -> None:
-    if 0 <= x < img.width and 0 <= y < img.height:
-        img.putpixel((x, y), c)
-
-
-def rect(img: Image.Image, x0: int, y0: int, x1: int, y1: int, c: RGBA) -> None:
-    for y in range(max(0, y0), min(img.height, y1 + 1)):
-        for x in range(max(0, x0), min(img.width, x1 + 1)):
-            img.putpixel((x, y), c)
-
-
-def hline(img: Image.Image, x0: int, x1: int, y: int, c: RGBA) -> None:
-    rect(img, x0, y, x1, y, c)
-
-
-def vline(img: Image.Image, x: int, y0: int, y1: int, c: RGBA) -> None:
-    rect(img, x, y0, x, y1, c)
-
-
-def chamfer_1px(img: Image.Image, border_col: RGBA) -> None:
-    w, h = img.size
-    for cx, cy in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]:
-        px(img, cx, cy, (0, 0, 0, 0))
-    for cx, cy in [(1, 1), (w - 2, 1), (1, h - 2), (w - 2, h - 2)]:
-        px(img, cx, cy, border_col)
-
-
-def make_bordered_box(w: int, h: int, fill: RGBA, rim: RGBA, thick: int = 1) -> Image.Image:
-    img = new_canvas(w, h)
-    rect(img, 0, 0, w - 1, h - 1, fill)
-    for t in range(thick):
-        hline(img, 0, w - 1, t, rim)
-        hline(img, 0, w - 1, h - 1 - t, rim)
-        vline(img, t, 0, h - 1, rim)
-        vline(img, w - 1 - t, 0, h - 1, rim)
-    chamfer_1px(img, rim)
-    return img
-
-
-def make_hub_crest() -> Image.Image:
-    """16x16 Celestia pack icon (used only as pack.png / pack_icon.png)."""
-    img = new_canvas(16, 16)
-    art = [
-        "................",
-        "....oooooooo....",
-        "...oGGGGGGGGoo..",
-        "..oGLLGGGGLLGGo.",
-        "..oGLGGGGGGGLGo.",
-        "..oGGGSGGSGGGGo.",
-        "..oGGSSSSSSGGGo.",
-        "..oGGSSWWSSGGGo.",
-        "..oGGSSWWSSGGGo.",
-        "..oGGSSSSSSGGGo.",
-        "..oGGGSGGSGGGGo.",
-        "..oGLGGGGGGGLGo.",
-        "..oGLLGGGGLLGGo.",
-        "...ooGGGGGGooo..",
-        ".....oooooo.....",
-        "................",
-    ]
-    cmap = {
-        ".": P["bg"],
-        "o": P["outer"],
-        "G": P["panel_rim"],
-        "L": P["surv_rim"],
-        "S": P["sky_rim"],
-        "W": P["text"],
-    }
-    for y, row in enumerate(art):
-        for x, ch in enumerate(row):
-            img.putpixel((x, y), cmap[ch])
-    return img
+JAVA_DISPLAY_MODELS = [
+    "panel_atlas",
+    "compass_crest",
+    "scene_survival",
+    "scene_skyblock",
+    "scene_kitpvp",
+    "btn_tab",
+    "btn_tab_hover",
+    "btn_tab_active",
+    "btn_tab_pressed",
+    "btn_close",
+    "btn_close_hover",
+    "btn_close_pressed",
+    "btn_join_emerald",
+    "btn_join_emerald_hover",
+    "btn_join_emerald_pressed",
+    "btn_join_astral",
+    "btn_join_astral_hover",
+    "btn_join_astral_pressed",
+    "btn_join_brass",
+    "btn_join_brass_hover",
+    "btn_join_brass_pressed",
+]
 
 
 def java_nineslice_mcmeta(w: int, h: int, border: int) -> dict:
@@ -197,9 +102,46 @@ def bedrock_nineslice_json(w: int, h: int, border: int) -> dict:
     return {"nineslice_size": border, "base_size": [w, h]}
 
 
+def java_item_definition(name: str) -> dict:
+    return {
+        "model": {
+            "type": "minecraft:model",
+            "model": f"celestiahub:item/{name}",
+        }
+    }
+
+
+def java_flat_quad_model(name: str) -> dict:
+    """Crisp flat zero-thickness quad facing +Z (south) for ItemDisplayTransform.FIXED."""
+    return {
+        "textures": {
+            "tex": f"celestiahub:item/{name}",
+            "particle": f"celestiahub:item/{name}",
+        },
+        "gui_light": "front",
+        "display": {
+            "fixed": {
+                "rotation": [0, 0, 0],
+                "translation": [0, 0, 0],
+                "scale": [1, 1, 1],
+            }
+        },
+        "elements": [
+            {
+                "from": [0, 0, 8],
+                "to": [16, 16, 8],
+                "shade": False,
+                "faces": {
+                    "south": {"uv": [0, 0, 16, 16], "texture": "#tex"},
+                    "north": {"uv": [16, 0, 0, 16], "texture": "#tex"},
+                },
+            }
+        ],
+    }
+
+
 # ---------------------------------------------------------------------------
-# Bedrock ui/server_form.json — Exact visual match to user's reference image
-# Non-destructive modifications + §c§h§u§b / §c§h§u§i isolation + Mojangles
+# Bedrock ui/server_form.json — Asymmetric Astral Sea & Warm Oak Atlas
 # ---------------------------------------------------------------------------
 
 def build_bedrock_server_form(cfg: dict) -> dict:
@@ -208,10 +150,10 @@ def build_bedrock_server_form(cfg: dict) -> dict:
     play_label = str(cfg["ui"]["play-button-label"])
     games = [g for g in cfg["games"] if g.get("enabled", True)]
 
-    def make_mode_play_btn(card_id: str, accent_rgb: List[float]) -> dict:
+    def make_bevel_btn_template(tex_prefix: str, text_color: List[float], hover_color: List[float]) -> dict:
         return {
             "type": "button",
-            "size": ["100%", 22],
+            "size": ["100%", 20],
             "layer": 6,
             "focus_enabled": True,
             "focus_magnet_enabled": True,
@@ -219,8 +161,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
             "default_control": "default",
             "hover_control": "hover",
             "pressed_control": "pressed",
-            "$play_text|default": play_label,
-            "$hotkey_text|default": "",
+            "$btn_label|default": play_label,
             "button_mappings": [
                 {"from_button_id": "button.menu_select", "to_button_id": "button.form_button_click", "mapping_type": "pressed"},
                 {"from_button_id": "button.menu_ok", "to_button_id": "button.form_button_click", "mapping_type": "focused"},
@@ -230,248 +171,118 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                 {
                     "default": {
                         "type": "image",
-                        "texture": f"textures/ui/celestiahub/btn_play_{card_id}",
+                        "texture": f"textures/ui/celestiahub/{tex_prefix}",
                         "size": ["100%", "100%"],
-                        "controls": [
-                            {
-                                "label": {
-                                    "type": "label",
-                                    "text": "$play_text",
-                                    "color": [0.957, 0.965, 0.98],
-                                    "shadow": True,
-                                    "font_scale_factor": 0.9,
-                                    "anchor_from": "center",
-                                    "anchor_to": "center",
-                                    "layer": 7,
-                                }
-                            },
-                            {
-                                "hotkey": {
-                                    "type": "label",
-                                    "text": "$hotkey_text",
-                                    "color": accent_rgb,
-                                    "font_scale_factor": 0.78,
-                                    "anchor_from": "right_middle",
-                                    "anchor_to": "right_middle",
-                                    "offset": [-6, 0],
-                                    "layer": 7,
-                                }
-                            },
-                        ],
+                        "controls": [{
+                            "label": {
+                                "type": "label",
+                                "text": "$btn_label",
+                                "color": text_color,
+                                "shadow": False,
+                                "font_scale_factor": 0.85,
+                                "anchor_from": "center",
+                                "anchor_to": "center",
+                                "layer": 7,
+                            }
+                        }],
                     }
                 },
                 {
                     "hover": {
                         "type": "image",
-                        "texture": f"textures/ui/celestiahub/btn_play_{card_id}_hover",
+                        "texture": f"textures/ui/celestiahub/{tex_prefix}_hover",
                         "size": ["100%", "100%"],
-                        "controls": [
-                            {
-                                "label": {
-                                    "type": "label",
-                                    "text": "$play_text",
-                                    "color": [1.0, 1.0, 1.0],
-                                    "shadow": True,
-                                    "font_scale_factor": 0.9,
-                                    "anchor_from": "center",
-                                    "anchor_to": "center",
-                                    "layer": 7,
-                                }
-                            },
-                            {
-                                "hotkey": {
-                                    "type": "label",
-                                    "text": "$hotkey_text",
-                                    "color": [1.0, 1.0, 1.0],
-                                    "font_scale_factor": 0.78,
-                                    "anchor_from": "right_middle",
-                                    "anchor_to": "right_middle",
-                                    "offset": [-6, 0],
-                                    "layer": 7,
-                                }
-                            },
-                        ],
+                        "controls": [{
+                            "label": {
+                                "type": "label",
+                                "text": "$btn_label",
+                                "color": hover_color,
+                                "shadow": False,
+                                "font_scale_factor": 0.85,
+                                "anchor_from": "center",
+                                "anchor_to": "center",
+                                "layer": 7,
+                            }
+                        }],
                     }
                 },
                 {
                     "pressed": {
                         "type": "image",
-                        "texture": f"textures/ui/celestiahub/btn_play_{card_id}_pressed",
+                        "texture": f"textures/ui/celestiahub/{tex_prefix}_pressed",
                         "size": ["100%", "100%"],
-                        "controls": [
-                            {
-                                "label": {
-                                    "type": "label",
-                                    "text": "$play_text",
-                                    "color": [0.85, 0.88, 0.92],
-                                    "shadow": False,
-                                    "font_scale_factor": 0.9,
-                                    "anchor_from": "center",
-                                    "anchor_to": "center",
-                                    "offset": [0, 1],
-                                    "layer": 7,
-                                }
+                        "controls": [{
+                            "label": {
+                                "type": "label",
+                                "text": "$btn_label",
+                                "color": text_color,
+                                "shadow": False,
+                                "font_scale_factor": 0.85,
+                                "anchor_from": "center",
+                                "anchor_to": "center",
+                                "offset": [0, 1],
+                                "layer": 7,
                             }
-                        ],
+                        }],
                     }
                 },
             ],
         }
 
-    def hex_rgb01(h: str) -> List[float]:
-        h = h.lstrip("#")
-        return [round(int(h[0:2], 16) / 255.0, 3), round(int(h[2:4], 16) / 255.0, 3), round(int(h[4:6], 16) / 255.0, 3)]
-
-    def make_card(index: int, g: dict) -> dict:
-        cid = str(g["id"])
-        accent = hex_rgb01(str(g.get("accent-color", "#52A8FF")))
-        hk = str(g.get("hotkey", str(index + 1)))
-        return {
-            f"card_{cid}": {
-                "type": "image",
-                "texture": f"textures/ui/celestiahub/card_{cid}",
-                "size": ["fill", "100%"],
-                "layer": 4,
-                "controls": [
-                    {
-                        "card_stack": {
-                            "type": "stack_panel",
-                            "orientation": "vertical",
-                            "size": ["100% - 10px", "100% - 10px"],
-                            "anchor_from": "center",
-                            "anchor_to": "center",
-                            "controls": [
-                                {
-                                    "banner": {
-                                        "type": "image",
-                                        "texture": f"textures/ui/celestiahub/banners/{cid}",
-                                        "size": ["100%", 76],
-                                        "keep_ratio": True,
-                                        "layer": 5,
-                                    }
-                                },
-                                {"gap_a": {"type": "panel", "size": ["100%", 6]}},
-                                {
-                                    "accent_dash": {
-                                        "type": "image",
-                                        "texture": "textures/ui/Black",
-                                        "color": accent,
-                                        "size": [18, 2],
-                                        "layer": 5,
-                                    }
-                                },
-                                {"gap_dash": {"type": "panel", "size": ["100%", 3]}},
-                                {
-                                    "text_col": {
-                                        "type": "stack_panel",
-                                        "orientation": "vertical",
-                                        "size": ["100%", "fill"],
-                                        "collection_name": "form_buttons",
-                                        "controls": [
-                                            {
-                                                "card_label": {
-                                                    "type": "label",
-                                                    "collection_index": index,
-                                                    "size": ["100%", "100%"],
-                                                    "text": "#form_button_text",
-                                                    "text_alignment": "left",
-                                                    "color": accent,
-                                                    "shadow": True,
-                                                    "font_scale_factor": 0.72,
-                                                    "layer": 6,
-                                                    "bindings": [
-                                                        {
-                                                            "binding_name": "#form_button_text",
-                                                            "binding_type": "collection",
-                                                            "binding_collection_name": "form_buttons",
-                                                        }
-                                                    ],
-                                                }
-                                            }
-                                        ],
-                                    }
-                                },
-                                {
-                                    "play_btn_col": {
-                                        "type": "stack_panel",
-                                        "orientation": "vertical",
-                                        "size": ["100%", 22],
-                                        "collection_name": "form_buttons",
-                                        "controls": [
-                                            {
-                                                f"play_button_{index}@server_form.celestiahub_play_btn_{cid}": {
-                                                    "collection_index": index,
-                                                    "$play_text": play_label,
-                                                    "$hotkey_text": hk,
-                                                }
-                                            }
-                                        ],
-                                    }
-                                },
-                            ],
-                        }
-                    }
-                ],
-            }
-        }
-
-    def make_nav_tab(index: int, tab_id: str, active: bool) -> dict:
-        template = "server_form.celestiahub_nav_button_active" if active else "server_form.celestiahub_nav_button"
+    def make_rail_tab(index: int, tab_id: str, active: bool) -> dict:
+        template = "server_form.celestiahub_tab_active" if active else "server_form.celestiahub_tab"
         return {
             f"{tab_id}_col": {
                 "type": "stack_panel",
-                "orientation": "horizontal",
-                "size": ["100%c", 20],
+                "orientation": "vertical",
+                "size": ["100%", 24],
                 "collection_name": "form_buttons",
                 "controls": [{f"{tab_id}@{template}": {"collection_index": index}}],
             }
         }
 
-    # Featured default detail strip text pulled directly from config.yml (first enabled game)
-    featured = games[0] if games else {"name": "Survival", "detail": "", "accent-color": "#72E853"}
-    feat_accent = hex_rgb01(str(featured.get("accent-color", "#72E853")))
+    hero = games[0]
+    sec_left = games[1]
+    sec_right = games[2]
 
-    out = {
+    return {
         "namespace": "server_form",
         "main_screen_content": {
-            "modifications": [
-                {
-                    "array_name": "controls",
-                    "operation": "insert_back",
-                    "value": [
-                        {
-                            "celestiahub_server_form_factory": {
-                                "type": "panel",
-                                "size": ["100%", "100%"],
-                                "factory": {
-                                    "name": "server_form_factory",
-                                    "control_ids": {"long_form": "@server_form.celestiahub_long_form_router"},
-                                },
-                            }
-                        }
-                    ],
-                }
-            ]
+            "modifications": [{
+                "array_name": "controls",
+                "operation": "insert_back",
+                "value": [{
+                    "celestiahub_server_form_factory": {
+                        "type": "panel",
+                        "size": ["100%", "100%"],
+                        "factory": {
+                            "name": "server_form_factory",
+                            "control_ids": {"long_form": "@server_form.celestiahub_long_form_router"},
+                        },
+                    }
+                }],
+            }]
         },
         "long_form": {
-            "modifications": [
-                {
-                    "array_name": "bindings",
-                    "operation": "insert_back",
-                    "value": [
-                        {"binding_name": "#title_text"},
-                        {
-                            "binding_type": "view",
-                            "source_property_name": f"((#title_text - '{games_tag}' - '{sub_tag}') = #title_text)",
-                            "target_property_name": "#visible",
-                        },
-                    ],
-                }
-            ]
+            "modifications": [{
+                "array_name": "bindings",
+                "operation": "insert_back",
+                "value": [
+                    {"binding_name": "#title_text"},
+                    {
+                        "binding_type": "view",
+                        "source_property_name": f"((#title_text - '{games_tag}' - '{sub_tag}') = #title_text)",
+                        "target_property_name": "#visible",
+                    },
+                ],
+            }]
         },
-        "celestiahub_nav_button": {
+        "celestiahub_btn_emerald": make_bevel_btn_template("btn_join_emerald", [0.102, 0.071, 0.051], [0.05, 0.04, 0.02]),
+        "celestiahub_btn_astral": make_bevel_btn_template("btn_join_astral", [0.937, 0.898, 0.808], [1.0, 1.0, 1.0]),
+        "celestiahub_btn_brass": make_bevel_btn_template("btn_join_brass", [0.102, 0.071, 0.051], [0.05, 0.04, 0.02]),
+        "celestiahub_tab": {
             "type": "button",
-            "size": [48, 20],
+            "size": ["100%", 24],
             "layer": 6,
             "focus_enabled": True,
             "focus_magnet_enabled": True,
@@ -492,147 +303,180 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                 {
                     "default": {
                         "type": "image",
-                        "texture": "textures/ui/celestiahub/btn_nav",
+                        "texture": "textures/ui/celestiahub/btn_tab",
                         "size": ["100%", "100%"],
-                        "controls": [
-                            {
-                                "tab_label": {
-                                    "type": "label",
-                                    "text": "#form_button_text",
-                                    "color": [0.604, 0.643, 0.714],
-                                    "shadow": False,
-                                    "font_scale_factor": 0.8,
-                                    "anchor_from": "center",
-                                    "anchor_to": "center",
-                                    "layer": 7,
-                                    "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
-                                }
+                        "controls": [{
+                            "row": {
+                                "type": "stack_panel",
+                                "orientation": "horizontal",
+                                "size": ["100% - 10px", 14],
+                                "anchor_from": "center",
+                                "anchor_to": "center",
+                                "controls": [
+                                    {
+                                        "ico": {
+                                            "type": "image",
+                                            "texture": "#texture",
+                                            "size": [12, 12],
+                                            "layer": 7,
+                                            "bindings": [
+                                                {"binding_name": "#form_button_texture", "binding_name_override": "#texture", "binding_type": "collection", "binding_collection_name": "form_buttons"}
+                                            ],
+                                        }
+                                    },
+                                    {"sp": {"type": "panel", "size": [4, 1]}},
+                                    {
+                                        "lbl": {
+                                            "type": "label",
+                                            "text": "#form_button_text",
+                                            "color": [0.796, 0.725, 0.58],
+                                            "shadow": True,
+                                            "font_scale_factor": 0.78,
+                                            "size": ["fill", 12],
+                                            "layer": 7,
+                                            "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
+                                        }
+                                    },
+                                ],
                             }
-                        ],
+                        }],
                     }
                 },
                 {
                     "hover": {
                         "type": "image",
-                        "texture": "textures/ui/celestiahub/btn_nav_hover",
+                        "texture": "textures/ui/celestiahub/btn_tab_hover",
                         "size": ["100%", "100%"],
-                        "controls": [
-                            {
-                                "tab_label": {
-                                    "type": "label",
-                                    "text": "#form_button_text",
-                                    "color": [0.957, 0.965, 0.98],
-                                    "shadow": True,
-                                    "font_scale_factor": 0.8,
-                                    "anchor_from": "center",
-                                    "anchor_to": "center",
-                                    "layer": 7,
-                                    "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
-                                }
+                        "controls": [{
+                            "lbl": {
+                                "type": "label",
+                                "text": "#form_button_text",
+                                "color": [0.937, 0.898, 0.808],
+                                "shadow": True,
+                                "font_scale_factor": 0.78,
+                                "anchor_from": "center",
+                                "anchor_to": "center",
+                                "layer": 7,
+                                "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
                             }
-                        ],
+                        }],
                     }
                 },
                 {
                     "pressed": {
                         "type": "image",
-                        "texture": "textures/ui/celestiahub/btn_nav_active",
+                        "texture": "textures/ui/celestiahub/btn_tab_pressed",
                         "size": ["100%", "100%"],
-                        "controls": [
-                            {
-                                "tab_label": {
-                                    "type": "label",
-                                    "text": "#form_button_text",
-                                    "color": [1.0, 1.0, 1.0],
-                                    "shadow": False,
-                                    "font_scale_factor": 0.8,
-                                    "anchor_from": "center",
-                                    "anchor_to": "center",
-                                    "offset": [0, 1],
-                                    "layer": 7,
-                                    "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
-                                }
+                        "controls": [{
+                            "lbl": {
+                                "type": "label",
+                                "text": "#form_button_text",
+                                "color": [0.937, 0.898, 0.808],
+                                "shadow": False,
+                                "font_scale_factor": 0.78,
+                                "anchor_from": "center",
+                                "anchor_to": "center",
+                                "offset": [0, 1],
+                                "layer": 7,
+                                "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
                             }
-                        ],
+                        }],
                     }
                 },
             ],
         },
-        "celestiahub_nav_button_active@server_form.celestiahub_nav_button": {
+        "celestiahub_tab_active@server_form.celestiahub_tab": {
             "controls": [
                 {
                     "default": {
                         "type": "image",
-                        "texture": "textures/ui/celestiahub/btn_nav_active",
+                        "texture": "textures/ui/celestiahub/btn_tab_active",
                         "size": ["100%", "100%"],
-                        "controls": [
-                            {
-                                "tab_label": {
-                                    "type": "label",
-                                    "text": "#form_button_text",
-                                    "color": [0.957, 0.965, 0.98],
-                                    "shadow": True,
-                                    "font_scale_factor": 0.8,
-                                    "anchor_from": "center",
-                                    "anchor_to": "center",
-                                    "layer": 7,
-                                    "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
-                                }
+                        "controls": [{
+                            "row": {
+                                "type": "stack_panel",
+                                "orientation": "horizontal",
+                                "size": ["100% - 12px", 14],
+                                "anchor_from": "center",
+                                "anchor_to": "center",
+                                "offset": [2, 0],
+                                "controls": [
+                                    {
+                                        "ico": {
+                                            "type": "image",
+                                            "texture": "#texture",
+                                            "size": [12, 12],
+                                            "layer": 7,
+                                            "bindings": [
+                                                {"binding_name": "#form_button_texture", "binding_name_override": "#texture", "binding_type": "collection", "binding_collection_name": "form_buttons"}
+                                            ],
+                                        }
+                                    },
+                                    {"sp": {"type": "panel", "size": [4, 1]}},
+                                    {
+                                        "lbl": {
+                                            "type": "label",
+                                            "text": "#form_button_text",
+                                            "color": [0.937, 0.898, 0.808],
+                                            "shadow": True,
+                                            "font_scale_factor": 0.78,
+                                            "size": ["fill", 12],
+                                            "layer": 7,
+                                            "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
+                                        }
+                                    },
+                                ],
                             }
-                        ],
+                        }],
                     }
                 },
                 {
                     "hover": {
                         "type": "image",
-                        "texture": "textures/ui/celestiahub/btn_nav_active",
+                        "texture": "textures/ui/celestiahub/btn_tab_active",
                         "size": ["100%", "100%"],
-                        "controls": [
-                            {
-                                "tab_label": {
-                                    "type": "label",
-                                    "text": "#form_button_text",
-                                    "color": [1.0, 1.0, 1.0],
-                                    "shadow": True,
-                                    "font_scale_factor": 0.8,
-                                    "anchor_from": "center",
-                                    "anchor_to": "center",
-                                    "layer": 7,
-                                    "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
-                                }
+                        "controls": [{
+                            "lbl": {
+                                "type": "label",
+                                "text": "#form_button_text",
+                                "color": [1.0, 1.0, 1.0],
+                                "shadow": True,
+                                "font_scale_factor": 0.78,
+                                "anchor_from": "center",
+                                "anchor_to": "center",
+                                "layer": 7,
+                                "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
                             }
-                        ],
+                        }],
                     }
                 },
                 {
                     "pressed": {
                         "type": "image",
-                        "texture": "textures/ui/celestiahub/btn_nav_active",
+                        "texture": "textures/ui/celestiahub/btn_tab_active",
                         "size": ["100%", "100%"],
-                        "controls": [
-                            {
-                                "tab_label": {
-                                    "type": "label",
-                                    "text": "#form_button_text",
-                                    "color": [1.0, 1.0, 1.0],
-                                    "shadow": False,
-                                    "font_scale_factor": 0.8,
-                                    "anchor_from": "center",
-                                    "anchor_to": "center",
-                                    "offset": [0, 1],
-                                    "layer": 7,
-                                    "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
-                                }
+                        "controls": [{
+                            "lbl": {
+                                "type": "label",
+                                "text": "#form_button_text",
+                                "color": [0.937, 0.898, 0.808],
+                                "shadow": False,
+                                "font_scale_factor": 0.78,
+                                "anchor_from": "center",
+                                "anchor_to": "center",
+                                "offset": [0, 1],
+                                "layer": 7,
+                                "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
                             }
-                        ],
+                        }],
                     }
                 },
             ],
         },
         "celestiahub_close_button@common.close_button": {
             "size": [20, 20],
-            "anchor_from": "right_middle",
-            "anchor_to": "right_middle",
+            "anchor_from": "center",
+            "anchor_to": "center",
             "focus_enabled": True,
             "$close_button_offset": [0, 0],
             "$close_button_panel_size": [12, 12],
@@ -659,182 +503,238 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                 },
             ],
             "controls": [
+                {"dim_bg": {"type": "image", "texture": "textures/ui/Black", "alpha": 0.65, "size": ["100%", "100%"], "layer": 1}},
                 {
-                    "dim_bg": {
+                    "atlas_board": {
                         "type": "image",
-                        "texture": "textures/ui/Black",
-                        "alpha": 0.72,
-                        "size": ["100%", "100%"],
-                        "layer": 1,
-                    }
-                },
-                {
-                    "hub_frame": {
-                        "type": "image",
-                        "texture": "textures/ui/celestiahub/panel_hub",
+                        "texture": "textures/ui/celestiahub/panel_atlas",
                         "size": ["96%", "94%"],
-                        "max_size": [488, 250],
-                        "min_size": [280, 192],
+                        "max_size": [420, 218],
+                        "min_size": [300, 178],
                         "anchor_from": "center",
                         "anchor_to": "center",
                         "layer": 2,
                         "controls": [
+                            # Left vertical oak navigation rail
                             {
-                                "inner": {
+                                "rail": {
                                     "type": "stack_panel",
                                     "orientation": "vertical",
-                                    "size": ["100% - 26px", "100% - 22px"],
-                                    "anchor_from": "center",
-                                    "anchor_to": "center",
-                                    "layer": 3,
+                                    "size": [78, 194],
+                                    "anchor_from": "top_left",
+                                    "anchor_to": "top_left",
+                                    "offset": [14, 15],
+                                    "layer": 4,
                                     "controls": [
                                         {
-                                            "header": {
-                                                "type": "stack_panel",
-                                                "orientation": "horizontal",
-                                                "size": ["100%", 26],
-                                                "controls": [
-                                                    {
-                                                        "title_stack": {
-                                                            "type": "stack_panel",
-                                                            "orientation": "vertical",
-                                                            "size": ["fill", "100%c"],
-                                                            "controls": [
-                                                                {
-                                                                    "hub_title": {
-                                                                        "type": "label",
-                                                                        "text": "#text",
-                                                                        "color": [0.957, 0.965, 0.98],
-                                                                        "shadow": True,
-                                                                        "size": ["100%", 12],
-                                                                        "layer": 5,
-                                                                        "bindings": [
-                                                                            {"binding_name": "#title_text"},
-                                                                            {
-                                                                                "binding_type": "view",
-                                                                                "source_property_name": f"(#title_text - '{games_tag}')",
-                                                                                "target_property_name": "#text",
-                                                                            },
-                                                                        ],
-                                                                    }
-                                                                },
-                                                                {
-                                                                    "hub_subtitle": {
-                                                                        "type": "label",
-                                                                        "text": "#form_text",
-                                                                        "color": [0.56, 0.60, 0.69],
-                                                                        "shadow": False,
-                                                                        "font_scale_factor": 0.72,
-                                                                        "size": ["100%", 9],
-                                                                        "layer": 5,
-                                                                        "bindings": [{"binding_name": "#form_text"}],
-                                                                    }
-                                                                },
-                                                            ],
-                                                        }
-                                                    },
-                                                    {
-                                                        "nav_cluster": {
-                                                            "type": "stack_panel",
-                                                            "orientation": "horizontal",
-                                                            "size": ["100%c", 20],
-                                                            "controls": [
-                                                                make_nav_tab(3, "tab_games", True),
-                                                                {"nav_gap_1": {"type": "panel", "size": [4, 1]}},
-                                                                make_nav_tab(4, "tab_wardrobe", False),
-                                                                {"nav_gap_2": {"type": "panel", "size": [4, 1]}},
-                                                                make_nav_tab(5, "tab_skills", False),
-                                                                {"nav_gap_3": {"type": "panel", "size": [6, 1]}},
-                                                                {"close_btn@server_form.celestiahub_close_button": {}},
-                                                            ],
-                                                        }
-                                                    },
-                                                ],
-                                            }
-                                        },
-                                        {"header_gap": {"type": "panel", "size": ["100%", 8]}},
-                                        {
-                                            "cards_row": {
-                                                "type": "stack_panel",
-                                                "orientation": "horizontal",
-                                                "size": ["100%", "fill"],
-                                                "controls": [
-                                                    make_card(0, games[0]),
-                                                    {"card_gap_1": {"type": "panel", "size": [7, "100%"]}},
-                                                    make_card(1, games[1]),
-                                                    {"card_gap_2": {"type": "panel", "size": [7, "100%"]}},
-                                                    make_card(2, games[2]),
-                                                ],
-                                            }
-                                        },
-                                        {"strip_gap": {"type": "panel", "size": ["100%", 7]}},
-                                        {
-                                            "detail_strip": {
+                                            "crest": {
                                                 "type": "image",
-                                                "texture": "textures/ui/celestiahub/detail_strip",
-                                                "size": ["100%", 26],
-                                                "layer": 4,
-                                                "controls": [
-                                                    {
-                                                        "strip_accent": {
-                                                            "type": "image",
-                                                            "texture": "textures/ui/Black",
-                                                            "color": feat_accent,
-                                                            "size": [3, "100% - 2px"],
-                                                            "anchor_from": "left_middle",
-                                                            "anchor_to": "left_middle",
-                                                            "offset": [1, 0],
-                                                            "layer": 5,
-                                                        }
-                                                    },
-                                                    {
-                                                        "strip_texts": {
-                                                            "type": "stack_panel",
-                                                            "orientation": "vertical",
-                                                            "size": ["100% - 90px", "100%c"],
-                                                            "anchor_from": "left_middle",
-                                                            "anchor_to": "left_middle",
-                                                            "offset": [10, 0],
-                                                            "controls": [
-                                                                {
-                                                                    "strip_title": {
-                                                                        "type": "label",
-                                                                        "text": str(featured.get("name", "")),
-                                                                        "color": feat_accent,
-                                                                        "shadow": True,
-                                                                        "font_scale_factor": 0.78,
-                                                                        "size": ["100%", 9],
-                                                                    }
-                                                                },
-                                                                {
-                                                                    "strip_desc": {
-                                                                        "type": "label",
-                                                                        "text": str(featured.get("detail", "")),
-                                                                        "color": [0.72, 0.76, 0.83],
-                                                                        "font_scale_factor": 0.7,
-                                                                        "size": ["100%", 9],
-                                                                    }
-                                                                },
-                                                            ],
-                                                        }
-                                                    },
-                                                    {
-                                                        "strip_hint": {
-                                                            "type": "label",
-                                                            "text": "TAP TO JOIN",
-                                                            "color": [0.46, 0.51, 0.60],
-                                                            "font_scale_factor": 0.7,
-                                                            "anchor_from": "right_middle",
-                                                            "anchor_to": "right_middle",
-                                                            "offset": [-10, 0],
-                                                        }
-                                                    },
-                                                ],
+                                                "texture": "textures/ui/celestiahub/compass_crest",
+                                                "size": [24, 24],
+                                                "anchor_from": "center",
+                                                "anchor_to": "center",
+                                                "layer": 5,
                                             }
                                         },
+                                        {"crest_gap": {"type": "panel", "size": ["100%", 17]}},
+                                        make_rail_tab(3, "tab_realms", True),
+                                        {"t_gap1": {"type": "panel", "size": ["100%", 6]}},
+                                        make_rail_tab(4, "tab_wardrobe", False),
+                                        {"t_gap2": {"type": "panel", "size": ["100%", 6]}},
+                                        make_rail_tab(5, "tab_skills", False),
+                                        {"rail_fill": {"type": "panel", "size": ["100%", "fill"]}},
+                                        {"close_btn@server_form.celestiahub_close_button": {}},
                                     ],
                                 }
-                            }
+                            },
+                            # Right Astral Sea chart header
+                            {
+                                "header_title": {
+                                    "type": "label",
+                                    "text": "#text",
+                                    "color": [0.169, 0.118, 0.078],
+                                    "shadow": False,
+                                    "font_scale_factor": 1.0,
+                                    "anchor_from": "top_left",
+                                    "anchor_to": "top_left",
+                                    "offset": [122, 22],
+                                    "layer": 5,
+                                    "bindings": [
+                                        {"binding_name": "#title_text"},
+                                        {"binding_type": "view", "source_property_name": f"(#title_text - '{games_tag}')", "target_property_name": "#text"},
+                                    ],
+                                }
+                            },
+                            {
+                                "header_online": {
+                                    "type": "label",
+                                    "text": "#form_text",
+                                    "color": [0.937, 0.898, 0.808],
+                                    "shadow": False,
+                                    "font_scale_factor": 0.72,
+                                    "anchor_from": "top_left",
+                                    "anchor_to": "top_left",
+                                    "offset": [344, 24],
+                                    "layer": 5,
+                                    "bindings": [{"binding_name": "#form_text"}],
+                                }
+                            },
+                            # Primary Featured Horizontal Hero Row (Survival)
+                            {
+                                "hero_scene": {
+                                    "type": "image",
+                                    "texture": f"textures/ui/celestiahub/scene_{hero['id']}",
+                                    "size": [128, 64],
+                                    "anchor_from": "top_left",
+                                    "anchor_to": "top_left",
+                                    "offset": [114, 58],
+                                    "layer": 5,
+                                }
+                            },
+                            {
+                                "hero_text_col": {
+                                    "type": "stack_panel",
+                                    "orientation": "vertical",
+                                    "size": [142, 34],
+                                    "anchor_from": "top_left",
+                                    "anchor_to": "top_left",
+                                    "offset": [250, 60],
+                                    "collection_name": "form_buttons",
+                                    "controls": [{
+                                        "lbl": {
+                                            "type": "label",
+                                            "collection_index": 0,
+                                            "size": ["100%", "100%"],
+                                            "text": "#form_button_text",
+                                            "color": [0.345, 0.757, 0.302],
+                                            "shadow": True,
+                                            "font_scale_factor": 0.82,
+                                            "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
+                                        }
+                                    }],
+                                }
+                            },
+                            {
+                                "hero_join_col": {
+                                    "type": "stack_panel",
+                                    "orientation": "vertical",
+                                    "size": [142, 20],
+                                    "anchor_from": "top_left",
+                                    "anchor_to": "top_left",
+                                    "offset": [250, 99],
+                                    "collection_name": "form_buttons",
+                                    "controls": [{
+                                        "join_0@server_form.celestiahub_btn_emerald": {
+                                            "collection_index": 0,
+                                            "$btn_label": f"{play_label} {hero['name']}",
+                                        }
+                                    }],
+                                }
+                            },
+                            # Bottom Compact Ticket 1 (Skyblock)
+                            {
+                                "t1_scene": {
+                                    "type": "image",
+                                    "texture": f"textures/ui/celestiahub/scene_{sec_left['id']}",
+                                    "size": [56, 56],
+                                    "anchor_from": "top_left",
+                                    "anchor_to": "top_left",
+                                    "offset": [113, 140],
+                                    "layer": 5,
+                                }
+                            },
+                            {
+                                "t1_text_col": {
+                                    "type": "stack_panel",
+                                    "orientation": "vertical",
+                                    "size": [74, 28],
+                                    "anchor_from": "top_left",
+                                    "anchor_to": "top_left",
+                                    "offset": [173, 143],
+                                    "collection_name": "form_buttons",
+                                    "controls": [{
+                                        "lbl": {
+                                            "type": "label",
+                                            "collection_index": 1,
+                                            "size": ["100%", "100%"],
+                                            "text": "#form_button_text",
+                                            "color": [0.478, 0.655, 1.0],
+                                            "shadow": True,
+                                            "font_scale_factor": 0.72,
+                                            "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
+                                        }
+                                    }],
+                                }
+                            },
+                            {
+                                "t1_join_col": {
+                                    "type": "stack_panel",
+                                    "orientation": "vertical",
+                                    "size": [73, 20],
+                                    "anchor_from": "top_left",
+                                    "anchor_to": "top_left",
+                                    "offset": [173, 175],
+                                    "collection_name": "form_buttons",
+                                    "controls": [{
+                                        "join_1@server_form.celestiahub_btn_astral": {
+                                            "collection_index": 1,
+                                            "$btn_label": play_label,
+                                        }
+                                    }],
+                                }
+                            },
+                            # Bottom Compact Ticket 2 (KitPvP)
+                            {
+                                "t2_scene": {
+                                    "type": "image",
+                                    "texture": f"textures/ui/celestiahub/scene_{sec_right['id']}",
+                                    "size": [56, 56],
+                                    "anchor_from": "top_left",
+                                    "anchor_to": "top_left",
+                                    "offset": [264, 140],
+                                    "layer": 5,
+                                }
+                            },
+                            {
+                                "t2_text_col": {
+                                    "type": "stack_panel",
+                                    "orientation": "vertical",
+                                    "size": [74, 28],
+                                    "anchor_from": "top_left",
+                                    "anchor_to": "top_left",
+                                    "offset": [324, 143],
+                                    "collection_name": "form_buttons",
+                                    "controls": [{
+                                        "lbl": {
+                                            "type": "label",
+                                            "collection_index": 2,
+                                            "size": ["100%", "100%"],
+                                            "text": "#form_button_text",
+                                            "color": [0.89, 0.706, 0.298],
+                                            "shadow": True,
+                                            "font_scale_factor": 0.72,
+                                            "bindings": [{"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}],
+                                        }
+                                    }],
+                                }
+                            },
+                            {
+                                "t2_join_col": {
+                                    "type": "stack_panel",
+                                    "orientation": "vertical",
+                                    "size": [73, 20],
+                                    "anchor_from": "top_left",
+                                    "anchor_to": "top_left",
+                                    "offset": [324, 175],
+                                    "collection_name": "form_buttons",
+                                    "controls": [{
+                                        "join_2@server_form.celestiahub_btn_brass": {
+                                            "collection_index": 2,
+                                            "$btn_label": play_label,
+                                        }
+                                    }],
+                                }
+                            },
                         ],
                     }
                 },
@@ -852,81 +752,74 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                 },
             ],
             "controls": [
-                {"dim_bg": {"type": "image", "texture": "textures/ui/Black", "alpha": 0.72, "size": ["100%", "100%"], "layer": 1}},
+                {"dim_bg": {"type": "image", "texture": "textures/ui/Black", "alpha": 0.65, "size": ["100%", "100%"], "layer": 1}},
                 {
                     "sub_frame": {
                         "type": "image",
-                        "texture": "textures/ui/celestiahub/panel_hub",
+                        "texture": "textures/ui/celestiahub/panel_atlas_9s",
                         "size": ["86%", "84%"],
                         "max_size": [340, 210],
                         "min_size": [230, 160],
                         "anchor_from": "center",
                         "anchor_to": "center",
                         "layer": 2,
-                        "controls": [
-                            {
-                                "sub_inner": {
-                                    "type": "stack_panel",
-                                    "orientation": "vertical",
-                                    "size": ["100% - 20px", "100% - 18px"],
-                                    "anchor_from": "center",
-                                    "anchor_to": "center",
-                                    "layer": 3,
-                                    "controls": [
-                                        {
-                                            "sub_header": {
-                                                "type": "stack_panel",
-                                                "orientation": "horizontal",
-                                                "size": ["100%", 20],
-                                                "controls": [
-                                                    {
-                                                        "sub_title": {
-                                                            "type": "label",
-                                                            "text": "#text",
-                                                            "color": [0.957, 0.965, 0.98],
-                                                            "shadow": True,
-                                                            "size": ["fill", 12],
-                                                            "layer": 5,
-                                                            "bindings": [
-                                                                {"binding_name": "#title_text"},
-                                                                {"binding_type": "view", "source_property_name": f"(#title_text - '{sub_tag}')", "target_property_name": "#text"},
-                                                            ],
-                                                        }
-                                                    },
-                                                    {"close_btn@server_form.celestiahub_close_button": {}},
-                                                ],
-                                            }
-                                        },
-                                        {"gap_a": {"type": "panel", "size": ["100%", 6]}},
-                                        {
-                                            "scroll@common.scrolling_panel": {
-                                                "size": ["100%", "fill"],
-                                                "$show_background": False,
-                                                "$scrolling_content": "server_form.long_form_scrolling_content",
-                                                "$scroll_size": [5, "100% - 4px"],
-                                                "$scrolling_pane_size": ["100% - 4px", "100% - 2px"],
-                                                "$scrolling_pane_offset": [2, 0],
-                                                "$scroll_bar_right_padding_size": [0, 0],
-                                            }
-                                        },
-                                    ],
-                                }
+                        "controls": [{
+                            "sub_inner": {
+                                "type": "stack_panel",
+                                "orientation": "vertical",
+                                "size": ["100% - 22px", "100% - 20px"],
+                                "anchor_from": "center",
+                                "anchor_to": "center",
+                                "layer": 3,
+                                "controls": [
+                                    {
+                                        "sub_header": {
+                                            "type": "stack_panel",
+                                            "orientation": "horizontal",
+                                            "size": ["100%", 20],
+                                            "controls": [
+                                                {
+                                                    "sub_title": {
+                                                        "type": "label",
+                                                        "text": "#text",
+                                                        "color": [0.937, 0.898, 0.808],
+                                                        "shadow": True,
+                                                        "size": ["fill", 12],
+                                                        "layer": 5,
+                                                        "bindings": [
+                                                            {"binding_name": "#title_text"},
+                                                            {"binding_type": "view", "source_property_name": f"(#title_text - '{sub_tag}')", "target_property_name": "#text"},
+                                                        ],
+                                                    }
+                                                },
+                                                {"close_btn@server_form.celestiahub_close_button": {}},
+                                            ],
+                                        }
+                                    },
+                                    {"gap_a": {"type": "panel", "size": ["100%", 6]}},
+                                    {
+                                        "scroll@common.scrolling_panel": {
+                                            "size": ["100%", "fill"],
+                                            "$show_background": False,
+                                            "$scrolling_content": "server_form.long_form_scrolling_content",
+                                            "$scroll_size": [5, "100% - 4px"],
+                                            "$scrolling_pane_size": ["100% - 4px", "100% - 2px"],
+                                            "$scrolling_pane_offset": [2, 0],
+                                            "$scroll_bar_right_padding_size": [0, 0],
+                                        }
+                                    },
+                                ],
                             }
-                        ],
+                        }],
                     }
                 },
             ],
         },
     }
 
-    for g in games[:3]:
-        cid = str(g["id"])
-        out[f"celestiahub_play_btn_{cid}"] = make_mode_play_btn(cid, hex_rgb01(str(g.get("accent-color", "#52A8FF"))))
-    return out
-
 
 # ---------------------------------------------------------------------------
-# Proportional mixed-case Minecraft-proportion pixel font (PREVIEW PNG ONLY!)
+# Crisp pixel font (PREVIEW PNG ONLY — never bundled inside RP!)
 # ---------------------------------------------------------------------------
 
 MC_FONT_GLYPHS: Dict[str, Tuple[int, List[str]]] = {
@@ -994,242 +887,224 @@ MC_FONT_GLYPHS: Dict[str, Tuple[int, List[str]]] = {
     "9": (0, [".###.", "#...#", "#...#", ".####", "....#", "...#.", ".##.."]),
     " ": (0, ["..."]),
     "-": (3, ["###"]),
-    "–": (3, ["####"]),
     ".": (6, ["#"]),
     ",": (5, [".#", "#."]),
     ":": (2, ["#", ".", ".", ".", "#"]),
     "&": (0, [".##..", "#..#.", ".##..", "#.#.#", "#..#.", "#.##.", ".##.#"]),
     "/": (0, ["...#", "...#", "..#.", "..#.", ".#..", "#...", "#..."]),
     "|": (0, ["#", "#", "#", "#", "#", "#", "#"]),
-    "•": (3, ["##", "##"]),
     "·": (3, ["#"]),
     "(": (0, [".#", "#.", "#.", "#.", "#.", "#.", ".#"]),
     ")": (0, ["#.", ".#", ".#", ".#", ".#", ".#", "#."]),
+    "[": (0, ["##", "#.", "#.", "#.", "#.", "#.", "##"]),
+    "]": (0, ["##", ".#", ".#", ".#", ".#", ".#", "##"]),
     "+": (1, ["..#..", "..#..", "#####", "..#..", "..#.."]),
     "×": (2, ["#...#", ".#.#.", "..#..", ".#.#.", "#...#"]),
-    "—": (3, ["#####"]),
+    "%": (0, ["##..#", "##.#.", "..#..", ".#.##", "#..##", ".....", "....."]),
+    "<": (1, ["...#", "..#.", ".#..", "#...", ".#..", "..#.", "...#"]),
+    "=": (2, ["####", "....", "####"]),
 }
 
 
-def measure_mc_text(text: str, scale: int = 1, bold: bool = False) -> int:
+def measure_mc(text: str, scale: int = 1) -> int:
     if not text:
         return 0
-    step_gap = 2 if bold else 1
-    return max(0, sum((len(MC_FONT_GLYPHS.get(ch, MC_FONT_GLYPHS[" "])[1][0]) + step_gap) * scale for ch in text) - step_gap * scale)
+    return max(0, sum((len(MC_FONT_GLYPHS.get(ch, MC_FONT_GLYPHS[" "])[1][0]) + 1) * scale for ch in text) - scale)
 
 
-def draw_mc_text(img: Image.Image, x: int, y: int, text: str, color: RGBA, scale: int = 1,
-                 shadow: RGBA | None = None, bold: bool = False) -> int:
-    cursor = x
+def draw_mc(img: Image.Image, x: int, y: int, text: str, col: RGBA, scale: int = 1, shadow: RGBA | None = None) -> None:
+    cx = x
     for ch in text:
-        y_off, rows = MC_FONT_GLYPHS.get(ch, MC_FONT_GLYPHS[" "])
+        yo, rows = MC_FONT_GLYPHS.get(ch, MC_FONT_GLYPHS[" "])
         gw = len(rows[0])
         if shadow is not None:
             for ry, row in enumerate(rows):
-                for rx, val in enumerate(row):
-                    if val == "#":
-                        rect(img, cursor + (rx + 1) * scale, y + (y_off + ry + 1) * scale,
-                             cursor + (rx + 2) * scale - 1 + (scale if bold else 0),
-                             y + (y_off + ry + 2) * scale - 1, shadow)
+                for rx, v in enumerate(row):
+                    if v == "#":
+                        rect(img, cx + (rx + 1) * scale, y + (yo + ry + 1) * scale,
+                             cx + (rx + 2) * scale - 1, y + (yo + ry + 2) * scale - 1, shadow)
         for ry, row in enumerate(rows):
-            for rx, val in enumerate(row):
-                if val == "#":
-                    rect(img, cursor + rx * scale, y + (y_off + ry) * scale,
-                         cursor + (rx + 1) * scale - 1, y + (y_off + ry + 1) * scale - 1, color)
-                    if bold:
-                        rect(img, cursor + (rx + 1) * scale, y + (y_off + ry) * scale,
-                             cursor + (rx + 2) * scale - 1, y + (y_off + ry + 1) * scale - 1, color)
-        cursor += (gw + (2 if bold else 1)) * scale
-    return cursor - x
+            for rx, v in enumerate(row):
+                if v == "#":
+                    rect(img, cx + rx * scale, y + (yo + ry) * scale,
+                         cx + (rx + 1) * scale - 1, y + (yo + ry + 1) * scale - 1, col)
+        cx += (gw + 1) * scale
 
 
-def wrap_mc_text(text: str, max_px: int, scale: int = 1) -> List[str]:
-    words = text.split()
-    lines: List[str] = []
-    cur = ""
-    for word in words:
-        cand = (cur + " " + word).strip()
-        if measure_mc_text(cand, scale) <= max_px:
-            cur = cand
-        else:
-            if cur:
-                lines.append(cur)
-            cur = word
-    if cur:
-        lines.append(cur)
-    return lines
+def draw_mini_icon(img: Image.Image, x: int, y: int, kind: str) -> None:
+    """Tiny 10x10 schematic vanilla icons strictly for the illustrative preview PNG."""
+    icons = {
+        "compass": [
+            "...####...",
+            "..#WWWW#..",
+            ".#WWPPWW#.",
+            "#WWWRRWWW#",
+            "#WWWRRWWW#",
+            "#WWWBBWWW#",
+            "#WWWBBWWW#",
+            ".#WWBBWW#.",
+            "..#WWWW#..",
+            "...####...",
+        ],
+        "tunic": [
+            ".###..###.",
+            "##LL##LL##",
+            "##LLLLLL##",
+            "..LLLLLL..",
+            "..LLddLL..",
+            "..LLddLL..",
+            "..LLLLLL..",
+            "..LLLLLL..",
+            "..dd..dd..",
+            "..........",
+        ],
+        "book": [
+            "..######..",
+            ".#PPPPPP#.",
+            ".#PCCCCP#.",
+            ".#PPPPPP#.",
+            ".#PWWWWP#.",
+            ".#PPPPPP#.",
+            ".#PPGGPP#.",
+            ".#PPPPPP#.",
+            "..######..",
+            "..........",
+        ],
+    }
+    cmap = {
+        ".": (0, 0, 0, 0),
+        "#": PAL["ink"],
+        "W": PAL["parch"],
+        "P": PAL["peri"],
+        "R": hx("#C94A3B"),
+        "B": PAL["sea_mid"],
+        "L": hx("#A66742"),
+        "d": hx("#6E4028"),
+        "C": PAL["peri"],
+        "G": PAL["brass"],
+    }
+    for ry, row in enumerate(icons[kind]):
+        for rx, ch in enumerate(row):
+            if ch != ".":
+                px(img, x + rx, y + ry, cmap[ch])
 
 
-def nine_slice_render(sprite: Image.Image, target_w: int, target_h: int, border: int) -> Image.Image:
-    sw, sh = sprite.size
-    out = new_canvas(target_w, target_h)
-    b = border
-    out.paste(sprite.crop((0, 0, b, b)), (0, 0))
-    out.paste(sprite.crop((sw - b, 0, sw, b)), (target_w - b, 0))
-    out.paste(sprite.crop((0, sh - b, b, sh)), (0, target_h - b))
-    out.paste(sprite.crop((sw - b, sh - b, sw, sh)), (target_w - b, target_h - b))
-    out.paste(sprite.crop((b, 0, sw - b, b)).resize((max(1, target_w - 2 * b), b), Image.Resampling.NEAREST), (b, 0))
-    out.paste(sprite.crop((b, sh - b, sw - b, sh)).resize((max(1, target_w - 2 * b), b), Image.Resampling.NEAREST), (b, target_h - b))
-    out.paste(sprite.crop((0, b, b, sh - b)).resize((b, max(1, target_h - 2 * b)), Image.Resampling.NEAREST), (0, b))
-    out.paste(sprite.crop((sw - b, b, sw, sh - b)).resize((b, max(1, target_h - 2 * b)), Image.Resampling.NEAREST), (target_w - b, b))
-    out.paste(sprite.crop((b, b, sw - b, sh - b)).resize((max(1, target_w - 2 * b), max(1, target_h - 2 * b)), Image.Resampling.NEAREST), (b, b))
-    return out
+def draw_atlas_instance(canvas: Image.Image, ox: int, oy: int, sprites: Dict[str, Image.Image], cfg: dict,
+                        hovered_btn: str | None = None, show_crosshair: bool = False,
+                        is_java: bool = True) -> None:
+    """Draw one 2x nearest-neighbor (840x436) Astral Sea & Warm Oak Cartographer's Atlas."""
+    S = 2
 
+    def paste_2x(name: str, lx: int, ly: int) -> None:
+        sp = sprites[name]
+        canvas.alpha_composite(sp.resize((sp.width * S, sp.height * S), Image.Resampling.NEAREST), (ox + lx * S, oy + ly * S))
 
-def render_preview(cfg: dict, sprites: dict) -> Path:
-    """
-    Razor-sharp illustrative preview matching exact visual proportions of the reference:
-    - All pixel-art banners are scaled strictly at 2x nearest-neighbor (288x162).
-    - Title uses 3x, card names 2x, tagline/features/details sleek 1x (zero text overflow,
-      matching real Bedrock font_scale_factor ~0.68-0.72 vs banner resolution).
-    - Top: Bedrock Edition (.mcpack JSON UI). Bottom: honest Java Paper Dialog API 1.21.7+.
-    """
-    W, H = 1040, 1068
-    canvas = new_canvas(W, H, hex_rgba("#07090E"))
-
-    # Top disclaimer strip
-    rect(canvas, 0, 0, W - 1, 28, hex_rgba("#121620"))
-    hline(canvas, 0, W - 1, 28, P["panel_rim"])
-    disc = "Illustrative preview  ·  Not a live Minecraft screenshot  ·  2x integer pixel art"
-    draw_mc_text(canvas, (W - measure_mc_text(disc, 1)) // 2, 10, disc, P["muted"], 1, P["outer"])
+    paste_2x("panel_atlas", 0, 0)
+    paste_2x("compass_crest", 33, 19)
 
     title = str(cfg["ui"]["title"])
-    subtitle = str(cfg["ui"]["subtitle"]).replace("{online}", "2")
+    online = str(cfg["ui"]["subtitle"]).replace("{online}", "2")
     play_lbl = str(cfg["ui"]["play-button-label"])
     close_lbl = str(cfg["ui"]["close-button-label"])
     tabs = cfg["tabs"]
-    tab_items = [(k, str(tabs[k]["label"])) for k in ("games", "info", "links") if tabs.get(k, {}).get("enabled", False)]
-    games = [g for g in cfg["games"] if g.get("enabled", True)]
+    games = cfg["games"]
 
-    # ------------------------------------------------------------------
-    # SECTION 1: BEDROCK EDITION (Exact reference-matched .mcpack JSON UI)
-    # ------------------------------------------------------------------
-    lbl_be = "Bedrock Edition  ·  Floodgate SimpleForm + .mcpack JSON UI (matches reference)"
-    draw_mc_text(canvas, 28, 44, lbl_be, P["surv_rim"], 2, P["outer"])
+    # Header parchment ribbon + brass online badge
+    draw_mc(canvas, ox + 120 * S, oy + 20 * S, title, PAL["ink"], 2)
+    draw_mc(canvas, ox + 346 * S, oy + 24 * S, online, PAL["parch"], 1)
 
-    bx, by, bw, bh = 28, 70, 984, 520
-    canvas.alpha_composite(nine_slice_render(sprites["panel_hub"].resize((48, 48), Image.Resampling.NEAREST), bw, bh, 12), (bx, by))
+    # Left wooden rail tabs (real vanilla icons represented schematically in preview only!)
+    tab_defs = [
+        ("tab_games", str(tabs["games"]["label"]), "compass", True, 56),
+        ("tab_info", str(tabs["info"]["label"]), "tunic", False, 86),
+        ("tab_links", str(tabs["links"]["label"]), "book", False, 116),
+    ]
+    for tid, tlbl, ikind, active, ty in tab_defs:
+        sp_name = "btn_tab_active" if active else ("btn_tab_hover" if hovered_btn == tid else "btn_tab")
+        paste_2x(sp_name, 14, ty)
+        ico = new_img(10, 10)
+        draw_mini_icon(ico, 0, 0, ikind)
+        canvas.alpha_composite(ico.resize((20, 20), Image.Resampling.NEAREST), (ox + 19 * S, oy + (ty + 7) * S))
+        tcol = PAL["parch"] if (active or hovered_btn == tid) else PAL["parch_dk"]
+        draw_mc(canvas, ox + 33 * S, oy + (ty + 9) * S, tlbl, tcol, 1, PAL["ink"])
 
-    # Header (NO crest — bold white title + online subtitle + right pill tabs + X)
-    draw_mc_text(canvas, bx + 28, by + 22, title, P["text"], 3, P["outer"])
-    draw_mc_text(canvas, bx + 28, by + 54, subtitle, P["muted"], 2)
+    # Bottom Close control on rail: Java uses custom Close [F] button; Bedrock uses verified common.close_button (x)
+    if is_java:
+        c_sp = "btn_close_hover" if hovered_btn == "btn_close" else "btn_close"
+        paste_2x(c_sp, 14, 180)
+        cl_txt = f"{close_lbl} [F]"
+        draw_mc(canvas, ox + (14 + 39) * S - measure_mc(cl_txt, 1) // 2, oy + 188 * S, cl_txt, PAL["parch"], 1, PAL["ink"])
+    else:
+        cx0, cy0, cw = ox + 43 * S, oy + 180 * S, 20 * S
+        rect(canvas, cx0, cy0, cx0 + cw - 1, cy0 + cw - 1, PAL["oak_dk"])
+        hline(canvas, cx0, cx0 + cw - 1, cy0, PAL["ink"])
+        hline(canvas, cx0, cx0 + cw - 1, cy0 + cw - 1, PAL["ink"])
+        vline(canvas, cx0, cy0, cy0 + cw - 1, PAL["ink"])
+        vline(canvas, cx0 + cw - 1, cy0, cy0 + cw - 1, PAL["ink"])
+        draw_mc(canvas, cx0 + (cw - measure_mc("×", 2)) // 2, cy0 + (cw - 10) // 2, "×", PAL["parch"], 2, PAL["ink"])
 
-    tx = bx + bw - 28 - 34
-    rect(canvas, tx, by + 26, tx + 33, by + 59, P["nav_bg"])
-    hline(canvas, tx, tx + 33, by + 26, P["nav_rim"])
-    hline(canvas, tx, tx + 33, by + 59, P["nav_rim"])
-    vline(canvas, tx, by + 26, by + 59, P["nav_rim"])
-    vline(canvas, tx + 33, by + 26, by + 59, P["nav_rim"])
-    draw_mc_text(canvas, tx + 12, by + 38, "×", P["muted"], 2)
-    tx -= 12
+    # Primary Hero Row: Survival (wide horizontal card!)
+    hero = games[0]
+    paste_2x(f"scene_{hero['id']}", 114, 58)
+    draw_mc(canvas, ox + 250 * S, oy + 58 * S, str(hero["name"]), hx(str(hero["accent-color"])), 2, PAL["ink"])
+    draw_mc(canvas, ox + 250 * S, oy + 76 * S, str(hero["description"]), PAL["parch"], 1)
+    draw_mc(canvas, ox + 250 * S, oy + 87 * S, str(hero.get("features", "")), hx("#A6B8C9"), 1)
+    h_sp = "btn_join_emerald_hover" if hovered_btn == "join_survival" else "btn_join_emerald"
+    paste_2x(h_sp, 250, 99)
+    h_btn_txt = f"{play_lbl} {hero['name']}"
+    draw_mc(canvas, ox + (250 + 71) * S - measure_mc(h_btn_txt, 2) // 2, oy + 103 * S, h_btn_txt, PAL["ink"], 2)
 
-    for key, tlabel in reversed(tab_items):
-        tw = max(92, measure_mc_text(tlabel, 2) + 34)
-        tx -= tw
-        spr = sprites["btn_nav_active"] if key == "games" else sprites["btn_nav"]
-        canvas.alpha_composite(nine_slice_render(spr.resize((40, 40), Image.Resampling.NEAREST), tw, 34, 8), (tx, by + 26))
-        tcol = P["text"] if key == "games" else P["muted"]
-        draw_mc_text(canvas, tx + (tw - measure_mc_text(tlabel, 2)) // 2, by + 36, tlabel, tcol, 2, P["outer"] if key == "games" else None)
-        tx -= 8
+    # Bottom Compact Horizontal Tickets: Skyblock & KitPvP
+    for card, tx, b_base in (
+        (games[1], 108, "btn_join_astral"),
+        (games[2], 259, "btn_join_brass"),
+    ):
+        paste_2x(f"scene_{card['id']}", tx + 5, 140)
+        draw_mc(canvas, ox + (tx + 65) * S, oy + 141 * S, str(card["name"]), hx(str(card["accent-color"])), 2, PAL["ink"])
+        draw_mc(canvas, ox + (tx + 65) * S, oy + 158 * S, str(card["description"]), PAL["parch_dk"], 1)
+        b_sp = f"{b_base}_hover" if hovered_btn == f"join_{card['id']}" else b_base
+        paste_2x(b_sp, tx + 65, 175)
+        fg = PAL["parch"] if b_base == "btn_join_astral" else PAL["ink"]
+        draw_mc(canvas, ox + (tx + 65 + 37) * S - measure_mc(play_lbl, 2) // 2, oy + 179 * S, play_lbl, fg, 2)
 
-    # 3 Tall Color-Coded Mode Cards (exact 2x integer 288x162 branded banners!)
-    card_w, card_h, gap = 304, 336, 12
-    start_x = bx + (bw - (card_w * 3 + gap * 2)) // 2
-    card_y = by + 92
-    for idx, g in enumerate(games[:3]):
-        cid = str(g["id"])
-        cx = start_x + idx * (card_w + gap)
-        accent = hex_rgba(str(g.get("accent-color", "#52A8FF")))
-        card_spr = sprites[f"card_{cid}"].resize((48, 48), Image.Resampling.NEAREST)
-        canvas.alpha_composite(nine_slice_render(card_spr, card_w, card_h, 10), (cx, card_y))
-        banner_2x = sprites[f"banner_{cid}"].resize((288, 162), Image.Resampling.NEAREST)
-        canvas.alpha_composite(banner_2x, (cx + (card_w - 288) // 2, card_y + 9))
+    # Crisp Minecraft '+' crosshair cursor over hovered button (Java world-screen pointer!)
+    if show_crosshair:
+        cx, cy = ox + 321 * S, oy + 109 * S
+        hline(canvas, cx - 7, cx + 7, cy, PAL["parch"])
+        vline(canvas, cx, cy - 7, cy + 7, PAL["parch"])
 
-        # Short colored accent dash under banner (left-aligned, matches reference!)
-        rect(canvas, cx + 14, card_y + 184, cx + 48, card_y + 187, accent)
-        # Mode title (colored, crisp 2x)
-        draw_mc_text(canvas, cx + 14, card_y + 196, str(g["name"]), accent, 2, P["outer"])
-        # Tagline & features (sleek crisp 1x -> HUGE breathing room, ZERO clipping!)
-        draw_mc_text(canvas, cx + 14, card_y + 224, str(g["description"]), P["muted"], 1)
-        draw_mc_text(canvas, cx + 14, card_y + 240, str(g.get("features", "")), P["dim"], 1)
 
-        # Tinted PLAY button + right-aligned hotkey digit (1/2/3)
-        pb_w, pb_h = card_w - 28, 46
-        pb_x, pb_y = cx + 14, card_y + card_h - 60
-        btn_spr = sprites[f"btn_play_{cid}"].resize((40, 40), Image.Resampling.NEAREST)
-        canvas.alpha_composite(nine_slice_render(btn_spr, pb_w, pb_h, 8), (pb_x, pb_y))
-        draw_mc_text(canvas, pb_x + (pb_w - measure_mc_text(play_lbl, 2, True)) // 2, pb_y + 16, play_lbl, P["text"], 2, P["outer"], bold=True)
-        hk = str(g.get("hotkey", idx + 1))
-        draw_mc_text(canvas, pb_x + pb_w - 22, pb_y + 16, hk, accent, 2)
+def render_preview(cfg: dict, sprites: Dict[str, Image.Image]) -> Path:
+    W, H = 900, 1004
+    canvas = new_img(W, H, hx("#0B111A"))
 
-    # Bottom detail strip (matches reference bar!)
-    sx, sy, sw, sh = start_x, card_y + card_h + 18, card_w * 3 + gap * 2, 58
-    canvas.alpha_composite(nine_slice_render(sprites["detail_strip"].resize((48, 48), Image.Resampling.NEAREST), sw, sh, 8), (sx, sy))
-    feat = games[0]
-    feat_acc = hex_rgba(str(feat["accent-color"]))
-    rect(canvas, sx + 2, sy + 4, sx + 6, sy + sh - 5, feat_acc)
-    draw_mc_text(canvas, sx + 20, sy + 12, str(feat["name"]), feat_acc, 2, P["outer"])
-    draw_mc_text(canvas, sx + 20, sy + 35, str(feat.get("detail", "")), P["muted"], 1)
-    hint = "TAP TO JOIN"
-    draw_mc_text(canvas, sx + sw - measure_mc_text(hint, 1) - 20, sy + 25, hint, P["dim"], 1)
+    # Subtle ambient dark background blocks (pure flat pixel horizon behind the floating Java board)
+    rect(canvas, 0, 0, W - 1, 26, hx("#14202E"))
+    hline(canvas, 0, W - 1, 26, PAL["sea_lt"])
+    disc = "Illustrative preview  ·  Not a live Minecraft screenshot  ·  Astral Sea & Warm Oak Atlas (v4)"
+    draw_mc(canvas, (W - measure_mc(disc, 1)) // 2, 10, disc, PAL["parch_dk"], 1, PAL["ink"])
 
-    # ------------------------------------------------------------------
-    # SECTION 2: JAVA EDITION (Honest Native Paper Dialog API 1.21.7+)
-    # ------------------------------------------------------------------
-    lbl_je = "Java Edition (1.21.7+)  ·  Native Paper Dialog API + 144x81 Branded RP"
-    draw_mc_text(canvas, 28, 610, lbl_je, P["sky_rim"], 2, P["outer"])
-    lbl_je2 = "Honest note: native gray dialog buttons (full shader UI like reference requires boss-bar + GLSL core-shader engine)"
-    draw_mc_text(canvas, 28, 632, lbl_je2, P["muted"], 1)
+    # Section 1: Java Edition (100% custom buttons — ZERO vanilla Dialog API!)
+    lbl_je = "Java Edition (1.21.7+)  ·  Custom ItemDisplay + Interaction Atlas Board  (ZERO vanilla Dialog!)"
+    draw_mc(canvas, 30, 38, lbl_je, PAL["em"], 1, PAL["ink"])
+    lbl_je_sub = "Crosshair hover swaps custom RP texture + click sound  ·  Press [F] or click Close to exit"
+    draw_mc(canvas, 30, 50, lbl_je_sub, hx("#A6B8C9"), 1)
+    draw_atlas_instance(canvas, 30, 64, sprites, cfg, hovered_btn="join_survival", show_crosshair=True, is_java=True)
 
-    jx, jy, jw, jh = 28, 650, 984, 376
-    rect(canvas, jx, jy, jx + jw - 1, jy + jh - 1, hex_rgba("#12151C"))
-    hline(canvas, jx, jx + jw - 1, jy, hex_rgba("#383F4E"))
-    hline(canvas, jx, jx + jw - 1, jy + 1, hex_rgba("#383F4E"))
-    hline(canvas, jx, jx + jw - 1, jy + jh - 1, P["outer"])
-    vline(canvas, jx, jy, jy + jh - 1, hex_rgba("#383F4E"))
-    vline(canvas, jx + jw - 1, jy, jy + jh - 1, P["outer"])
+    # Section 2: Bedrock Edition (.mcpack ui/server_form.json)
+    lbl_be = "Bedrock Edition  ·  Floodgate SimpleForm + isolated ui/server_form.json (same Atlas layout)"
+    draw_mc(canvas, 30, 514, lbl_be, PAL["peri"], 1, PAL["ink"])
+    lbl_be_sub = "Mouse, touch & controller safe  ·  Mojangles font only  ·  Tag-isolated from Earth CelestiaUI"
+    draw_mc(canvas, 30, 526, lbl_be_sub, hx("#A6B8C9"), 1)
+    draw_atlas_instance(canvas, 30, 540, sprites, cfg, hovered_btn=None, show_crosshair=False, is_java=False)
 
-    draw_mc_text(canvas, jx + (jw - measure_mc_text(title, 3)) // 2, jy + 18, title, P["text"], 3, P["outer"])
-    draw_mc_text(canvas, jx + (jw - measure_mc_text(subtitle, 1)) // 2, jy + 48, subtitle, P["muted"], 1)
-
-    bx0 = jx + (jw - (288 * 3 + 16 * 2)) // 2
-    for idx, g in enumerate(games[:3]):
-        banner_2x = sprites[f"banner_{g['id']}"].resize((288, 162), Image.Resampling.NEAREST)
-        canvas.alpha_composite(banner_2x, (bx0 + idx * 304, jy + 68))
-
-    full_summary = "   |   ".join(f"{g['name']} - {g['description']}" for g in games[:3])
-    draw_mc_text(canvas, jx + (jw - measure_mc_text(full_summary, 1)) // 2, jy + 244, full_summary, P["muted"], 1)
-
-    def draw_vanilla_btn(x0: int, y0: int, w: int, h: int, text: str, fg: RGBA, scale: int = 2) -> None:
-        rect(canvas, x0, y0, x0 + w - 1, y0 + h - 1, hex_rgba("#6E7178"))
-        hline(canvas, x0, x0 + w - 1, y0, P["outer"])
-        hline(canvas, x0, x0 + w - 1, y0 + h - 1, P["outer"])
-        vline(canvas, x0, y0, y0 + h - 1, P["outer"])
-        vline(canvas, x0 + w - 1, y0, y0 + h - 1, P["outer"])
-        hline(canvas, x0 + 2, x0 + w - 3, y0 + 2, hex_rgba("#999DA6"))
-        vline(canvas, x0 + 2, y0 + 2, y0 + h - 3, hex_rgba("#999DA6"))
-        hline(canvas, x0 + 2, x0 + w - 3, y0 + h - 3, hex_rgba("#4A4C52"))
-        tw = measure_mc_text(text, scale)
-        draw_mc_text(canvas, x0 + (w - tw) // 2, y0 + (h - 7 * scale) // 2, text, fg, scale, hex_rgba("#1A1B1F"))
-
-    for idx, g in enumerate(games[:3]):
-        lbl = f"{play_lbl} {g['name']}  {g.get('hotkey', idx + 1)}"
-        draw_vanilla_btn(bx0 + idx * 304, jy + 264, 288, 30, lbl, hex_rgba(str(g["accent-color"])), scale=2)
-
-    for idx, (key, tlabel) in enumerate(tab_items[:3]):
-        lbl = f"• {tlabel} •" if key == "games" else tlabel
-        fg = P["surv_rim"] if key == "games" else hex_rgba("#E0E6F0")
-        draw_vanilla_btn(bx0 + idx * 304, jy + 302, 288, 30, lbl, fg, scale=2)
-
-    draw_vanilla_btn(jx + (jw - 200) // 2, jy + 340, 200, 26, close_lbl, hex_rgba("#B4BAC6"), scale=2)
-
-    foot = "Same config.yml copy & 144x81 pixel banners  ·  Native MC fonts only in-game (Mojangles / minecraft:default)"
-    draw_mc_text(canvas, (W - measure_mc_text(foot, 1)) // 2, H - 22, foot, P["dim"], 1)
+    foot = "100% original design (zero LocoUI similarity)  ·  <= 16 colors per sprite/scene  ·  Native MC fonts in-game"
+    draw_mc(canvas, (W - measure_mc(foot, 1)) // 2, H - 18, foot, PAL["parch_dk"], 1)
 
     PREVIEW_OUT.mkdir(parents=True, exist_ok=True)
-    out_path = PREVIEW_OUT / "celestiahub-preview.png"
-    canvas.save(out_path, optimize=False)
-    return out_path
+    out = PREVIEW_OUT / "celestiahub-preview.png"
+    canvas.save(out, optimize=False)
+    return out
 
 
 def write_deterministic_zip(source_dir: Path, out_zip: Path) -> None:
@@ -1263,61 +1138,21 @@ def main() -> None:
 
     java_root = ASSETS_OUT / "java-rp"
     bedrock_root = ASSETS_OUT / "bedrock-rp"
+    sprites = build_all_sprites()
+    pack_icon = sprites["compass_crest"].resize((64, 64), Image.Resampling.NEAREST)
 
-    sprites = {
-        "panel_hub": make_bordered_box(24, 24, P["bg"], P["panel_rim"], thick=1),
-        "detail_strip": make_bordered_box(24, 24, P["strip_bg"], P["strip_rim"], thick=1),
-        "card_survival": make_bordered_box(24, 24, P["card_bg"], P["surv_rim"], thick=2),
-        "card_skyblock": make_bordered_box(24, 24, P["card_bg"], P["card_rim"], thick=1),
-        "card_kitpvp": make_bordered_box(24, 24, P["card_bg"], P["card_rim"], thick=1),
-        "btn_nav": make_bordered_box(20, 20, P["nav_bg"], P["nav_rim"], thick=1),
-        "btn_nav_hover": make_bordered_box(20, 20, P["nav_hov"], P["nav_act_rim"], thick=1),
-        "btn_nav_active": make_bordered_box(20, 20, P["nav_act"], P["nav_act_rim"], thick=1),
-        "btn_play_survival": make_bordered_box(20, 20, P["surv_btn"], P["surv_btn_rim"], thick=1),
-        "btn_play_survival_hover": make_bordered_box(20, 20, P["surv_btn_hov"], P["surv_rim"], thick=1),
-        "btn_play_survival_pressed": make_bordered_box(20, 20, P["surv_btn_prs"], P["surv_btn_rim"], thick=1),
-        "btn_play_skyblock": make_bordered_box(20, 20, P["sky_btn"], P["sky_btn_rim"], thick=1),
-        "btn_play_skyblock_hover": make_bordered_box(20, 20, P["sky_btn_hov"], P["sky_rim"], thick=1),
-        "btn_play_skyblock_pressed": make_bordered_box(20, 20, P["sky_btn_prs"], P["sky_btn_rim"], thick=1),
-        "btn_play_kitpvp": make_bordered_box(20, 20, P["pvp_btn"], P["pvp_btn_rim"], thick=1),
-        "btn_play_kitpvp_hover": make_bordered_box(20, 20, P["pvp_btn_hov"], P["pvp_rim"], thick=1),
-        "btn_play_kitpvp_pressed": make_bordered_box(20, 20, P["pvp_btn_prs"], P["pvp_btn_rim"], thick=1),
-        "hub_crest": make_hub_crest(),
-        "banner_survival": build_survival_banner(),
-        "banner_skyblock": build_skyblock_banner(),
-        "banner_kitpvp": build_kitpvp_banner(),
-    }
-
-    pack_icon = sprites["hub_crest"].resize((64, 64), Image.Resampling.NEAREST)
-    nineslice_specs = {
-        "panel_hub": (24, 24, 6),
-        "detail_strip": (24, 24, 4),
-        "card_survival": (24, 24, 5),
-        "card_skyblock": (24, 24, 5),
-        "card_kitpvp": (24, 24, 5),
-        "btn_nav": (20, 20, 4),
-        "btn_nav_hover": (20, 20, 4),
-        "btn_nav_active": (20, 20, 4),
-        "btn_play_survival": (20, 20, 4),
-        "btn_play_survival_hover": (20, 20, 4),
-        "btn_play_survival_pressed": (20, 20, 4),
-        "btn_play_skyblock": (20, 20, 4),
-        "btn_play_skyblock_hover": (20, 20, 4),
-        "btn_play_skyblock_pressed": (20, 20, 4),
-        "btn_play_kitpvp": (20, 20, 4),
-        "btn_play_kitpvp_hover": (20, 20, 4),
-        "btn_play_kitpvp_pressed": (20, 20, 4),
-    }
-
-    # --- Java Resource Pack ---
-    j_font_tex = java_root / "assets" / "celestiahub" / "textures" / "font"
+    # --- Java Resource Pack (ZERO assets/minecraft/ overrides!) ---
+    j_item_defs = java_root / "assets" / "celestiahub" / "items"
+    j_item_models = java_root / "assets" / "celestiahub" / "models" / "item"
+    j_item_tex = java_root / "assets" / "celestiahub" / "textures" / "item"
     j_gui_tex = java_root / "assets" / "celestiahub" / "textures" / "gui" / "sprites" / "celestiahub"
-    j_font_tex.mkdir(parents=True, exist_ok=True)
-    j_gui_tex.mkdir(parents=True, exist_ok=True)
+    j_font_tex = java_root / "assets" / "celestiahub" / "textures" / "font"
+    for d in (j_item_defs, j_item_models, j_item_tex, j_gui_tex, j_font_tex):
+        d.mkdir(parents=True, exist_ok=True)
 
     write_json(java_root / "pack.mcmeta", {
         "pack": {
-            "description": "Celestia Nation Hub UI Resources v1.0.0 (namespace: celestiahub)",
+            "description": "CelestiaHubUI Atlas v4 (namespace: celestiahub, custom ItemDisplay buttons)",
             "pack_format": 64,
             "supported_formats": [64, 75],
             "min_format": [64, 0],
@@ -1325,58 +1160,80 @@ def main() -> None:
         }
     })
     pack_icon.save(java_root / "pack.png")
-    for name in ("survival", "skyblock", "kitpvp"):
-        sprites[f"banner_{name}"].save(j_font_tex / f"{name}_banner.png")
-    for name, (w, h, border) in nineslice_specs.items():
-        sprites[name].save(j_gui_tex / f"{name}.png")
-        write_json(j_gui_tex / f"{name}.png.mcmeta", java_nineslice_mcmeta(w, h, border))
 
-    # Isolated bitmap font (144x81 exact 1:1 integer pixels, height=81, ascent=72)
+    for name in JAVA_DISPLAY_MODELS:
+        sprites[name].save(j_item_tex / f"{name}.png")
+        write_json(j_item_defs / f"{name}.json", java_item_definition(name))
+        write_json(j_item_models / f"{name}.json", java_flat_quad_model(name))
+
+    # Optional isolated 9-slice sidecars & font providers (compatibility, <= 16 colors!)
+    ns_specs = {
+        "panel_atlas_9s": (24, 24, 6),
+        "ticket_9s": (20, 20, 4),
+        "ribbon_9s": (24, 20, 4),
+    }
+    for name, (w, h, b) in ns_specs.items():
+        sprites[name].save(j_gui_tex / f"{name}.png")
+        write_json(j_gui_tex / f"{name}.png.mcmeta", java_nineslice_mcmeta(w, h, b))
+
+    for scene_key in ("survival", "skyblock", "kitpvp"):
+        sprites[f"scene_{scene_key}"].save(j_font_tex / f"{scene_key}_banner.png")
     write_json(java_root / "assets" / "celestiahub" / "font" / "ui.json", {
         "providers": [
-            {
-                "type": "space",
-                "advances": {
-                    "\uE920": 4, "\uE921": 6, "\uE922": 8, "\uE923": 12,
-                    "\uE924": 16, "\uE925": 40, "\uE926": -1, "\uE927": -4, "\uE928": -8,
-                },
-            },
-            {"type": "bitmap", "file": "celestiahub:font/survival_banner.png", "height": 81, "ascent": 72, "chars": ["\uE901"]},
-            {"type": "bitmap", "file": "celestiahub:font/skyblock_banner.png", "height": 81, "ascent": 72, "chars": ["\uE902"]},
-            {"type": "bitmap", "file": "celestiahub:font/kitpvp_banner.png", "height": 81, "ascent": 72, "chars": ["\uE903"]},
+            {"type": "bitmap", "file": "celestiahub:font/survival_banner.png", "height": 64, "ascent": 56, "chars": ["\uE901"]},
+            {"type": "bitmap", "file": "celestiahub:font/skyblock_banner.png", "height": 56, "ascent": 48, "chars": ["\uE902"]},
+            {"type": "bitmap", "file": "celestiahub:font/kitpvp_banner.png", "height": 56, "ascent": 48, "chars": ["\uE903"]},
         ]
     })
 
     # --- Bedrock Resource Pack (.mcpack) ---
     b_ui_tex = bedrock_root / "textures" / "ui" / "celestiahub"
-    b_banners = b_ui_tex / "banners"
     b_ui_tex.mkdir(parents=True, exist_ok=True)
-    b_banners.mkdir(parents=True, exist_ok=True)
-
     write_json(bedrock_root / "manifest.json", {
         "format_version": 2,
         "header": {
-            "name": "CelestiaHubUI Resources",
-            "description": "Original Celestia Nation Hub game-selector UI matching reference layout (isolated tags).",
+            "name": "CelestiaHubUI Atlas",
+            "description": "Original Astral Sea & Warm Oak Cartographer's Hub UI (isolated tags).",
             "uuid": BEDROCK_HEADER_UUID,
             "version": [1, 0, 0],
             "min_engine_version": [1, 21, 0],
         },
-        "modules": [
-            {
-                "description": "CelestiaHubUI textures and server_form JSON UI",
-                "type": "resources",
-                "uuid": BEDROCK_MODULE_UUID,
-                "version": [1, 0, 0],
-            }
-        ],
+        "modules": [{
+            "description": "CelestiaHubUI Atlas textures and server_form JSON UI",
+            "type": "resources",
+            "uuid": BEDROCK_MODULE_UUID,
+            "version": [1, 0, 0],
+        }],
     })
     pack_icon.save(bedrock_root / "pack_icon.png")
-    for name in ("survival", "skyblock", "kitpvp"):
-        sprites[f"banner_{name}"].save(b_banners / f"{name}.png")
-    for name, (w, h, border) in nineslice_specs.items():
+
+    for name in ("panel_atlas", "compass_crest", "scene_survival", "scene_skyblock", "scene_kitpvp"):
         sprites[name].save(b_ui_tex / f"{name}.png")
-        write_json(b_ui_tex / f"{name}.json", bedrock_nineslice_json(w, h, border))
+
+    b_ns_specs = {
+        "panel_atlas_9s": (24, 24, 6),
+        "ticket_9s": (20, 20, 4),
+        "ribbon_9s": (24, 20, 4),
+        "btn_tab": (78, 24, 6),
+        "btn_tab_hover": (78, 24, 6),
+        "btn_tab_active": (78, 24, 6),
+        "btn_tab_pressed": (78, 24, 6),
+        "btn_close": (78, 22, 5),
+        "btn_close_hover": (78, 22, 5),
+        "btn_close_pressed": (78, 22, 5),
+        "btn_join_emerald": (142, 20, 5),
+        "btn_join_emerald_hover": (142, 20, 5),
+        "btn_join_emerald_pressed": (142, 20, 5),
+        "btn_join_astral": (75, 20, 5),
+        "btn_join_astral_hover": (75, 20, 5),
+        "btn_join_astral_pressed": (75, 20, 5),
+        "btn_join_brass": (75, 20, 5),
+        "btn_join_brass_hover": (75, 20, 5),
+        "btn_join_brass_pressed": (75, 20, 5),
+    }
+    for name, (w, h, b) in b_ns_specs.items():
+        sprites[name].save(b_ui_tex / f"{name}.png")
+        write_json(b_ui_tex / f"{name}.json", bedrock_nineslice_json(w, h, b))
 
     server_form = build_bedrock_server_form(cfg)
     write_json(bedrock_root / "ui" / "server_form.json", server_form)
@@ -1404,7 +1261,7 @@ def main() -> None:
     j_s1, j_s256 = sha1_sha256(java_zip)
     b_s1, b_s256 = sha1_sha256(bedrock_mcpack)
     (DIST_OUT / "CHECKSUMS.txt").write_text(
-        f"# CelestiaHubUI v1.0.0 Resource Pack Checksums\n"
+        f"# CelestiaHubUI v1.0.0 (Atlas v4) Resource Pack Checksums\n"
         f"# Use the Java SHA-1 in CelestiaHubUI/config.yml -> resource-pack.sha1\n\n"
         f"{JAVA_PACK_NAME}\n  size:   {java_zip.stat().st_size} bytes\n  sha1:   {j_s1}\n  sha256: {j_s256}\n\n"
         f"{BEDROCK_PACK_NAME}\n  size:   {bedrock_mcpack.stat().st_size} bytes\n  sha1:   {b_s1}\n  sha256: {b_s256}\n",

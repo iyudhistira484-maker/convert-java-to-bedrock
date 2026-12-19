@@ -12,7 +12,7 @@ import net.celestianation.celestiahubui.listener.PlayerSessionListener;
 import net.celestianation.celestiahubui.service.ActionDispatcher;
 import net.celestianation.celestiahubui.service.BedrockFormRenderer;
 import net.celestianation.celestiahubui.service.HubUiService;
-import net.celestianation.celestiahubui.service.JavaDialogRenderer;
+import net.celestianation.celestiahubui.service.JavaWorldScreenRenderer;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -63,7 +63,7 @@ public final class CelestiaHubUIPlugin extends JavaPlugin {
         }
 
         actionDispatcher = new ActionDispatcher(this);
-        JavaDialogRenderer javaRenderer = new JavaDialogRenderer(this, actionDispatcher);
+        JavaWorldScreenRenderer javaRenderer = new JavaWorldScreenRenderer(this, actionDispatcher);
         BedrockFormRenderer bedrockRenderer = new BedrockFormRenderer(this, bedrockBridge, actionDispatcher);
         uiService = new HubUiService(this, bedrockBridge, javaRenderer, bedrockRenderer, actionDispatcher);
 
@@ -92,6 +92,9 @@ public final class CelestiaHubUIPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (uiService != null) {
+            uiService.shutdown();
+        }
         getServer().getMessenger().unregisterOutgoingPluginChannel(this, ActionDispatcher.BUNGEECORD_CHANNEL);
         getLogger().info("CelestiaHubUI disabled.");
     }

@@ -41,15 +41,12 @@ public final class BedrockFormRenderer {
         List<BedrockBridge.FormButtonSpec> buttons = new ArrayList<>();
         List<Runnable> handlers = new ArrayList<>();
 
-        // Game cards (indices 0, 1, 2 in custom 3-column JSON UI)
+        // Game cards (indices 0, 1, 2 in asymmetric Atlas JSON UI)
         for (GameCard card : cards) {
             StringBuilder label = new StringBuilder();
             label.append("§l").append(card.name());
             if (!card.description().isBlank()) {
                 label.append("\n§7").append(card.description());
-            }
-            if (!card.features().isBlank()) {
-                label.append("\n§8").append(card.features());
             }
             buttons.add(new BedrockBridge.FormButtonSpec(label.toString(), card.bedrockIcon()));
             handlers.add(() -> actions.executeGameAction(player, card, true));

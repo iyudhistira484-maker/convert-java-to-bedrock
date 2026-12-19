@@ -3,8 +3,8 @@ package net.celestianation.celestiahubui.command;
 import net.celestianation.celestiahubui.CelestiaHubUIPlugin;
 import net.celestianation.celestiahubui.config.HubConfig;
 import net.celestianation.celestiahubui.service.ActionDispatcher;
+import net.celestianation.celestiahubui.service.HubTab;
 import net.celestianation.celestiahubui.service.HubUiService;
-import net.celestianation.celestiahubui.service.JavaDialogRenderer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
@@ -64,7 +64,7 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
             }
             case "open" -> {
                 Player target;
-                JavaDialogRenderer.HubTab tab = JavaDialogRenderer.HubTab.GAMES;
+                HubTab tab = HubTab.GAMES;
                 if (args.length >= 2) {
                     target = Bukkit.getPlayerExact(args[1]);
                     if (target == null) {
@@ -87,11 +87,11 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
         return true;
     }
 
-    private JavaDialogRenderer.HubTab parseTab(String raw) {
+    private HubTab parseTab(String raw) {
         return switch (raw.toLowerCase(Locale.ROOT)) {
-            case "info" -> JavaDialogRenderer.HubTab.INFO;
-            case "links" -> JavaDialogRenderer.HubTab.LINKS;
-            default -> JavaDialogRenderer.HubTab.GAMES;
+            case "info", "wardrobe" -> HubTab.INFO;
+            case "links", "skills" -> HubTab.LINKS;
+            default -> HubTab.GAMES;
         };
     }
 

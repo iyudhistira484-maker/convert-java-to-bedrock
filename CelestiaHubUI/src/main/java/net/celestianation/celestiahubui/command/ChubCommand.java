@@ -4,8 +4,8 @@ import net.celestianation.celestiahubui.CelestiaHubUIPlugin;
 import net.celestianation.celestiahubui.config.GameCard;
 import net.celestianation.celestiahubui.config.HubConfig;
 import net.celestianation.celestiahubui.service.ActionDispatcher;
+import net.celestianation.celestiahubui.service.HubTab;
 import net.celestianation.celestiahubui.service.HubUiService;
-import net.celestianation.celestiahubui.service.JavaDialogRenderer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -40,30 +40,33 @@ public final class ChubCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length == 0) {
-            uiService.open(player, JavaDialogRenderer.HubTab.GAMES);
+            uiService.open(player, HubTab.GAMES);
             return true;
         }
 
         String sub = args[0].toLowerCase(Locale.ROOT);
         switch (sub) {
-            case "games" -> uiService.open(player, JavaDialogRenderer.HubTab.GAMES);
+            case "games", "realms" -> uiService.open(player, HubTab.GAMES);
+            case "close" -> uiService.closeJavaScreen(player.getUniqueId());
             case "info", "wardrobe" -> {
                 if (!cfg.infoTab().command().isBlank()) {
+                    uiService.closeJavaScreen(player.getUniqueId());
                     actions.executePlayerCommand(player, cfg.infoTab().command());
                 } else {
-                    uiService.open(player, JavaDialogRenderer.HubTab.INFO);
+                    uiService.open(player, HubTab.INFO);
                 }
             }
             case "links", "skills" -> {
                 if (!cfg.linksTab().command().isBlank()) {
+                    uiService.closeJavaScreen(player.getUniqueId());
                     actions.executePlayerCommand(player, cfg.linksTab().command());
                 } else {
-                    uiService.open(player, JavaDialogRenderer.HubTab.LINKS);
+                    uiService.open(player, HubTab.LINKS);
                 }
             }
             case "play" -> {
                 if (args.length < 2) {
-                    uiService.open(player, JavaDialogRenderer.HubTab.GAMES);
+                    uiService.open(player, HubTab.GAMES);
                     return true;
                 }
                 String gameId = args[1].toLowerCase(Locale.ROOT);
@@ -72,10 +75,11 @@ public final class ChubCommand implements CommandExecutor, TabCompleter {
                     player.sendMessage(ActionDispatcher.parse(cfg.messages().unknownGame().replace("{id}", gameId)));
                     return true;
                 }
+                uiService.closeJavaScreen(player.getUniqueId());
                 boolean bedrock = cfg.bedrockEnabled() && plugin.bedrockBridge().isBedrockPlayer(player);
                 actions.executeGameAction(player, card, bedrock);
             }
-            default -> uiService.open(player, JavaDialogRenderer.HubTab.GAMES);
+            default -> uiService.open(player, HubTab.GAMES);
         }
         return true;
     }
@@ -88,7 +92,7 @@ public final class ChubCommand implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             String prefix = args[0].toLowerCase(Locale.ROOT);
             List<String> out = new ArrayList<>();
-            for (String candidate : List.of("games", "wardrobe", "skills", "info", "links", "play")) {
+            for (String candidate : List.of("realms", "games", "wardrobe", "skills", "info", "links", "play", "close")) {
                 if (candidate.startsWith(prefix)) {
                     out.add(candidate);
                 }

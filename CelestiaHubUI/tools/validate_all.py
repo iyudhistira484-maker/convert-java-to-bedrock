@@ -166,7 +166,7 @@ def validate_java_rp(config_yml: dict) -> None:
                 ns, rel = ref.split(":", 1)
                 tex_name = f"assets/{ns}/textures/{rel}"
                 check(tex_name in names, f"Bitmap font references missing texture: {tex_name}")
-                w, img_h = check_png_quality(zf, tex_name, max_colors=48 if tex_name.endswith("_banner.png") else 16)
+                w, img_h = check_png_quality(zf, tex_name, max_colors=16)
                 check(w <= 256 and img_h <= 256, f"Bitmap glyph exceeds 256x256: {tex_name} ({w}x{img_h})")
                 for ch_str in prov.get("chars", []):
                     for ch in ch_str:
@@ -187,13 +187,22 @@ def validate_java_rp(config_yml: dict) -> None:
 
         for n in sorted(names):
             if n.endswith(".png") and n not in ("pack.png",):
-                check_png_quality(zf, n, max_colors=48 if n.endswith("_banner.png") else 16)
+                check_png_quality(zf, n, max_colors=16)
                 if "/gui/sprites/celestiahub/" in n and not n.endswith("divider.png"):
                     meta_name = n + ".mcmeta"
                     check(meta_name in names, f"Java 9-slice sprite missing sidecar: {meta_name}")
                     meta = json.loads(zf.read(meta_name).decode("utf-8"))
                     check(meta.get("gui", {}).get("scaling", {}).get("type") == "nine_slice",
                           f"{meta_name} must specify nine_slice scaling")
+        # Verify every item definition points to a valid flat model and texture
+        for n in sorted(names):
+            if n.startswith("assets/celestiahub/items/") and n.endswith(".json"):
+                idef = json.loads(zf.read(n).decode("utf-8"))
+                mref = idef.get("model", {}).get("model", "")
+                check(mref.startswith("celestiahub:item/"), f"{n}: invalid item model ref {mref}")
+                mname = mref.split("/", 1)[1]
+                check(f"assets/celestiahub/models/item/{mname}.json" in names, f"{n}: missing model file")
+                check(f"assets/celestiahub/textures/item/{mname}.png" in names, f"{n}: missing texture file")
 
 
 def walk_bedrock_controls(node: Any, parent_has_collection: bool, path: str) -> None:
@@ -297,8 +306,8 @@ def validate_bedrock_rp(config_yml: dict) -> None:
         check((pw, ph) == (64, 64), f"Bedrock pack_icon.png must be 64x64, got {pw}x{ph}")
         for n in sorted(names):
             if n.endswith(".png") and n != "pack_icon.png":
-                check_png_quality(zf, n, max_colors=48 if "/banners/" in n else 16)
-                if n.startswith("textures/ui/celestiahub/") and "/banners/" not in n and not n.endswith(("hub_crest.png", "divider.png")):
+                check_png_quality(zf, n, max_colors=16)
+                if n.startswith("textures/ui/celestiahub/") and "/banners/" not in n and not n.endswith(("panel_atlas.png", "compass_crest.png", "scene_survival.png", "scene_skyblock.png", "scene_kitpvp.png", "hub_crest.png", "divider.png")):
                     sidecar = n[:-4] + ".json"
                     check(sidecar in names, f"Bedrock 9-slice sprite missing sidecar JSON: {sidecar}")
                     sc = json.loads(zf.read(sidecar).decode("utf-8"))
@@ -318,9 +327,11 @@ def validate_java_sources() -> None:
     for f in files:
         src = f.read_text(encoding="utf-8")
         rel = f.relative_to(ROOT).as_posix()
-        # No inventory/chest GUIs!
+        # No inventory/chest GUIs AND no vanilla Paper Dialog API!
         check("createInventory" not in src, f"{rel}: forbidden createInventory() call")
         check("InventoryHolder" not in src, f"{rel}: forbidden InventoryHolder usage")
+        check("showDialog(" not in src, f"{rel}: forbidden vanilla showDialog() call")
+        check("io.papermc.paper.dialog" not in src, f"{rel}: forbidden vanilla Dialog API import")
         # No deprecated setResourcePack(UUID, ...)
         check("setResourcePack(" not in src, f"{rel}: use Adventure sendResourcePacks instead of deprecated setResourcePack")
         # Floodgate strictly isolated
