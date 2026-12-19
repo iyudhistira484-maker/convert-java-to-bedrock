@@ -2,7 +2,7 @@ name: CelestiaHubUI
 version: '${version}'
 main: net.celestianation.celestiahubui.CelestiaHubUIPlugin
 api-version: '1.21.7'
-description: Hub-only non-inventory game selector for Celestia Nation (Java custom ItemDisplay Showcase + Bedrock Floodgate JSON UI)
+description: Hub-only non-inventory game selector for Celestia Nation (Java 2D on-screen bitmap-canvas Dialog + Bedrock Floodgate JSON UI)
 author: Celestia Nation
 softdepend:
   - PlaceholderAPI

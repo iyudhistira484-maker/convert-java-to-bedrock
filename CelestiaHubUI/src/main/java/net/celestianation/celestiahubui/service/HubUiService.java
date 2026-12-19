@@ -4,6 +4,7 @@ import net.celestianation.celestiahubui.CelestiaHubUIPlugin;
 import net.celestianation.celestiahubui.config.HubConfig;
 import net.celestianation.celestiahubui.hook.BedrockBridge;
 import net.celestianation.celestiahubui.hook.ViaProtocolChecker;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.nio.charset.StandardCharsets;
@@ -16,7 +17,7 @@ public final class HubUiService {
 
     private final CelestiaHubUIPlugin plugin;
     private final BedrockBridge bedrockBridge;
-    private final JavaWorldScreenRenderer javaRenderer;
+    private final JavaCanvasScreenRenderer javaRenderer;
     private final BedrockFormRenderer bedrockRenderer;
     private final ActionDispatcher actions;
     private final Map<UUID, Boolean> packLoaded = new ConcurrentHashMap<>();
@@ -24,7 +25,7 @@ public final class HubUiService {
     public HubUiService(
             CelestiaHubUIPlugin plugin,
             BedrockBridge bedrockBridge,
-            JavaWorldScreenRenderer javaRenderer,
+            JavaCanvasScreenRenderer javaRenderer,
             BedrockFormRenderer bedrockRenderer,
             ActionDispatcher actions
     ) {
@@ -58,11 +59,10 @@ public final class HubUiService {
             return;
         }
 
-        // Java path: Display entities exist from 1.19.4 (proto 762)+.
-        // Ultra-legacy ViaVersion clients (< 762) fall back to clickable chat links.
+        // Java 1.21.7+ Dialog bitmap-canvas overlay (flat 2D on screen with blurred world bg)
         if (cfg.legacyChatFallback()) {
             int proto = ViaProtocolChecker.getPlayerProtocol(player.getUniqueId());
-            if (proto > 0 && proto < 762) {
+            if (proto > 0 && proto < 771) {
                 javaRenderer.openLegacyChatFallback(player, tab);
                 return;
             }
@@ -72,34 +72,24 @@ public final class HubUiService {
         try {
             javaRenderer.open(player, tab, useCustomPack);
         } catch (Throwable ex) {
-            plugin.getLogger().warning("Java world screen UI failed for " + player.getName() + " (" + ex.getMessage()
+            plugin.getLogger().warning("Java canvas UI failed for " + player.getName() + " (" + ex.getMessage()
                     + "); falling back to clickable chat selector.");
             javaRenderer.openLegacyChatFallback(player, tab);
         }
     }
 
-    public boolean handleJavaClick(Player player) {
-        return javaRenderer.handleClick(player);
-    }
-
-    public boolean handleJavaInput(Player player, org.bukkit.Input input) {
-        return javaRenderer.handleInput(player, input);
-    }
-
-    public boolean hasOpenJavaScreen(UUID uuid) {
-        return javaRenderer.hasOpenScreen(uuid);
-    }
-
-    public boolean isInteractionEntity(UUID entityId) {
-        return javaRenderer.isInteractionEntity(entityId);
-    }
-
     public void closeJavaScreen(UUID uuid) {
-        javaRenderer.close(uuid);
+        if (uuid == null) {
+            return;
+        }
+        Player p = Bukkit.getPlayer(uuid);
+        if (p != null) {
+            javaRenderer.close(p);
+        }
     }
 
     public void shutdown() {
-        javaRenderer.shutdown();
+        // Dialogs close automatically on plugin disable / player quit
     }
 
     public boolean shouldUseBannerPack(Player player, HubConfig cfg) {
@@ -118,7 +108,6 @@ public final class HubUiService {
 
     public void clearPlayer(UUID uuid) {
         if (uuid != null) {
-            javaRenderer.close(uuid);
             packLoaded.remove(uuid);
             actions.clearCooldown(uuid);
         }

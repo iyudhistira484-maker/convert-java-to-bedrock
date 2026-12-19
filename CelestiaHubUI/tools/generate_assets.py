@@ -632,7 +632,7 @@ def render_preview(cfg: dict, sprites: Dict[str, Image.Image]) -> Path:
     disc = "PIXEL-IDENTICAL PREVIEW  ·  ALL TEXT BAKED INTO JAVA & BEDROCK PACK PNGS"
     draw_mc_text(canvas, (W - measure_mc_text(disc, 1)) // 2, 12, disc, PALETTE["muted"], scale=1)
 
-    draw_mc_text(canvas, 40, 48, "JAVA EDITION 1.21.7+  ·  ITEMDISPLAY QUADS (EXACT SAME PNGS, ZERO TEXTDISPLAY DRIFT)",
+    draw_mc_text(canvas, 40, 48, "JAVA EDITION 1.21.7+  ·  2D ON-SCREEN DIALOG CANVAS (BLURRED BG + MOUSE CURSOR)",
                  PALETTE["gold_hi"], scale=1, shadow=PALETTE["gold_sh"])
     render_showcase_instance(canvas, 40, 68, sprites, modes, active_idx=0, edition="java")
 
@@ -670,6 +670,115 @@ def sha1_sha256(path: Path) -> Tuple[str, str]:
     return hashlib.sha1(raw).hexdigest(), hashlib.sha256(raw).hexdigest()
 
 
+def pin_right(img: Image.Image) -> Image.Image:
+    """Ensure rightmost column has alpha >= 1 so Minecraft bitmap advance equals logical_w + 1."""
+    out = img.copy()
+    w, h = out.size
+    if w > 0 and h > 0 and out.getpixel((w - 1, 0))[3] == 0:
+        out.putpixel((w - 1, 0), (0, 0, 0, 1))
+    return out
+
+
+def make_hit_rect(w: int, h: int = 9) -> Image.Image:
+    """Invisible clickable hitbox glyph (single alpha=1 pixel in col w-1)."""
+    assert 1 <= w <= 256 and 1 <= h <= 256
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    im.putpixel((w - 1, 0), (0, 0, 0, 1))
+    return im
+
+
+def _add_java_canvas_pack(java_root: Path, sprites: Dict[str, Image.Image]) -> None:
+    """
+    Build isolated celestiahub:space + celestiahub:canvas bitmap fonts for Paper 1.21.7-1.21.11
+    Dialog plainMessage full-screen 2D overlay (same proven technique as CelestiaUI image-5.png).
+    Zero assets/minecraft/ overrides; codepoints U+E800..E91A stay completely outside celestiaearth!
+    """
+    j_font_dir = java_root / "assets" / "celestiahub" / "font"
+    j_canvas_tex = java_root / "assets" / "celestiahub" / "textures" / "font" / "canvas"
+    j_canvas_tex.mkdir(parents=True, exist_ok=True)
+
+    # 1. Negative/positive power-of-two space font (U+E900..E90A = +1..+1024, U+E910..E91A = -1..-1024)
+    advances = {}
+    for bit in range(11):
+        advances[chr(0xE900 + bit)] = 1 << bit
+        advances[chr(0xE910 + bit)] = -(1 << bit)
+    write_json(j_font_dir / "space.json", {"providers": [{"type": "space", "advances": advances}]})
+
+    providers = []
+    used_cps = set()
+
+    def add_glyph(cp: int, rel: str, img: Image.Image, height: int, y_top: int, pin: bool = True) -> None:
+        assert cp not in used_cps, f"duplicate canvas cp {hex(cp)}"
+        assert img.width <= 256 and img.height <= 256, f"{rel} {img.size} exceeds 256x256"
+        used_cps.add(cp)
+        ascent = 7 - y_top
+        assert ascent <= height, f"ascent {ascent} > height {height} for {rel}"
+        out = pin_right(img) if pin else img
+        out.save(j_canvas_tex / f"{rel}.png", optimize=True)
+        providers.append({
+            "type": "bitmap",
+            "file": f"celestiahub:font/canvas/{rel}.png",
+            "ascent": ascent,
+            "height": height,
+            "chars": [chr(cp)],
+        })
+
+    def add_tiled(base_cp: int, name: str, img: Image.Image, cols: int, rows: int,
+                  logical_tile_h: int, y_offset: int) -> None:
+        w, h = img.size
+        assert w % cols == 0 and h % rows == 0, f"{name} {w}x{h} not divisible by {cols}x{rows}"
+        tw, th = w // cols, h // rows
+        assert tw <= 256 and th <= 256, f"{name} tile {tw}x{th} exceeds 256x256"
+        for r in range(rows):
+            for c in range(cols):
+                crop = img.crop((c * tw, r * th, (c + 1) * tw, (r + 1) * th))
+                add_glyph(base_cp + r * cols + c, f"{name}_c{c}r{r}", crop,
+                          logical_tile_h, y_offset + r * logical_tile_h)
+
+    # 2. Opaque #0A0D14 line-0 backdrop mask (229x132 PNG -> 458x264 @ 2x, hides FocusableTextWidget white outline)
+    mask_img = Image.new("RGBA", (229, 132), PALETTE["bg"])
+    used_cps.add(0xE800)
+    mask_img.save(j_canvas_tex / "mask_458x264.png", optimize=True)
+    providers.append({
+        "type": "bitmap",
+        "file": "celestiahub:font/canvas/mask_458x264.png",
+        "ascent": 11,
+        "height": 264,
+        "chars": [chr(0xE800)],
+    })
+
+    # 3. Showcase window frame (880x496 @ 2x -> 4x2 tiles of 220x248, logical 110x124 each -> 440x248)
+    add_tiled(0xE810, "panel_showcase", sprites["panel_showcase"], 4, 2, 124, 0)
+    add_glyph(0xE818, "wordmark_celestia", sprites["wordmark_celestia"], 17, 12)
+
+    # 4. Header pills + close [x] + golden PLAY CTA
+    add_glyph(0xE820, "btn_nav_pill", sprites["btn_nav_pill"], 19, 12)
+    add_glyph(0xE821, "btn_nav_md", sprites["btn_nav_md"], 19, 12)
+    add_glyph(0xE822, "btn_nav_xs", sprites["btn_nav_xs"], 19, 12)
+    add_glyph(0xE823, "btn_nav_sm", sprites["btn_nav_sm"], 19, 12)
+    add_glyph(0xE824, "btn_close_x", sprites["btn_close_x"], 19, 12)
+    add_glyph(0xE825, "btn_cta_java", sprites["btn_cta_java"], 24, 121)
+
+    # 5. Hero Stage banners (808x232 @ 2x -> 4x1 tiles of 202x232, logical 101x116 each -> 404x116 at y=42)
+    for idx, key in enumerate(MODE_IDS):
+        add_tiled(0xE830 + idx * 4, f"hero_{key}", sprites[f"hero_{key}"], 4, 1, 116, 42)
+
+    # 6. Wide 3-up cards (260x128 @ 2x -> 2x1 tiles of 130x128, logical 65x64 each -> 130x64 at y=166)
+    for idx, key in enumerate(MODE_IDS):
+        add_tiled(0xE840 + idx * 2, f"card_{key}", sprites[f"card_{key}"], 2, 1, 64, 166)
+        add_tiled(0xE846 + idx * 2, f"card_{key}_active", sprites[f"card_{key}_active"], 2, 1, 64, 166)
+
+    # 7. Bottom hint strip (808x24 @ 2x -> 4x1 tiles of 202x24, logical 101x12 each -> 404x12 at y=232)
+    add_tiled(0xE850, "hint_java", sprites["hint_java"], 4, 1, 12, 232)
+
+    # 8. Invisible clickable hitbox glyphs (height 9, ascent 7)
+    for cp, hw in ((0xE860, 130), (0xE861, 112), (0xE862, 68), (0xE863, 60),
+                   (0xE864, 58), (0xE865, 46), (0xE866, 19)):
+        add_glyph(cp, f"hit_{hw}", make_hit_rect(hw, 9), 9, 0, pin=False)
+
+    write_json(j_font_dir / "canvas.json", {"providers": providers})
+
+
 def main() -> None:
     cfg = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))
     if ASSETS_OUT.exists():
@@ -680,18 +789,15 @@ def main() -> None:
     sprites = build_all_sprites(cfg)
     pack_icon = sprites["pack_crest"]
 
-    # --- Java Resource Pack (ZERO assets/minecraft/ overrides!) ---
-    j_item_defs = java_root / "assets" / "celestiahub" / "items"
-    j_item_models = java_root / "assets" / "celestiahub" / "models" / "item"
-    j_item_tex = java_root / "assets" / "celestiahub" / "textures" / "item"
+    # --- Java Resource Pack (2D bitmap-canvas Dialog engine, ZERO assets/minecraft/ overrides!) ---
     j_font_tex = java_root / "assets" / "celestiahub" / "textures" / "font"
     j_font_dir = java_root / "assets" / "celestiahub" / "font"
-    for d in (j_item_defs, j_item_models, j_item_tex, j_font_tex, j_font_dir):
-        d.mkdir(parents=True, exist_ok=True)
+    j_font_tex.mkdir(parents=True, exist_ok=True)
+    j_font_dir.mkdir(parents=True, exist_ok=True)
 
     write_json(java_root / "pack.mcmeta", {
         "pack": {
-            "description": "CelestiaHubUI Console Showcase v7 (namespace: celestiahub)",
+            "description": "CelestiaHubUI Console Showcase 2D Canvas (namespace: celestiahub)",
             "pack_format": 64,
             "supported_formats": [64, 75],
             "min_format": [64, 0],
@@ -700,12 +806,10 @@ def main() -> None:
     })
     pack_icon.save(java_root / "pack.png", optimize=True)
 
-    for name in java_display_model_names():
-        sprites[name].save(j_item_tex / f"{name}.png", optimize=True)
-        write_json(j_item_defs / f"{name}.json", java_item_definition(name))
-        write_json(j_item_models / f"{name}.json", java_flat_quad_model(name))
+    # Full-screen 2D canvas fonts (celestiahub:canvas + celestiahub:space)
+    _add_java_canvas_pack(java_root, sprites)
 
-    # Isolated custom pixel small-caps font (celestiahub:ui — matches image-3.png!)
+    # Isolated custom pixel small-caps font (celestiahub:ui — used on info/links sub-pages)
     font_sheet, font_json = build_java_font_sheet()
     font_sheet.save(j_font_tex / "mc_small.png", optimize=True)
     write_json(j_font_dir / "ui.json", font_json)

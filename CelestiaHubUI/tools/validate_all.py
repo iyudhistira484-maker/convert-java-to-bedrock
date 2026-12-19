@@ -150,10 +150,12 @@ def validate_java_rp(config_yml: dict) -> None:
         check(pk.get("min_format") == [64, 0], "pack.mcmeta min_format should be [64, 0]")
         check(pk.get("max_format") == [75, 0], "pack.mcmeta max_format should be [75, 0]")
 
-        # Optional font ui.json (only verified when present — v5 uses pure vanilla icons!)
-        font_path = "assets/celestiahub/font/ui.json"
-        if font_path in names:
-            font_json = json.loads(zf.read(font_path).decode("utf-8"))
+        # Validate isolated Java bitmap fonts: celestiahub:ui, celestiahub:space, celestiahub:canvas
+        for fpath in ("assets/celestiahub/font/ui.json", "assets/celestiahub/font/space.json", "assets/celestiahub/font/canvas.json"):
+            check(fpath in names, f"Java RP missing required font file: {fpath}")
+            if fpath not in names:
+                continue
+            font_json = json.loads(zf.read(fpath).decode("utf-8"))
             mapped_chars = set()
             for prov in font_json.get("providers", []):
                 ptype = prov.get("type")
@@ -162,42 +164,28 @@ def validate_java_rp(config_yml: dict) -> None:
                 elif ptype == "bitmap":
                     h = prov["height"]
                     a = prov["ascent"]
-                    check(a <= h, f"Bitmap font ascent {a} > height {h} for {prov['file']}")
+                    check(a <= h, f"{fpath}: bitmap ascent {a} > height {h} for {prov['file']}")
                     ref = prov["file"]
                     ns, rel = ref.split(":", 1)
                     tex_name = f"assets/{ns}/textures/{rel}"
-                    check(tex_name in names, f"Bitmap font references missing texture: {tex_name}")
-                    w, img_h = check_png_quality(zf, tex_name, max_colors=16)
-                    check(w <= 256 and img_h <= 256, f"Bitmap glyph exceeds 256x256: {tex_name} ({w}x{img_h})")
+                    check(tex_name in names, f"{fpath}: missing texture {tex_name}")
+                    with Image.open(BytesIO(zf.read(tex_name))) as img:
+                        check(img.width <= 256 and img.height <= 256,
+                              f"{fpath}: bitmap exceeds 256x256: {tex_name} ({img.size})")
                     for ch_str in prov.get("chars", []):
                         for ch in ch_str:
                             mapped_chars.add(ch)
                             hex_prefix = f"{ord(ch):04X}"[:2]
                             check(hex_prefix not in FORBIDDEN_EARTH_GLYPHS,
                                   f"Java RP glyph U+{ord(ch):04X} collides with CelestiaEarth block {hex_prefix}")
-            for g in config_yml.get("games", []):
-                glyph = str(g.get("java-banner-glyph", ""))
-                if glyph:
-                    check(glyph in mapped_chars,
-                          f"config.yml game '{g.get('id')}' glyph {repr(glyph)} not present in {font_path}")
 
-        # Check all PNGs & 9-slice .png.mcmeta files (v6 Console Showcase uses high-craft illustrated RGBA key art)
         with Image.open(BytesIO(zf.read("pack.png"))) as pimg:
             check(pimg.size == (64, 64), f"Java pack.png must be 64x64, got {pimg.size}")
 
         for n in sorted(names):
             if n.endswith(".png") and n not in ("pack.png",):
                 with Image.open(BytesIO(zf.read(n))) as img:
-                    check(img.width <= 1024 and img.height <= 1024, f"Texture exceeds 1024px: {n} ({img.size})")
-        # Verify every item definition points to a valid flat model and texture
-        for n in sorted(names):
-            if n.startswith("assets/celestiahub/items/") and n.endswith(".json"):
-                idef = json.loads(zf.read(n).decode("utf-8"))
-                mref = idef.get("model", {}).get("model", "")
-                check(mref.startswith("celestiahub:item/"), f"{n}: invalid item model ref {mref}")
-                mname = mref.split("/", 1)[1]
-                check(f"assets/celestiahub/models/item/{mname}.json" in names, f"{n}: missing model file")
-                check(f"assets/celestiahub/textures/item/{mname}.png" in names, f"{n}: missing texture file")
+                    check(img.width <= 256 and img.height <= 256, f"Java texture exceeds 256px: {n} ({img.size})")
 
 
 def walk_bedrock_controls(node: Any, parent_has_collection: bool, path: str) -> None:
@@ -342,11 +330,12 @@ def validate_java_sources() -> None:
     for f in files:
         src = f.read_text(encoding="utf-8")
         rel = f.relative_to(ROOT).as_posix()
-        # No inventory/chest GUIs AND no vanilla Paper Dialog API!
+        # No inventory/chest GUIs! (Java 2D canvas uses Paper DialogBody.plainMessage bitmap canvas like CelestiaUI)
         check("createInventory" not in src, f"{rel}: forbidden createInventory() call")
         check("InventoryHolder" not in src, f"{rel}: forbidden InventoryHolder usage")
-        check("showDialog(" not in src, f"{rel}: forbidden vanilla showDialog() call")
-        check("io.papermc.paper.dialog" not in src, f"{rel}: forbidden vanilla Dialog API import")
+        if "io.papermc.paper.dialog" in src or "showDialog(" in src:
+            check(f.name == "JavaCanvasScreenRenderer.java",
+                  f"{rel}: Paper Dialog plainMessage canvas must stay isolated in JavaCanvasScreenRenderer.java")
         # No deprecated setResourcePack(UUID, ...)
         check("setResourcePack(" not in src, f"{rel}: use Adventure sendResourcePacks instead of deprecated setResourcePack")
         # Floodgate strictly isolated

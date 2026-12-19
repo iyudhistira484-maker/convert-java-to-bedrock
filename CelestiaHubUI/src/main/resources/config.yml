@@ -6,8 +6,8 @@ ui:
   title: "CELESTIA"
   # Teks status kanan atas ({online} diganti otomatis jumlah pemain online)
   subtitle: "{online} online"
-  # Label tombol aksi CTA emas di Hero Stage
-  play-button-label: "SPACE to play"
+  # Label tombol aksi CTA emas di Hero Stage (Java & Bedrock 2D overlay)
+  play-button-label: "PLAY"
   bedrock-play-label: "PLAY"
   # Label tombol tutup
   close-button-label: "Close"

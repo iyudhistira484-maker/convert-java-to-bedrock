@@ -8,22 +8,14 @@ import net.celestianation.celestiahubui.service.HubUiService;
 import net.kyori.adventure.resource.ResourcePackInfo;
 import net.kyori.adventure.resource.ResourcePackRequest;
 import org.bukkit.Bukkit;
-import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
-import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
-import org.bukkit.event.player.PlayerInputEvent;
-import org.bukkit.event.player.PlayerInteractEntityEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerResourcePackStatusEvent;
-import org.bukkit.event.player.PlayerSwapHandItemsEvent;
-import org.bukkit.inventory.EquipmentSlot;
 
 import java.net.URI;
 import java.util.Locale;
@@ -73,56 +65,6 @@ public final class PlayerSessionListener implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGH)
-    public void onInteract(PlayerInteractEvent event) {
-        if (event.getHand() == EquipmentSlot.OFF_HAND) {
-            return;
-        }
-        Player player = event.getPlayer();
-        if (!uiService.hasOpenJavaScreen(player.getUniqueId())) {
-            return;
-        }
-        if (uiService.handleJavaClick(player)) {
-            event.setCancelled(true);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGH)
-    public void onInteractEntity(PlayerInteractEntityEvent event) {
-        Player player = event.getPlayer();
-        if (uiService.isInteractionEntity(event.getRightClicked().getUniqueId())) {
-            event.setCancelled(true);
-            uiService.handleJavaClick(player);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGH)
-    public void onDamageEntity(EntityDamageByEntityEvent event) {
-        if (event.getDamager() instanceof Player player
-                && uiService.isInteractionEntity(event.getEntity().getUniqueId())) {
-            event.setCancelled(true);
-            uiService.handleJavaClick(player);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR)
-    public void onPlayerInput(PlayerInputEvent event) {
-        Player player = event.getPlayer();
-        if (uiService.hasOpenJavaScreen(player.getUniqueId())) {
-            uiService.handleJavaInput(player, event.getInput());
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onSwapHandClose(PlayerSwapHandItemsEvent event) {
-        Player player = event.getPlayer();
-        if (uiService.hasOpenJavaScreen(player.getUniqueId())) {
-            event.setCancelled(true);
-            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.3f, 0.85f);
-            uiService.closeJavaScreen(player.getUniqueId());
-        }
-    }
-
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onCommandOverride(PlayerCommandPreprocessEvent event) {
         HubConfig cfg = plugin.hubConfig();
@@ -142,11 +84,6 @@ public final class PlayerSessionListener implements Listener {
             event.setCancelled(true);
             uiService.open(player, HubTab.GAMES);
         }
-    }
-
-    @EventHandler
-    public void onWorldChange(PlayerChangedWorldEvent event) {
-        uiService.closeJavaScreen(event.getPlayer().getUniqueId());
     }
 
     @EventHandler

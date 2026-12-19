@@ -335,7 +335,7 @@ def build_pack_crest() -> Image.Image:
 def build_all_sprites(cfg: dict | None = None) -> Dict[str, Image.Image]:
     if cfg is not None:
         title_text = str(cfg["ui"].get("title", "CELESTIA")).upper()
-        java_cta = str(cfg["ui"].get("play-button-label", "SPACE TO PLAY")).upper()
+        java_cta = str(cfg["ui"].get("play-button-label", "PLAY")).upper()
         bedrock_cta = str(cfg["ui"].get("bedrock-play-label", "PLAY")).upper()
         link_map = {str(it["id"]).lower(): str(it["label"]) for it in cfg["tabs"]["links"]["items"]}
         wardrobe_lbl = str(cfg["tabs"]["info"]["label"])
@@ -351,7 +351,7 @@ def build_all_sprites(cfg: dict | None = None) -> Dict[str, Image.Image]:
             }
     else:
         title_text = "CELESTIA"
-        java_cta = "SPACE TO PLAY"
+        java_cta = "PLAY"
         bedrock_cta = "PLAY"
         wardrobe_lbl, parkour_lbl, store_lbl, discord_lbl = "Wardrobe", "Parkour", "Store", "Discord"
         mode_meta = {k: {"title": k.upper(), "eyebrow": "REALM", "desc": ""} for k in MODE_IDS}
@@ -387,7 +387,7 @@ def build_all_sprites(cfg: dict | None = None) -> Dict[str, Image.Image]:
         "btn_close_x_hover": build_nav_chip(38, 38, 8, "hover", True, "×"),
         "btn_close_x_pressed": build_nav_chip(38, 38, 8, "pressed", True, "×"),
         # Baked pixel-font bottom hint strips (404x12 logical @ 2x)
-        "hint_java": build_hint_strip("A / D  PICK  ·  SPACE / CLICK  PLAY  ·  F  CLOSE"),
+        "hint_java": build_hint_strip("CLICK CARD TO PREVIEW  ·  PLAY TO ENTER  ·  ESC CLOSE"),
         "hint_bedrock": build_hint_strip("TAP CARD TO PREVIEW  ·  TAP AGAIN OR PLAY TO ENTER"),
         "pack_crest": build_pack_crest(),
     }
