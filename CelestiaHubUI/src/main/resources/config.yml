@@ -106,13 +106,13 @@ games:
 
   - id: "kitpvp"
     enabled: true
-    name: "Celestia LifeSteal"
-    description: "Steal hearts in high-stakes\nduels, raids & clan wars."
-    features: "LIFESTEAL PVP"
-    detail: "Heart-stealing PvP realm with raids and clan wars."
+    name: "Celestia Anarchy"
+    description: "Survive lawless ruins with\nno rules, raids & chaos."
+    features: "ANARCHY PVP"
+    detail: "No-rules anarchy survival realm with raids and chaos."
     hotkey: "3"
     java-banner-glyph: ""
-    java-vanilla-material: "NETHERITE_SWORD"
+    java-vanilla-material: "OBSIDIAN"
     bedrock-icon: "textures/ui/celestiahub/card_kitpvp"
     accent-color: "#F5C542"
     button-tint: "#F5C542"
@@ -121,7 +121,7 @@ games:
       type: "message"
       target-server: ""
       command: ""
-      message: "<gray>[Hub]</gray> <red>Celestia LifeSteal</red> <gray>is not connected to Velocity yet.</gray>"
+      message: "<gray>[Hub]</gray> <gold>Celestia Anarchy</gold> <gray>is not connected to Velocity yet.</gray>"
 
 java:
   # auto = pakai tekstur showcase custom bila RP diterima,

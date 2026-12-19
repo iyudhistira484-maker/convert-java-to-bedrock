@@ -636,7 +636,7 @@ def render_preview(cfg: dict, sprites: Dict[str, Image.Image]) -> Path:
                  PALETTE["gold_hi"], scale=1, shadow=PALETTE["gold_sh"])
     render_showcase_instance(canvas, 40, 68, sprites, modes, active_idx=0, edition="java")
 
-    draw_mc_text(canvas, 40, 594, "BEDROCK EDITION  ·  UI/SERVER_FORM.JSON (EXACT SAME PNGS, LIFESTEAL SELECTED)",
+    draw_mc_text(canvas, 40, 594, "BEDROCK EDITION  ·  UI/SERVER_FORM.JSON (EXACT SAME PNGS, ANARCHY SELECTED)",
                  (130, 178, 255, 255), scale=1)
     render_showcase_instance(canvas, 40, 614, sprites, modes, active_idx=2, edition="bedrock")
 
