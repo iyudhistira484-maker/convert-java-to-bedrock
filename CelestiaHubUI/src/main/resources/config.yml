@@ -70,10 +70,10 @@ tabs:
 games:
   - id: "survival"
     enabled: true
-    name: "Survival"
-    description: "Claim land and trade across\na living sunlit valley."
-    features: "CO-OP REALM"
-    detail: "Persistent survival world with land claims and player shops."
+    name: "Celestia Earth"
+    description: "Explore a living Earth map\nwith towns, claims & trade."
+    features: "SURVIVAL EARTH"
+    detail: "Persistent Earth survival world with land claims and player shops."
     hotkey: "1"
     java-banner-glyph: ""
     java-vanilla-material: "GRASS_BLOCK"
@@ -82,48 +82,46 @@ games:
     button-tint: "#F5C542"
     action:
       type: "connect"
-      # TODO: WAJIB sesuaikan dengan nama server di velocity.toml proxy Anda!
-      target-server: "survival"
+      target-server: "Celestia-Earth"
       command: ""
-      message: "<gray>[Hub]</gray> <gold>Connecting to <white>Survival</white>...</gold>"
+      message: "<gray>[Hub]</gray> <gold>Connecting to <white>Celestia Earth</white>...</gold>"
 
   - id: "skyblock"
     enabled: true
-    name: "Skyblock"
-    description: "Grow a floating island and\nbridge to new ore skies."
-    features: "SKY ISLANDS"
-    detail: "Starter sky island with co-op teams and rankings."
+    name: "Unknown"
+    description: "A classified realm awaits.\nDetails remain under wraps."
+    features: "COMING SOON"
+    detail: "Secret unreleased realm — coming soon."
     hotkey: "2"
     java-banner-glyph: ""
-    java-vanilla-material: "OAK_SAPLING"
+    java-vanilla-material: "CRYING_OBSIDIAN"
     bedrock-icon: "textures/ui/celestiahub/card_skyblock"
-    accent-color: "#F5C542"
-    button-tint: "#F5C542"
+    accent-color: "#A78BFA"
+    button-tint: "#A78BFA"
     action:
-      type: "connect"
-      # TODO: WAJIB sesuaikan dengan nama server di velocity.toml proxy Anda!
-      target-server: "skyblock"
+      type: "message"
+      target-server: ""
       command: ""
-      message: "<gray>[Hub]</gray> <aqua>Connecting to <white>Skyblock</white>...</aqua>"
+      message: "<gray>[Hub]</gray> <light_purple>Unknown</light_purple> <gray>is still a secret and not ready for release yet.</gray>"
 
   - id: "kitpvp"
     enabled: true
-    name: "KitPvP"
-    description: "Enter the dusk colosseum\nfor fast duels and streaks."
-    features: "ARENA DUELS"
-    detail: "Loadout kits and fast arena duels."
+    name: "Celestia LifeSteal"
+    description: "Steal hearts in high-stakes\nduels, raids & clan wars."
+    features: "LIFESTEAL PVP"
+    detail: "Heart-stealing PvP realm with raids and clan wars."
     hotkey: "3"
     java-banner-glyph: ""
-    java-vanilla-material: "IRON_SWORD"
+    java-vanilla-material: "NETHERITE_SWORD"
     bedrock-icon: "textures/ui/celestiahub/card_kitpvp"
     accent-color: "#F5C542"
     button-tint: "#F5C542"
     action:
-      type: "connect"
-      # TODO: WAJIB sesuaikan dengan nama server di velocity.toml proxy Anda!
-      target-server: "kitpvp"
+      # TODO: Ubah ke type: "connect" dan isi target-server sesuai nama di velocity.toml bila sudah online!
+      type: "message"
+      target-server: ""
       command: ""
-      message: "<gray>[Hub]</gray> <gold>Connecting to <white>KitPvP</white>...</gold>"
+      message: "<gray>[Hub]</gray> <red>Celestia LifeSteal</red> <gray>is not connected to Velocity yet.</gray>"
 
 java:
   # auto = pakai tekstur showcase custom bila RP diterima,

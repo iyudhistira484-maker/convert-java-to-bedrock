@@ -124,9 +124,9 @@ def build_hero_banner(
 ) -> Image.Image:
     raw = Image.open(RAW_DIR / f"{key}.png").convert("RGBA")
     focus_map = {
-        "survival": (0.72, 0.56),
-        "skyblock": (0.62, 0.44),
-        "kitpvp": (0.64, 0.56),
+        "survival": (0.62, 0.48),
+        "skyblock": (0.58, 0.44),
+        "kitpvp": (0.58, 0.48),
         "wardrobe": (0.60, 0.48),
         "skills": (0.58, 0.48),
     }
@@ -167,13 +167,27 @@ def build_hero_banner(
 
     # Bake exact pixel small-caps hero typography so Java, Bedrock & Preview match 100%!
     if eyebrow:
-        draw_mc_text(out, 34, 26, eyebrow, (224, 198, 134, 255),
+        eye_col = (196, 178, 240, 255) if key == "skyblock" else (224, 198, 134, 255)
+        draw_mc_text(out, 34, 26, eyebrow, eye_col,
                      scale=2, shadow=(16, 18, 26, 255), shadow_offset=(0, 1))
     if title:
-        draw_mc_text(out, 34, 50, title, PALETTE["gold_hi"],
-                     scale=5, shadow=PALETTE["gold_sh"], shadow_offset=(0, 1))
+        t_up = title.upper()
+        # Keep hero title crisp and clear of the right-side focal art across long names
+        t_scale = 5
+        for cand in (5, 4, 3):
+            if measure_mc_text(t_up, cand) <= 372:
+                t_scale = cand
+                break
+        t_col = (224, 212, 255, 255) if key == "skyblock" else PALETTE["gold_hi"]
+        t_sh = (58, 42, 92, 255) if key == "skyblock" else PALETTE["gold_sh"]
+        t_y = 52 if t_scale >= 4 else 56
+        draw_mc_text(out, 34, t_y, t_up, t_col,
+                     scale=t_scale, shadow=t_sh, shadow_offset=(0, 1))
+        desc_y = max(100, t_y + t_scale * 7 + 16)
+    else:
+        desc_y = 102
     if desc:
-        dy = 102
+        dy = desc_y
         for dl in desc.split("\n")[:2]:
             draw_mc_text(out, 34, dy, dl.strip(), (224, 232, 244, 255),
                          scale=2, shadow=(14, 16, 24, 255), shadow_offset=(0, 1))
@@ -185,38 +199,40 @@ def build_wide_card(key: str, state: str, title: str = "", eyebrow: str = "") ->
     """Generous 3-up landscape carousel card (260x128 @ 2x -> 130x64 logical px) with baked text."""
     w, h, r = 260, 128, 12
     raw = Image.open(RAW_DIR / f"{key}.png").convert("RGBA")
+    # Shift small-card crop right past the hero's dark left scrim so art fills the card cleanly
     focus_map = {
-        "survival": (0.74, 0.56),
-        "skyblock": (0.62, 0.44),
-        "kitpvp": (0.68, 0.54),
+        "survival": (0.98, 0.50),
+        "skyblock": (0.98, 0.44),
+        "kitpvp": (0.98, 0.48),
     }
     fx, fy = focus_map[key]
     art = cover_crop(raw, w, h, focus_x=fx, focus_y=fy)
+    is_secret = (key == "skyblock")
 
     if state == "default":
-        art = ImageEnhance.Brightness(art).enhance(0.70)
-        art = ImageEnhance.Color(art).enhance(0.88)
-        border_col = (44, 53, 72, 255)
+        art = ImageEnhance.Brightness(art).enhance(0.58 if is_secret else 0.72)
+        art = ImageEnhance.Color(art).enhance(0.84 if is_secret else 0.90)
+        border_col = (56, 48, 82, 255) if is_secret else (44, 53, 72, 255)
         border_w = 2
     elif state == "hover":
-        art = ImageEnhance.Brightness(art).enhance(0.94)
-        border_col = (158, 170, 194, 255)
+        art = ImageEnhance.Brightness(art).enhance(0.82 if is_secret else 0.96)
+        border_col = (166, 148, 224, 255) if is_secret else (158, 170, 194, 255)
         border_w = 2
     else:  # active
-        art = ImageEnhance.Brightness(art).enhance(1.08)
-        art = ImageEnhance.Color(art).enhance(1.10)
-        border_col = PALETTE["gold"]
+        art = ImageEnhance.Brightness(art).enhance(0.92 if is_secret else 1.10)
+        art = ImageEnhance.Color(art).enhance(1.06 if is_secret else 1.12)
+        border_col = (167, 139, 250, 255) if is_secret else PALETTE["gold"]
         border_w = 4
 
     # Smooth bottom scrim so crisp small-caps card label pops cleanly
     scrim = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     ps = scrim.load()
     for y in range(h):
-        if y < int(h * 0.44):
+        if y < int(h * 0.36):
             a = 0
         else:
-            p = max(0.0, (y - h * 0.44) / (h * 0.56))
-            a = int(round(228 * (p ** 1.35)))
+            p = max(0.0, (y - h * 0.36) / (h * 0.64))
+            a = int(round(234 * (p ** 1.35)))
         for x in range(w):
             ps[x, y] = (8, 11, 18, a)
     art.alpha_composite(scrim)
@@ -232,14 +248,23 @@ def build_wide_card(key: str, state: str, title: str = "", eyebrow: str = "") ->
                          radius=r * ss, outline=border_col, width=border_w * ss)
     out.alpha_composite(rim_hi.resize((w, h), Image.Resampling.LANCZOS))
 
-    # Bake exact mode title (left) + eyebrow sub-label (right)
-    if title:
-        t_col = PALETTE["gold_hi"] if state == "active" else PALETTE["text"]
-        t_sh = PALETTE["gold_sh"] if state == "active" else PALETTE["text_sh"]
-        draw_mc_text(out, 20, 94, title.upper(), t_col, scale=2, shadow=t_sh, shadow_offset=(0, 1))
-    if eyebrow:
-        sub_lbl = eyebrow.upper()
-        draw_mc_text(out, 240 - measure_mc_text(sub_lbl, 1), 99, sub_lbl, PALETTE["muted"], scale=1)
+    # Unified 2-line card stack (eyebrow y=80, bold title y=94) so all 3 cards share one clean grid
+    t_up = title.upper() if title else ""
+    sub_lbl = eyebrow.upper() if eyebrow else ""
+    t_col = ((224, 212, 255, 255) if is_secret else PALETTE["gold_hi"]) if state == "active" else PALETTE["text"]
+    t_sh = ((58, 42, 92, 255) if is_secret else PALETTE["gold_sh"]) if state == "active" else PALETTE["text_sh"]
+    sub_col = (182, 166, 224, 255) if is_secret else PALETTE["muted"]
+    if sub_lbl:
+        draw_mc_text(out, 18, 80, sub_lbl, sub_col, scale=1, shadow=PALETTE["text_sh"], shadow_offset=(0, 1))
+    if t_up:
+        if measure_mc_text(t_up, 2, tracking=1) <= 224:
+            draw_mc_text(out, 18, 94, t_up, t_col, scale=2, shadow=t_sh, shadow_offset=(0, 1), tracking=1)
+        elif measure_mc_text(t_up, 2, tracking=0) <= 224:
+            tw = measure_mc_text(t_up, 2, tracking=0)
+            draw_mc_text(out, 18 if tw <= 222 else (w - tw) // 2, 94,
+                         t_up, t_col, scale=2, shadow=t_sh, shadow_offset=(0, 1), tracking=0)
+        else:
+            draw_mc_text(out, 18, 98, t_up, t_col, scale=1, shadow=t_sh, shadow_offset=(0, 1))
     return out
 
 
