@@ -141,9 +141,9 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
                     out.add(g.id());
                 }
             }
-            for (String alias : List.of("earth", "unknown", "anarchy")) {
-                if (alias.startsWith(prefix) && !out.contains(alias)) {
-                    out.add(alias);
+            for (String realmAlias : List.of("earth", "unknown", "anarchy")) {
+                if (realmAlias.startsWith(prefix) && !out.contains(realmAlias)) {
+                    out.add(realmAlias);
                 }
             }
             return out;
