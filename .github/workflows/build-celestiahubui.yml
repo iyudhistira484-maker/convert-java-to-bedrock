@@ -65,22 +65,3 @@ jobs:
             CelestiaHubUI/preview/celestiahub-preview.png
             CelestiaHubUI/merge-snippets/server_form_merge_snippet.json
           if-no-files-found: error
-
-      - name: Publish GitHub Release (direct JAR download)
-        if: github.event_name == 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          VER="$(grep '^pluginVersion=' CelestiaHubUI/gradle.properties | cut -d= -f2 | tr -d '[:space:]')"
-          TAG="celestiahubui-v${VER}"
-          JAR_PATH="$(ls CelestiaHubUI/build/libs/CelestiaHubUI-*.jar | head -n 1)"
-          sha1sum "$JAR_PATH"
-          ls -l "$JAR_PATH"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$JAR_PATH" --clobber
-          else
-            gh release create "$TAG" "$JAR_PATH" \
-              --target "$GITHUB_SHA" \
-              --title "CelestiaHubUI v${VER} — Dynamic Status Badges (Paket A)" \
-              --notes "Compiled Paper 1.21.7–1.21.11 / Java 21 plugin JAR for Paket A (dynamic status badges via config.yml + /celestiahub setstatus). Use with Hub Java RP v13 and Bedrock RP v16 (v1.0.20)."
-          fi
