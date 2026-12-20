@@ -466,4 +466,24 @@ public final class ConfigManager {
     public boolean bool(String path, boolean def) {
         return cfg.getBoolean(path, def);
     }
+
+    public boolean hubEnabled() {
+        return cfg.getBoolean("hub.enabled", true);
+    }
+
+    public String hubServer() {
+        return cfg.getString("hub.server", "Hub");
+    }
+
+    public String hubLabel() {
+        return cfg.getString("hub.label", "Kembali ke Hub");
+    }
+
+    public boolean hubCombatGuardEnabled() {
+        return cfg.getBoolean("hub.combat_guard.enabled", true);
+    }
+
+    public int hubCombatDurationSeconds() {
+        return Math.max(1, Math.min(120, cfg.getInt("hub.combat_guard.duration_seconds", 15)));
+    }
 }

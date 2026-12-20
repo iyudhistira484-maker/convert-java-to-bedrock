@@ -38,7 +38,7 @@ PREVIEW_DIR = ROOT / "CelestiaUI" / "tools" / "previews"
 
 PACK_UUID = "9c4b2e81-6a1f-4d73-8b52-3e90a1f7c412"
 MODULE_UUID = "5f18d402-3c7b-49e5-a164-7d23b8e9053a"
-PACK_VERSION = [3, 2, 2]
+PACK_VERSION = [3, 3, 0]
 MIN_ENGINE = [1, 21, 0]
 
 # Canonical icon names matching BedrockFormRenderer.java (textures/celestiaui/icons/<key>)
@@ -305,6 +305,16 @@ def build_textures() -> tuple[dict[str, bytes], dict[str, Image.Image], dict[str
     tex["textures/celestiaui/btn_tutup_hover.png"] = png_bytes(add_hover_rim(btn_tutup, (240, 240, 244, 255), 20))
     tex["textures/celestiaui/btn_tutup_pressed.png"] = png_bytes(make_pressed_variant(btn_tutup))
 
+    # Matching Ore UI Dark brass/amber "Kembali ke Hub" bottom button (next to Tutup)
+    btn_hub = ore.make_ore_slab(
+        138, 18,
+        ore.rgba("#2F271E"), ore.rgba("#DDA654"), ore.rgba("#9C753B"),
+        ore.rgba("#6B5028"), ore.rgba("#4E391B"), lip_h=1,
+    )
+    tex["textures/celestiaui/btn_hub.png"] = png_bytes(btn_hub)
+    tex["textures/celestiaui/btn_hub_hover.png"] = png_bytes(add_hover_rim(btn_hub, (255, 224, 150, 255), 22))
+    tex["textures/celestiaui/btn_hub_pressed.png"] = png_bytes(make_pressed_variant(btn_hub))
+
     tab_idle = ore.make_tab(False, 50, 18)
     tab_act = ore.make_tab(True, 50, 18)
     tex["textures/celestiaui/tab_idle.png"] = png_bytes(tab_idle)
@@ -469,7 +479,7 @@ def _close_btn(x: int = 412, y: int = 4, size: int = 14) -> dict:
     }
 
 
-def _tutup_btn(offset_y: int = 113, w: int = 92, h: int = 14) -> dict:
+def _tutup_btn(offset_y: int = 120, w: int = 92, h: int = 14, offset_x: int = 0) -> dict:
     def _state(tex: str, dy: int = 0) -> dict:
         return {
             "type": "image",
@@ -499,7 +509,7 @@ def _tutup_btn(offset_y: int = 113, w: int = 92, h: int = 14) -> dict:
         "bottom_tutup_btn": {
             "type": "button",
             "size": [w, h],
-            "offset": [0, offset_y],
+            "offset": [offset_x, offset_y],
             "anchor_from": "center",
             "anchor_to": "center",
             "layer": 50,
@@ -515,6 +525,95 @@ def _tutup_btn(offset_y: int = 113, w: int = 92, h: int = 14) -> dict:
             ],
         }
     }
+
+
+def _hub_btn(btn_idx: int, offset_y: int = 120, w: int = 104, h: int = 14, offset_x: int = -51) -> dict:
+    """Bottom-bar 'Kembali ke Hub' button next to Tutup (hidden cleanly if server sends EMPTY_TAG)."""
+    vis_not_empty = _expr_excludes("#form_button_text", EMPTY_TAG)
+
+    def _state(tex: str, dy: float = 0.0) -> dict:
+        return {
+            "type": "panel",
+            "size": ["100%", "100%"],
+            "controls": [
+                {
+                    "inner": {
+                        "type": "image",
+                        "texture": f"textures/celestiaui/{tex}",
+                        "size": ["100%", "100%"],
+                        "bilinear": True,
+                        "bindings": _btn_text_bindings(vis_not_empty),
+                        "controls": [
+                            {
+                                "lbl": {
+                                    "type": "label",
+                                    "font_type": "default",
+                                    "text": "#form_button_text",
+                                    "color": [1.0, 0.88, 0.56],
+                                    "font_scale_factor": 0.62,
+                                    "shadow": True,
+                                    "text_alignment": "center",
+                                    "size": ["100% - 8px", "default"],
+                                    "anchor_from": "center",
+                                    "anchor_to": "center",
+                                    "offset": [0, dy],
+                                    "layer": 2,
+                                    "bindings": [
+                                        {
+                                            "binding_type": "collection",
+                                            "binding_collection_name": "form_buttons",
+                                            "binding_name": "#form_button_text",
+                                            "binding_condition": "always",
+                                        }
+                                    ],
+                                }
+                            }
+                        ],
+                    }
+                }
+            ],
+        }
+
+    return {
+        "bottom_hub_wrap": {
+            "type": "stack_panel",
+            "orientation": "vertical",
+            "collection_name": "form_buttons",
+            "size": [w, h],
+            "offset": [offset_x, offset_y],
+            "anchor_from": "center",
+            "anchor_to": "center",
+            "layer": 50,
+            "controls": [
+                {
+                    "bottom_hub_btn": {
+                        "type": "button",
+                        "collection_index": btn_idx,
+                        "size": [w, h],
+                        "focus_enabled": True,
+                        "default_control": "default",
+                        "hover_control": "hover",
+                        "pressed_control": "pressed",
+                        "button_mappings": _btn_mappings(),
+                        "bindings": [{"binding_type": "collection_details", "binding_collection_name": "form_buttons"}],
+                        "controls": [
+                            {"default": _state("btn_hub", 0.0)},
+                            {"hover": _state("btn_hub_hover", 0.0)},
+                            {"pressed": _state("btn_hub_pressed", 0.8)},
+                        ],
+                    }
+                }
+            ],
+        }
+    }
+
+
+def _bottom_bar(hub_btn_idx: int, offset_y: int = 120) -> list[dict]:
+    """Side-by-side centered 'Kembali ke Hub' (104px) + 6px gap + 'Tutup' (92px)."""
+    return [
+        _hub_btn(hub_btn_idx, offset_y=offset_y, w=104, h=14, offset_x=-49),
+        _tutup_btn(offset_y=offset_y, w=92, h=14, offset_x=55),
+    ]
 
 
 def _header_title(w: int = 230) -> dict:
@@ -1108,7 +1207,7 @@ def _make_hub_screen(
                     "controls": controls,
                 }
             },
-            _tutup_btn(offset_y=120, w=92, h=14),
+            *_bottom_bar(17, offset_y=120),
         ],
     }
 
@@ -1184,7 +1283,7 @@ def _make_wide_grid_screen(include_tag: str, excludes: tuple[str, ...] = ()) -> 
                     "controls": controls,
                 }
             },
-            _tutup_btn(offset_y=120, w=92, h=14),
+            *_bottom_bar(15, offset_y=120),
         ],
     }
 
@@ -1423,7 +1522,7 @@ def _make_profile_screen(is_self: bool) -> dict:
                     "controls": controls,
                 }
             },
-            _tutup_btn(offset_y=120, w=92, h=14),
+            *_bottom_bar(19, offset_y=120),
         ],
     }
 
@@ -1608,7 +1707,7 @@ def _make_split_screen() -> dict:
                     "controls": controls,
                 }
             },
-            _tutup_btn(offset_y=120, w=92, h=14),
+            *_bottom_bar(12, offset_y=120),
         ],
     }
 
@@ -1946,8 +2045,13 @@ def _draw_chrome(canvas: Image.Image, tex: dict[str, bytes], f: dict, sx: int, s
     cx = Image.open(io.BytesIO(tex["textures/celestiaui/btn_close.png"])).convert("RGBA").resize((14 * S, 14 * S), Image.Resampling.NEAREST)
     canvas.alpha_composite(cx, (sx + (w - 20) * S, sy + 4 * S))
     if show_tutup:
+        hub = Image.open(io.BytesIO(tex["textures/celestiaui/btn_hub.png"])).convert("RGBA").resize((104 * S, 14 * S), Image.Resampling.NEAREST)
+        hbx, hby = (640 // 2 - 49 - 52) * S, (360 // 2 + 120 - 7) * S
+        canvas.alpha_composite(hub, (hbx, hby))
+        hw = d.textlength("Kembali ke Hub", font=f["cta"])
+        d.text((hbx + (104 * S - hw) / 2, hby + 2 * S), "Kembali ke Hub", fill=(255, 224, 142), font=f["cta"])
         tutup = Image.open(io.BytesIO(tex["textures/celestiaui/btn_tutup.png"])).convert("RGBA").resize((92 * S, 14 * S), Image.Resampling.NEAREST)
-        tbx, tby = (640 - 92) // 2 * S, (360 // 2 + 113 - 7) * S
+        tbx, tby = (640 // 2 + 55 - 46) * S, (360 // 2 + 120 - 7) * S
         canvas.alpha_composite(tutup, (tbx, tby))
         tw = d.textlength("Tutup", font=f["cta"])
         d.text((tbx + (92 * S - tw) / 2, tby + 2 * S), "Tutup", fill=(244, 242, 236), font=f["cta"])
@@ -2310,7 +2414,28 @@ def validate_pack(entries: dict[str, bytes]) -> None:
                 check_v322(item, f"{path}[{i}]")
 
     check_v322(sf)
-    print(f"VALIDATION OK: server_form_factory + {ci_count} strict stack_panel slots + @common.scrolling_panel + clean state roots + fullscreen backdrop")
+
+    # 5. Assert v3.3.0 bottom-bar 'Kembali ke Hub' button contracts match BedrockFormRenderer.java
+    hub_slots_found = []
+    for item in sf["celestia_long_form_root"]["controls"]:
+        if isinstance(item, dict):
+            for sname, snode in item.items():
+                if isinstance(snode, dict):
+                    for c in snode.get("controls", []):
+                        if isinstance(c, dict) and "bottom_hub_wrap" in c:
+                            btn = c["bottom_hub_wrap"]["controls"][0]["bottom_hub_btn"]
+                            hub_slots_found.append((sname, btn["collection_index"]))
+    expected_slots = sorted([
+        ("hub_menu_p1", 17), ("hub_menu_p2", 17),
+        ("hub_rtp_p1", 17), ("hub_rtp_p2", 17),
+        ("grid_map", 15), ("grid_menu", 15),
+        ("profile_passport_self", 19), ("profile_passport_other", 19),
+        ("split_view", 12),
+    ])
+    assert sorted(hub_slots_found) == expected_slots, (
+        f"Hub slot mismatch: got {sorted(hub_slots_found)} expected {expected_slots}"
+    )
+    print(f"VALIDATION OK: server_form_factory + {ci_count} strict stack_panel slots + {len(hub_slots_found)} hub bottom buttons + @common.scrolling_panel + clean state roots + fullscreen backdrop")
 
 
 def main() -> None:
@@ -2318,8 +2443,8 @@ def main() -> None:
     manifest = {
         "format_version": 2,
         "header": {
-            "name": "CelestiaUI v3.2.2 (Bedrock 1:1 Ore UI Dark)",
-            "description": "Full 1:1 parity with Java CelestiaUI 576x296 Ore UI Dark (@common.scrolling_panel + empty-slot hover fix + top banner safe offset + live avatar fit + fullscreen dim)",
+            "name": "CelestiaUI v3.3.0 (Bedrock 1:1 Ore UI Dark)",
+            "description": "Full 1:1 parity with Java CelestiaUI v3.3.0 (bottom 'Kembali ke Hub' button next to Tutup + Velocity Connect & PvP combat-guard + @common.scrolling_panel + live avatar)",
             "uuid": PACK_UUID,
             "version": PACK_VERSION,
             "min_engine_version": MIN_ENGINE,

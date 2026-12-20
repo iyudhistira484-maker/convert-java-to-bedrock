@@ -158,6 +158,9 @@ public final class BedrockFormRenderer {
         specs.add(new BedrockBridge.FormButtonSpec((curPage + 1) + " / " + totalPages, ""));
         actions.add(() -> showQuickHub(viewer, curPage));
 
+        // [17] Bottom bar "Kembali ke Hub" button (next to Tutup)
+        appendHubButton(viewer, specs, actions);
+
         send(viewer, title, footer, specs, actions);
     }
 
@@ -271,6 +274,9 @@ public final class BedrockFormRenderer {
         actions.add(() -> showEarthRtp(viewer, dests, curPage));
         specs.add(new BedrockBridge.FormButtonSpec((curPage + 1) + " / " + totalPages, ""));
         actions.add(() -> showEarthRtp(viewer, dests, curPage));
+
+        // [17] Bottom bar "Kembali ke Hub" button (next to Tutup)
+        appendHubButton(viewer, specs, actions);
 
         send(viewer, title, footer, specs, actions);
     }
@@ -393,11 +399,14 @@ public final class BedrockFormRenderer {
         specs.add(new BedrockBridge.FormButtonSpec(statusText, ""));
         actions.add(() -> showProfile(viewer, snap));
 
+        // [19] Bottom bar "Kembali ke Hub" button (next to Tutup)
+        appendHubButton(viewer, specs, actions);
+
         send(viewer, title, content, specs, actions);
     }
 
     // -------------------------------------------------------------------------
-    // Standalone 2x4 Wide Card Grid (§b§c§e§m / §b§c§e§w) — 15 slots
+    // Standalone 2x4 Wide Card Grid (§b§c§e§m / §b§c§e§w) — 16 slots
     // -------------------------------------------------------------------------
 
     private record TileEntry(String label, String icon, Runnable action) {}
@@ -446,6 +455,9 @@ public final class BedrockFormRenderer {
         // [14] Dynamic page label centered between < and >
         specs.add(new BedrockBridge.FormButtonSpec((curPage + 1) + " / " + totalPages, ""));
         actions.add(() -> onPage.accept(curPage));
+
+        // [15] Bottom bar "Kembali ke Hub" button (next to Tutup)
+        appendHubButton(viewer, specs, actions);
 
         send(viewer, title, footer, specs, actions);
     }
@@ -684,6 +696,8 @@ public final class BedrockFormRenderer {
             }
         }
         appendNavTabs(viewer, specs, actions, activeTab);
+        // [12] Bottom bar "Kembali ke Hub" button (next to Tutup)
+        appendHubButton(viewer, specs, actions);
         send(viewer, title, leftContent, specs, actions);
     }
 
@@ -865,6 +879,24 @@ public final class BedrockFormRenderer {
         });
     }
 
+    public void showHubConfirm(Player viewer, String targetServer, int combatSecs) {
+        String title = config.bedrockConfirmTag() + "\u00A7r\u00A7lKEMBALI KE HUB";
+        String statusLine = combatSecs > 0
+                ? "\u00A7dStatus: \u00A7lCOMBAT (" + combatSecs + "s)\u00A7r\u00A77 — tunggu selesai!"
+                : "\u00A7aStatus: \u00A7lAMAN\u00A7r\u00A78   •   \u00A77Ping: \u00A7b" + viewer.getPing() + "ms";
+        String content = "\u00A7fPindah ke server \u00A76\u00A7l" + targetServer
+                + "\u00A7r\u00A7f?\n" + statusLine;
+        List<BedrockBridge.FormButtonSpec> specs = List.of(
+                new BedrockBridge.FormButtonSpec("\u00A7r\u00A7f\u00A7lYa, ke Hub", ""),
+                new BedrockBridge.FormButtonSpec("\u00A7r\u00A7fBatal", "")
+        );
+        bridge.sendSimpleForm(viewer, title, content, specs, idx -> {
+            if (idx == 0) {
+                router.submitHubTransfer(viewer);
+            }
+        });
+    }
+
     public void showPayForm(Player viewer, String targetName) {
         bridge.sendInputForm(
                 viewer,
@@ -928,6 +960,20 @@ public final class BedrockFormRenderer {
     // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------
+
+    private void appendHubButton(
+            Player viewer,
+            List<BedrockBridge.FormButtonSpec> specs,
+            List<Runnable> actions
+    ) {
+        if (config.hubEnabled()) {
+            specs.add(new BedrockBridge.FormButtonSpec("\u00A7r\u00A76\u00A7l" + config.hubLabel(), ""));
+            actions.add(() -> router.openHubConfirm(viewer));
+        } else {
+            specs.add(new BedrockBridge.FormButtonSpec(EMPTY_TAG, ""));
+            actions.add(() -> {});
+        }
+    }
 
     private void appendNavTabs(
             Player viewer,

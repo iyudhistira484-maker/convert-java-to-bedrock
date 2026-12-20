@@ -864,7 +864,33 @@ final class JavaCanvasScreenRenderer {
                 closeAndRunClick(viewer, () -> router.submitTpa(viewer, targetName)),
                 closeClick(viewer)
         );
-        open(viewer, "KONFIRMASI TPA", canvas, CONFIRM_WIDTH);
+        open(viewer, "KONFIRMASI TPA", canvas, CONFIRM_WIDTH, false);
+    }
+
+    void showHubConfirm(Player viewer, String targetServer, int combatSecs) {
+        List<Seg> line1 = List.of(
+                Seg.of("Pindah ke server ", COL_PRI),
+                Seg.bold(targetServer + "?", COL_AMBER)
+        );
+        List<Seg> line2 = combatSecs > 0
+                ? List.of(
+                        Seg.of("Status: ", COL_MUTED),
+                        Seg.bold("COMBAT (" + combatSecs + "s)", COL_ROSE),
+                        Seg.of(" — tunggu selesai!", COL_MUTED))
+                : List.of(
+                        Seg.of("Status: ", COL_MUTED),
+                        Seg.bold("AMAN", COL_GREEN),
+                        Seg.of("   •   Ping: ", COL_DIM),
+                        Seg.of(viewer.getPing() + "ms", COL_BLUE));
+        Component canvas = renderConfirm(
+                "KEMBALI KE HUB",
+                "Pastikan kamu tidak sedang combat",
+                line1, line2,
+                "Ya, ke Hub", "Batal",
+                closeAndRunClick(viewer, () -> router.submitHubTransfer(viewer)),
+                closeClick(viewer)
+        );
+        open(viewer, "KEMBALI KE HUB", canvas, CONFIRM_WIDTH, false);
     }
 
     // -------------------------------------------------------------------------
@@ -872,10 +898,32 @@ final class JavaCanvasScreenRenderer {
     // -------------------------------------------------------------------------
 
     private void open(Player viewer, String headerTitle, Component canvas, int width) {
+        open(viewer, headerTitle, canvas, width, true);
+    }
+
+    private void open(Player viewer, String headerTitle, Component canvas, int width, boolean showHubButton) {
         ActionButton exit = ActionButton.builder(styledText("Tutup", COL_MUTED, false))
                 .width(EXIT_WIDTH)
                 .action(DialogAction.customClick((view, audience) -> audience.closeDialog(), SINGLE_USE))
                 .build();
+        DialogType dialogType;
+        if (showHubButton && config.hubEnabled()) {
+            ActionButton hubBtn = ActionButton.builder(styledText(config.hubLabel(), COL_AMBER, true))
+                    .width(142)
+                    .action(DialogAction.customClick((view, audience) -> {
+                        if (audience instanceof Player p) {
+                            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                                if (p.isOnline()) {
+                                    router.openHubConfirm(p);
+                                }
+                            }, 1L);
+                        }
+                    }, SINGLE_USE))
+                    .build();
+            dialogType = DialogType.confirmation(hubBtn, exit);
+        } else {
+            dialogType = DialogType.notice(exit);
+        }
         Component titleComp = styledText(config.serverName(), COL_MUTED, false);
         Dialog dialog = Dialog.create(factory -> factory.empty()
                 .base(DialogBase.builder(titleComp)
@@ -886,7 +934,7 @@ final class JavaCanvasScreenRenderer {
                         // while keeping FocusableTextWidget's inner wrap width (W - 8) above maxW (577/409).
                         .body(List.of(DialogBody.plainMessage(canvas, Math.min(1024, width + 18))))
                         .build())
-                .type(DialogType.notice(exit)));
+                .type(dialogType));
         viewer.showDialog(dialog);
     }
 

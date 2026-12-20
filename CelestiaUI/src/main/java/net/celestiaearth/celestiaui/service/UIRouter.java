@@ -43,6 +43,7 @@ public final class UIRouter {
     private final PlayerDataStore dataStore;
     private final CooldownManager cooldowns;
     private final CoordsBarTask coordsBarTask;
+    private final HubTransferService hubTransfer;
     private final ReportService reportService;
     private BedrockBridge bedrock;
     private PlaceholderBridge papi;
@@ -55,6 +56,7 @@ public final class UIRouter {
             PlayerDataStore dataStore,
             CooldownManager cooldowns,
             CoordsBarTask coordsBarTask,
+            HubTransferService hubTransfer,
             BedrockBridge bedrock,
             PlaceholderBridge papi
     ) {
@@ -63,6 +65,7 @@ public final class UIRouter {
         this.dataStore = dataStore;
         this.cooldowns = cooldowns;
         this.coordsBarTask = coordsBarTask;
+        this.hubTransfer = hubTransfer;
         this.reportService = new ReportService(plugin, config);
         this.bedrock = bedrock;
         this.papi = papi;
@@ -767,9 +770,36 @@ public final class UIRouter {
             case "earthrtp", "earth_rtp" -> {
                 if (config.isModuleEnabled("earth_rtp") && viewer.hasPermission("celestiaui.earthrtp")) openEarthRtp(viewer);
             }
+            case "hub", "lobby" -> openHubConfirm(viewer);
             default -> {
             }
         }
+    }
+
+    public void openHubConfirm(Player viewer) {
+        if (viewer == null || !viewer.isOnline()) {
+            return;
+        }
+        if (!config.hubEnabled()) {
+            playSound(viewer, "deny");
+            sendPrefixed(viewer, config.message("module_disabled", "<#9A9184>Fitur ini sedang dinonaktifkan.</#9A9184>"));
+            return;
+        }
+        playSound(viewer, "open");
+        int combatSecs = hubTransfer.remainingCombatSeconds(viewer);
+        String target = config.hubServer();
+        if (bedrock.isBedrock(viewer)) {
+            bedrockRenderer.showHubConfirm(viewer, target, combatSecs);
+        } else {
+            javaRenderer.showHubConfirm(viewer, target, combatSecs);
+        }
+    }
+
+    public void submitHubTransfer(Player viewer) {
+        if (viewer == null || !viewer.isOnline()) {
+            return;
+        }
+        hubTransfer.connectHub(viewer);
     }
 
     public void handleAgreeRules(Player player) {

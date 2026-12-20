@@ -1082,3 +1082,14 @@ earth_rtp:
       command: "rtp"
       accent: "green"
       bedrock_icon: "textures/items/ender_pearl"
+
+# ==============================================================================
+# Tombol "Kembali ke Hub" (BungeeCord/Velocity Connect + PvP combat-guard, sama seperti CelestiaAnarchyUI)
+# ==============================================================================
+hub:
+  enabled: true
+  server: "Hub"
+  label: "Kembali ke Hub"
+  combat_guard:
+    enabled: true
+    duration_seconds: 15

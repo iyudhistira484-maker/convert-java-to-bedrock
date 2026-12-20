@@ -13,7 +13,9 @@ import net.celestiaearth.celestiaui.hook.NoOpBedrockBridge;
 import net.celestiaearth.celestiaui.hook.PlaceholderBridge;
 import net.celestiaearth.celestiaui.hook.PlaceholderImpl;
 import net.celestiaearth.celestiaui.listener.PlayerSessionListener;
+import net.celestiaearth.celestiaui.service.CombatTagTracker;
 import net.celestiaearth.celestiaui.service.CoordsBarTask;
+import net.celestiaearth.celestiaui.service.HubTransferService;
 import net.celestiaearth.celestiaui.service.UIRouter;
 import net.celestiaearth.celestiaui.util.CooldownManager;
 import org.bukkit.Bukkit;
@@ -29,6 +31,8 @@ public final class CelestiaUIPlugin extends JavaPlugin {
     private PlayerDataStore dataStore;
     private CooldownManager cooldowns;
     private CoordsBarTask coordsBarTask;
+    private CombatTagTracker combatTracker;
+    private HubTransferService hubTransfer;
     private UIRouter router;
 
     @Override
@@ -37,16 +41,21 @@ public final class CelestiaUIPlugin extends JavaPlugin {
         this.dataStore = new PlayerDataStore(this);
         this.cooldowns = new CooldownManager();
         this.coordsBarTask = new CoordsBarTask(this, configManager);
+        this.combatTracker = new CombatTagTracker(configManager);
+        this.hubTransfer = new HubTransferService(this, configManager, combatTracker);
+
+        getServer().getMessenger().registerOutgoingPluginChannel(this, HubTransferService.BUNGEE_CHANNEL);
 
         BedrockBridge bedrock = createBedrockBridge();
         PlaceholderBridge papi = createPlaceholderBridge();
-        this.router = new UIRouter(this, configManager, dataStore, cooldowns, coordsBarTask, bedrock, papi);
+        this.router = new UIRouter(this, configManager, dataStore, cooldowns, coordsBarTask, hubTransfer, bedrock, papi);
 
         registerCommands();
         Bukkit.getPluginManager().registerEvents(
                 new PlayerSessionListener(this, configManager, dataStore, cooldowns, coordsBarTask, router),
                 this
         );
+        Bukkit.getPluginManager().registerEvents(combatTracker, this);
 
         restoreOnlineCoordsState();
         coordsBarTask.start();

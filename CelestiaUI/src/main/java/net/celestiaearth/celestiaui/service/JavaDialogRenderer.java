@@ -599,6 +599,34 @@ public final class JavaDialogRenderer {
         viewer.showDialog(dialog);
     }
 
+    public void showHubConfirm(Player viewer, String targetServer, int combatSecs) {
+        if (useCanvas()) { canvasRenderer.showHubConfirm(viewer, targetServer, combatSecs); return; }
+        Component title = TextUtil.mm("<#F3EFE8><bold>KEMBALI KE HUB</bold></#F3EFE8>");
+        String statusLine = combatSecs > 0
+                ? "<#DC5CEB>Status: <bold>COMBAT (" + combatSecs + "s)</bold> — tunggu selesai sebelum pindah!</#DC5CEB>"
+                : "<#82B088>Status: <bold>AMAN</bold></#82B088>  <#635C52>•<#9A9184>  Ping: <#89A8C2>" + viewer.getPing() + "ms</#89A8C2>";
+        Component body = TextUtil.mm(
+                "<#F3EFE8>Pindah ke server <#DDA654><bold><target></bold></#DDA654>?</#F3EFE8>\n" + statusLine,
+                Placeholder.unparsed("target", targetServer));
+
+        ActionButton yes = ActionButton.builder(TextUtil.mm("<#82B088><bold>Ya, ke Hub</bold></#82B088>"))
+                .width(130)
+                .action(callback(router::submitHubTransfer))
+                .build();
+        ActionButton no = ActionButton.builder(TextUtil.mm("<#9A9184>Batal</#9A9184>"))
+                .width(130)
+                .build();
+
+        Dialog dialog = Dialog.create(builder -> builder.empty()
+                .base(DialogBase.builder(title)
+                        .canCloseWithEscape(true)
+                        .afterAction(DialogBase.DialogAfterAction.CLOSE)
+                        .body(List.of(DialogBody.plainMessage(body, 300)))
+                        .build())
+                .type(DialogType.confirmation(yes, no)));
+        viewer.showDialog(dialog);
+    }
+
     public void showGuideMenu(Player viewer, List<GuideTopicConfig> topics) {
         if (useCanvas()) { canvasRenderer.showGuideMenu(viewer, topics, 0); return; }
         Component title = TextUtil.mm(config.string("guide.title", "<#F3EFE8><bold>PANDUAN SERVER</bold></#F3EFE8>"));
