@@ -45,6 +45,33 @@ public final class AnarchyUiService {
         javaRenderer.openProfile(player);
     }
 
+    public void openSpawn(Player player) {
+        if (bedrock.isAvailable() && bedrock.isBedrockPlayer(player)) {
+            if (bedrockRenderer.openSpawn(player)) {
+                return;
+            }
+        }
+        javaRenderer.openSpawn(player, plugin.hasLoadedPack(player.getUniqueId()));
+    }
+
+    public void openTeam(Player player) {
+        if (bedrock.isAvailable() && bedrock.isBedrockPlayer(player)) {
+            if (bedrockRenderer.openTeam(player)) {
+                return;
+            }
+        }
+        javaRenderer.openTeam(player, plugin.hasLoadedPack(player.getUniqueId()));
+    }
+
+    public void openHub(Player player) {
+        if (bedrock.isAvailable() && bedrock.isBedrockPlayer(player)) {
+            if (bedrockRenderer.openHub(player)) {
+                return;
+            }
+        }
+        javaRenderer.openHub(player, plugin.hasLoadedPack(player.getUniqueId()));
+    }
+
     public void openInfo(Player player, boolean showRules) {
         if (!showRules) {
             openProfile(player);

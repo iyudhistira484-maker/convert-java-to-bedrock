@@ -43,13 +43,16 @@ DIST_DIR = ANARCHY_ROOT / "dist"
 ANARCHY_LOGO_ZIP = DELIV_DIR / "CelestiaAnarchy-Logo-SULTAN-FINAL-ONLY-Java-RP.zip"
 HUB_BEDROCK_V16 = DELIV_DIR / "CelestiaNation-Hub-ALL-v16-DYN-BADGE-Bedrock-RP.mcpack"
 
-JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.4.2.zip"
-BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v23-ANARCHY-UI-Bedrock-RP.mcpack"
+JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.5.0.zip"
+BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v24-ANARCHY-UI-Bedrock-RP.mcpack"
 
 TAG_MAIN = "§c§a§u§m"
 TAG_UTIL = "§c§a§u§u"
 TAG_PROF = "§c§a§u§p"
 TAG_INFO = "§c§a§u§i"
+TAG_SPAWN = "§c§a§u§s"
+TAG_TEAM = "§c§a§u§t"
+TAG_HUB = "§c§a§u§h"
 
 RGBA = Tuple[int, int, int, int]
 
@@ -106,6 +109,18 @@ UTIL_CARDS = [
     {"id": "ec",       "title": "ENDERCHEST",  "sub": "/ec · penyimpanan aman", "accent": PAL["orchid"]},
     {"id": "lb",       "title": "LEADERBOARD", "sub": "/leaderboard · top",     "accent": PAL["ice"]},
     {"id": "settings", "title": "SETTINGS",    "sub": "/settings · preferensi", "accent": PAL["ice"]},
+]
+SPAWN_CARDS = [
+    {"id": "spawn_tp",     "icon": "spawn",  "title": "SPAWN UTAMA", "sub": "/spawn · titik awal",     "accent": PAL["ice"]},
+    {"id": "spawn_crates", "icon": "crates", "title": "CRATES",      "sub": "/warp crates · keyall",   "accent": PAL["orchid"]},
+    {"id": "spawn_shop",   "icon": "shop",   "title": "WARP SHOP",   "sub": "/warp shop · pasar",      "accent": PAL["ice"]},
+    {"id": "spawn_rtp",    "icon": "rtp",    "title": "RTP ACAK",    "sub": "/rtp · keluar aman",      "accent": PAL["orchid"]},
+]
+TEAM_CARDS = [
+    {"id": "team_gui",     "icon": "team",   "title": "TEAM GUI",    "sub": "/team · anggota & izin",  "accent": PAL["ice"]},
+    {"id": "team_home",    "icon": "home",   "title": "TEAM HOME",   "sub": "/team home · ke markas",  "accent": PAL["ice"]},
+    {"id": "team_sethome", "icon": "warp",   "title": "SET HOME",    "sub": "/team sethome · simpan",  "accent": PAL["orchid"]},
+    {"id": "team_chat",    "icon": "orders", "title": "TEAM CHAT",   "sub": "/team chat · on / off",   "accent": PAL["orchid"]},
 ]
 
 
@@ -309,6 +324,88 @@ def build_prof_action_btn(icon_name: str, label: str, acc: RGBA, hovered: bool =
     return btn
 
 
+def build_sub_card(card: dict, size: Tuple[int, int], hovered: bool = False) -> Image.Image:
+    """Generous 2x2 sub-page card (SPAWN 396x160 or TEAM 396x136) with official Mojang 1.21.11 icon."""
+    w, h = size
+    acc: RGBA = card["accent"]
+    face = PAL["tile_hi"] if hovered else PAL["tile"]
+    rim = acc if hovered else PAL["tile_rim"]
+    btn = tactile_tile((w, h), 12, face, rim, PAL["tile_top"], PAL["tile_lip"], hovered=hovered)
+
+    sock_s = 76 if h >= 150 else 64
+    icon_s = 48 if h >= 150 else 40
+    sy = (h - 6 - sock_s) // 2 + 2
+    sock = rounded_rect((sock_s, sock_s), 10, PAL["socket"], outline=acc if hovered else PAL["socket_rim"], border=2, ss=2)
+    btn.alpha_composite(sock, (20, sy))
+    ImageDraw.Draw(btn).rectangle([22, sy + 2, 20 + sock_s - 3, sy + 4], fill=(8, 6, 16, 185))
+    pad = (sock_s - icon_s) // 2
+    btn.alpha_composite(load_mc_icon(card["icon"], icon_s), (20 + pad, sy + pad))
+
+    tx = 20 + sock_s + 18
+    ty = (h - 6) // 2 - 22
+    title_col = (PAL["ice_hi"] if acc == PAL["ice"] else PAL["orchid_hi"]) if hovered else PAL["text"]
+    draw_mc_text(btn, tx, ty, card["title"], title_col, scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
+    draw_mc_text(btn, tx, ty + 28, card["sub"].upper(), PAL["text"] if hovered else PAL["muted"],
+                 scale=1, shadow=PAL["shadow"], shadow_offset=(0, 1), tracking=1)
+    ImageDraw.Draw(btn).rectangle([w - 26, 12, w - 14, 15], fill=acc)
+    if hovered:
+        ImageDraw.Draw(btn).polygon([(w - 28, h - 30), (w - 20, h - 24), (w - 28, h - 18)], fill=acc)
+    return btn
+
+
+def build_hub_action_btn(icon_name: str, title: str, sub: str, acc: RGBA, danger: bool = False, hovered: bool = False) -> Image.Image:
+    """Wide 396x92 @ 2x (198x46 logical) button for KE HUB confirmation page."""
+    w, h = 396, 92
+    if danger:
+        face = PAL["orchid_bh"] if hovered else PAL["orchid_bg"]
+        rim = PAL["orchid"] if hovered else PAL["orchid_rim"]
+        hl = (220, 120, 240, 68)
+        tcol = PAL["orchid_hi"] if hovered else PAL["text"]
+    else:
+        face = PAL["tile_hi"] if hovered else PAL["tile"]
+        rim = acc if hovered else PAL["tile_rim"]
+        hl = PAL["tile_top"]
+        tcol = PAL["ice_hi"] if hovered else PAL["text"]
+    btn = tactile_tile((w, h), 11, face, rim, hl, PAL["tile_lip"], hovered=hovered)
+    sock = rounded_rect((56, 56), 9, PAL["socket"], outline=acc if hovered else PAL["socket_rim"], border=2, ss=2)
+    btn.alpha_composite(sock, (18, 16))
+    btn.alpha_composite(load_mc_icon(icon_name, 32), (18 + 12, 16 + 12))
+    draw_mc_text(btn, 92, 24, title, tcol, scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
+    draw_mc_text(btn, 92, 52, sub.upper(), PAL["text"] if hovered else PAL["muted"],
+                 scale=1, shadow=PAL["shadow"], shadow_offset=(0, 1), tracking=1)
+    return btn
+
+
+def build_hub_banner_java() -> Image.Image:
+    """816x184 @ 2x (408x92 logical) confirmation banner for Java KE HUB canvas page."""
+    w, h = 816, 184
+    im = rounded_rect((w, h), 14, PAL["rail_bg"], outline=PAL["orchid_rim"], border=2, ss=2)
+    # Left pearl socket
+    sock = rounded_rect((100, 100), 14, PAL["socket"], outline=PAL["orchid"], border=2, ss=2)
+    im.alpha_composite(sock, (36, 42))
+    im.alpha_composite(load_mc_icon("hub", 64), (36 + 18, 42 + 18))
+    draw_mc_text(im, 164, 42, "PINDAH KE SERVER HUB", PAL["orchid_hi"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
+    draw_mc_text(im, 164, 78, "SALDO, SHARDS, INVENTORY & PROGRES ANARCHY TERSIMPAN OTOMATIS.", PAL["text"], scale=1, tracking=1)
+    draw_mc_text(im, 164, 100, "COMBAT-GUARD AKTIF: TIDAK BISA PINDAH SELAMA 15 DETIK SAAT PVP.", PAL["muted"], scale=1, tracking=1)
+    draw_mc_text(im, 164, 128, "STATUS & PING LANGSUNG TAMPIL DI BARIS BAWAH.", PAL["ice"], scale=1, tracking=1)
+    return im
+
+
+def build_team_strip_java() -> Image.Image:
+    """816x68 @ 2x (408x34 logical) crisp info strip for Java MENU TEAM canvas page."""
+    w, h = 816, 68
+    im = rounded_rect((w, h), 10, PAL["rail_bg"], outline=PAL["rail_rim"], border=2, ss=2)
+    ImageDraw.Draw(im).rectangle([20, 20, 26, 48], fill=PAL["ice"])
+    draw_mc_text(im, 42, 16, "SQUAD & MARKAS TEAM  ·  MAX 50 ANGGOTA", PAL["ice_hi"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
+    draw_mc_text(im, 42, 42, "TIP: /TEAM CREATE (NAMA)  ·  /TEAM INVITE (PEMAIN)", PAL["muted"], scale=1, tracking=1)
+    return im
+
+
+def build_info_box_bedrock(w: int = 408, h: int = 92) -> Image.Image:
+    """Clean nineslice-safe dark card for Bedrock TEAM/HUB #form_text content."""
+    return rounded_rect((w, h), 10, PAL["rail_bg"], outline=PAL["rail_rim"], border=2, ss=2)
+
+
 def build_close_btn(hovered: bool = False) -> Image.Image:
     w = h = 38
     face = PAL["orchid_bh"] if hovered else PAL["tile"]
@@ -353,6 +450,13 @@ def build_all_sprites() -> Dict[str, Image.Image]:
     s["right_title"] = build_header_title("MENU ANARCHY", "PILIH FITUR ATAU AKSES CEPAT")
     s["util_title"] = build_header_title("UTILITAS & FITUR", "AKSES CEPAT MODUL DONUTCORE")
     s["prof_title"] = build_header_title("PROFIL PEMAIN", "SKIN, STATISTIK & KONEKSI")
+    s["spawn_title"] = build_header_title("SPAWN & LOKASI", "PILIH DESTINASI CEPAT")
+    s["team_title"] = build_header_title("MENU TEAM", "KELOLA SQUAD & MARKAS")
+    s["hub_title"] = build_header_title("PINDAH KE HUB", "KONFIRMASI PINDAH SERVER")
+    s["hub_banner"] = build_hub_banner_java()
+    s["team_strip"] = build_team_strip_java()
+    s["hub_box"] = build_info_box_bedrock(408, 92)
+    s["team_box"] = build_info_box_bedrock(408, 34)
     s["btn_close"] = build_close_btn(False)
     s["btn_close_hover"] = build_close_btn(True)
     s["btn_info"] = build_info_btn(False)
@@ -384,6 +488,17 @@ def build_all_sprites() -> Dict[str, Image.Image]:
     s["prof_lb_hover"] = build_prof_action_btn("lb", "LEADERBOARD", PAL["orchid"], True)
     s["prof_team"] = build_prof_action_btn("team", "TEAM", PAL["ice"], False)
     s["prof_team_hover"] = build_prof_action_btn("team", "TEAM", PAL["ice"], True)
+
+    for c in SPAWN_CARDS:
+        s[c["id"]] = build_sub_card(c, (396, 160), False)
+        s[f"{c['id']}_hover"] = build_sub_card(c, (396, 160), True)
+    for c in TEAM_CARDS:
+        s[c["id"]] = build_sub_card(c, (396, 136), False)
+        s[f"{c['id']}_hover"] = build_sub_card(c, (396, 136), True)
+    s["hub_confirm"] = build_hub_action_btn("hub", "PINDAH KE HUB", "sambung ke server hub", PAL["orchid"], danger=True, hovered=False)
+    s["hub_confirm_hover"] = build_hub_action_btn("hub", "PINDAH KE HUB", "sambung ke server hub", PAL["orchid"], danger=True, hovered=True)
+    s["hub_cancel"] = build_hub_action_btn("back", "BATAL", "tetap di anarchy", PAL["ice"], danger=False, hovered=False)
+    s["hub_cancel_hover"] = build_hub_action_btn("back", "BATAL", "tetap di anarchy", PAL["ice"], danger=False, hovered=True)
     return s
 
 
@@ -518,11 +633,28 @@ def build_java_rp(sprites: Dict[str, Image.Image]) -> Path:
     add_glyph(0xEA90, "hit_198", make_hit_rect(198, 9), 9, 0, pin=False)
     add_glyph(0xEA91, "hit_70", make_hit_rect(70, 9), 9, 0, pin=False)
 
+    # SPAWN & LOKASI sub-screen (U+EAA0..EAAB)
+    add_tiled(0xEAA0, "spawn_title", sprites["spawn_title"], 2, 1, 20, 14)
+    for i, c in enumerate(SPAWN_CARDS):
+        add_tiled(0xEAA4 + i * 2, c["id"], sprites[c["id"]], 2, 1, 80, 52 + (i // 2) * 92)
+
+    # MENU TEAM sub-screen (U+EAB0..EABB)
+    add_tiled(0xEAB0, "team_title", sprites["team_title"], 2, 1, 20, 14)
+    add_tiled(0xEAB4, "team_strip", sprites["team_strip"], 4, 1, 34, 44)
+    for i, c in enumerate(TEAM_CARDS):
+        add_tiled(0xEAB8 + i * 2, c["id"], sprites[c["id"]], 2, 1, 68, 86 + (i // 2) * 78)
+
+    # PINDAH KE HUB confirmation sub-screen (U+EAC0..EACB)
+    add_tiled(0xEAC0, "hub_title", sprites["hub_title"], 2, 1, 20, 14)
+    add_tiled(0xEAC4, "hub_confirm", sprites["hub_confirm"], 2, 1, 46, 164)
+    add_tiled(0xEAC6, "hub_cancel", sprites["hub_cancel"], 2, 1, 46, 164)
+    add_tiled(0xEAC8, "hub_banner", sprites["hub_banner"], 4, 1, 92, 52)
+
     write_json(j_font / "canvas.json", {"providers": providers})
 
     mcmeta_path = java_root / "pack.mcmeta"
     mcmeta = json.loads(mcmeta_path.read_text(encoding="utf-8"))
-    mcmeta["pack"]["description"] = "Celestia Anarchy UI v1.4.2 (Wide Text Tracking + Clean Logo + Vanilla 1.21.11 Icons) + SULTAN-FINAL"
+    mcmeta["pack"]["description"] = "Celestia Anarchy UI v1.5.0 (All Rail Sub-Pages + Vanilla 1.21.11 Icons) + SULTAN-FINAL"
     write_json(mcmeta_path, mcmeta)
 
     out_zip = DELIV_DIR / JAVA_PACK_NAME
@@ -884,7 +1016,226 @@ def _build_anarchy_bedrock_screens() -> dict:
                 },
             ],
         },
-        # 4) INFO / RULES scrollable screen (§c§a§u§i)
+        # 4) SPAWN & LOKASI (§c§a§u§s): 440x248 2x2 cards (0..3) + header back (4)
+        "celestiaanarchy_spawn_screen": {
+            "type": "panel",
+            "size": ["100%", "100%"],
+            "bindings": tag_visible(TAG_SPAWN),
+            "controls": [
+                {"dim_bg": {"type": "image", "texture": "textures/ui/Black", "alpha": 0.72, "size": ["100%", "100%"], "layer": 1}},
+                {
+                    "spawn_frame": {
+                        "type": "image",
+                        "texture": "textures/ui/celestiaanarchy/sub_bg",
+                        "size": [440, 248],
+                        "anchor_from": "center",
+                        "anchor_to": "center",
+                        "layer": 2,
+                        "controls": [{
+                            "spawn_body": {
+                                "type": "stack_panel",
+                                "orientation": "vertical",
+                                "size": [408, 220],
+                                "anchor_from": "top_left",
+                                "anchor_to": "top_left",
+                                "offset": [16, 14],
+                                "layer": 3,
+                                "controls": [
+                                    {
+                                        "spawn_header": {
+                                            "type": "panel",
+                                            "size": ["100%", 20],
+                                            "controls": [
+                                                {"s_title": {"type": "image", "texture": "textures/ui/celestiaanarchy/spawn_title", "size": [180, 20], "anchor_from": "left_middle", "anchor_to": "left_middle"}},
+                                                {
+                                                    "s_actions": {
+                                                        "type": "stack_panel",
+                                                        "orientation": "horizontal",
+                                                        "size": [96, 19],
+                                                        "anchor_from": "right_middle",
+                                                        "anchor_to": "right_middle",
+                                                        "controls": [
+                                                            btn_ctrl(4, "btn_back", 70, 19),
+                                                            gx(7),
+                                                            {"close_btn@server_form.celestiaanarchy_close_button": {}},
+                                                        ],
+                                                    }
+                                                },
+                                            ],
+                                        }
+                                    },
+                                    gy(18),
+                                    {"srow0": {"type": "stack_panel", "orientation": "horizontal", "size": [408, 80], "controls": [btn_ctrl(0, "spawn_tp", 198, 80), gx(12), btn_ctrl(1, "spawn_crates", 198, 80)]}},
+                                    gy(12),
+                                    {"srow1": {"type": "stack_panel", "orientation": "horizontal", "size": [408, 80], "controls": [btn_ctrl(2, "spawn_shop", 198, 80), gx(12), btn_ctrl(3, "spawn_rtp", 198, 80)]}},
+                                ],
+                            }
+                        }],
+                    }
+                },
+            ],
+        },
+        # 5) MENU TEAM (§c§a§u§t): 440x248 info bar (#form_text) + 2x2 cards (0..3) + header back (4)
+        "celestiaanarchy_team_screen": {
+            "type": "panel",
+            "size": ["100%", "100%"],
+            "bindings": tag_visible(TAG_TEAM),
+            "controls": [
+                {"dim_bg": {"type": "image", "texture": "textures/ui/Black", "alpha": 0.72, "size": ["100%", "100%"], "layer": 1}},
+                {
+                    "team_frame": {
+                        "type": "image",
+                        "texture": "textures/ui/celestiaanarchy/sub_bg",
+                        "size": [440, 248],
+                        "anchor_from": "center",
+                        "anchor_to": "center",
+                        "layer": 2,
+                        "controls": [{
+                            "team_body": {
+                                "type": "stack_panel",
+                                "orientation": "vertical",
+                                "size": [408, 220],
+                                "anchor_from": "top_left",
+                                "anchor_to": "top_left",
+                                "offset": [16, 14],
+                                "layer": 3,
+                                "controls": [
+                                    {
+                                        "team_header": {
+                                            "type": "panel",
+                                            "size": ["100%", 20],
+                                            "controls": [
+                                                {"t_title": {"type": "image", "texture": "textures/ui/celestiaanarchy/team_title", "size": [180, 20], "anchor_from": "left_middle", "anchor_to": "left_middle"}},
+                                                {
+                                                    "t_actions": {
+                                                        "type": "stack_panel",
+                                                        "orientation": "horizontal",
+                                                        "size": [96, 19],
+                                                        "anchor_from": "right_middle",
+                                                        "anchor_to": "right_middle",
+                                                        "controls": [
+                                                            btn_ctrl(4, "btn_back", 70, 19),
+                                                            gx(7),
+                                                            {"close_btn@server_form.celestiaanarchy_close_button": {}},
+                                                        ],
+                                                    }
+                                                },
+                                            ],
+                                        }
+                                    },
+                                    gy(10),
+                                    {
+                                        "team_info_card": {
+                                            "type": "image",
+                                            "texture": "textures/ui/celestiaanarchy/team_box",
+                                            "size": [408, 34],
+                                            "controls": [{
+                                                "team_info_label": {
+                                                    "type": "label",
+                                                    "text": "#form_text",
+                                                    "font_scale_factor": 0.85,
+                                                    "size": ["100% - 20px", "100% - 8px"],
+                                                    "anchor_from": "center",
+                                                    "anchor_to": "center",
+                                                    "color": [0.94, 0.95, 0.99],
+                                                    "shadow": True,
+                                                    "layer": 5,
+                                                    "bindings": [{"binding_name": "#form_text"}],
+                                                }
+                                            }],
+                                        }
+                                    },
+                                    gy(8),
+                                    {"trow0": {"type": "stack_panel", "orientation": "horizontal", "size": [408, 68], "controls": [btn_ctrl(0, "team_gui", 198, 68), gx(12), btn_ctrl(1, "team_home", 198, 68)]}},
+                                    gy(10),
+                                    {"trow1": {"type": "stack_panel", "orientation": "horizontal", "size": [408, 68], "controls": [btn_ctrl(2, "team_sethome", 198, 68), gx(12), btn_ctrl(3, "team_chat", 198, 68)]}},
+                                ],
+                            }
+                        }],
+                    }
+                },
+            ],
+        },
+        # 6) PINDAH KE HUB confirmation (§c§a§u§h): 440x248 info card (#form_text) + 2 buttons (0=confirm, 1=cancel) + header back (2)
+        "celestiaanarchy_hub_screen": {
+            "type": "panel",
+            "size": ["100%", "100%"],
+            "bindings": tag_visible(TAG_HUB),
+            "controls": [
+                {"dim_bg": {"type": "image", "texture": "textures/ui/Black", "alpha": 0.72, "size": ["100%", "100%"], "layer": 1}},
+                {
+                    "hub_frame": {
+                        "type": "image",
+                        "texture": "textures/ui/celestiaanarchy/sub_bg",
+                        "size": [440, 248],
+                        "anchor_from": "center",
+                        "anchor_to": "center",
+                        "layer": 2,
+                        "controls": [{
+                            "hub_body": {
+                                "type": "stack_panel",
+                                "orientation": "vertical",
+                                "size": [408, 220],
+                                "anchor_from": "top_left",
+                                "anchor_to": "top_left",
+                                "offset": [16, 14],
+                                "layer": 3,
+                                "controls": [
+                                    {
+                                        "hub_header": {
+                                            "type": "panel",
+                                            "size": ["100%", 20],
+                                            "controls": [
+                                                {"h_title": {"type": "image", "texture": "textures/ui/celestiaanarchy/hub_title", "size": [180, 20], "anchor_from": "left_middle", "anchor_to": "left_middle"}},
+                                                {
+                                                    "h_actions": {
+                                                        "type": "stack_panel",
+                                                        "orientation": "horizontal",
+                                                        "size": [96, 19],
+                                                        "anchor_from": "right_middle",
+                                                        "anchor_to": "right_middle",
+                                                        "controls": [
+                                                            btn_ctrl(2, "btn_back", 70, 19),
+                                                            gx(7),
+                                                            {"close_btn@server_form.celestiaanarchy_close_button": {}},
+                                                        ],
+                                                    }
+                                                },
+                                            ],
+                                        }
+                                    },
+                                    gy(18),
+                                    {
+                                        "hub_info_card": {
+                                            "type": "image",
+                                            "texture": "textures/ui/celestiaanarchy/hub_box",
+                                            "size": [408, 92],
+                                            "controls": [{
+                                                "hub_info_label": {
+                                                    "type": "label",
+                                                    "text": "#form_text",
+                                                    "font_scale_factor": 0.92,
+                                                    "size": ["100% - 28px", "100% - 18px"],
+                                                    "anchor_from": "center",
+                                                    "anchor_to": "center",
+                                                    "color": [0.94, 0.95, 0.99],
+                                                    "shadow": True,
+                                                    "layer": 5,
+                                                    "bindings": [{"binding_name": "#form_text"}],
+                                                }
+                                            }],
+                                        }
+                                    },
+                                    gy(20),
+                                    {"hrow": {"type": "stack_panel", "orientation": "horizontal", "size": [408, 46], "controls": [btn_ctrl(0, "hub_confirm", 198, 46), gx(12), btn_ctrl(1, "hub_cancel", 198, 46)]}},
+                                ],
+                            }
+                        }],
+                    }
+                },
+            ],
+        },
+        # 7) INFO / RULES scrollable screen (§c§a§u§i)
         "celestiaanarchy_info_screen": {
             "type": "panel",
             "size": ["100%", "100%"],
@@ -972,13 +1323,15 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
     write_json(tex_dir / "panel_bg.json", {"nineslice_size": 16, "base_size": [880, 496]})
     write_json(tex_dir / "sub_bg.json", {"nineslice_size": 16, "base_size": [880, 496]})
     write_json(tex_dir / "stat_box.json", {"nineslice_size": 10, "base_size": [284, 112]})
+    write_json(tex_dir / "hub_box.json", {"nineslice_size": 10, "base_size": [408, 92]})
+    write_json(tex_dir / "team_box.json", {"nineslice_size": 10, "base_size": [408, 34]})
 
     sf_path = b_root / "ui" / "server_form.json"
     sf = json.loads(sf_path.read_text(encoding="utf-8"))
 
     lf_bind = sf["long_form"]["modifications"][0]["value"][1]
     expr = lf_bind["source_property_name"]
-    for t in (TAG_MAIN, TAG_UTIL, TAG_PROF, TAG_INFO):
+    for t in (TAG_MAIN, TAG_UTIL, TAG_PROF, TAG_SPAWN, TAG_TEAM, TAG_HUB, TAG_INFO):
         assert t not in expr, f"Tag {t} already in long_form!"
         expr = expr.replace("(#title_text - ", f"(#title_text - '{t}' - ", 1)
     lf_bind["source_property_name"] = expr
@@ -988,6 +1341,9 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
         {"anarchy_menu_screen@server_form.celestiaanarchy_menu_screen": {}},
         {"anarchy_util_screen@server_form.celestiaanarchy_util_screen": {}},
         {"anarchy_prof_screen@server_form.celestiaanarchy_prof_screen": {}},
+        {"anarchy_spawn_screen@server_form.celestiaanarchy_spawn_screen": {}},
+        {"anarchy_team_screen@server_form.celestiaanarchy_team_screen": {}},
+        {"anarchy_hub_screen@server_form.celestiaanarchy_hub_screen": {}},
         {"anarchy_info_screen@server_form.celestiaanarchy_info_screen": {}},
     ])
 
@@ -996,10 +1352,10 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
 
     man_path = b_root / "manifest.json"
     man = json.loads(man_path.read_text(encoding="utf-8"))
-    man["header"]["name"] = "Celestia Nation Hub ALL v23"
-    man["header"]["description"] = "Celestia Anarchy v1.4.2 (Wide Text Tracking + Clean Logo + Vanilla 1.21.11 Icons) + SULTAN-FINAL"
-    man["header"]["version"] = [1, 0, 27]
-    man["modules"][0]["version"] = [1, 0, 27]
+    man["header"]["name"] = "Celestia Nation Hub ALL v24"
+    man["header"]["description"] = "Celestia Anarchy v1.5.0 (All Rail Sub-Pages + Vanilla 1.21.11 Icons) + SULTAN-FINAL"
+    man["header"]["version"] = [1, 0, 28]
+    man["modules"][0]["version"] = [1, 0, 28]
     write_json(man_path, man)
 
     out_mcpack = DELIV_DIR / BEDROCK_PACK_NAME
@@ -1040,11 +1396,12 @@ def _render_skin_mockup(skin_path: Path, scale: int = 8) -> Image.Image:
 
 
 def build_preview(sprites: Dict[str, Image.Image]) -> Path:
-    pw, ph = 960, 1740
+    # 2-column panoramic dashboard (1920x1740): left = Main/Util/Profil, right = SPAWN/TEAM/KE HUB!
+    pw, ph = 1880, 1740
     canvas = Image.new("RGBA", (pw, ph), (9, 7, 17, 255))
 
     # 1) Main /menu
-    draw_mc_text(canvas, 40, 24, "1. /MENU UTAMA V1.4.2  ·  OFFICIAL MOJANG 1.21.11 ICONS",
+    draw_mc_text(canvas, 40, 24, "1. /MENU UTAMA V1.5.0  ·  SEMUA TOMBOL RAIL BUKA PAGE BARU",
                  PAL["ice_hi"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2))
     ox, oy = 40, 52
     canvas.alpha_composite(sprites["panel_bg"], (ox, oy))
@@ -1123,7 +1480,47 @@ def build_preview(sprites: Dict[str, Image.Image]) -> Path:
     canvas.alpha_composite(sprites["prof_lb"], (ox + 288, oy + 408))
     canvas.alpha_composite(sprites["prof_team"], (ox + 576, oy + 408))
 
-    draw_mc_text(canvas, 40, 1694, "JAVA: PLAYER HEAD 3D NATIVE  ·  BEDROCK: LIVE_PLAYER_RENDERER 3D  ·  ZERO EXTERNAL URL",
+    # 4) NEW: SPAWN & LOKASI sub-screen
+    rx = 960
+    draw_mc_text(canvas, rx, 24, "4. SPAWN & LOKASI  ·  4 DESTINASI CEPAT (HOVER SPAWN)",
+                 PAL["ice_hi"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2))
+    ox, oy = rx, 52
+    canvas.alpha_composite(sprites["sub_bg"], (ox, oy))
+    canvas.alpha_composite(sprites["spawn_title"], (ox + 32, oy + 28))
+    canvas.alpha_composite(sprites["btn_back"], (ox + 656, oy + 28))
+    canvas.alpha_composite(sprites["btn_close"], (ox + 810, oy + 28))
+    for i, c in enumerate(SPAWN_CARDS):
+        col, row = i % 2, i // 2
+        key = f"{c['id']}_hover" if i == 0 else c["id"]
+        canvas.alpha_composite(sprites[key], (ox + 32 + col * 420, oy + 104 + row * 184))
+
+    # 5) NEW: MENU TEAM sub-screen
+    draw_mc_text(canvas, rx, 594, "5. MENU TEAM  ·  AKSI DONUTCORE TEAM (HOVER TEAM GUI)",
+                 PAL["ice_hi"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2))
+    ox, oy = rx, 622
+    canvas.alpha_composite(sprites["sub_bg"], (ox, oy))
+    canvas.alpha_composite(sprites["team_title"], (ox + 32, oy + 28))
+    canvas.alpha_composite(sprites["btn_back"], (ox + 656, oy + 28))
+    canvas.alpha_composite(sprites["btn_close"], (ox + 810, oy + 28))
+    canvas.alpha_composite(sprites["team_strip"], (ox + 32, oy + 88))
+    for i, c in enumerate(TEAM_CARDS):
+        col, row = i % 2, i // 2
+        key = f"{c['id']}_hover" if i == 0 else c["id"]
+        canvas.alpha_composite(sprites[key], (ox + 32 + col * 420, oy + 172 + row * 156))
+
+    # 6) NEW: PINDAH KE HUB confirmation sub-screen
+    draw_mc_text(canvas, rx, 1152, "6. PINDAH KE HUB  ·  KONFIRMASI TRANSFER + COMBAT-GUARD",
+                 PAL["orchid_hi"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2))
+    ox, oy = rx, 1180
+    canvas.alpha_composite(sprites["sub_bg"], (ox, oy))
+    canvas.alpha_composite(sprites["hub_title"], (ox + 32, oy + 28))
+    canvas.alpha_composite(sprites["btn_back"], (ox + 656, oy + 28))
+    canvas.alpha_composite(sprites["btn_close"], (ox + 810, oy + 28))
+    canvas.alpha_composite(sprites["hub_banner"], (ox + 32, oy + 104))
+    canvas.alpha_composite(sprites["hub_confirm_hover"], (ox + 32, oy + 328))
+    canvas.alpha_composite(sprites["hub_cancel"], (ox + 452, oy + 328))
+
+    draw_mc_text(canvas, 40, 1694, "V1.5.0: 5/5 TOMBOL LEFT-RAIL BUKA SUB-HALAMAN BARU  ·  OFFICIAL MOJANG 1.21.11 ICONS  ·  ZERO EXTERNAL URL",
                  PAL["subtle"], scale=1, tracking=1)
 
     PREVIEW_OUT.parent.mkdir(parents=True, exist_ok=True)

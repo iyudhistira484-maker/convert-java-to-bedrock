@@ -33,9 +33,12 @@ import java.util.List;
 import java.util.TreeMap;
 
 /**
- * CelestiaAnarchyUI v1.4.0 Java 1.21.11 Canvas Renderer:
+ * CelestiaAnarchyUI v1.5.0 Java 1.21.11 Canvas Renderer:
  *   - Main /menu (U+EA00..EA63) : Left-Rail real logo + 2-column Split Board + live status footer
  *   - UTILITAS   (U+EA70..EA91) : 2x4 DonutCore utility grid + [KEMBALI] + [x]
+ *   - SPAWN      (U+EAA0..EAAB) : 2x2 fast destinations (Spawn, Crates, Warp Shop, RTP) + [KEMBALI] + [x]
+ *   - TEAM       (U+EAB0..EABF) : Info strip + 2x2 DonutCore Team actions + [KEMBALI] + [x]
+ *   - KE HUB     (U+EAC0..EACB) : Confirmation banner + [PINDAH KE HUB] / [BATAL] + [KEMBALI] + [x]
  *   - PROFIL                    : Native 3D player skin head (DialogBody.item) + stats + 2x2 buttons
  *   - ATURAN / INFO             : Scrollable rules & quick commands
  *
@@ -89,6 +92,26 @@ public final class JavaCanvasRenderer {
     private static final char CP_HIT_198 = '\uEA90';
     private static final char CP_HIT_70 = '\uEA91';
 
+    // SPAWN sub-screen codepoints (U+EAA0..EAAB)
+    private static final char CP_SPAWN_TITLE_L = '\uEAA0';
+    private static final char CP_SPAWN_TITLE_R = '\uEAA1';
+    private static final int CP_SPAWN_BASE = 0xEAA4;
+
+    // TEAM sub-screen codepoints (U+EAB0..EABF)
+    private static final char CP_TEAM_TITLE_L = '\uEAB0';
+    private static final char CP_TEAM_TITLE_R = '\uEAB1';
+    private static final int CP_TEAM_STRIP_BASE = 0xEAB4;
+    private static final int CP_TEAM_BASE = 0xEAB8;
+
+    // KE HUB confirmation sub-screen codepoints (U+EAC0..EACB)
+    private static final char CP_HUB_TITLE_L = '\uEAC0';
+    private static final char CP_HUB_TITLE_R = '\uEAC1';
+    private static final char CP_HUB_CONFIRM_L = '\uEAC4';
+    private static final char CP_HUB_CONFIRM_R = '\uEAC5';
+    private static final char CP_HUB_CANCEL_L = '\uEAC6';
+    private static final char CP_HUB_CANCEL_R = '\uEAC7';
+    private static final int CP_HUB_BANNER_BASE = 0xEAC8;
+
     private record Entry(String id, String label, String sub) {}
 
     private static final List<Entry> RAIL = List.of(
@@ -117,6 +140,18 @@ public final class JavaCanvasRenderer {
             new Entry("lb",       "LEADERBOARD", "Peringkat top server (/leaderboard)"),
             new Entry("settings", "SETTINGS",    "Preferensi akun (/settings)")
     );
+    private static final List<Entry> SPAWN_ENTRIES = List.of(
+            new Entry("spawn",    "SPAWN UTAMA", "Teleport ke spawn (/spawn)"),
+            new Entry("crates",   "CRATES",      "Teleport ke crates (/warp crates)"),
+            new Entry("warpshop", "WARP SHOP",   "Teleport ke pasar spawn (/warp shop)"),
+            new Entry("rtp",      "RTP ACAK",    "Random teleport aman (/rtp)")
+    );
+    private static final List<Entry> TEAM_ENTRIES = List.of(
+            new Entry("team",        "TEAM GUI",  "Buka panel anggota & izin (/team)"),
+            new Entry("teamhome",    "TEAM HOME", "Teleport ke markas team (/team home)"),
+            new Entry("teamsethome", "SET HOME",  "Simpan lokasi markas (/team sethome)"),
+            new Entry("teamchat",    "TEAM CHAT", "Toggle chat khusus team (/team chat)")
+    );
 
     private final CelestiaAnarchyUIPlugin plugin;
     private final ActionDispatcher actions;
@@ -139,15 +174,17 @@ public final class JavaCanvasRenderer {
             Entry e = RAIL.get(i);
             int y = 88 + i * 28;
             ClickEvent click = switch (e.id()) {
+                case "spawn" -> switchClick(() -> plugin.uiService().openSpawn(player));
+                case "team" -> switchClick(() -> plugin.uiService().openTeam(player));
                 case "profil" -> switchClick(() -> plugin.uiService().openProfile(player));
                 case "util" -> switchClick(() -> plugin.uiService().openUtil(player));
-                default -> closeAndRunClick(() -> actions.runCommand(player, e.id()));
+                default -> switchClick(() -> plugin.uiService().openMain(player));
             };
             b.button((char) (CP_RAIL_BASE + i), 89, OFF_X + 22, Math.max(1, y / 9), (y + 23) / 9,
                     CP_HIT_88, click, tooltip(e.label(), e.sub()));
         }
         b.button((char) (CP_RAIL_BASE + 4), 89, OFF_X + 22, 204 / 9, 227 / 9, CP_HIT_88,
-                closeAndRunClick(() -> actions.connectHub(player)), tooltip("KE HUB", "Pindah ke server Hub"));
+                switchClick(() -> plugin.uiService().openHub(player)), tooltip("KE HUB", "Buka konfirmasi pindah ke server Hub"));
 
         // Header title is 360x40 -> two 90x20 logical tiles (advance=91)
         b.sprite(CP_TITLE_L, 91, OFF_X + 130, null, null);
@@ -255,7 +292,18 @@ public final class JavaCanvasRenderer {
                 actionBtn("SETTINGS", COL_ICE, () -> actions.runCommand(player, "settings")),
                 actionBtn("STATS ASLI", COL_ICE, () -> actions.runCommand(player, "stats")),
                 actionBtn("LEADERBOARD", COL_ORCHID, () -> actions.runCommand(player, "lb")),
-                actionBtn("TEAM", COL_ICE, () -> actions.runCommand(player, "team")),
+                ActionButton.builder(Component.text("TEAM", COL_ICE))
+                        .width(120)
+                        .action(DialogAction.customClick((view, audience) -> {
+                            if (audience instanceof Player p) {
+                                Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                                    if (p.isOnline()) {
+                                        plugin.uiService().openTeam(p);
+                                    }
+                                }, 1L);
+                            }
+                        }, SINGLE_USE))
+                        .build(),
                 ActionButton.builder(Component.text("« Kembali ke /menu", COL_ORCHID))
                         .width(140)
                         .action(DialogAction.customClick((view, audience) -> {
@@ -273,6 +321,131 @@ public final class JavaCanvasRenderer {
                 DialogBody.item(head, identityHeader, false, true, 48, 48),
                 DialogBody.plainMessage(stats.build(), 340)
         ), buttons);
+    }
+
+    public void openSpawn(Player player, boolean useCustomPack) {
+        AnarchyConfig cfg = plugin.anarchyConfig();
+        if (!useCustomPack) {
+            openEntriesFallback(player, "Spawn & Lokasi", "Pilih destinasi cepat Celestia Anarchy", SPAWN_ENTRIES);
+            return;
+        }
+        CanvasBuilder b = new CanvasBuilder();
+        b.sprite(CP_SPAWN_TITLE_L, 91, OFF_X + 16, null, null);
+        b.sprite(CP_SPAWN_TITLE_R, 91, OFF_X + 106, null, null);
+        b.button(CP_BTN_BACK, 71, OFF_X + 328, 1, 3, CP_HIT_70,
+                switchClick(() -> plugin.uiService().openMain(player)), tooltip("KEMBALI", "Kembali ke /menu utama"));
+        b.button(CP_BTN_CLOSE, 20, OFF_X + 405, 1, 3, CP_HIT_19, closeClick(), tooltip("TUTUP", "Tekan ESC"));
+
+        for (int i = 0; i < SPAWN_ENTRIES.size(); i++) {
+            Entry e = SPAWN_ENTRIES.get(i);
+            int tx = OFF_X + 16 + (i % 2) * (198 + 12);
+            int y = 52 + (i / 2) * 92;
+            int cp = CP_SPAWN_BASE + i * 2;
+            ClickEvent click = closeAndRunClick(() -> actions.runCommand(player, e.id()));
+            HoverEvent<Component> tip = tooltip(e.label(), e.sub());
+            b.sprite((char) cp, 100, tx, click, tip);
+            b.sprite((char) (cp + 1), 100, tx + 99, click, tip);
+            for (int r = y / 9; r <= (y + 79) / 9; r++) {
+                b.hitRow(r, tx, CP_HIT_198, 199, click, tip);
+            }
+        }
+
+        Component canvas = b.build(BODY_W - 8, LAST_ROW, CP_UTIL_MASK);
+        Component liveFooter = MM.deserialize(PlayerSnapshot.apply(plugin, player, cfg.liveStatusFormat()));
+        showDialog(player, "Spawn & Lokasi — " + cfg.title(), List.of(
+                DialogBody.plainMessage(canvas, BODY_W),
+                DialogBody.plainMessage(liveFooter, BODY_W)
+        ), null);
+    }
+
+    public void openTeam(Player player, boolean useCustomPack) {
+        AnarchyConfig cfg = plugin.anarchyConfig();
+        if (!useCustomPack) {
+            openEntriesFallback(player, "Menu Team", "Kelola squad & markas DonutCore Team", TEAM_ENTRIES);
+            return;
+        }
+        CanvasBuilder b = new CanvasBuilder();
+        b.sprite(CP_TEAM_TITLE_L, 91, OFF_X + 16, null, null);
+        b.sprite(CP_TEAM_TITLE_R, 91, OFF_X + 106, null, null);
+        b.button(CP_BTN_BACK, 71, OFF_X + 328, 1, 3, CP_HIT_70,
+                switchClick(() -> plugin.uiService().openMain(player)), tooltip("KEMBALI", "Kembali ke /menu utama"));
+        b.button(CP_BTN_CLOSE, 20, OFF_X + 405, 1, 3, CP_HIT_19, closeClick(), tooltip("TUTUP", "Tekan ESC"));
+
+        for (int k = 0; k < 4; k++) {
+            b.sprite((char) (CP_TEAM_STRIP_BASE + k), 103, OFF_X + 16 + k * 102, null, null);
+        }
+
+        for (int i = 0; i < TEAM_ENTRIES.size(); i++) {
+            Entry e = TEAM_ENTRIES.get(i);
+            int tx = OFF_X + 16 + (i % 2) * (198 + 12);
+            int y = 86 + (i / 2) * 78;
+            int cp = CP_TEAM_BASE + i * 2;
+            ClickEvent click = closeAndRunClick(() -> actions.runCommand(player, e.id()));
+            HoverEvent<Component> tip = tooltip(e.label(), e.sub());
+            b.sprite((char) cp, 100, tx, click, tip);
+            b.sprite((char) (cp + 1), 100, tx + 99, click, tip);
+            for (int r = y / 9; r <= (y + 67) / 9; r++) {
+                b.hitRow(r, tx, CP_HIT_198, 199, click, tip);
+            }
+        }
+
+        Component canvas = b.build(BODY_W - 8, LAST_ROW, CP_UTIL_MASK);
+        Component liveFooter = MM.deserialize(PlayerSnapshot.apply(plugin, player,
+                "<#94BCFC>Team: <#C6DEFF>{team}   <dark_gray>•   <#9A9CBA>{online} Online   <dark_gray>•   {combat}"));
+        showDialog(player, "Menu Team — " + cfg.title(), List.of(
+                DialogBody.plainMessage(canvas, BODY_W),
+                DialogBody.plainMessage(liveFooter, BODY_W)
+        ), null);
+    }
+
+    public void openHub(Player player, boolean useCustomPack) {
+        AnarchyConfig cfg = plugin.anarchyConfig();
+        if (!useCustomPack) {
+            Component msg = MM.deserialize(PlayerSnapshot.apply(plugin, player,
+                    "<#DC5CEB><bold>Pindah ke Server " + cfg.hubServer() + "?</bold>\n"
+                            + "<#9A9CBA>Saldo, Shards & progres tersimpan otomatis.\n"
+                            + "<#9A9CBA>Ping: <#94BCFC>{ping}ms <dark_gray>• <#9A9CBA>Status: {combat}"));
+            List<ActionButton> btns = List.of(
+                    actionBtn("PINDAH KE HUB", COL_ORCHID, () -> actions.connectHub(player)),
+                    switchBtn("BATAL", COL_ICE, () -> plugin.uiService().openMain(player))
+            );
+            showDialog(player, "Pindah ke Hub", List.of(DialogBody.plainMessage(msg, 320)), btns);
+            return;
+        }
+        CanvasBuilder b = new CanvasBuilder();
+        b.sprite(CP_HUB_TITLE_L, 91, OFF_X + 16, null, null);
+        b.sprite(CP_HUB_TITLE_R, 91, OFF_X + 106, null, null);
+        b.button(CP_BTN_BACK, 71, OFF_X + 328, 1, 3, CP_HIT_70,
+                switchClick(() -> plugin.uiService().openMain(player)), tooltip("KEMBALI", "Kembali ke /menu utama"));
+        b.button(CP_BTN_CLOSE, 20, OFF_X + 405, 1, 3, CP_HIT_19, closeClick(), tooltip("TUTUP", "Tekan ESC"));
+
+        for (int k = 0; k < 4; k++) {
+            b.sprite((char) (CP_HUB_BANNER_BASE + k), 103, OFF_X + 16 + k * 102, null, null);
+        }
+
+        ClickEvent confirmClick = closeAndRunClick(() -> actions.connectHub(player));
+        HoverEvent<Component> confirmTip = tooltip("PINDAH KE HUB", "Sambungkan ke server " + cfg.hubServer());
+        b.sprite(CP_HUB_CONFIRM_L, 100, OFF_X + 16, confirmClick, confirmTip);
+        b.sprite(CP_HUB_CONFIRM_R, 100, OFF_X + 115, confirmClick, confirmTip);
+        for (int r = 164 / 9; r <= 209 / 9; r++) {
+            b.hitRow(r, OFF_X + 16, CP_HIT_198, 199, confirmClick, confirmTip);
+        }
+
+        ClickEvent cancelClick = switchClick(() -> plugin.uiService().openMain(player));
+        HoverEvent<Component> cancelTip = tooltip("BATAL", "Tetap di server Anarchy");
+        b.sprite(CP_HUB_CANCEL_L, 100, OFF_X + 226, cancelClick, cancelTip);
+        b.sprite(CP_HUB_CANCEL_R, 100, OFF_X + 325, cancelClick, cancelTip);
+        for (int r = 164 / 9; r <= 209 / 9; r++) {
+            b.hitRow(r, OFF_X + 226, CP_HIT_198, 199, cancelClick, cancelTip);
+        }
+
+        Component canvas = b.build(BODY_W - 8, LAST_ROW, CP_UTIL_MASK);
+        Component liveFooter = MM.deserialize(PlayerSnapshot.apply(plugin, player,
+                "<#9A9CBA>Tujuan: <#DC5CEB>" + cfg.hubServer() + "   <dark_gray>•   <#94BCFC>{ping}ms   <dark_gray>•   {combat}"));
+        showDialog(player, "Pindah ke Hub — " + cfg.title(), List.of(
+                DialogBody.plainMessage(canvas, BODY_W),
+                DialogBody.plainMessage(liveFooter, BODY_W)
+        ), null);
     }
 
     public void openRules(Player player) {
@@ -316,14 +489,34 @@ public final class JavaCanvasRenderer {
                 .build();
     }
 
-    private void openUtilFallback(Player player) {
+    private ActionButton switchBtn(String label, TextColor color, Runnable task) {
+        return ActionButton.builder(Component.text(label, color))
+                .width(120)
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (audience instanceof Player p) {
+                        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                            if (p.isOnline()) {
+                                task.run();
+                            }
+                        }, 1L);
+                    }
+                }, SINGLE_USE))
+                .build();
+    }
+
+    private void openEntriesFallback(Player player, String title, String desc, List<Entry> entries) {
         TextComponent.Builder body = Component.text();
-        body.append(Component.text("Utilitas Celestia Anarchy", COL_ICE, TextDecoration.BOLD));
+        body.append(Component.text(desc, COL_ICE, TextDecoration.BOLD));
         List<ActionButton> buttons = new ArrayList<>();
-        for (Entry e : UTILS) {
+        for (Entry e : entries) {
             buttons.add(actionBtn(e.label(), NamedTextColor.WHITE, () -> actions.runCommand(player, e.id())));
         }
-        showDialog(player, "Utilitas", List.of(DialogBody.plainMessage(body.build(), 320)), buttons);
+        buttons.add(switchBtn("« Kembali ke /menu", COL_ORCHID, () -> plugin.uiService().openMain(player)));
+        showDialog(player, title, List.of(DialogBody.plainMessage(body.build(), 320)), buttons);
+    }
+
+    private void openUtilFallback(Player player) {
+        openEntriesFallback(player, "Utilitas", "Utilitas Celestia Anarchy", UTILS);
     }
 
     private void openPlainFallback(Player player, AnarchyConfig cfg) {
@@ -341,32 +534,11 @@ public final class JavaCanvasRenderer {
         for (Entry e : COMPACT) {
             buttons.add(actionBtn(e.label(), NamedTextColor.WHITE, () -> actions.runCommand(player, e.id())));
         }
-        buttons.add(ActionButton.builder(Component.text("PROFIL", COL_ICE))
-                .width(120)
-                .action(DialogAction.customClick((view, audience) -> {
-                    if (audience instanceof Player p) {
-                        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                            if (p.isOnline()) {
-                                plugin.uiService().openProfile(p);
-                            }
-                        }, 1L);
-                    }
-                }, SINGLE_USE))
-                .build());
-        buttons.add(ActionButton.builder(Component.text("UTILITAS", COL_ICE))
-                .width(120)
-                .action(DialogAction.customClick((view, audience) -> {
-                    if (audience instanceof Player p) {
-                        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                            if (p.isOnline()) {
-                                plugin.uiService().openUtil(p);
-                            }
-                        }, 1L);
-                    }
-                }, SINGLE_USE))
-                .build());
-        buttons.add(actionBtn("SPAWN", COL_ICE, () -> actions.runCommand(player, "spawn")));
-        buttons.add(actionBtn("KE HUB", COL_ORCHID, () -> actions.connectHub(player)));
+        buttons.add(switchBtn("SPAWN", COL_ICE, () -> plugin.uiService().openSpawn(player)));
+        buttons.add(switchBtn("TEAM", COL_ICE, () -> plugin.uiService().openTeam(player)));
+        buttons.add(switchBtn("PROFIL", COL_ICE, () -> plugin.uiService().openProfile(player)));
+        buttons.add(switchBtn("UTILITAS", COL_ICE, () -> plugin.uiService().openUtil(player)));
+        buttons.add(switchBtn("KE HUB", COL_ORCHID, () -> plugin.uiService().openHub(player)));
         showDialog(player, cfg.title(), List.of(DialogBody.plainMessage(body.build(), 320)), buttons);
     }
 

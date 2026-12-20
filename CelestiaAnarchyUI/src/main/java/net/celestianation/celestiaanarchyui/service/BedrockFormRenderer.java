@@ -9,10 +9,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Bedrock Cumulus SimpleForm renderer matching ui/server_form.json v21:
- *   §c§a§u§m (Main /menu)  : 0..3 primary, 4..5 compact, 6..9 rail (spawn, team, profil, util), 10 hub
+ * Bedrock Cumulus SimpleForm renderer matching ui/server_form.json v24:
+ *   §c§a§u§m (Main /menu)  : 0..3 primary, 4..5 compact, 6..9 rail (spawn, team, profil, util), 10 hub (ALL open sub-pages!)
+ *   §c§a§u§s (Spawn)       : 0 spawn, 1 crates, 2 warp shop, 3 rtp, 4 back
+ *   §c§a§u§t (Team)        : info strip + 0 team gui, 1 team home, 2 team sethome, 3 team chat, 4 back
+ *   §c§a§u§p (Profil)      : live_player_renderer 3D skin + 0 settings, 1 stats, 2 lb, 3 openTeam, 4 back
  *   §c§a§u§u (Utilitas)    : 0..7 DonutCore modules (shop, sell, crates, home, warp, ec, lb, settings), 8 back
- *   §c§a§u§p (Profil)      : live_player_renderer 3D skin + 0 settings, 1 stats, 2 lb, 3 team, 4 back
+ *   §c§a§u§h (Pindah Hub)  : confirm banner + 0 confirm hub, 1 batal, 2 back
  *   §c§a§u§i (Rules/Info)  : 0 back
  */
 public final class BedrockFormRenderer {
@@ -45,12 +48,12 @@ public final class BedrockFormRenderer {
             handlers.add(() -> actions.runCommand(player, id));
         }
 
-        // 6..9 left rail
+        // 6..9 left rail — ALL open dedicated sub-pages!
         buttons.add(new BedrockBridge.FormButtonSpec("SPAWN", "textures/ui/celestiaanarchy/rail_spawn"));
-        handlers.add(() -> actions.runCommand(player, "spawn"));
+        handlers.add(() -> openSpawn(player));
 
         buttons.add(new BedrockBridge.FormButtonSpec("TEAM", "textures/ui/celestiaanarchy/rail_team"));
-        handlers.add(() -> actions.runCommand(player, "team"));
+        handlers.add(() -> openTeam(player));
 
         buttons.add(new BedrockBridge.FormButtonSpec("PROFIL", "textures/ui/celestiaanarchy/rail_profil"));
         handlers.add(() -> openProfile(player));
@@ -58,9 +61,9 @@ public final class BedrockFormRenderer {
         buttons.add(new BedrockBridge.FormButtonSpec("UTILITAS", "textures/ui/celestiaanarchy/rail_util"));
         handlers.add(() -> openUtil(player));
 
-        // 10 Hub exit
+        // 10 Hub exit confirmation page
         buttons.add(new BedrockBridge.FormButtonSpec("KE HUB", "textures/ui/celestiaanarchy/rail_hub"));
-        handlers.add(() -> actions.connectHub(player));
+        handlers.add(() -> openHub(player));
 
         String footer = PlayerSnapshot.applyLegacy(plugin, player, cfg.liveStatusFormat());
         return bridge.sendSimpleForm(player, cfg.bedrockMainTag() + cfg.title(), footer, buttons, idx -> {
@@ -124,8 +127,73 @@ public final class BedrockFormRenderer {
                 case 0 -> actions.runCommand(player, "settings");
                 case 1 -> actions.runCommand(player, "stats");
                 case 2 -> actions.runCommand(player, "lb");
-                case 3 -> actions.runCommand(player, "team");
+                case 3 -> openTeam(player);
                 case 4 -> openMain(player);
+                default -> {}
+            }
+        });
+    }
+
+    public boolean openSpawn(Player player) {
+        AnarchyConfig cfg = plugin.anarchyConfig();
+        List<BedrockBridge.FormButtonSpec> buttons = List.of(
+                new BedrockBridge.FormButtonSpec("SPAWN UTAMA", "textures/ui/celestiaanarchy/spawn_tp"),
+                new BedrockBridge.FormButtonSpec("CRATES", "textures/ui/celestiaanarchy/spawn_crates"),
+                new BedrockBridge.FormButtonSpec("WARP SHOP", "textures/ui/celestiaanarchy/spawn_shop"),
+                new BedrockBridge.FormButtonSpec("RTP ACAK", "textures/ui/celestiaanarchy/spawn_rtp"),
+                new BedrockBridge.FormButtonSpec("KEMBALI", "textures/ui/celestiaanarchy/btn_back")
+        );
+        return bridge.sendSimpleForm(player, cfg.bedrockSpawnTag() + "SPAWN & LOKASI", "", buttons, idx -> {
+            switch (idx) {
+                case 0 -> actions.runCommand(player, "spawn");
+                case 1 -> actions.runCommand(player, "crates");
+                case 2 -> actions.runCommand(player, "warpshop");
+                case 3 -> actions.runCommand(player, "rtp");
+                case 4 -> openMain(player);
+                default -> {}
+            }
+        });
+    }
+
+    public boolean openTeam(Player player) {
+        AnarchyConfig cfg = plugin.anarchyConfig();
+        String info = PlayerSnapshot.applyLegacy(plugin, player,
+                "<#94BCFC><bold>Team:</bold> <#C6DEFF>{team}   <dark_gray>•   <#9A9CBA>Max 50 Anggota   <dark_gray>•   {combat}\n"
+                        + "<#9A9CBA>Tip: <white>/team create (nama) <dark_gray>• <white>/team invite (pemain)");
+        List<BedrockBridge.FormButtonSpec> buttons = List.of(
+                new BedrockBridge.FormButtonSpec("TEAM GUI", "textures/ui/celestiaanarchy/team_gui"),
+                new BedrockBridge.FormButtonSpec("TEAM HOME", "textures/ui/celestiaanarchy/team_home"),
+                new BedrockBridge.FormButtonSpec("SET HOME", "textures/ui/celestiaanarchy/team_sethome"),
+                new BedrockBridge.FormButtonSpec("TEAM CHAT", "textures/ui/celestiaanarchy/team_chat"),
+                new BedrockBridge.FormButtonSpec("KEMBALI", "textures/ui/celestiaanarchy/btn_back")
+        );
+        return bridge.sendSimpleForm(player, cfg.bedrockTeamTag() + "MENU TEAM", info, buttons, idx -> {
+            switch (idx) {
+                case 0 -> actions.runCommand(player, "team");
+                case 1 -> actions.runCommand(player, "teamhome");
+                case 2 -> actions.runCommand(player, "teamsethome");
+                case 3 -> actions.runCommand(player, "teamchat");
+                case 4 -> openMain(player);
+                default -> {}
+            }
+        });
+    }
+
+    public boolean openHub(Player player) {
+        AnarchyConfig cfg = plugin.anarchyConfig();
+        String info = PlayerSnapshot.applyLegacy(plugin, player,
+                "<#DC5CEB><bold>Pindah ke Server " + cfg.hubServer() + "?</bold>\n\n"
+                        + "<#9A9CBA>Saldo, Shards, inventory & progres Anarchy tersimpan otomatis.\n"
+                        + "<#9A9CBA>Ping: <#94BCFC>{ping}ms   <dark_gray>•   <#9A9CBA>Status: {combat}");
+        List<BedrockBridge.FormButtonSpec> buttons = List.of(
+                new BedrockBridge.FormButtonSpec("PINDAH KE HUB", "textures/ui/celestiaanarchy/hub_confirm"),
+                new BedrockBridge.FormButtonSpec("BATAL", "textures/ui/celestiaanarchy/hub_cancel"),
+                new BedrockBridge.FormButtonSpec("KEMBALI", "textures/ui/celestiaanarchy/btn_back")
+        );
+        return bridge.sendSimpleForm(player, cfg.bedrockHubTag() + "PINDAH KE HUB", info, buttons, idx -> {
+            switch (idx) {
+                case 0 -> actions.connectHub(player);
+                case 1, 2 -> openMain(player);
                 default -> {}
             }
         });

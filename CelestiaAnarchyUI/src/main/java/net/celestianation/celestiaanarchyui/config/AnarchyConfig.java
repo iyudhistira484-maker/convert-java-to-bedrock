@@ -18,6 +18,9 @@ public final class AnarchyConfig {
     private final String bedrockMainTag;
     private final String bedrockUtilTag;
     private final String bedrockProfilTag;
+    private final String bedrockSpawnTag;
+    private final String bedrockTeamTag;
+    private final String bedrockHubTag;
     private final String bedrockInfoTag;
     private final boolean rpEnabled;
     private final String rpUrl;
@@ -34,7 +37,8 @@ public final class AnarchyConfig {
 
     private AnarchyConfig(
             String title, String prefix, String hubServer,
-            String bedrockMainTag, String bedrockUtilTag, String bedrockProfilTag, String bedrockInfoTag,
+            String bedrockMainTag, String bedrockUtilTag, String bedrockProfilTag,
+            String bedrockSpawnTag, String bedrockTeamTag, String bedrockHubTag, String bedrockInfoTag,
             boolean rpEnabled, String rpUrl, String rpSha1, boolean rpRequired, String rpPrompt,
             boolean combatGuardEnabled, int combatDurationSeconds, Set<String> combatBlockedFeatures,
             String liveStatusFormat,
@@ -46,6 +50,9 @@ public final class AnarchyConfig {
         this.bedrockMainTag = bedrockMainTag;
         this.bedrockUtilTag = bedrockUtilTag;
         this.bedrockProfilTag = bedrockProfilTag;
+        this.bedrockSpawnTag = bedrockSpawnTag;
+        this.bedrockTeamTag = bedrockTeamTag;
+        this.bedrockHubTag = bedrockHubTag;
         this.bedrockInfoTag = bedrockInfoTag;
         this.rpEnabled = rpEnabled;
         this.rpUrl = rpUrl;
@@ -69,6 +76,9 @@ public final class AnarchyConfig {
         String mainTag = cfg.getString("bedrock-tags.main", "§c§a§u§m");
         String utilTag = cfg.getString("bedrock-tags.util", "§c§a§u§u");
         String profilTag = cfg.getString("bedrock-tags.profil", "§c§a§u§p");
+        String spawnTag = cfg.getString("bedrock-tags.spawn", "§c§a§u§s");
+        String teamTag = cfg.getString("bedrock-tags.team", "§c§a§u§t");
+        String hubTag = cfg.getString("bedrock-tags.hub", "§c§a§u§h");
         String infoTag = cfg.getString("bedrock-tags.info", "§c§a§u§i");
 
         boolean rpEnabled = cfg.getBoolean("resource-pack.enabled", false);
@@ -82,7 +92,7 @@ public final class AnarchyConfig {
         Set<String> blocked = new HashSet<>();
         List<String> rawBlocked = cfg.getStringList("combat-guard.blocked-features");
         if (rawBlocked.isEmpty()) {
-            blocked.addAll(List.of("spawn", "rtp", "home", "warp", "crates", "hub"));
+            blocked.addAll(List.of("spawn", "rtp", "home", "warp", "warpshop", "crates", "teamhome", "hub"));
         } else {
             for (String b : rawBlocked) {
                 if (b != null && !b.isBlank()) {
@@ -103,7 +113,11 @@ public final class AnarchyConfig {
         cmds.put("rtp", "rtp");
         cmds.put("spawn", "spawn");
         cmds.put("team", "team");
+        cmds.put("teamhome", "team home");
+        cmds.put("teamsethome", "team sethome");
+        cmds.put("teamchat", "team chat");
         cmds.put("shop", "shop");
+        cmds.put("warpshop", "warp shop");
         cmds.put("sell", "sell");
         cmds.put("crates", "warp crates");
         cmds.put("home", "home");
@@ -130,7 +144,7 @@ public final class AnarchyConfig {
 
         return new AnarchyConfig(
                 title, prefix, hubServer,
-                mainTag, utilTag, profilTag, infoTag,
+                mainTag, utilTag, profilTag, spawnTag, teamTag, hubTag, infoTag,
                 rpEnabled, rpUrl, rpSha1, rpRequired, rpPrompt,
                 combatEnabled, combatSecs, Set.copyOf(blocked),
                 liveStatus,
@@ -144,6 +158,9 @@ public final class AnarchyConfig {
     public String bedrockMainTag() { return bedrockMainTag; }
     public String bedrockUtilTag() { return bedrockUtilTag; }
     public String bedrockProfilTag() { return bedrockProfilTag; }
+    public String bedrockSpawnTag() { return bedrockSpawnTag; }
+    public String bedrockTeamTag() { return bedrockTeamTag; }
+    public String bedrockHubTag() { return bedrockHubTag; }
     public String bedrockInfoTag() { return bedrockInfoTag; }
     public boolean rpEnabled() { return rpEnabled; }
     public String rpUrl() { return rpUrl; }

@@ -2,7 +2,7 @@ name: CelestiaAnarchyUI
 version: '${version}'
 main: net.celestianation.celestiaanarchyui.CelestiaAnarchyUIPlugin
 api-version: '1.21'
-description: Signature midnight-indigo /menu, /profil (3D player skin), and Utilitas GUI for Celestia Anarchy (Java 1.21.11 Canvas + Bedrock Cumulus Form v21). Official Mojang 1.21.11 icons.
+description: Signature midnight-indigo /menu where every left-rail button (SPAWN, TEAM, PROFIL, UTILITAS, KE HUB) opens a dedicated custom sub-page (Java 1.21.11 Canvas + Bedrock Cumulus Form v24). Official Mojang 1.21.11 icons.
 author: CelestiaNation
 softdepend:
   - floodgate
