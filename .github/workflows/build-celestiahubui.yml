@@ -47,7 +47,7 @@ jobs:
         run: |
           set -o pipefail
           gradle --no-daemon clean build 2>&1 | tee /tmp/gradle-build.log || {
-            grep -E "error:|symbol:|location:|cannot find|incompatible|FAILURE:" /tmp/gradle-build.log | head -n 25 | while IFS= read -r line; do
+            grep -E "error:|symbol:|location:|cannot find|incompatible|FAILURE:|FAILED|Could not |Caused by:|Execution failed" /tmp/gradle-build.log | head -n 35 | while IFS= read -r line; do
               echo "::error::$line"
             done
             exit 1
