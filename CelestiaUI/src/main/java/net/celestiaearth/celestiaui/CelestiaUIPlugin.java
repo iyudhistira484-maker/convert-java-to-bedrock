@@ -26,7 +26,14 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 public final class CelestiaUIPlugin extends JavaPlugin {
+    public record RegisteredCommand(PluginCommand command, String moduleKey) {}
+
+    private final List<RegisteredCommand> registeredCommands = new ArrayList<>();
     private ConfigManager configManager;
     private PlayerDataStore dataStore;
     private CooldownManager cooldowns;
@@ -59,6 +66,14 @@ public final class CelestiaUIPlugin extends JavaPlugin {
 
         restoreOnlineCoordsState();
         coordsBarTask.start();
+        updateOnlineCommands();
+
+        if (Bukkit.getPluginManager().isPluginEnabled("CommandWhitelist")) {
+            getLogger().info("CommandWhitelist terdeteksi: CelestiaUI menjaga saran tab untuk perintah yang diizinkan pemain "
+                    + "(general.ensure_command_suggestions). Tambahkan juga 'cmenu, profile, cmap, cteleport, ctpa, cearthrtp, "
+                    + "crules, cvote, cguide, ctop, crank, creport, cbug, csettings, coords, welcome, changelog' ke "
+                    + "plugins/CommandWhitelist/config.yml jika plugin tersebut ikut memblokir eksekusi non-OP.");
+        }
 
         getLogger().info("CelestiaUI aktif! Floodgate=" + bedrock.isAvailable()
                 + ", PlaceholderAPI=" + papi.isAvailable());
@@ -86,8 +101,19 @@ public final class CelestiaUIPlugin extends JavaPlugin {
         coordsBarTask.clearAll();
         restoreOnlineCoordsState();
         coordsBarTask.start();
+        updateOnlineCommands();
         getLogger().info("CelestiaUI dimuat ulang. Floodgate=" + bedrock.isAvailable()
                 + ", PlaceholderAPI=" + papi.isAvailable());
+    }
+
+    public List<RegisteredCommand> registeredCommands() {
+        return Collections.unmodifiableList(registeredCommands);
+    }
+
+    public void updateOnlineCommands() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            player.updateCommands();
+        }
     }
 
     private void restoreOnlineCoordsState() {
@@ -102,37 +128,38 @@ public final class CelestiaUIPlugin extends JavaPlugin {
     }
 
     private void registerCommands() {
+        registeredCommands.clear();
         CelestiaUICommand adminCmd = new CelestiaUICommand(this, configManager);
-        bind("celestiaui", adminCmd, adminCmd);
+        bind("celestiaui", null, adminCmd, adminCmd);
 
         ProfileCommand profileCmd = new ProfileCommand(configManager, router);
-        bind("profile", profileCmd, profileCmd);
+        bind("profile", "profile", profileCmd, profileCmd);
 
-        bind("welcome", new ModuleCommand(configManager, router, "welcome", router::openWelcome), null);
-        bind("cmenu", new ModuleCommand(configManager, router, "quick_hub", router::openQuickHub), null);
-        bind("crules", new ModuleCommand(configManager, router, "rules", router::openRules), null);
-        bind("cvote", new ModuleCommand(configManager, router, "vote", router::openVote), null);
-        bind("changelog", new ModuleCommand(configManager, router, "changelog", router::openChangelog), null);
-        bind("cmap", new ModuleCommand(configManager, router, "map", router::openMap), null);
-        bind("coords", new ModuleCommand(configManager, router, "coords_bar", router::toggleCoords), null);
-        bind("csettings", new ModuleCommand(configManager, router, "settings", router::openSettings), null);
-        bind("cguide", new ModuleCommand(configManager, router, "guide", router::openGuide), null);
+        bind("welcome", "welcome", new ModuleCommand(configManager, router, "welcome", router::openWelcome), null);
+        bind("cmenu", "quick_hub", new ModuleCommand(configManager, router, "quick_hub", router::openQuickHub), null);
+        bind("crules", "rules", new ModuleCommand(configManager, router, "rules", router::openRules), null);
+        bind("cvote", "vote", new ModuleCommand(configManager, router, "vote", router::openVote), null);
+        bind("changelog", "changelog", new ModuleCommand(configManager, router, "changelog", router::openChangelog), null);
+        bind("cmap", "map", new ModuleCommand(configManager, router, "map", router::openMap), null);
+        bind("coords", "coords_bar", new ModuleCommand(configManager, router, "coords_bar", router::toggleCoords), null);
+        bind("csettings", "settings", new ModuleCommand(configManager, router, "settings", router::openSettings), null);
+        bind("cguide", "guide", new ModuleCommand(configManager, router, "guide", router::openGuide), null);
 
         TeleportCommand teleportCmd = new TeleportCommand(configManager, router);
-        bind("cteleport", teleportCmd, teleportCmd);
+        bind("cteleport", "teleport", teleportCmd, teleportCmd);
 
         ReportCommand reportCmd = new ReportCommand(configManager, router, false);
-        bind("creport", reportCmd, reportCmd);
+        bind("creport", "report", reportCmd, reportCmd);
 
         ReportCommand bugCmd = new ReportCommand(configManager, router, true);
-        bind("cbug", bugCmd, bugCmd);
+        bind("cbug", "report", bugCmd, bugCmd);
 
-        bind("ctop", new ModuleCommand(configManager, router, "top", p -> router.openTop(p, 0)), null);
-        bind("crank", new ModuleCommand(configManager, router, "rank", router::openRanks), null);
-        bind("cearthrtp", new ModuleCommand(configManager, router, "earth_rtp", router::openEarthRtp), null);
+        bind("ctop", "top", new ModuleCommand(configManager, router, "top", p -> router.openTop(p, 0)), null);
+        bind("crank", "rank", new ModuleCommand(configManager, router, "rank", router::openRanks), null);
+        bind("cearthrtp", "earth_rtp", new ModuleCommand(configManager, router, "earth_rtp", router::openEarthRtp), null);
     }
 
-    private void bind(String name, CommandExecutor executor, TabCompleter completer) {
+    private void bind(String name, String moduleKey, CommandExecutor executor, TabCompleter completer) {
         PluginCommand cmd = getCommand(name);
         if (cmd == null) {
             getLogger().warning("Perintah tidak ditemukan di plugin.yml: " + name);
@@ -142,6 +169,7 @@ public final class CelestiaUIPlugin extends JavaPlugin {
         if (completer != null) {
             cmd.setTabCompleter(completer);
         }
+        registeredCommands.add(new RegisteredCommand(cmd, moduleKey));
     }
 
     private BedrockBridge createBedrockBridge() {

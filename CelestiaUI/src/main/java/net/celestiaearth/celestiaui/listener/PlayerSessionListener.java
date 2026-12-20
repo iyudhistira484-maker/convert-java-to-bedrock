@@ -1,26 +1,29 @@
 package net.celestiaearth.celestiaui.listener;
 
+import net.celestiaearth.celestiaui.CelestiaUIPlugin;
 import net.celestiaearth.celestiaui.config.ConfigManager;
 import net.celestiaearth.celestiaui.data.PlayerDataStore;
 import net.celestiaearth.celestiaui.service.CoordsBarTask;
 import net.celestiaearth.celestiaui.service.UIRouter;
 import net.celestiaearth.celestiaui.util.CooldownManager;
 import org.bukkit.Bukkit;
+import org.bukkit.command.PluginCommand;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.player.PlayerCommandSendEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
-import org.bukkit.plugin.Plugin;
 
+import java.util.Collection;
 import java.util.Locale;
 
 public final class PlayerSessionListener implements Listener {
-    private final Plugin plugin;
+    private final CelestiaUIPlugin plugin;
     private final ConfigManager config;
     private final PlayerDataStore dataStore;
     private final CooldownManager cooldowns;
@@ -28,7 +31,7 @@ public final class PlayerSessionListener implements Listener {
     private final UIRouter router;
 
     public PlayerSessionListener(
-            Plugin plugin,
+            CelestiaUIPlugin plugin,
             ConfigManager config,
             PlayerDataStore dataStore,
             CooldownManager cooldowns,
@@ -63,6 +66,40 @@ public final class PlayerSessionListener implements Listener {
                     router.openWelcome(player);
                 }
             }, delay);
+        }
+
+        // Re-sync client command tree briefly after join so async LuckPerms permission loads don't leave commands red
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (player.isOnline()) {
+                player.updateCommands();
+            }
+        }, 20L);
+    }
+
+    /**
+     * Prevents anti-tab / CommandWhitelist (EventPriority.NORMAL) from stripping CelestiaUI commands
+     * that the player genuinely has permission to run and whose module is enabled.
+     */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onCommandSend(PlayerCommandSendEvent event) {
+        if (!config.bool("general.ensure_command_suggestions", true)) {
+            return;
+        }
+        Player player = event.getPlayer();
+        Collection<String> commands = event.getCommands();
+        for (CelestiaUIPlugin.RegisteredCommand entry : plugin.registeredCommands()) {
+            String moduleKey = entry.moduleKey();
+            if (moduleKey != null && !config.isModuleEnabled(moduleKey)) {
+                continue;
+            }
+            PluginCommand cmd = entry.command();
+            if (!cmd.testPermissionSilent(player)) {
+                continue;
+            }
+            commands.add(cmd.getName().toLowerCase(Locale.ROOT));
+            for (String alias : cmd.getAliases()) {
+                commands.add(alias.toLowerCase(Locale.ROOT));
+            }
         }
     }
 

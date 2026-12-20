@@ -29,6 +29,9 @@ general:
   # Tidak menimpa minecraft:default sehingga badge rank, bendera negara, & ikon resource pack server tetap aman.
   # Ubah ke false jika ingin memakai font bawaan minecraft:default.
   java_custom_font: false
+  # Jaga agar perintah CelestiaUI yang diizinkan pemain tetap muncul putih/tab-complete di client Java
+  # (mencegah /cmenu dkk. tampil merah saat memakai CommandWhitelist / plugin anti-tab pada prioritas NORMAL).
+  ensure_command_suggestions: true
   # Tag judul tak terlihat untuk mengisolasi skin JSON UI Bedrock (JANGAN ubah tanpa edit server_form.json)
   bedrock_tags:
     profile: "§b§c§e§p"
