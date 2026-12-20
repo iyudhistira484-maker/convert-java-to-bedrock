@@ -1,9 +1,13 @@
-# CelestiaAnarchyUI v1.9.3 — Exact 0.00px Alignment across ALL 8 Java Screens (CANVAS_W=457) + Bedrock v29
-# Fitur v1.9.3:
-#   - Semua 8 layar Java (/menu, UTILITAS, SPAWN, TEAM, PROFIL, WARPS, INFO, KE HUB) pakai CANVAS_W=457
-#     sesuai MC BitmapProvider advance aktual ketiga frame PNG (last_x=228 -> 457, sebelumnya 450 geser +3.5px kanan!)
+# CelestiaAnarchyUI v1.9.4 — Fix Java /menu + /profil Shift/Wrap Regression + Clean Hitbox Rows + Bedrock v30
+# Fitur v1.9.4:
+#   - Fix regresi v1.9.3: BODY_W dinaikkan 458 -> 520 (+63px headroom di atas CANVAS_W=457) agar baris
+#     teks /profil TIDAK PERNAH wrap & memunculkan scrollbar putih!
+#   - Fix geser kanan +10px (v1.9.3) / +3.5px (v1.9.1) di SEMUA 8 layar Java: ujung setiap baris memakai
+#     glyph bitmap tak kasat mata CP_HIT_19 (alpha=1/255, tanpa click/hover, adv=20) di x=437..457
+#     sehingga StringSplitter tidak memangkas trailing FONT_SPACE -> presisi 0.00px!
+#   - Fix tumpang tindih hitRow rail SPAWN/TEAM (baris 12) di /menu dan baris 1/2 (baris 13) di DAFTAR WARPS
 #   - Java /profil: smart playerHead (full SkinSource saat hasTextures(), name-only saat offline/no-textures)
-#   - Bedrock v29: vanilla long_form/scrollbar 100% tersembunyi, collection_details klik tombol, warna palette akurat
+#   - Bedrock v30: binding_condition always + tanpa static visible/enabled false (RP terpisah v30)
 #   - /menu utama (Left-Rail logo bersih + AUCTION/ORDERS/BOUNTY/DUELS/SHARDS/RTP) + live status footer
 #   - SEMUA 5 tombol left-rail membuka halaman menu baru sendiri:
 #       SPAWN    -> §c§a§u§s (SPAWN UTAMA, AFK ZONE, DAFTAR WARPS, RTP ACAK)
@@ -22,7 +26,7 @@ prefix: "<#94BCFC><bold>ᴄᴇʟᴇꜱᴛɪᴀ</bold> <#DC5CEB><bold>ᴀɴᴀʀ�
 # Server Velocity tujuan untuk tombol [KE HUB]
 hub-server: "Hub"
 
-# Bedrock Cumulus title tags (JANGAN diubah — wajib cocok dengan ui/server_form.json v29)
+# Bedrock Cumulus title tags (JANGAN diubah — wajib cocok dengan ui/server_form.json v30)
 bedrock-tags:
   main: "§c§a§u§m"
   util: "§c§a§u§u"

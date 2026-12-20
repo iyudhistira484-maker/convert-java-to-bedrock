@@ -50,10 +50,14 @@ import java.util.TreeMap;
 public final class JavaCanvasRenderer {
     private static final MiniMessage MM = MiniMessage.miniMessage();
 
-    private static final int BODY_W = 458;
-    // Exact MC BitmapProvider advance of panel/util/prof_frame_460x270.png (230x135, last_x=228 -> 457).
-    // Matching every body line to 457 yields 0.00px horizontal drift on all 8 screens (was 450 -> +3.5px right!).
+    // Wide wrap limit (63px headroom above CANVAS_W=457) so DialogBody.plainMessage NEVER wraps
+    // /profil text lines or strips/wraps trailing glyphs (v1.9.3 BODY_W=458 triggered wraps + scrollbar!).
+    private static final int BODY_W = 520;
+    // Exact MC BitmapProvider advance of panel/util/prof_frame_460x270.png (230x135, last_x=227 -> 457).
+    // Every used line ends with an inert invisible bitmap anchor (CP_HIT_19, alpha=1, adv=20) at x=437..457
+    // so StringSplitter cannot trim trailing FONT_SPACE glyphs -> 0.00px horizontal drift on all 8 screens!
     private static final int CANVAS_W = 457;
+    private static final int ANCHOR_ADV = 20;
     private static final int OFF_X = 10;
     private static final int LAST_ROW = 27;
     private static final int EXIT_WIDTH = 56;
@@ -237,7 +241,8 @@ public final class JavaCanvasRenderer {
                 case "util" -> switchClick(() -> plugin.uiService().openUtil(player));
                 default -> switchClick(() -> plugin.uiService().openMain(player));
             };
-            b.button((char) (CP_RAIL_BASE + i), 89, OFF_X + 22, Math.max(1, y / 9), (y + 23) / 9,
+            int startRow = Math.max(1, (y + 2) / 9);
+            b.button((char) (CP_RAIL_BASE + i), 89, OFF_X + 22, startRow, startRow + 2,
                     CP_HIT_88, click, tooltip(e.label(), e.sub()));
         }
         b.button((char) (CP_RAIL_BASE + 4), 89, OFF_X + 22, 204 / 9, 227 / 9, CP_HIT_88,
@@ -569,7 +574,7 @@ public final class JavaCanvasRenderer {
             HoverEvent<Component> tip = tooltip(e.label(), e.sub());
             b.sprite((char) cp, 100, tx, click, tip);
             b.sprite((char) (cp + 1), 100, tx + 99, click, tip);
-            for (int r = y / 9; r <= (y + 33) / 9; r++) {
+            for (int r = Math.max(1, (y + 2) / 9); r <= (y + 31) / 9; r++) {
                 b.hitRow(r, tx, CP_HIT_198, 199, click, tip);
             }
         }
@@ -919,10 +924,11 @@ public final class JavaCanvasRenderer {
         Component build(int targetWidth, int lastRow, char maskCp) {
             int maxW = targetWidth;
             for (Line ln : lines.values()) {
-                if (ln.used && ln.maxCursor > maxW) {
-                    maxW = ln.maxCursor;
+                if (ln.used && ln.maxCursor + ANCHOR_ADV > maxW) {
+                    maxW = ln.maxCursor + ANCHOR_ADV;
                 }
             }
+            int anchorX = maxW - ANCHOR_ADV;
             TextComponent.Builder root = Component.text()
                     .color(NamedTextColor.WHITE)
                     .shadowColor(ShadowColor.none())
@@ -942,7 +948,7 @@ public final class JavaCanvasRenderer {
                 }
                 Line ln = lines.get(r);
                 if (ln != null && ln.used) {
-                    ln.moveTo(maxW);
+                    ln.addAnchor(anchorX);
                     root.append(ln.buf.build());
                 }
             }
@@ -1016,6 +1022,23 @@ public final class JavaCanvasRenderer {
             moveTo(x);
             buf.append(comp);
             cursor += advance;
+            if (cursor > maxCursor) {
+                maxCursor = cursor;
+            }
+        }
+
+        // Inert invisible FONT_CANVAS glyph (hit_19.png, alpha=1/255, height=9, ascent=7, adv=20)
+        // pinned at x=maxW-20 so every line has exact rendered width=457 without trailing FONT_SPACE.
+        void addAnchor(int x) {
+            used = true;
+            moveTo(x);
+            buf.append(Component.text(String.valueOf(CP_HIT_19))
+                    .font(FONT_CANVAS)
+                    .color(NamedTextColor.WHITE)
+                    .shadowColor(ShadowColor.none())
+                    .decoration(TextDecoration.BOLD, false)
+                    .decoration(TextDecoration.ITALIC, false));
+            cursor += ANCHOR_ADV;
             if (cursor > maxCursor) {
                 maxCursor = cursor;
             }
