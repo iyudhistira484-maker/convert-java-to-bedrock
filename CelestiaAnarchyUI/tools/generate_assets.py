@@ -43,8 +43,8 @@ DIST_DIR = ANARCHY_ROOT / "dist"
 ANARCHY_LOGO_ZIP = DELIV_DIR / "CelestiaAnarchy-Logo-SULTAN-FINAL-ONLY-Java-RP.zip"
 HUB_BEDROCK_V16 = DELIV_DIR / "CelestiaNation-Hub-ALL-v16-DYN-BADGE-Bedrock-RP.mcpack"
 
-JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.4.1.zip"
-BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v22-ANARCHY-UI-Bedrock-RP.mcpack"
+JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.4.2.zip"
+BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v23-ANARCHY-UI-Bedrock-RP.mcpack"
 
 TAG_MAIN = "§c§a§u§m"
 TAG_UTIL = "§c§a§u§u"
@@ -229,9 +229,8 @@ def build_rail_button(icon_name: str, label: str, hovered: bool = False, danger:
 
     btn = tactile_tile((w, h), 10, face, rim, hl, PAL["tile_lip"], hovered=hovered)
     btn.alpha_composite(load_mc_icon(icon_name, 32), (10, 6))
-    tx = 46 if len(label) >= 7 else 50
-    trk = 0 if len(label) >= 7 else 1
-    draw_mc_text(btn, tx, 16, label, text_col, scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=trk)
+    tx = 48
+    draw_mc_text(btn, tx, 16, label, text_col, scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
     return btn
 
 
@@ -248,8 +247,8 @@ def build_primary_card(card: dict, hovered: bool = False) -> Image.Image:
     btn.alpha_composite(load_mc_icon(card["id"], 48), (18 + 14, 24 + 14))
 
     title_col = (PAL["ice_hi"] if acc == PAL["ice"] else PAL["orchid_hi"]) if hovered else PAL["text"]
-    draw_mc_text(btn, 110, 34, card["title"], title_col, scale=3, shadow=PAL["shadow"], shadow_offset=(0, 3), tracking=0)
-    draw_mc_text(btn, 110, 74, card["sub"].upper(), PAL["text"] if hovered else PAL["muted"],
+    draw_mc_text(btn, 108, 34, card["title"], title_col, scale=3, shadow=PAL["shadow"], shadow_offset=(0, 3), tracking=1)
+    draw_mc_text(btn, 108, 76, card["sub"].upper(), PAL["text"] if hovered else PAL["muted"],
                  scale=1, shadow=PAL["shadow"], shadow_offset=(0, 1), tracking=1)
     if hovered:
         ImageDraw.Draw(btn).polygon([(w - 28, h - 32), (w - 20, h - 26), (w - 28, h - 20)], fill=acc)
@@ -306,8 +305,7 @@ def build_prof_action_btn(icon_name: str, label: str, acc: RGBA, hovered: bool =
     btn = tactile_tile((w, h), 10, face, rim, PAL["tile_top"], PAL["tile_lip"], hovered=hovered)
     btn.alpha_composite(load_mc_icon(icon_name, 32), (14, 10))
     text_col = (PAL["ice_hi"] if acc == PAL["ice"] else PAL["orchid_hi"]) if hovered else PAL["text"]
-    trk = 0 if len(label) >= 10 else 1
-    draw_mc_text(btn, 54, 19, label, text_col, scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=trk)
+    draw_mc_text(btn, 54, 19, label, text_col, scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
     return btn
 
 
@@ -524,7 +522,7 @@ def build_java_rp(sprites: Dict[str, Image.Image]) -> Path:
 
     mcmeta_path = java_root / "pack.mcmeta"
     mcmeta = json.loads(mcmeta_path.read_text(encoding="utf-8"))
-    mcmeta["pack"]["description"] = "Celestia Anarchy UI v1.4.1 (Clean Logo + Vanilla 1.21.11 Icons) + SULTAN-FINAL"
+    mcmeta["pack"]["description"] = "Celestia Anarchy UI v1.4.2 (Wide Text Tracking + Clean Logo + Vanilla 1.21.11 Icons) + SULTAN-FINAL"
     write_json(mcmeta_path, mcmeta)
 
     out_zip = DELIV_DIR / JAVA_PACK_NAME
@@ -998,10 +996,10 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
 
     man_path = b_root / "manifest.json"
     man = json.loads(man_path.read_text(encoding="utf-8"))
-    man["header"]["name"] = "Celestia Nation Hub ALL v22"
-    man["header"]["description"] = "Celestia Anarchy v1.4.1 (Clean Logo + Vanilla 1.21.11 Icons + Skin /profil) + SULTAN-FINAL"
-    man["header"]["version"] = [1, 0, 26]
-    man["modules"][0]["version"] = [1, 0, 26]
+    man["header"]["name"] = "Celestia Nation Hub ALL v23"
+    man["header"]["description"] = "Celestia Anarchy v1.4.2 (Wide Text Tracking + Clean Logo + Vanilla 1.21.11 Icons) + SULTAN-FINAL"
+    man["header"]["version"] = [1, 0, 27]
+    man["modules"][0]["version"] = [1, 0, 27]
     write_json(man_path, man)
 
     out_mcpack = DELIV_DIR / BEDROCK_PACK_NAME
@@ -1046,7 +1044,7 @@ def build_preview(sprites: Dict[str, Image.Image]) -> Path:
     canvas = Image.new("RGBA", (pw, ph), (9, 7, 17, 255))
 
     # 1) Main /menu
-    draw_mc_text(canvas, 40, 24, "1. /MENU UTAMA V1.4.1  ·  OFFICIAL MOJANG 1.21.11 ICONS",
+    draw_mc_text(canvas, 40, 24, "1. /MENU UTAMA V1.4.2  ·  OFFICIAL MOJANG 1.21.11 ICONS",
                  PAL["ice_hi"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2))
     ox, oy = 40, 52
     canvas.alpha_composite(sprites["panel_bg"], (ox, oy))
@@ -1116,9 +1114,9 @@ def build_preview(sprites: Dict[str, Image.Image]) -> Path:
     for r_idx, (k1, v1, c1, k2, v2, c2) in enumerate(rows):
         ry = oy + 170 + r_idx * 36
         draw_mc_text(canvas, ox + 314, ry, f"{k1}:", PAL["subtle"], scale=1, tracking=1)
-        draw_mc_text(canvas, ox + 392, ry - 4, v1, c1, scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=0)
+        draw_mc_text(canvas, ox + 392, ry - 4, v1, c1, scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
         draw_mc_text(canvas, ox + 586, ry, f"{k2}:", PAL["subtle"], scale=1, tracking=1)
-        draw_mc_text(canvas, ox + 676, ry - 4, v2, c2, scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=0)
+        draw_mc_text(canvas, ox + 676, ry - 4, v2, c2, scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
 
     canvas.alpha_composite(sprites["prof_settings"], (ox + 288, oy + 340))
     canvas.alpha_composite(sprites["prof_stats_hover"], (ox + 576, oy + 340))
