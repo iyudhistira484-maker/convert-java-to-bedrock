@@ -1,13 +1,13 @@
-# CelestiaAnarchyUI v1.9.4 — Fix Java /menu + /profil Shift/Wrap Regression + Clean Hitbox Rows + Bedrock v30
-# Fitur v1.9.4:
-#   - Fix regresi v1.9.3: BODY_W dinaikkan 458 -> 520 (+63px headroom di atas CANVAS_W=457) agar baris
-#     teks /profil TIDAK PERNAH wrap & memunculkan scrollbar putih!
-#   - Fix geser kanan +10px (v1.9.3) / +3.5px (v1.9.1) di SEMUA 8 layar Java: ujung setiap baris memakai
-#     glyph bitmap tak kasat mata CP_HIT_19 (alpha=1/255, tanpa click/hover, adv=20) di x=437..457
-#     sehingga StringSplitter tidak memangkas trailing FONT_SPACE -> presisi 0.00px!
-#   - Fix tumpang tindih hitRow rail SPAWN/TEAM (baris 12) di /menu dan baris 1/2 (baris 13) di DAFTAR WARPS
-#   - Java /profil: smart playerHead (full SkinSource saat hasTextures(), name-only saat offline/no-textures)
-#   - Bedrock v30: binding_condition always + tanpa static visible/enabled false (RP terpisah v30)
+# CelestiaAnarchyUI v1.9.5 — Full-Body Java /profil Skin + SULTAN-FINAL Rank Badges + Tight BODY_W=468 + Bedrock v31
+# Fitur v1.9.5 (wajib pakai Java RP v1.9.1: CelestiaAnarchyUI-Java-RP-v1.9.1.zip!):
+#   - Java /profil left pedestal: FULL-BODY 48x96px front-view player skin (head+hat+torso+jacket+arms+legs,
+#     auto-detect slim/Alex, async cached via PlayerProfile / SkinsRestorer API / Mojang name lookup,
+#     with crisp full-body Steve/Alex fallback & honest label SKIN ASLI / SKIN DEFAULT)!
+#   - Java /profil rank badge: menampilkan TEXTURE RANK SULTAN-FINAL (U+E770..U+E77B) di panel kiri & kanan
+#     (mendukung deteksi langsung glyph %vault_prefix%, %luckperms_primary_group_name%, atau fallback [MEMBER])!
+#   - Tight BODY_W: 520 -> 468 (468 - 8 padding = 460 >= CANVAS_W=457) agar tidak wrap/scrollbar &
+#     garis fokus putih bawaan DialogScreen MC 1.21.11 tidak meluber jauh keluar panel!
+#   - Bedrock v31 ([1,0,35]): restore v16 modifications/insert_back merge pada server_form.json (RP terpisah v31)
 #   - /menu utama (Left-Rail logo bersih + AUCTION/ORDERS/BOUNTY/DUELS/SHARDS/RTP) + live status footer
 #   - SEMUA 5 tombol left-rail membuka halaman menu baru sendiri:
 #       SPAWN    -> §c§a§u§s (SPAWN UTAMA, AFK ZONE, DAFTAR WARPS, RTP ACAK)
@@ -26,7 +26,7 @@ prefix: "<#94BCFC><bold>ᴄᴇʟᴇꜱᴛɪᴀ</bold> <#DC5CEB><bold>ᴀɴᴀʀ�
 # Server Velocity tujuan untuk tombol [KE HUB]
 hub-server: "Hub"
 
-# Bedrock Cumulus title tags (JANGAN diubah — wajib cocok dengan ui/server_form.json v30)
+# Bedrock Cumulus title tags (JANGAN diubah — wajib cocok dengan ui/server_form.json v31)
 bedrock-tags:
   main: "§c§a§u§m"
   util: "§c§a§u§u"

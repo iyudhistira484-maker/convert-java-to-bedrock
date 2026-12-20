@@ -7,7 +7,9 @@ import org.bukkit.Bukkit;
 import org.bukkit.Statistic;
 import org.bukkit.entity.Player;
 
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * Resolves live player stats & placeholders safely for both Java MiniMessage and Bedrock Legacy text.
@@ -17,6 +19,48 @@ import java.util.Locale;
 public final class PlayerSnapshot {
     private static final MiniMessage MM = MiniMessage.miniMessage();
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacySection();
+
+    /**
+     * Exact SULTAN-FINAL rank badge bitmap glyph from assets/minecraft/font/default.json (U+E770..E77B,
+     * height=12, ascent=9, advance = png_width + 1). glyph == 0 indicates plain ASCII fallback.
+     */
+    public record RankBadge(char glyph, int advance, String label, String fallbackText) {}
+
+    private static final RankBadge BADGE_MEMBER = new RankBadge('\uE77B', 55, "MEMBER", "[MEMBER]");
+    private static final List<Map.Entry<String, RankBadge>> RANK_BADGES = List.of(
+            Map.entry("srhelper",   new RankBadge('\uE777', 65, "SR.HELPER", "[SR.HELPER]")),
+            Map.entry("sradmin",    new RankBadge('\uE773', 60, "SR.ADMIN",  "[SR.ADMIN]")),
+            Map.entry("developer",  new RankBadge('\uE772', 64, "DEVELOPER", "[DEVELOPER]")),
+            Map.entry("celarcplus", new RankBadge('\uE77A', 57, "CELARC+",   "[CELARC+]")),
+            Map.entry("celarc+",    new RankBadge('\uE77A', 57, "CELARC+",   "[CELARC+]")),
+            Map.entry("donutplus",  new RankBadge('\uE77A', 57, "CELARC+",   "[CELARC+]")),
+            Map.entry("donut+",     new RankBadge('\uE77A', 57, "CELARC+",   "[CELARC+]")),
+            Map.entry("manager",    new RankBadge('\uE771', 59, "MANAGER",   "[MANAGER]")),
+            Map.entry("srmod",      new RankBadge('\uE775', 51, "SR.MOD",    "[SR.MOD]")),
+            Map.entry("helper",     new RankBadge('\uE778', 53, "HELPER",    "[HELPER]")),
+            Map.entry("owner",      new RankBadge('\uE770', 49, "OWNER",     "[OWNER]")),
+            Map.entry("admin",      new RankBadge('\uE774', 48, "ADMIN",     "[ADMIN]")),
+            Map.entry("media",      new RankBadge('\uE779', 48, "MEDIA",     "[MEDIA]")),
+            Map.entry("dev",        new RankBadge('\uE772', 64, "DEVELOPER", "[DEVELOPER]")),
+            Map.entry("mod",        new RankBadge('\uE776', 39, "MOD",       "[MOD]")),
+            Map.entry("member",     BADGE_MEMBER),
+            Map.entry("default",    BADGE_MEMBER)
+    );
+
+    private static final Map<Character, RankBadge> BADGE_BY_GLYPH = Map.ofEntries(
+            Map.entry('\uE770', new RankBadge('\uE770', 49, "OWNER",     "[OWNER]")),
+            Map.entry('\uE771', new RankBadge('\uE771', 59, "MANAGER",   "[MANAGER]")),
+            Map.entry('\uE772', new RankBadge('\uE772', 64, "DEVELOPER", "[DEVELOPER]")),
+            Map.entry('\uE773', new RankBadge('\uE773', 60, "SR.ADMIN",  "[SR.ADMIN]")),
+            Map.entry('\uE774', new RankBadge('\uE774', 48, "ADMIN",     "[ADMIN]")),
+            Map.entry('\uE775', new RankBadge('\uE775', 51, "SR.MOD",    "[SR.MOD]")),
+            Map.entry('\uE776', new RankBadge('\uE776', 39, "MOD",       "[MOD]")),
+            Map.entry('\uE777', new RankBadge('\uE777', 65, "SR.HELPER", "[SR.HELPER]")),
+            Map.entry('\uE778', new RankBadge('\uE778', 53, "HELPER",    "[HELPER]")),
+            Map.entry('\uE779', new RankBadge('\uE779', 48, "MEDIA",     "[MEDIA]")),
+            Map.entry('\uE77A', new RankBadge('\uE77A', 57, "CELARC+",   "[CELARC+]")),
+            Map.entry('\uE77B', BADGE_MEMBER)
+    );
 
     private PlayerSnapshot() {}
 
@@ -98,6 +142,56 @@ public final class PlayerSnapshot {
     public static String resolveShards(CelestiaAnarchyUIPlugin plugin, Player player) {
         String clean = sanitizePlain(resolvePapi(plugin, player, "%shards_value%", "0"));
         return clean.isBlank() ? "0" : clean;
+    }
+
+    public static RankBadge resolveRankBadge(CelestiaAnarchyUIPlugin plugin, Player player) {
+        // 1) If Vault prefix already contains a SULTAN-FINAL glyph (U+E770..U+E77B), reuse it directly
+        //    (works immediately even before Expansion-LuckPerms.jar is installed!)
+        String prefix = resolvePapi(plugin, player, "%vault_prefix%", "");
+        for (int i = 0; i < prefix.length(); i++) {
+            RankBadge direct = BADGE_BY_GLYPH.get(prefix.charAt(i));
+            if (direct != null) {
+                return direct;
+            }
+        }
+        // 2) Match LuckPerms primary group name
+        String group = resolvePapi(plugin, player, "%luckperms_primary_group_name%", "");
+        RankBadge byGroup = matchRankBadge(group, false);
+        if (byGroup != null) {
+            return byGroup;
+        }
+        // 3) Match sanitized Vault prefix text (longest-key first so sradmin beats admin, etc.)
+        RankBadge byPrefix = matchRankBadge(prefix, true);
+        if (byPrefix != null) {
+            return byPrefix;
+        }
+        // 4) If neither returned an unrecognized custom rank, show default MEMBER badge texture
+        String custom = sanitizeAsciiRank(group.isBlank() ? prefix : group);
+        if (custom.isEmpty()) {
+            return BADGE_MEMBER;
+        }
+        String up = custom.toUpperCase(Locale.ROOT);
+        return new RankBadge((char) 0, 0, up, "[" + up + "]");
+    }
+
+    private static RankBadge matchRankBadge(String raw, boolean allowSubstring) {
+        String norm = sanitizeAsciiRank(raw).toLowerCase(Locale.ROOT).replaceAll("[.\\-_ ]+", "");
+        if (norm.isEmpty()) {
+            return null;
+        }
+        for (Map.Entry<String, RankBadge> e : RANK_BADGES) {
+            if (norm.equals(e.getKey())) {
+                return e.getValue();
+            }
+        }
+        if (allowSubstring) {
+            for (Map.Entry<String, RankBadge> e : RANK_BADGES) {
+                if (norm.contains(e.getKey())) {
+                    return e.getValue();
+                }
+            }
+        }
+        return null;
     }
 
     public static String resolveRankPlain(CelestiaAnarchyUIPlugin plugin, Player player) {

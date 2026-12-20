@@ -13,7 +13,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO_ROOT = ROOT.parent
-JAVA_ZIP = REPO_ROOT / "deliverables" / "CelestiaAnarchyUI-Java-RP-v1.9.0.zip"
+JAVA_ZIP = REPO_ROOT / "deliverables" / "CelestiaAnarchyUI-Java-RP-v1.9.1.zip"
 BEDROCK_MCPACK = REPO_ROOT / "deliverables" / "CelestiaNation-Hub-ALL-v31-ANARCHY-UI-Bedrock-RP.mcpack"
 PLUGIN_YML = ROOT / "src" / "main" / "resources" / "plugin.yml"
 CONFIG_YML = ROOT / "src" / "main" / "resources" / "config.yml"
@@ -49,6 +49,11 @@ def main() -> int:
             rank_pngs = [n for n in names if n.startswith("assets/minecraft/textures/celestiaanarchy/ranks/rank_")]
             if len(rank_pngs) != 12:
                 errors.append(f"Expected 12 SULTAN-FINAL rank PNGs, got {len(rank_pngs)}")
+            for band in range(3):
+                for w_units in (1, 2, 4):
+                    px_path = f"assets/celestiaanarchy/textures/font/canvas/px3_b{band}_w{w_units}.png"
+                    if px_path not in names:
+                        errors.append(f"Java RP missing skin pixel glyph {px_path}")
 
             seen: dict[int, str] = {}
             for font_file in ("assets/minecraft/font/default.json",
