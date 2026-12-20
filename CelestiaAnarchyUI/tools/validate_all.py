@@ -1,21 +1,20 @@
 #!/usr/bin/env python3
-"""Strict asset & resource-pack validator for CelestiaAnarchyUI."""
+"""Strict asset & resource-pack validator for CelestiaAnarchyUI v1.1.0."""
 
 from __future__ import annotations
 
+import io
 import json
-import sys
 import zipfile
 from pathlib import Path
 
 import yaml
 from PIL import Image
-import io
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO_ROOT = ROOT.parent
-JAVA_ZIP = REPO_ROOT / "deliverables" / "CelestiaAnarchyUI-Java-RP-v1.0.0.zip"
-BEDROCK_MCPACK = REPO_ROOT / "deliverables" / "CelestiaNation-Hub-ALL-v17-ANARCHY-UI-Bedrock-RP.mcpack"
+JAVA_ZIP = REPO_ROOT / "deliverables" / "CelestiaAnarchyUI-Java-RP-v1.1.0.zip"
+BEDROCK_MCPACK = REPO_ROOT / "deliverables" / "CelestiaNation-Hub-ALL-v18-ANARCHY-UI-Bedrock-RP.mcpack"
 PLUGIN_YML = ROOT / "src" / "main" / "resources" / "plugin.yml"
 CONFIG_YML = ROOT / "src" / "main" / "resources" / "config.yml"
 
@@ -23,7 +22,6 @@ CONFIG_YML = ROOT / "src" / "main" / "resources" / "config.yml"
 def main() -> int:
     errors: list[str] = []
 
-    # 1. Validate YAML resources
     for ypath in (PLUGIN_YML, CONFIG_YML):
         if ypath.exists():
             try:
@@ -33,7 +31,6 @@ def main() -> int:
         else:
             errors.append(f"Missing {ypath}")
 
-    # 2. Validate Java RP (JSON, codepoint isolation, PNG sizes, SULTAN-FINAL ranks intact)
     if not JAVA_ZIP.exists():
         errors.append(f"Missing Java RP: {JAVA_ZIP}")
     else:
@@ -92,14 +89,13 @@ def main() -> int:
                                 errors.append(f"Duplicate space U+{cp:04X}: {seen[cp]} vs {font_file}")
                             seen[cp] = font_file
 
-    # 3. Validate merged Bedrock v17 RP (manifest, server_form.json JSON + tags + textures)
     if not BEDROCK_MCPACK.exists():
         errors.append(f"Missing Bedrock RP: {BEDROCK_MCPACK}")
     else:
         with zipfile.ZipFile(BEDROCK_MCPACK) as z:
             names = set(z.namelist())
             man = json.loads(z.read("manifest.json").decode("utf-8"))
-            if man["header"]["version"] != [1, 0, 21]:
+            if man["header"]["version"] != [1, 0, 22]:
                 errors.append(f"Unexpected Bedrock version: {man['header']['version']}")
             sf = json.loads(z.read("ui/server_form.json").decode("utf-8"))
             lf_expr = sf["long_form"]["modifications"][0]["value"][1]["source_property_name"]
@@ -114,13 +110,13 @@ def main() -> int:
             for r in ("anarchy_menu_screen", "anarchy_info_screen"):
                 if r not in router_txt:
                     errors.append(f"Router missing {r}")
-            # Verify all celestiaanarchy texture refs exist
-            for ref in ("panel_bg", "wordmark", "btn_hub", "btn_hub_hover", "btn_close", "btn_close_hover",
-                        "hint_bedrock", "card_auction", "card_auction_hover", "card_orders", "card_orders_hover",
+            for ref in ("panel_bg", "crest", "right_title", "btn_close", "btn_close_hover",
+                        "rail_spawn", "rail_spawn_hover", "rail_team", "rail_team_hover",
+                        "rail_stats", "rail_stats_hover", "rail_rules", "rail_rules_hover",
+                        "rail_hub", "rail_hub_hover",
+                        "card_auction", "card_auction_hover", "card_orders", "card_orders_hover",
                         "card_bounty", "card_bounty_hover", "card_duels", "card_duels_hover",
-                        "card_shards", "card_shards_hover", "card_rtp", "card_rtp_hover",
-                        "pill_spawn", "pill_spawn_hover", "pill_team", "pill_team_hover",
-                        "pill_stats", "pill_stats_hover", "pill_rules", "pill_rules_hover"):
+                        "card_shards", "card_shards_hover", "card_rtp", "card_rtp_hover"):
                 tpath = f"textures/ui/celestiaanarchy/{ref}.png"
                 if tpath not in names:
                     errors.append(f"Bedrock RP missing {tpath}")

@@ -24,28 +24,34 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeMap;
 
 /**
- * Full-screen dark obsidian /menu canvas renderer for Java 1.21.11 Paper Dialog API.
- * Completely isolated codepoints: U+EA00..EAFF (canvas) & U+EB00..EB1A (space).
+ * Handcrafted basalt Left-Rail + Split Board /menu canvas renderer for Java 1.21.11.
+ * Isolated codepoints: U+EA00..EAFF (canvas) & U+EB00..EB1A (space).
+ *
+ * Frame origin alignment (0.00px exact):
+ *   - Line 0 alone: CP_MASK (460x270 glyph, ascent=9, height=270), panel_bg placed at (+10, +11).
+ *   - Line index 1 (row 0): sprite top = base1 - (7 - y_top) = base0 + 2 + y_top.
+ *   - panel_bg top = base0 - 9 + 11 = base0 + 2; panel_bg left = 10 -> OFF_X = 10!
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class JavaCanvasRenderer {
     private static final MiniMessage MM = MiniMessage.miniMessage();
 
     private static final int BODY_W = 458;
-    private static final int OFF_X = 5;
+    private static final int OFF_X = 10;
     private static final int LAST_ROW = 27;
     private static final int EXIT_WIDTH = 104;
 
     private static final Key FONT_SPACE = Key.key("celestiaanarchy", "space");
     private static final Key FONT_CANVAS = Key.key("celestiaanarchy", "canvas");
 
-    private static final TextColor COL_GOLD = TextColor.color(0xF5C542);
-    private static final TextColor COL_MUTED = TextColor.color(0xB0A8BE);
-    private static final TextColor COL_SUBTLE = TextColor.color(0x786E8A);
+    private static final TextColor COL_GOLD = TextColor.color(0xE2B340);
+    private static final TextColor COL_MUTED = TextColor.color(0x98929E);
+    private static final TextColor COL_SUBTLE = TextColor.color(0x66616D);
 
     private static final ClickCallback.Options SINGLE_USE = ClickCallback.Options.builder()
             .uses(1)
@@ -53,37 +59,37 @@ public final class JavaCanvasRenderer {
             .build();
 
     private static final char CP_MASK = '\uEA00';
-    private static final char CP_WORDMARK_L = '\uEA01';
-    private static final char CP_WORDMARK_R = '\uEA02';
+    private static final char CP_CREST = '\uEA01';
+    private static final char CP_TITLE_L = '\uEA02';
+    private static final char CP_TITLE_R = '\uEA03';
     private static final char CP_BTN_INFO = '\uEA10';
-    private static final char CP_BTN_HUB = '\uEA11';
-    private static final char CP_BTN_CLOSE = '\uEA12';
-    private static final int CP_CARD_BASE = 0xEA20; // 6 cards x 2 tiles (U+EA20..EA2B)
-    private static final int CP_PILL_BASE = 0xEA30; // 4 pills (U+EA30..EA33)
-    private static final char CP_HINT_BASE = '\uEA40'; // 4 tiles (U+EA40..EA43)
+    private static final char CP_BTN_CLOSE = '\uEA11';
+    private static final int CP_RAIL_BASE = 0xEA20;     // spawn, team, stats, rules, hub (5 glyphs)
+    private static final int CP_PRIMARY_BASE = 0xEA30;  // 4 primary 2x2 cards x 2 tiles (EA30..EA37)
+    private static final int CP_COMPACT_BASE = 0xEA40;  // 2 compact cards x 2 tiles (EA40..EA43)
 
-    private static final char CP_HIT_130 = '\uEA60';
-    private static final char CP_HIT_95 = '\uEA61';
-    private static final char CP_HIT_54 = '\uEA62';
-    private static final char CP_HIT_46 = '\uEA63';
-    private static final char CP_HIT_19 = '\uEA64';
+    private static final char CP_HIT_144 = '\uEA60';
+    private static final char CP_HIT_88 = '\uEA61';
+    private static final char CP_HIT_44 = '\uEA62';
+    private static final char CP_HIT_19 = '\uEA63';
 
-    private record CardSpec(String id, String label, String sub) {}
-    private static final List<CardSpec> CARDS = List.of(
-            new CardSpec("auction", "LELANG", "Buka Auction House (/ah)"),
-            new CardSpec("orders", "ORDERS", "Buka permintaan barang (/order)"),
-            new CardSpec("bounty", "BOUNTY", "Pasang atau buru bounty (/bounty)"),
-            new CardSpec("duels", "DUELS", "Masuk arena 1v1 PvP (/duel)"),
-            new CardSpec("shards", "SHARDS", "Buka toko Shard (/shard shop)"),
-            new CardSpec("rtp", "RTP", "Teleport acak ke alam liar (/rtp)")
+    private record Entry(String id, String label, String sub) {}
+
+    private static final List<Entry> RAIL = List.of(
+            new Entry("spawn", "SPAWN", "Kembali ke spawn Anarchy"),
+            new Entry("team",  "TEAM",  "Kelola tim / klan kamu"),
+            new Entry("stats", "STATS", "Lihat statistik kamu"),
+            new Entry("rules", "ATURAN", "Baca aturan & perintah cepat")
     );
-
-    private record PillSpec(String id, String label, String sub) {}
-    private static final List<PillSpec> PILLS = List.of(
-            new PillSpec("spawn", "SPAWN", "Kembali ke spawn Anarchy"),
-            new PillSpec("team", "TEAM", "Kelola tim / klan kamu"),
-            new PillSpec("stats", "STATS", "Lihat statistik kamu"),
-            new PillSpec("rules", "ATURAN", "Baca aturan & perintah cepat")
+    private static final List<Entry> PRIMARY = List.of(
+            new Entry("auction", "LELANG", "Buka Auction House (/ah)"),
+            new Entry("orders",  "ORDERS", "Buka permintaan item (/order)"),
+            new Entry("bounty",  "BOUNTY", "Pasang / buru bounty (/bounty)"),
+            new Entry("duels",   "DUELS",  "Masuk arena 1v1 PvP (/duel)")
+    );
+    private static final List<Entry> COMPACT = List.of(
+            new Entry("shards", "SHARDS", "Buka toko Shard (/shard shop)"),
+            new Entry("rtp",    "RTP",    "Teleport acak (/rtp)")
     );
 
     private final CelestiaAnarchyUIPlugin plugin;
@@ -102,50 +108,64 @@ public final class JavaCanvasRenderer {
         }
         CanvasBuilder b = new CanvasBuilder();
 
-        // Header left: Wordmark (150x18 at x=18, y=6 -> two 75px tiles)
-        b.sprite(CP_WORDMARK_L, 76, OFF_X + 18, null, null);
-        b.sprite(CP_WORDMARK_R, 76, OFF_X + 93, null, null);
+        // Left rail crest (104x68 at x=14, y=14)
+        b.sprite(CP_CREST, 105, OFF_X + 14, null, null);
 
-        // Header right (flush right edge x=422): [INFO] [KE HUB] [x]
-        ClickEvent infoClick = switchClick(() -> openInfo(player, false));
+        // Left rail navigation (88x24 at x=22; y=88, 116, 144, 172; KE HUB y=204)
+        for (int i = 0; i < RAIL.size(); i++) {
+            Entry e = RAIL.get(i);
+            int y = 88 + i * 28;
+            int rStart = Math.max(1, y / 9);
+            int rEnd = (y + 23) / 9;
+            ClickEvent click = switch (e.id()) {
+                case "stats" -> switchClick(() -> openInfo(player, false));
+                case "rules" -> switchClick(() -> openInfo(player, true));
+                default -> closeAndRunClick(() -> actions.runCommand(player, e.id()));
+            };
+            b.button((char) (CP_RAIL_BASE + i), 89, OFF_X + 22, rStart, rEnd, CP_HIT_88, click, tooltip(e.label(), e.sub()));
+        }
         ClickEvent hubClick = closeAndRunClick(() -> actions.connectHub(player));
-        b.button(CP_BTN_INFO, 47, OFF_X + 295, 0, 2, CP_HIT_46, infoClick, tooltip("INFO & STATS", "Statistik & aturan Anarchy"));
-        b.button(CP_BTN_HUB, 55, OFF_X + 345, 0, 2, CP_HIT_54, hubClick, tooltip("KE HUB", "Pindah ke server Hub"));
-        b.button(CP_BTN_CLOSE, 20, OFF_X + 403, 0, 2, CP_HIT_19, closeClick(), tooltip("TUTUP", "Tekan ESC"));
+        b.button((char) (CP_RAIL_BASE + 4), 89, OFF_X + 22, 204 / 9, 227 / 9, CP_HIT_88, hubClick,
+                tooltip("KE HUB", "Pindah ke server Hub"));
 
-        // 3x2 Feature Cards (130x78 logical each, 7px gap -> x = 18, 155, 292)
-        for (int i = 0; i < CARDS.size(); i++) {
-            CardSpec card = CARDS.get(i);
-            int col = i % 3;
-            int row = i / 3;
-            int tx = OFF_X + 18 + col * (130 + 7);
-            int rStart = row == 0 ? 4 : 13;
-            int rEnd = row == 0 ? 12 : 21;
-            int cp = CP_CARD_BASE + i * 2;
-            ClickEvent click = closeAndRunClick(() -> actions.runCommand(player, card.id()));
-            HoverEvent<Component> tip = tooltip(card.label(), card.sub());
-            b.sprite((char) cp, 66, tx, click, tip);
-            b.sprite((char) (cp + 1), 66, tx + 65, click, tip);
+        // Right header title (160x20 at x=130, y=14) + [INFO] (x=358) + [x] (x=407)
+        b.sprite(CP_TITLE_L, 81, OFF_X + 130, null, null);
+        b.sprite(CP_TITLE_R, 81, OFF_X + 210, null, null);
+        b.button(CP_BTN_INFO, 45, OFF_X + 358, 1, 3, CP_HIT_44,
+                switchClick(() -> openInfo(player, false)), tooltip("INFO & STATS", "Statistik & aturan Anarchy"));
+        b.button(CP_BTN_CLOSE, 20, OFF_X + 407, 1, 3, CP_HIT_19, closeClick(), tooltip("TUTUP", "Tekan ESC"));
+
+        // Right primary 2x2 cards (144x66 at x=130 / 282, y=42 / 116)
+        for (int i = 0; i < PRIMARY.size(); i++) {
+            Entry e = PRIMARY.get(i);
+            int col = i % 2;
+            int row = i / 2;
+            int tx = OFF_X + 130 + col * (144 + 8);
+            int y = row == 0 ? 42 : 116;
+            int rStart = y / 9;
+            int rEnd = (y + 65) / 9;
+            int cp = CP_PRIMARY_BASE + i * 2;
+            ClickEvent click = closeAndRunClick(() -> actions.runCommand(player, e.id()));
+            HoverEvent<Component> tip = tooltip(e.label(), e.sub());
+            b.sprite((char) cp, 73, tx, click, tip);
+            b.sprite((char) (cp + 1), 73, tx + 72, click, tip);
             for (int r = rStart; r <= rEnd; r++) {
-                b.hitRow(r, tx, CP_HIT_130, 131, click, tip);
+                b.hitRow(r, tx, CP_HIT_144, 145, click, tip);
             }
         }
 
-        // Bottom Utility Pills (95x24 logical each, 8px gap -> x = 18, 121, 224, 327)
-        for (int i = 0; i < PILLS.size(); i++) {
-            PillSpec pill = PILLS.get(i);
-            int tx = OFF_X + 18 + i * (95 + 8);
-            ClickEvent click = switch (pill.id()) {
-                case "stats" -> switchClick(() -> openInfo(player, false));
-                case "rules" -> switchClick(() -> openInfo(player, true));
-                default -> closeAndRunClick(() -> actions.runCommand(player, pill.id()));
-            };
-            b.button((char) (CP_PILL_BASE + i), 96, tx, 23, 25, CP_HIT_95, click, tooltip(pill.label(), pill.sub()));
-        }
-
-        // Bottom hint strip (4x1 tiles of 101x11 at y=236)
-        for (int c = 0; c < 4; c++) {
-            b.sprite((char) (CP_HINT_BASE + c), 102, OFF_X + 18 + c * 101, null, null);
+        // Right compact bottom cards (144x44 at x=130 / 282, y=190)
+        for (int i = 0; i < COMPACT.size(); i++) {
+            Entry e = COMPACT.get(i);
+            int tx = OFF_X + 130 + i * (144 + 8);
+            int cp = CP_COMPACT_BASE + i * 2;
+            ClickEvent click = closeAndRunClick(() -> actions.runCommand(player, e.id()));
+            HoverEvent<Component> tip = tooltip(e.label(), e.sub());
+            b.sprite((char) cp, 73, tx, click, tip);
+            b.sprite((char) (cp + 1), 73, tx + 72, click, tip);
+            for (int r = 190 / 9; r <= 233 / 9; r++) {
+                b.hitRow(r, tx, CP_HIT_144, 145, click, tip);
+            }
         }
 
         Component canvas = b.build(BODY_W - 8, LAST_ROW, CP_MASK);
@@ -185,14 +205,17 @@ public final class JavaCanvasRenderer {
         body.append(Component.newline());
         body.append(Component.text("Pilih fitur di bawah ini (pasang Resource Pack untuk tampilan penuh).", COL_MUTED));
 
-        List<ActionButton> buttons = new java.util.ArrayList<>();
-        for (CardSpec card : CARDS) {
-            buttons.add(ActionButton.builder(Component.text(card.label(), NamedTextColor.WHITE))
+        List<ActionButton> buttons = new ArrayList<>();
+        List<Entry> all = new ArrayList<>();
+        all.addAll(PRIMARY);
+        all.addAll(COMPACT);
+        for (Entry e : all) {
+            buttons.add(ActionButton.builder(Component.text(e.label(), NamedTextColor.WHITE))
                     .width(96)
                     .action(DialogAction.customClick((view, audience) -> {
                         if (audience instanceof Player p) {
                             audience.closeDialog();
-                            actions.runCommand(p, card.id());
+                            actions.runCommand(p, e.id());
                         }
                     }, SINGLE_USE))
                     .build());
@@ -223,12 +246,9 @@ public final class JavaCanvasRenderer {
                 .width(EXIT_WIDTH)
                 .action(DialogAction.customClick((view, audience) -> audience.closeDialog(), SINGLE_USE))
                 .build();
-        DialogType type;
-        if (extraButtons != null && !extraButtons.isEmpty()) {
-            type = DialogType.multiAction(extraButtons).columns(2).exitAction(exit).build();
-        } else {
-            type = DialogType.notice(exit);
-        }
+        DialogType type = (extraButtons != null && !extraButtons.isEmpty())
+                ? DialogType.multiAction(extraButtons).columns(2).exitAction(exit).build()
+                : DialogType.notice(exit);
         Dialog dialog = Dialog.create(factory -> factory.empty()
                 .base(DialogBase.builder(Component.text(titleText, COL_SUBTLE))
                         .canCloseWithEscape(true)

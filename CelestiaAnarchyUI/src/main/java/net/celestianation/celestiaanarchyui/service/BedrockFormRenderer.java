@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Bedrock Cumulus SimpleForm renderer matching ui/server_form.json v17 (§c§a§u§m & §c§a§u§i).
+ * Bedrock Cumulus SimpleForm renderer matching ui/server_form.json v18 (§c§a§u§m & §c§a§u§i).
  * Button indices for §c§a§u§m:
  *   0..5 : auction, orders, bounty, duels, shards, rtp
  *   6..9 : spawn, team, stats, rules
@@ -51,21 +51,21 @@ public final class BedrockFormRenderer {
             handlers.add(() -> actions.runCommand(player, id));
         }
 
-        // 6..9 utility pills
-        buttons.add(new BedrockBridge.FormButtonSpec("SPAWN", "textures/ui/celestiaanarchy/pill_spawn"));
+        // 6..9 left rail navigation
+        buttons.add(new BedrockBridge.FormButtonSpec("SPAWN", "textures/ui/celestiaanarchy/rail_spawn"));
         handlers.add(() -> actions.runCommand(player, "spawn"));
 
-        buttons.add(new BedrockBridge.FormButtonSpec("TEAM", "textures/ui/celestiaanarchy/pill_team"));
+        buttons.add(new BedrockBridge.FormButtonSpec("TEAM", "textures/ui/celestiaanarchy/rail_team"));
         handlers.add(() -> actions.runCommand(player, "team"));
 
-        buttons.add(new BedrockBridge.FormButtonSpec("STATS", "textures/ui/celestiaanarchy/pill_stats"));
+        buttons.add(new BedrockBridge.FormButtonSpec("STATS", "textures/ui/celestiaanarchy/rail_stats"));
         handlers.add(() -> openInfo(player, false));
 
-        buttons.add(new BedrockBridge.FormButtonSpec("ATURAN", "textures/ui/celestiaanarchy/pill_rules"));
+        buttons.add(new BedrockBridge.FormButtonSpec("ATURAN", "textures/ui/celestiaanarchy/rail_rules"));
         handlers.add(() -> openInfo(player, true));
 
-        // 10 Hub button
-        buttons.add(new BedrockBridge.FormButtonSpec("KE HUB", "textures/ui/celestiaanarchy/btn_hub"));
+        // 10 Hub exit button
+        buttons.add(new BedrockBridge.FormButtonSpec("KE HUB", "textures/ui/celestiaanarchy/rail_hub"));
         handlers.add(() -> actions.connectHub(player));
 
         String title = cfg.bedrockMainTag() + cfg.title();

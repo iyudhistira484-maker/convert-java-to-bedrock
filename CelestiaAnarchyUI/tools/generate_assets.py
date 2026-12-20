@@ -1,15 +1,24 @@
 #!/usr/bin/env python3
 """
 Deterministic asset, resource-pack, and visual preview builder for
-CelestiaAnarchyUI v1.0.0 — Dark Obsidian / Molten Gold / Crimson /menu GUI.
+CelestiaAnarchyUI v1.1.0 — Handcrafted Basalt/Obsidian Left-Rail + Split Board /menu GUI.
+
+Design principles (distinct from Hub Showcase; zero AI/neon-template tropes):
+  - Matte dark basalt-charcoal palette (#151418 / #1D1B21 / #25232A) with tactile
+    1px top bevel highlight + 2px bottom shadow lip (crafted Minecraft GUI feel).
+  - Restrained 2-accent identity: Burnished Gold (#E2B340) + Muted Crimson (#C94A4A).
+  - Zero blurred neon orbs, zero micro-grid, zero filler micro-tags ("ECONOMY", etc.).
+  - Rounded (non-sharp / non-lancip) frame, sidebar rail, tiles, and recessed item sockets.
+  - Hand-authored 16x16 crisp pixel-art icons (nearest-neighbor scaled) for every slot.
+  - Completely distinct Asymmetric Left-Rail + 2-Column Split Board layout (vs Hub's hero+3-card).
 
 Codepoint isolation (ZERO collision with Hub v13 or SULTAN-FINAL):
   - U+E730..E77B : Preserved verbatim from CelestiaAnarchy-Logo-SULTAN-FINAL-ONLY-Java-RP.zip
-  - U+E800..E91A : Reserved for CelestiaHubUI (celestiahub:canvas & celestiahub:space)
-  - U+EA00..EAFF : celestiaanarchy:canvas (this pack)
-  - U+EB00..EB1A : celestiaanarchy:space  (negative/positive spacing)
+  - U+E800..E91A : Reserved for CelestiaHubUI
+  - U+EA00..EAFF : celestiaanarchy:canvas
+  - U+EB00..EB1A : celestiaanarchy:space
 
-Bedrock ui/server_form.json title tag isolation (ZERO collision with Hub v16 / Earth):
+Bedrock ui/server_form.json title tag isolation:
   - §c§a§u§m : Celestia Anarchy main /menu form
   - §c§a§u§i : Celestia Anarchy info/rules/stats form
 """
@@ -18,14 +27,13 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 import shutil
 import sys
 import zipfile
 from pathlib import Path
 from typing import Dict, List, Tuple
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 ANARCHY_ROOT = SCRIPT_DIR.parent
@@ -44,356 +52,545 @@ DIST_DIR = ANARCHY_ROOT / "dist"
 ANARCHY_LOGO_ZIP = DELIV_DIR / "CelestiaAnarchy-Logo-SULTAN-FINAL-ONLY-Java-RP.zip"
 HUB_BEDROCK_V16 = DELIV_DIR / "CelestiaNation-Hub-ALL-v16-DYN-BADGE-Bedrock-RP.mcpack"
 
-JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.0.0.zip"
-BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v17-ANARCHY-UI-Bedrock-RP.mcpack"
+JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.1.0.zip"
+BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v18-ANARCHY-UI-Bedrock-RP.mcpack"
 
 TAG_MAIN = "§c§a§u§m"
 TAG_INFO = "§c§a§u§i"
 
 RGBA = Tuple[int, int, int, int]
 
+# Restrained matte basalt-obsidian + burnished gold + muted crimson
 PAL = {
-    "bg":        (14, 11, 18, 255),     # #0E0B12 obsidian charcoal
-    "bg_deep":   (9, 7, 13, 255),       # #09070D
-    "card":      (23, 19, 30, 255),     # #17131E
-    "card_hi":   (31, 25, 40, 255),     # #1F1928
-    "rim":       (58, 43, 62, 255),     # #3A2B3E muted obsidian rim
-    "rim_gold":  (245, 197, 66, 255),   # #F5C542
-    "gold":      (245, 197, 66, 255),   # #F5C542
-    "gold_hi":   (255, 228, 122, 255),  # #FFE47A
-    "orange":    (249, 115, 22, 255),   # #F97316
-    "crimson":   (239, 68, 68, 255),    # #EF4444
-    "emerald":   (34, 197, 94, 255),    # #22C55E
-    "violet":    (167, 139, 250, 255),  # #A78BFA
-    "cyan":      (56, 189, 248, 255),   # #38BDF8
-    "text":      (246, 244, 250, 255),  # #F6F4FA
-    "muted":     (176, 168, 190, 255),  # #B0A8BE
-    "subtle":    (120, 110, 138, 255),  # #786E8A
-    "shadow":    (6, 4, 9, 210),
+    "outer_rim":  (66, 61, 70, 255),     # #423D46 stone outer border
+    "bg":         (21, 20, 24, 255),     # #151418 matte charcoal-basalt
+    "rail_bg":    (16, 15, 19, 255),     # #100F13 darker recessed left sidebar
+    "rail_rim":   (46, 42, 50, 255),     # #2E2A32
+    "tile":       (34, 32, 39, 255),     # #222027 tactile raised tile
+    "tile_hi":    (46, 42, 51, 255),     # #2E2A33 hover face
+    "tile_top":   (68, 63, 74, 255),     # #443F4A crisp top inner highlight
+    "tile_lip":   (12, 11, 14, 255),     # #0C0B0E bottom shadow lip
+    "tile_rim":   (56, 51, 61, 255),     # #38333D
+    "socket":     (17, 16, 20, 255),     # #111014 recessed item slot
+    "socket_rim": (48, 44, 54, 255),     # #302C36
+    "seam":       (45, 42, 49, 255),     # #2D2A31 etched divider
+    "gold":       (226, 179, 64, 255),   # #E2B340 burnished gold
+    "gold_hi":    (245, 212, 118, 255),  # #F5D476
+    "crimson":    (201, 74, 74, 255),    # #C94A4A muted rust crimson
+    "crimson_bg": (46, 24, 26, 255),     # #2E181A subtle crimson exit base
+    "crimson_hi": (66, 30, 32, 255),     # #421E20 hover
+    "text":       (236, 232, 225, 255),  # #ECE8E1 warm bone white
+    "muted":      (152, 146, 158, 255),  # #98929E warm stone gray
+    "subtle":     (102, 97, 109, 255),   # #66616D
+    "shadow":     (8, 7, 10, 235),
 }
 
-CARDS: List[dict] = [
-    {"id": "auction", "title": "LELANG", "sub": "/AH  ·  PASAR", "tag": "ECONOMY", "accent": PAL["gold"]},
-    {"id": "orders",  "title": "ORDERS", "sub": "/ORDER  ·  PESAN", "tag": "REQUEST", "accent": PAL["emerald"]},
-    {"id": "bounty",  "title": "BOUNTY", "sub": "/BOUNTY  ·  BURU", "tag": "TARGET",  "accent": PAL["crimson"]},
-    {"id": "duels",   "title": "DUELS",  "sub": "/DUEL  ·  ARENA", "tag": "1V1 PVP", "accent": PAL["orange"]},
-    {"id": "shards",  "title": "SHARDS", "sub": "/SHARD SHOP", "tag": "PREMIUM", "accent": PAL["violet"]},
-    {"id": "rtp",     "title": "RTP",    "sub": "/RTP  ·  ACAK", "tag": "EXPLORE", "accent": PAL["cyan"]},
+# Hand-authored 16x16 Minecraft-style pixel art icons (pure integer grid!)
+PIXEL_ICONS: Dict[str, Tuple[List[str], Dict[str, str]]] = {
+    "crest": (
+        [
+            "................",
+            ".......##.......",
+            "......#gg#......",
+            ".....#gGGg#.....",
+            "....#gGrrGg#....",
+            "...#gGrRRrGg#...",
+            "...#ggrRRrgg#...",
+            "..#o#gRRRRg#o#..",
+            "..#o#gRyyRg#o#..",
+            "..#og#RyyR#go#..",
+            "...#g#rRRr#g#...",
+            "...#g#rrrr#g#...",
+            "....#gg##gg#....",
+            ".....#dddd#.....",
+            "......####......",
+            "................",
+        ],
+        {"#": "#0F0C0D", "g": "#B88424", "G": "#E2B340", "o": "#8C5820",
+         "r": "#A83636", "R": "#D14E4E", "y": "#F5D476", "d": "#5E4316"},
+    ),
+    "auction": (
+        [
+            "................",
+            "........###.....",
+            ".......#ggg#....",
+            "......#gGyyG#...",
+            ".....#gGGGGgg#..",
+            "....#gGGggGGgg#.",
+            ".....#ggg#gGgg#.",
+            ".....#wW##ggg#..",
+            "....#wWW#..##...",
+            "...#wWW#........",
+            "..#wWW#.#######.",
+            ".#wWW#.#dDDDDDd#",
+            "..#w#..#ddddddd#",
+            "...#...#########",
+            "................",
+            "................",
+        ],
+        {"#": "#120F0E", "g": "#B88826", "G": "#E2B340", "y": "#F8DE88",
+         "w": "#6E4A2C", "W": "#A37246", "d": "#543B24", "D": "#7A5836"},
+    ),
+    "orders": (
+        [
+            "................",
+            "................",
+            "..############..",
+            ".#WLLLLLLLLLLW#.",
+            ".#wbbbbbbbbbbw#.",
+            ".#wbbbb##bbbbw#.",
+            ".#wbbb#gg#bbbw#.",
+            ".#wbbb#GG#bbbw#.",
+            ".#wbbb#gg#bbbw#.",
+            ".#wbbbb##bbbbw#.",
+            ".#wBBBBBBBBBBw#.",
+            ".#wBBBBBBBBBBw#.",
+            ".#WbbbbbbbbbbW#.",
+            "..############..",
+            "................",
+            "................",
+        ],
+        {"#": "#120F0E", "w": "#6A4728", "W": "#8D6239", "L": "#B08252",
+         "b": "#855A32", "B": "#6E4A29", "g": "#B88826", "G": "#F0CA5E"},
+    ),
+    "bounty": (
+        [
+            "................",
+            ".......##.......",
+            ".....##rr##.....",
+            "....#rR##Rr#....",
+            "...#r#SSSS#r#...",
+            "..#r#SSSSSS#r#..",
+            ".#rR#S#SS#S#Rr#.",
+            "#rRR#S#SS#S#RRr#",
+            ".#rR#SS##SS#Rr#.",
+            "..#r##sSSs##r#..",
+            "...#r#s##s#r#...",
+            "....#r####r#....",
+            ".....##rr##.....",
+            ".......##.......",
+            "................",
+            "................",
+        ],
+        {"#": "#120F0E", "S": "#EFEAE0", "s": "#BDB4A4",
+         "r": "#9E2E2E", "R": "#D14E4E"},
+    ),
+    "duels": (
+        [
+            "................",
+            "..##........##..",
+            ".#WW#......#SS#.",
+            ".#wW#......#sS#.",
+            "..#wW#....#sS#..",
+            "...#wW#..#sS#...",
+            "....#wW##sS#....",
+            "...#g##ww##g#...",
+            "..#gG##sS##Gg#..",
+            ".#g#.#t##t#.#g#.",
+            ".##.#t#..#t#.##.",
+            "...#t#....#t#...",
+            "..#g#......#g#..",
+            "...#........#...",
+            "................",
+            "................",
+        ],
+        {"#": "#120F0E", "W": "#E6E2DC", "w": "#ACA6A0", "S": "#D7E0E6",
+         "s": "#8FA0AD", "g": "#B88826", "G": "#F0CA5E", "t": "#6E4A2C"},
+    ),
+    "shards": (
+        [
+            "................",
+            ".......##.......",
+            "......#ll#......",
+            ".....#lLLl#.....",
+            "....#lLWWLl#....",
+            "...#lLWWaALl#...",
+            "...#laAAaaal#...",
+            "....#daAAad#....",
+            "....#ddAAdd#....",
+            ".....#dddd#.....",
+            "......#dd#......",
+            ".......##.......",
+            "................",
+            "................",
+            "................",
+            "................",
+        ],
+        {"#": "#140F1C", "l": "#8A6BB8", "L": "#B595E0", "W": "#EADFFC",
+         "a": "#6E4D9E", "A": "#9874CC", "d": "#4A3170"},
+    ),
+    "rtp": (
+        [
+            "................",
+            ".....######.....",
+            "...##cccccc##...",
+            "..#ccCCCCCCcc#..",
+            ".#cC#bbbbbb#Cc#.",
+            ".#cC#b#kk#b#Cc#.",
+            "#cC#bb#GG#bb#Cc#",
+            "#cC#bb#gg#bb#Cc#",
+            "#cC#bb#kk#bb#Cc#",
+            ".#cC#b#rr#b#Cc#.",
+            ".#cC#bbbbbb#Cc#.",
+            "..#ccCCCCCCcc#..",
+            "...##cccccc##...",
+            ".....######.....",
+            "................",
+            "................",
+        ],
+        {"#": "#101417", "c": "#3E6B78", "C": "#6AA4B5", "b": "#26363E",
+         "k": "#1A2229", "G": "#E2B340", "g": "#F5D476", "r": "#C94A4A"},
+    ),
+    "spawn": (
+        [
+            "................",
+            "................",
+            "................",
+            ".......##.......",
+            "......#gg#......",
+            "....##gggg##....",
+            "...#RR####RR#...",
+            "..#rRRRRRRRRr#..",
+            "..#rWWWWWWWWr#..",
+            "..#rWWWWWWWWr#..",
+            "..#wDDDDDDDDw#..",
+            "..#w#......#w#..",
+            "..###......###..",
+            "................",
+            "................",
+            "................",
+        ],
+        {"#": "#120F0E", "R": "#C94A4A", "r": "#9E3434", "W": "#E6E0D6",
+         "w": "#6E4A2C", "D": "#8C623B", "g": "#E2B340", "G": "#F5D476"},
+    ),
+    "team": (
+        [
+            "................",
+            "....########....",
+            "...#sSSSSSSs#...",
+            "...#sGGggGGs#...",
+            "...#sGg##gGs#...",
+            "...#sGgRRgGs#...",
+            "...#sGgRRgGs#...",
+            "...#sGGggGGs#...",
+            "....#sSSSSs#....",
+            ".....#sSSs#.....",
+            "......#ss#......",
+            ".......##.......",
+            "................",
+            "................",
+            "................",
+            "................",
+        ],
+        {"#": "#120F0E", "s": "#6A6670", "S": "#9E98A6", "g": "#B88826",
+         "G": "#E2B340", "R": "#C94A4A"},
+    ),
+    "stats": (
+        [
+            "................",
+            "................",
+            "..##........##..",
+            "..#w########w#..",
+            "..#w........w#..",
+            "..#w..##....w#..",
+            "..#w..GG..##w#..",
+            "..#w..GG..GGw#..",
+            "..#w#.GG#.GGw#..",
+            "..#wr.GG#.GGw#..",
+            "..#wr#GG#.GGw#..",
+            "..#w########w#..",
+            "..###......###..",
+            "................",
+            "................",
+            "................",
+        ],
+        {"#": "#120F0E", "w": "#8A8490", "G": "#E2B340", "r": "#C94A4A"},
+    ),
+    "rules": (
+        [
+            "................",
+            "................",
+            "....########....",
+            "...#RggggggR#...",
+            "..#rRRRRRRRR#...",
+            "..#r#RRRRRRR#...",
+            "..#r#RggRRgR#...",
+            "..#r#RRRRRRR#...",
+            "..#r#RgggggR#...",
+            "..#r#RRRRRRR#...",
+            "..#r#PPPPPPP#...",
+            "..#r#p#ppp#p#...",
+            "...#r#######....",
+            "....########....",
+            "................",
+            "................",
+        ],
+        {"#": "#120F0E", "r": "#7D2828", "R": "#B84242", "P": "#EFEAE0",
+         "p": "#B5AC9A", "g": "#E2B340"},
+    ),
+    "hub": (
+        [
+            "................",
+            "................",
+            "......####......",
+            ".....#rrrr#.....",
+            "....#rRrrRr#....",
+            "...#rRRRRRRr#...",
+            "..##########.#..",
+            "...#pGGGGGG#....",
+            "...#pG#gg#G#....",
+            "...#pG#gg#G#....",
+            "...#pG####G#....",
+            "...#ppppppp#....",
+            "...#########....",
+            "................",
+            "................",
+            "................",
+        ],
+        {"#": "#120F0E", "r": "#9E3434", "R": "#C94A4A", "p": "#756E66",
+         "G": "#E2B340", "g": "#9E7322"},
+    ),
+}
+
+# Right-area 2-column split cards (296px wide = 2 * 144 + 8 gap)
+# Row 0 (y=42..108, h=66) & Row 1 (y=116..182, h=66)
+PRIMARY_CARDS = [
+    {"id": "auction", "title": "LELANG", "sub": "/ah · pasar pemain", "accent": PAL["gold"]},
+    {"id": "orders",  "title": "ORDERS", "sub": "/order · pesan item", "accent": PAL["gold"]},
+    {"id": "bounty",  "title": "BOUNTY", "sub": "/bounty · buruan", "accent": PAL["crimson"]},
+    {"id": "duels",   "title": "DUELS",  "sub": "/duel · arena 1v1", "accent": PAL["crimson"]},
+]
+# Row 2 (y=190..234, h=44) compact horizontal strips
+COMPACT_CARDS = [
+    {"id": "shards", "title": "SHARDS", "sub": "/shard shop", "accent": PAL["gold"]},
+    {"id": "rtp",    "title": "RTP",    "sub": "/rtp acak",   "accent": PAL["gold"]},
+]
+RAIL_ITEMS = [
+    ("spawn", "SPAWN"),
+    ("team",  "TEAM"),
+    ("stats", "STATS"),
+    ("rules", "ATURAN"),
 ]
 
-# Fixed 440x248 logical canvas (@ 2x = 880x496 master)
-# Card layout: 3x2 grid of 130x78 logical (260x156 @ 2x), 7px gap (14px @ 2x) -> 18..422 EXACT!
-# Utility row: 4 pills of 95x24 logical (190x48 @ 2x), 8px gap (16px @ 2x) -> 18..422 EXACT!
-UTILITY_PILLS = [
-    ("spawn", "SPAWN", PAL["gold"]),
-    ("team",  "TEAM",  PAL["cyan"]),
-    ("stats", "STATS", PAL["violet"]),
-    ("rules", "ATURAN", PAL["crimson"]),
-]
+
+def _hex_rgba(hx: str) -> RGBA:
+    h = hx.lstrip("#")
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), 255)
 
 
-def _rgba(rgb: RGBA, a: int) -> RGBA:
-    return (rgb[0], rgb[1], rgb[2], a)
+def render_pixel_icon(name: str, scale: int = 3) -> Image.Image:
+    rows, cmap = PIXEL_ICONS[name]
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    px = im.load()
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != "." and ch in cmap:
+                px[x, y] = _hex_rgba(cmap[ch])
+    return im.resize((16 * scale, 16 * scale), Image.Resampling.NEAREST)
 
 
-def _rounded_box(size: Tuple[int, int], radius: int, fill: RGBA, outline: RGBA | None = None,
-                 outline_w: int = 2, ss: int = 2) -> Image.Image:
+def rounded_rect(size: Tuple[int, int], r: int, fill: RGBA, outline: RGBA | None = None,
+                 border: int = 2, ss: int = 2) -> Image.Image:
     w, h = size
     hi = Image.new("RGBA", (w * ss, h * ss), (0, 0, 0, 0))
     d = ImageDraw.Draw(hi)
-    if outline and outline_w > 0:
-        d.rounded_rectangle([0, 0, w * ss - 1, h * ss - 1], radius=radius * ss, fill=outline)
-        d.rounded_rectangle([outline_w * ss, outline_w * ss, w * ss - 1 - outline_w * ss, h * ss - 1 - outline_w * ss],
-                            radius=max(1, (radius - outline_w) * ss), fill=fill)
+    if outline and border > 0:
+        d.rounded_rectangle([0, 0, w * ss - 1, h * ss - 1], radius=r * ss, fill=outline)
+        d.rounded_rectangle([border * ss, border * ss, w * ss - 1 - border * ss, h * ss - 1 - border * ss],
+                            radius=max(1, (r - border) * ss), fill=fill)
     else:
-        d.rounded_rectangle([0, 0, w * ss - 1, h * ss - 1], radius=radius * ss, fill=fill)
+        d.rounded_rectangle([0, 0, w * ss - 1, h * ss - 1], radius=r * ss, fill=fill)
     return hi.resize((w, h), Image.Resampling.LANCZOS)
 
 
-def _clip_to_rounded(img: Image.Image, radius: int, inset: int = 2) -> Image.Image:
-    w, h = img.size
-    mask = Image.new("L", (w * 2, h * 2), 0)
-    ImageDraw.Draw(mask).rounded_rectangle(
-        [inset * 2, inset * 2, w * 2 - 1 - inset * 2, h * 2 - 1 - inset * 2],
-        radius=max(1, (radius - inset) * 2), fill=255
-    )
-    mask = mask.resize((w, h), Image.Resampling.LANCZOS)
-    out = img.copy()
-    out.putalpha(Image.composite(out.getchannel("A"), Image.new("L", (w, h), 0), mask))
-    return out
+def tactile_tile(size: Tuple[int, int], r: int, face: RGBA, rim: RGBA, top_hl: RGBA,
+                 lip: RGBA, hovered: bool = False) -> Image.Image:
+    """Rounded non-sharp tile with crisp crafted bevel (top 2px light + bottom 4px shadow lip @ 2x)."""
+    w, h = size
+    base = rounded_rect((w, h), r, lip, outline=rim, border=2, ss=2)
+    inner = rounded_rect((w - 4, h - 8), max(2, r - 2), face, ss=2)
+    base.alpha_composite(inner, (2, 2))
+    # Subtle 2px top highlight inside face (handcrafted GUI sheen, NOT neon glow!)
+    hl = Image.new("RGBA", (w - 20, 2), top_hl if not hovered else (255, 240, 200, 90))
+    base.alpha_composite(hl, (10, 4))
+    return base
 
 
-def _draw_gradient_vertical(w: int, h: int, top: RGBA, bot: RGBA) -> Image.Image:
-    im = Image.new("RGBA", (w, h))
-    px = im.load()
-    for y in range(h):
-        t = y / max(1, h - 1)
-        c = (
-            int(top[0] + (bot[0] - top[0]) * t),
-            int(top[1] + (bot[1] - top[1]) * t),
-            int(top[2] + (bot[2] - top[2]) * t),
-            int(top[3] + (bot[3] - top[3]) * t),
-        )
-        for x in range(w):
-            px[x, y] = c
-    return im
+def build_panel_bg(w: int = 880, h: int = 496) -> Image.Image:
+    """Rounded basalt-obsidian main frame with recessed left sidebar rail + etched seam."""
+    frame = rounded_rect((w, h), 20, PAL["bg"], outline=PAL["outer_rim"], border=3, ss=2)
+    # Subtle top rim inner highlight line (stone bevel)
+    ImageDraw.Draw(frame).rectangle([28, 3, w - 29, 5], fill=(104, 98, 112, 95))
 
+    # Recessed left sidebar rail (logical x=14..118, y=14..234 -> @2x: 28..236, 28..468)
+    rail = rounded_rect((208, 440), 14, PAL["rail_bg"], outline=PAL["rail_rim"], border=2, ss=2)
+    frame.alpha_composite(rail, (28, 28))
 
-def _draw_card_icon(icon_id: str, accent: RGBA, size: int = 72) -> Image.Image:
-    """Bold, clean pixel-crisp Minecraft-inspired emblem drawn at 2x then downsampled cleanly."""
-    ss = 2
-    s = size * ss
-    im = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    hi = (min(255, accent[0] + 55), min(255, accent[1] + 55), min(255, accent[2] + 55), 255)
-    dk = (max(0, accent[0] - 80), max(0, accent[1] - 80), max(0, accent[2] - 80), 255)
-    white = (250, 248, 255, 255)
+    # Etched divider inside rail under crest
+    ImageDraw.Draw(frame).rectangle([48, 166, 216, 167], fill=PAL["seam"])
+    # Hairline cleanly centered between ATURAN (bottom 392) and KE HUB (top 408)
+    ImageDraw.Draw(frame).rectangle([48, 400, 216, 401], fill=PAL["seam"])
 
-    cx, cy = s // 2, s // 2
-    if icon_id == "auction":
-        # Golden gavel / hammer angled cleanly
-        d.line([(cx - 32, cy + 32), (cx + 12, cy - 12)], fill=dk, width=18)
-        d.line([(cx - 30, cy + 30), (cx + 12, cy - 12)], fill=accent, width=12)
-        d.polygon([(cx - 8, cy - 42), (cx + 42, cy + 8), (cx + 22, cy + 28), (cx - 28, cy - 22)], fill=hi, outline=dk)
-        d.polygon([(cx + 4, cy - 30), (cx + 30, cy - 4), (cx + 16, cy + 10), (cx - 10, cy - 16)], fill=accent)
-        d.rounded_rectangle([cx - 44, cy + 26, cx + 8, cy + 42], radius=6, fill=accent, outline=dk, width=3)
-    elif icon_id == "orders":
-        # Emerald supply crate + upward arrow
-        d.rounded_rectangle([cx - 38, cy - 26, cx + 38, cy + 38], radius=10, fill=dk)
-        d.rounded_rectangle([cx - 32, cy - 20, cx + 32, cy + 32], radius=8, fill=accent)
-        d.rectangle([cx - 32, cy - 20, cx + 32, cy - 4], fill=hi)
-        d.rectangle([cx - 8, cy - 20, cx + 8, cy + 32], fill=dk)
-        d.polygon([(cx, cy - 48), (cx + 20, cy - 24), (cx + 8, cy - 24), (cx + 8, cy + 8),
-                   (cx - 8, cy + 8), (cx - 8, cy - 24), (cx - 20, cy - 24)], fill=white)
-    elif icon_id == "bounty":
-        # Crimson target crosshair + center skull gem
-        d.ellipse([cx - 42, cy - 42, cx + 42, cy + 42], outline=accent, width=10)
-        d.ellipse([cx - 22, cy - 22, cx + 22, cy + 22], outline=hi, width=6)
-        d.line([(cx, cy - 54), (cx, cy - 26)], fill=white, width=8)
-        d.line([(cx, cy + 26), (cx, cy + 54)], fill=white, width=8)
-        d.line([(cx - 54, cy), (cx - 26, cy)], fill=white, width=8)
-        d.line([(cx + 26, cy), (cx + 54, cy)], fill=white, width=8)
-        d.ellipse([cx - 10, cy - 10, cx + 10, cy + 10], fill=accent)
-    elif icon_id == "duels":
-        # Crossed molten swords
-        for sign in (-1, 1):
-            d.line([(cx - sign * 38, cy + 38), (cx + sign * 38, cy - 38)], fill=dk, width=20)
-            d.line([(cx - sign * 36, cy + 36), (cx + sign * 36, cy - 36)], fill=hi if sign == 1 else accent, width=12)
-            # Blade tip
-            d.polygon([(cx + sign * 44, cy - 44), (cx + sign * 24, cy - 38), (cx + sign * 38, cy - 24)], fill=white)
-            # Guard
-            d.line([(cx - sign * 32, cy + 4), (cx - sign * 4, cy + 32)], fill=PAL["gold"], width=12)
-            # Pommel
-            d.ellipse([cx - sign * 44 - 8, cy + 44 - 8, cx - sign * 44 + 8, cy + 44 + 8], fill=PAL["gold_hi"])
-    elif icon_id == "shards":
-        # Faceted glowing amethyst crystal shard
-        pts = [(cx, cy - 50), (cx + 32, cy - 12), (cx + 22, cy + 36), (cx, cy + 50),
-               (cx - 22, cy + 36), (cx - 32, cy - 12)]
-        d.polygon(pts, fill=accent, outline=dk)
-        d.polygon([(cx, cy - 50), (cx + 32, cy - 12), (cx, cy + 10), (cx - 10, cy - 16)], fill=hi)
-        d.polygon([(cx, cy - 50), (cx - 32, cy - 12), (cx - 10, cy - 16)], fill=white)
-        d.polygon([(cx, cy + 10), (cx + 22, cy + 36), (cx, cy + 50)], fill=dk)
-        d.ellipse([cx + 18, cy - 38, cx + 30, cy - 26], fill=white)
-    elif icon_id == "rtp":
-        # Electric cyan rift portal diamond + rings
-        d.ellipse([cx - 44, cy - 44, cx + 44, cy + 44], outline=_rgba(accent, 140), width=6)
-        pts = [(cx, cy - 46), (cx + 34, cy), (cx, cy + 46), (cx - 34, cy)]
-        d.polygon(pts, fill=dk, outline=accent)
-        pts_in = [(cx, cy - 32), (cx + 22, cy), (cx, cy + 32), (cx - 22, cy)]
-        d.polygon(pts_in, fill=accent)
-        pts_core = [(cx, cy - 16), (cx + 10, cy), (cx, cy + 16), (cx - 10, cy)]
-        d.polygon(pts_core, fill=white)
-
-    return im.resize((size, size), Image.Resampling.LANCZOS)
-
-
-def build_panel_bg() -> Image.Image:
-    """880x496 master obsidian rounded window frame with molten gold + crimson rim accents."""
-    w, h = 880, 496
-    frame = _rounded_box((w, h), 28, PAL["bg"], outline=PAL["rim"], outline_w=3, ss=2)
-
-    # Ambient top-left molten gold + bottom-right crimson glow clipped inside
-    glow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    gd = ImageDraw.Draw(glow)
-    gd.ellipse([-120, -140, 440, 220], fill=(245, 197, 66, 36))
-    gd.ellipse([540, 300, 1040, 620], fill=(239, 68, 68, 30))
-    gd.ellipse([260, -80, 680, 150], fill=(249, 115, 22, 16))
-    glow = glow.filter(ImageFilter.GaussianBlur(56))
-    frame.alpha_composite(_clip_to_rounded(glow, 28, inset=3))
-
-    # Subtle diagonal micro-grid lines inside background
-    grid = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    g2 = ImageDraw.Draw(grid)
-    for gx in range(0, w, 40):
-        g2.line([(gx, 0), (gx, h)], fill=(255, 255, 255, 6), width=1)
-    for gy in range(0, h, 40):
-        g2.line([(0, gy), (w, gy)], fill=(255, 255, 255, 6), width=1)
-    frame.alpha_composite(_clip_to_rounded(grid, 28, inset=3))
-
-    # Top molten hairline divider below header (y=72 -> logical y=29)
-    div = Image.new("RGBA", (w - 72, 2), (0, 0, 0, 0))
-    dd = ImageDraw.Draw(div)
-    for x in range(div.width):
-        t = x / max(1, div.width - 1)
-        r = int(PAL["gold"][0] * (1 - t) + PAL["crimson"][0] * t)
-        g = int(PAL["gold"][1] * (1 - t) + PAL["crimson"][1] * t)
-        b = int(PAL["gold"][2] * (1 - t) + PAL["crimson"][2] * t)
-        a = int(170 * math.sin(math.pi * t))
-        dd.line([(x, 0), (x, 1)], fill=(r, g, b, max(25, a)))
-    frame.alpha_composite(div, (36, 68))
+    # Right area title bar etched underline (logical x=130..426, y=35 -> @2x: 260..852, 70)
+    ImageDraw.Draw(frame).rectangle([260, 70, 852, 71], fill=PAL["seam"])
+    # Tiny gold + crimson tick markers on left side of right header underline
+    ImageDraw.Draw(frame).rectangle([260, 70, 316, 72], fill=PAL["gold"])
+    ImageDraw.Draw(frame).rectangle([318, 70, 336, 72], fill=PAL["crimson"])
     return frame
 
 
-def build_wordmark() -> Image.Image:
-    """300x36 @ 2x (150x18 logical) molten-gold CELESTIA ANARCHY header wordmark with flame icon."""
-    w, h = 300, 36
+def build_crest_block() -> Image.Image:
+    """208x136 @ 2x (104x68 logical) compact stacked Anarchy crest for top of left rail."""
+    w, h = 208, 136
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    # Flame badge on left (28x28)
-    badge = _rounded_box((32, 32), 8, (42, 22, 16, 255), outline=PAL["gold"], outline_w=2, ss=2)
-    bd = ImageDraw.Draw(badge)
-    bd.polygon([(16, 5), (24, 17), (21, 26), (11, 26), (8, 17)], fill=PAL["orange"])
-    bd.polygon([(16, 11), (20, 20), (16, 25), (12, 20)], fill=PAL["gold_hi"])
-    im.alpha_composite(badge, (0, 2))
-    draw_mc_text(im, 42, 11, "CELESTIA", PAL["gold_hi"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
-    cw = measure_mc_text("CELESTIA", scale=2, tracking=1)
-    draw_mc_text(im, 42 + cw + 12, 11, "ANARCHY", PAL["crimson"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
+    # Recessed crest emblem socket (64x64)
+    sock = rounded_rect((64, 64), 10, (24, 20, 26, 255), outline=PAL["gold"], border=2, ss=2)
+    im.alpha_composite(sock, ((w - 64) // 2, 10))
+    icon = render_pixel_icon("crest", scale=3)  # 48x48
+    im.alpha_composite(icon, ((w - 48) // 2, 18))
+
+    t1 = "CELESTIA"
+    t2 = "ANARCHY"
+    w1 = measure_mc_text(t1, scale=2, tracking=1)
+    w2 = measure_mc_text(t2, scale=2, tracking=1)
+    draw_mc_text(im, (w - w1) // 2, 84, t1, PAL["text"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
+    draw_mc_text(im, (w - w2) // 2, 104, t2, PAL["gold"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
     return im
 
 
-def build_pill(w_log: int, h_log: int, label: str, accent: RGBA, hovered: bool = False,
-               outline_bright: bool = False) -> Image.Image:
-    """2x crisp pill button sprite."""
-    w, h = w_log * 2, h_log * 2
-    fill_a = (46, 36, 56, 255) if hovered else (28, 22, 36, 255)
-    rim = accent if (hovered or outline_bright) else (68, 54, 78, 255)
-    im = _rounded_box((w, h), 10, fill_a, outline=rim, outline_w=2, ss=2)
-
-    # Subtle bottom accent bar
-    bar = Image.new("RGBA", (w - 20, 4), _rgba(accent, 230 if hovered else 155))
-    im.alpha_composite(bar, (10, h - 6))
-
-    # Crisp glow strip on top
-    top_hl = Image.new("RGBA", (w - 16, 2), (255, 255, 255, 36 if hovered else 20))
-    im.alpha_composite(top_hl, (8, 3))
-
-    scale = 2
-    tw = measure_mc_text(label, scale=scale, tracking=1)
-    th = 7 * scale
-    tx = (w - tw) // 2
-    ty = (h - th) // 2 - 1
-    draw_mc_text(im, tx, ty, label, PAL["text"] if not outline_bright else PAL["gold_hi"],
-                 scale=scale, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
+def build_right_title() -> Image.Image:
+    """320x40 @ 2x (160x20 logical) clean understated header for right area."""
+    w, h = 320, 40
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw_mc_text(im, 0, 6, "MENU ANARCHY", PAL["text"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
+    draw_mc_text(im, 0, 26, "PILIH FITUR ATAU AKSES CEPAT", PAL["subtle"], scale=1, tracking=1)
     return im
+
+
+def build_rail_button(icon_name: str, label: str, hovered: bool = False, danger: bool = False) -> Image.Image:
+    """176x48 @ 2x (88x24 logical) tactile left-rail menu item."""
+    w, h = 176, 48
+    if danger:
+        face = PAL["crimson_hi"] if hovered else PAL["crimson_bg"]
+        rim = PAL["crimson"] if hovered else (104, 48, 50, 255)
+        hl = (225, 110, 110, 60)
+        text_col = (248, 224, 224, 255)
+    else:
+        face = PAL["tile_hi"] if hovered else PAL["tile"]
+        rim = PAL["gold"] if hovered else PAL["tile_rim"]
+        hl = PAL["tile_top"]
+        text_col = PAL["gold_hi"] if hovered else PAL["text"]
+
+    btn = tactile_tile((w, h), 10, face, rim, hl, PAL["tile_lip"], hovered=hovered)
+    icon = render_pixel_icon(icon_name, scale=2)  # 32x32
+    btn.alpha_composite(icon, (12, 6))
+    draw_mc_text(btn, 52, 16, label, text_col, scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
+    return btn
+
+
+def build_primary_card(card: dict, hovered: bool = False) -> Image.Image:
+    """288x132 @ 2x (144x66 logical) handcrafted tile with recessed 16x16 pixel-art item socket."""
+    w, h = 288, 132
+    acc: RGBA = card["accent"]
+    face = PAL["tile_hi"] if hovered else PAL["tile"]
+    rim = acc if hovered else PAL["tile_rim"]
+    btn = tactile_tile((w, h), 12, face, rim, PAL["tile_top"], PAL["tile_lip"], hovered=hovered)
+
+    # Recessed square item socket on left (76x76)
+    sock_rim = acc if hovered else PAL["socket_rim"]
+    sock = rounded_rect((76, 76), 10, PAL["socket"], outline=sock_rim, border=2, ss=2)
+    btn.alpha_composite(sock, (18, 24))
+    # Tiny inner corner shadow inside socket for authentic MC slot depth
+    ImageDraw.Draw(btn).rectangle([20, 26, 91, 28], fill=(8, 7, 10, 180))
+
+    icon = render_pixel_icon(card["id"], scale=3)  # 48x48 crisp nearest-neighbor!
+    btn.alpha_composite(icon, (18 + (76 - 48) // 2, 24 + (76 - 48) // 2))
+
+    # Crisp label + command right beside socket (white text on crimson hover, gold on gold hover)
+    title_col = (PAL["gold_hi"] if acc == PAL["gold"] else (252, 248, 244, 255)) if hovered else PAL["text"]
+    draw_mc_text(btn, 112, 34, card["title"], title_col,
+                 scale=3, shadow=PAL["shadow"], shadow_offset=(0, 3), tracking=1)
+    draw_mc_text(btn, 112, 74, card["sub"].upper(), PAL["text"] if hovered else PAL["muted"],
+                 scale=1, shadow=PAL["shadow"], shadow_offset=(0, 1), tracking=1)
+
+    # Subtle bottom-right chevron on hover (zero neon text clutter!)
+    if hovered:
+        d = ImageDraw.Draw(btn)
+        d.polygon([(w - 28, h - 32), (w - 20, h - 26), (w - 28, h - 20)], fill=acc)
+    # Subtle 4px right-top accent notch indicating Economy (gold) vs Combat (crimson)
+    ImageDraw.Draw(btn).rectangle([w - 26, 12, w - 14, 15], fill=acc)
+    return btn
+
+
+def build_compact_card(card: dict, hovered: bool = False) -> Image.Image:
+    """288x88 @ 2x (144x44 logical) slim bottom tile with 56x56 recessed item socket."""
+    w, h = 288, 88
+    acc: RGBA = card["accent"]
+    face = PAL["tile_hi"] if hovered else PAL["tile"]
+    rim = acc if hovered else PAL["tile_rim"]
+    btn = tactile_tile((w, h), 12, face, rim, PAL["tile_top"], PAL["tile_lip"], hovered=hovered)
+
+    sock_rim = acc if hovered else PAL["socket_rim"]
+    sock = rounded_rect((56, 56), 9, PAL["socket"], outline=sock_rim, border=2, ss=2)
+    btn.alpha_composite(sock, (16, 13))
+    icon = render_pixel_icon(card["id"], scale=2)  # 32x32
+    btn.alpha_composite(icon, (16 + (56 - 32) // 2, 13 + (56 - 32) // 2))
+
+    draw_mc_text(btn, 88, 22, card["title"], PAL["gold_hi"] if hovered else PAL["text"],
+                 scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
+    draw_mc_text(btn, 88, 48, card["sub"].upper(), PAL["text"] if hovered else PAL["muted"],
+                 scale=1, shadow=PAL["shadow"], shadow_offset=(0, 1), tracking=1)
+
+    if hovered:
+        ImageDraw.Draw(btn).polygon([(w - 26, h - 28), (w - 18, h - 22), (w - 26, h - 16)], fill=acc)
+    return btn
 
 
 def build_close_btn(hovered: bool = False) -> Image.Image:
     w = h = 38
-    fill = (120, 30, 36, 255) if hovered else (36, 24, 34, 255)
-    rim = PAL["crimson"] if hovered else (82, 54, 68, 255)
-    im = _rounded_box((w, h), 10, fill, outline=rim, outline_w=2, ss=2)
-    d = ImageDraw.Draw(im)
-    col = (255, 255, 255, 255) if hovered else (235, 165, 175, 255)
-    d.line([(12, 12), (26, 26)], fill=col, width=4)
-    d.line([(26, 12), (12, 26)], fill=col, width=4)
-    return im
+    face = PAL["crimson_hi"] if hovered else PAL["tile"]
+    rim = PAL["crimson"] if hovered else PAL["tile_rim"]
+    btn = tactile_tile((w, h), 9, face, rim, PAL["tile_top"], PAL["tile_lip"], hovered=hovered)
+    d = ImageDraw.Draw(btn)
+    col = (255, 255, 255, 255) if hovered else PAL["muted"]
+    d.line([(12, 11), (26, 25)], fill=col, width=4)
+    d.line([(26, 11), (12, 25)], fill=col, width=4)
+    return btn
 
 
-def build_card(card: dict, hovered: bool = False) -> Image.Image:
-    """260x156 @ 2x (130x78 logical) obsidian Anarchy card with glowing corner aura + crisp icon."""
-    w, h = 260, 156
-    acc: RGBA = card["accent"]
-    bg_top = (36, 28, 48, 255) if hovered else (26, 21, 35, 255)
-    bg_bot = (20, 15, 26, 255) if hovered else (16, 12, 22, 255)
-    rim = acc if hovered else (74, 58, 86, 255)
-
-    base = _rounded_box((w, h), 16, bg_top, outline=rim, outline_w=3 if hovered else 2, ss=2)
-    grad = _clip_to_rounded(_draw_gradient_vertical(w, h, bg_top, bg_bot), 16, inset=3)
-    base.alpha_composite(grad)
-
-    # Accent radial glow behind right-side icon
-    glow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    ImageDraw.Draw(glow).ellipse([w - 148, -16, w + 32, h + 12], fill=_rgba(acc, 68 if hovered else 42))
-    glow = glow.filter(ImageFilter.GaussianBlur(24))
-    base.alpha_composite(_clip_to_rounded(glow, 16, inset=3))
-
-    # Crisp left vertical accent stripe
-    stripe = Image.new("RGBA", (6, h - 28), _rgba(acc, 240 if hovered else 190))
-    base.alpha_composite(stripe, (4, 14))
-
-    # Top-left micro-tag pill
-    tag = card["tag"]
-    tw = measure_mc_text(tag, scale=1, tracking=1) + 14
-    tp = _rounded_box((tw, 17), 5, _rgba(acc, 55), outline=_rgba(acc, 160), outline_w=1, ss=2)
-    draw_mc_text(tp, 7, 5, tag, (min(255, acc[0] + 60), min(255, acc[1] + 60), min(255, acc[2] + 60), 255), scale=1, tracking=1)
-    base.alpha_composite(tp, (22, 20))
-
-    # Icon emblem on right side (82x82 @ 2x)
-    icon = _draw_card_icon(card["id"], acc, size=82)
-    base.alpha_composite(icon, (w - 94, (h - 82) // 2 + 2))
-
-    # Title (scale=3 -> 21px tall @ 2x, ultra crisp!)
-    draw_mc_text(base, 22, 54, card["title"], PAL["text"], scale=3,
-                 shadow=PAL["shadow"], shadow_offset=(0, 3), tracking=1)
-    # Subtitle
-    draw_mc_text(base, 22, 96, card["sub"], PAL["muted"], scale=1,
-                 shadow=PAL["shadow"], shadow_offset=(0, 1), tracking=1)
-
-    # Bottom mini action CTA label (+ crisp hand-drawn triangle on hover — avoids missing ▶ glyph)
-    cta = "BUKA" if hovered else "KLIK BUKA"
-    draw_mc_text(base, 22, 122, cta, acc if hovered else PAL["subtle"], scale=1, tracking=1)
-    if hovered:
-        tx = 22 + measure_mc_text(cta, scale=1, tracking=1) + 6
-        ImageDraw.Draw(base).polygon([(tx, 122), (tx + 6, 125), (tx, 129)], fill=acc)
-    return base
-
-
-def build_hint_bar(text: str) -> Image.Image:
-    w, h = 808, 22
-    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    tw = measure_mc_text(text, scale=1, tracking=1)
-    draw_mc_text(im, (w - tw) // 2, 7, text, PAL["subtle"], scale=1, tracking=1)
-    return im
-
-
-def build_bedrock_header_banner() -> Image.Image:
-    """808x72 @ 2x sleek dark Anarchy header strip for Bedrock menu form."""
-    w, h = 808, 72
-    im = _rounded_box((w, h), 14, (24, 18, 32, 255), outline=PAL["gold"], outline_w=2, ss=2)
-    glow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    ImageDraw.Draw(glow).ellipse([-60, -60, 320, 130], fill=(245, 197, 66, 48))
-    ImageDraw.Draw(glow).ellipse([560, -30, 880, 130], fill=(239, 68, 68, 42))
-    glow = glow.filter(ImageFilter.GaussianBlur(24))
-    im.alpha_composite(_clip_to_rounded(glow, 14, inset=2))
-    wm = build_wordmark()
-    im.alpha_composite(wm, (24, (h - wm.height) // 2))
-    sub = "MENU CEPAT ANARCHY"
-    sw = measure_mc_text(sub, scale=2, tracking=1)
-    draw_mc_text(im, w - sw - 26, 29, sub, PAL["muted"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
-    return im
+def build_info_btn(hovered: bool = False) -> Image.Image:
+    w, h = 88, 38
+    face = PAL["tile_hi"] if hovered else PAL["tile"]
+    rim = PAL["gold"] if hovered else PAL["tile_rim"]
+    btn = tactile_tile((w, h), 9, face, rim, PAL["tile_top"], PAL["tile_lip"], hovered=hovered)
+    tw = measure_mc_text("INFO", scale=2, tracking=1)
+    draw_mc_text(btn, (w - tw) // 2, 11, "INFO", PAL["gold_hi"] if hovered else PAL["text"],
+                 scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
+    return btn
 
 
 def build_all_sprites() -> Dict[str, Image.Image]:
     s: Dict[str, Image.Image] = {}
     s["panel_bg"] = build_panel_bg()
-    s["wordmark"] = build_wordmark()
-    s["btn_info"] = build_pill(46, 19, "INFO", PAL["violet"])
-    s["btn_info_hover"] = build_pill(46, 19, "INFO", PAL["violet"], hovered=True)
-    s["btn_hub"] = build_pill(54, 19, "KE HUB", PAL["gold"], outline_bright=True)
-    s["btn_hub_hover"] = build_pill(54, 19, "KE HUB", PAL["gold"], hovered=True, outline_bright=True)
+    s["crest"] = build_crest_block()
+    s["right_title"] = build_right_title()
     s["btn_close"] = build_close_btn(False)
     s["btn_close_hover"] = build_close_btn(True)
+    s["btn_info"] = build_info_btn(False)
+    s["btn_info_hover"] = build_info_btn(True)
 
-    for c in CARDS:
-        s[f"card_{c['id']}"] = build_card(c, hovered=False)
-        s[f"card_{c['id']}_hover"] = build_card(c, hovered=True)
+    for c in PRIMARY_CARDS:
+        s[f"card_{c['id']}"] = build_primary_card(c, hovered=False)
+        s[f"card_{c['id']}_hover"] = build_primary_card(c, hovered=True)
+    for c in COMPACT_CARDS:
+        s[f"card_{c['id']}"] = build_compact_card(c, hovered=False)
+        s[f"card_{c['id']}_hover"] = build_compact_card(c, hovered=True)
 
-    for pid, label, acc in UTILITY_PILLS:
-        s[f"pill_{pid}"] = build_pill(95, 24, label, acc)
-        s[f"pill_{pid}_hover"] = build_pill(95, 24, label, acc, hovered=True)
-
-    s["hint_java"] = build_hint_bar("ESC TUTUP  ·  /MENU  ·  TANPA ITEM HOTBAR  ·  CELESTIA ANARCHY")
-    s["hint_bedrock"] = build_hint_bar("TAP FITUR DI ATAS  ·  /MENU  ·  CELESTIA ANARCHY")
-    s["bedrock_header"] = build_bedrock_header_banner()
+    for rid, lbl in RAIL_ITEMS:
+        s[f"rail_{rid}"] = build_rail_button(rid, lbl, hovered=False)
+        s[f"rail_{rid}_hover"] = build_rail_button(rid, lbl, hovered=True)
+    s["rail_hub"] = build_rail_button("hub", "KE HUB", hovered=False, danger=True)
+    s["rail_hub_hover"] = build_rail_button("hub", "KE HUB", hovered=True, danger=True)
     return s
 
 
@@ -439,18 +636,16 @@ def build_java_rp(sprites: Dict[str, Image.Image]) -> Path:
         shutil.rmtree(java_root)
     java_root.mkdir(parents=True, exist_ok=True)
 
-    # 1. Preserve SULTAN-FINAL logo + 12 ranks verbatim (default.json + textures + pack.mcmeta + pack.png)
-    if ANARCHY_LOGO_ZIP.exists():
-        with zipfile.ZipFile(ANARCHY_LOGO_ZIP) as z:
-            z.extractall(java_root)
-    else:
+    if not ANARCHY_LOGO_ZIP.exists():
         raise FileNotFoundError(f"Missing required base logo pack: {ANARCHY_LOGO_ZIP}")
+    with zipfile.ZipFile(ANARCHY_LOGO_ZIP) as z:
+        z.extractall(java_root)
 
-    # 2. Isolated celestiaanarchy:space font (U+EB00..EB0A = +1..+1024, U+EB10..EB1A = -1..-1024)
     j_font = java_root / "assets" / "celestiaanarchy" / "font"
     j_tex = java_root / "assets" / "celestiaanarchy" / "textures" / "font" / "canvas"
     j_tex.mkdir(parents=True, exist_ok=True)
 
+    # Space font U+EB00..EB1A
     advances = {}
     for bit in range(11):
         advances[chr(0xEB00 + bit)] = 1 << bit
@@ -462,7 +657,7 @@ def build_java_rp(sprites: Dict[str, Image.Image]) -> Path:
 
     def add_glyph(cp: int, rel: str, img: Image.Image, height: int, y_top: int, pin: bool = True) -> None:
         assert cp not in used_cps, f"duplicate cp {hex(cp)}"
-        assert 0xEA00 <= cp <= 0xEAFF, f"cp out of isolated range: {hex(cp)}"
+        assert 0xEA00 <= cp <= 0xEAFF, f"cp out of range: {hex(cp)}"
         assert img.width <= 256 and img.height <= 256, f"{rel} size {img.size} > 256"
         used_cps.add(cp)
         ascent = 7 - y_top
@@ -489,76 +684,59 @@ def build_java_rp(sprites: Dict[str, Image.Image]) -> Path:
                 add_glyph(base_cp + r * cols + c, f"{name}_c{c}r{r}", crop,
                           logical_tile_h, y_offset + r * logical_tile_h)
 
-    # U+EA00: Single-glyph rounded obsidian frame (230x135 PNG -> logical 460x270, height=270, ascent=12)
-    fw, fh, fr, fss = 230, 135, 7, 4
-    fhi = Image.new("RGBA", (fw * fss, fh * fss), (0, 0, 0, 0))
-    fd = ImageDraw.Draw(fhi)
-    fd.rounded_rectangle([0, 0, fw * fss - 1, fh * fss - 1], radius=fr * fss, fill=PAL["rim"])
-    fd.rounded_rectangle([fss, fss, fw * fss - 1 - fss, fh * fss - 1 - fss],
-                         radius=(fr - 1) * fss, fill=PAL["bg"])
-    frame = fhi.resize((fw, fh), Image.Resampling.LANCZOS)
-    fglow = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
-    ImageDraw.Draw(fglow).ellipse([-36, -50, 130, 48], fill=(245, 197, 66, 22))
-    ImageDraw.Draw(fglow).ellipse([130, 80, 265, 165], fill=(239, 68, 68, 20))
-    fglow = fglow.filter(ImageFilter.GaussianBlur(14))
-    mask_hi = Image.new("L", (fw * fss, fh * fss), 0)
-    ImageDraw.Draw(mask_hi).rounded_rectangle(
-        [fss, fss, fw * fss - 1 - fss, fh * fss - 1 - fss], radius=(fr - 1) * fss, fill=255)
-    mask = mask_hi.resize((fw, fh), Image.Resampling.LANCZOS)
-    fglow.putalpha(Image.composite(fglow.getchannel("A"), Image.new("L", (fw, fh), 0), mask))
-    frame.alpha_composite(fglow)
-    # Molten header hairline (logical y=29 -> ~y=14 on 135px half-scale frame)
-    div = Image.new("RGBA", (fw - 20, 1), (0, 0, 0, 0))
-    dd = ImageDraw.Draw(div)
-    for x in range(div.width):
-        t = x / max(1, div.width - 1)
-        r = int(PAL["gold"][0] * (1 - t) + PAL["crimson"][0] * t)
-        g = int(PAL["gold"][1] * (1 - t) + PAL["crimson"][1] * t)
-        b = int(PAL["gold"][2] * (1 - t) + PAL["crimson"][2] * t)
-        dd.point((x, 0), fill=(r, g, b, int(145 * math.sin(math.pi * t)) + 25))
-    frame.alpha_composite(div, (10, 17))
+    # U+EA00: Full rounded basalt window frame + recessed left rail (230x135 -> logical 460x270, ascent=12, height=270)
+    fw, fh = 230, 135
+    frame_full = Image.new("RGBA", (880, 496), (0, 0, 0, 0))
+    frame_full.alpha_composite(sprites["panel_bg"], (0, 0))
+    # Place inside 460x270 logical cavity (10px horizontal, 11px vertical border padding @ 1x -> 220x124)
+    padded = Image.new("RGBA", (920, 540), (0, 0, 0, 0))
+    padded.alpha_composite(frame_full, (20, 22))
+    frame_glyph = padded.resize((fw, fh), Image.Resampling.LANCZOS)
     used_cps.add(0xEA00)
-    frame.save(j_tex / "panel_frame_460x270.png", optimize=True)
+    frame_glyph.save(j_tex / "panel_frame_460x270.png", optimize=True)
     providers.append({
         "type": "bitmap",
         "file": "celestiaanarchy:font/canvas/panel_frame_460x270.png",
-        "ascent": 12,
+        "ascent": 9,
         "height": 270,
         "chars": [chr(0xEA00)],
     })
 
-    # U+EA01..EA02: Wordmark (300x36 @ 2x -> 2x1 tiles of 150x36, logical 75x18 each -> 150x18 at y=6)
-    add_tiled(0xEA01, "wordmark", sprites["wordmark"], 2, 1, 18, 6)
+    # Left-rail crest (logical 104x68 at x=14, y=14)
+    add_glyph(0xEA01, "crest", sprites["crest"], 68, 14)
 
-    # U+EA10..EA12: Header pills (y=6..25)
-    add_glyph(0xEA10, "btn_info", sprites["btn_info"], 19, 6)
-    add_glyph(0xEA11, "btn_hub", sprites["btn_hub"], 19, 6)
-    add_glyph(0xEA12, "btn_close", sprites["btn_close"], 19, 6)
+    # Right header title (logical 160x20 at x=130, y=14)
+    add_tiled(0xEA02, "right_title", sprites["right_title"], 2, 1, 20, 14)
 
-    # U+EA20..EA2B: 6 main cards (3x2 grid of 130x78 logical, each split 2x1 tiles of 65x78 = 130x156px)
-    # Row 0 cards: y=36..114; Row 1 cards: y=122..200
-    for idx, c in enumerate(CARDS):
-        row = idx // 3
-        y_top = 36 if row == 0 else 122
-        add_tiled(0xEA20 + idx * 2, f"card_{c['id']}", sprites[f"card_{c['id']}"], 2, 1, 78, y_top)
+    # Header buttons: [INFO] (44x19 at x=358, y=14), [x] (19x19 at x=407, y=14)
+    add_glyph(0xEA10, "btn_info", sprites["btn_info"], 19, 14)
+    add_glyph(0xEA11, "btn_close", sprites["btn_close"], 19, 14)
 
-    # U+EA30..EA33: 4 utility pills (95x24 logical at y=208..232)
-    for idx, (pid, _lbl, _acc) in enumerate(UTILITY_PILLS):
-        add_glyph(0xEA30 + idx, f"pill_{pid}", sprites[f"pill_{pid}"], 24, 208)
+    # Left-rail navigation buttons (88x24 logical at x=22):
+    #   SPAWN y=88, TEAM y=116, STATS y=144, ATURAN y=172, KE HUB y=204
+    for i, (rid, _lbl) in enumerate(RAIL_ITEMS):
+        add_glyph(0xEA20 + i, f"rail_{rid}", sprites[f"rail_{rid}"], 24, 88 + i * 28)
+    add_glyph(0xEA24, "rail_hub", sprites["rail_hub"], 24, 204)
 
-    # U+EA40..EA43: Hint bar (808x22 @ 2x -> 4x1 tiles of 202x22, logical 101x11 at y=236)
-    add_tiled(0xEA40, "hint_java", sprites["hint_java"], 4, 1, 11, 236)
+    # Right primary 2x2 cards (144x66 logical -> 2x1 tiles of 72x66 = 144x132px!)
+    # Row 0: y=42; Row 1: y=116
+    for i, c in enumerate(PRIMARY_CARDS):
+        y_top = 42 if i < 2 else 116
+        add_tiled(0xEA30 + i * 2, f"card_{c['id']}", sprites[f"card_{c['id']}"], 2, 1, 66, y_top)
 
-    # U+EA60..EA64: Invisible click hitbox glyphs (height 9, ascent 7)
-    for cp, hw in ((0xEA60, 130), (0xEA61, 95), (0xEA62, 54), (0xEA63, 46), (0xEA64, 19)):
+    # Right compact bottom strips (144x44 logical -> 2x1 tiles of 72x44 = 144x88px!) at y=190
+    for i, c in enumerate(COMPACT_CARDS):
+        add_tiled(0xEA40 + i * 2, f"card_{c['id']}", sprites[f"card_{c['id']}"], 2, 1, 44, 190)
+
+    # Invisible hitbox glyphs (height 9, ascent 7)
+    for cp, hw in ((0xEA60, 144), (0xEA61, 88), (0xEA62, 44), (0xEA63, 19)):
         add_glyph(cp, f"hit_{hw}", make_hit_rect(hw, 9), 9, 0, pin=False)
 
     write_json(j_font / "canvas.json", {"providers": providers})
 
-    # Update pack.mcmeta description cleanly (keep pack_format range compatible with 1.21.11!)
     mcmeta_path = java_root / "pack.mcmeta"
     mcmeta = json.loads(mcmeta_path.read_text(encoding="utf-8"))
-    mcmeta["pack"]["description"] = "Celestia Anarchy UI + SULTAN-FINAL Ranks & Logo"
+    mcmeta["pack"]["description"] = "Celestia Anarchy UI v1.1 + SULTAN-FINAL Ranks & Logo"
     write_json(mcmeta_path, mcmeta)
 
     out_zip = DELIV_DIR / JAVA_PACK_NAME
@@ -570,42 +748,14 @@ def build_java_rp(sprites: Dict[str, Image.Image]) -> Path:
 
 def _build_anarchy_bedrock_screens() -> dict:
     """
-    Isolated Bedrock JSON UI screens for Celestia Anarchy /menu:
-      - §c§a§u§m : Main menu (button indices 0..5 = 6 cards, 6..9 = SPAWN/TEAM/STATS/ATURAN, 10 = KE HUB)
-      - §c§a§u§i : Info / Rules / Stats scrollable modal sheet
+    Distinct Asymmetric Left-Rail + Split Board Bedrock JSON UI (§c§a§u§m & §c§a§u§i).
+    Button indices for §c§a§u§m:
+      0..3 : auction, orders, bounty, duels (primary 2x2)
+      4..5 : shards, rtp (compact row)
+      6..9 : spawn, team, stats, rules (left rail)
+      10   : KE HUB (left rail bottom)
     """
-    def card_btn(idx: int, key: str) -> dict:
-        return {
-            f"slot_{idx}": {
-                "type": "stack_panel",
-                "orientation": "vertical",
-                "size": [130, 78],
-                "collection_name": "form_buttons",
-                "controls": [{
-                    f"btn_{idx}": {
-                        "type": "button",
-                        "collection_index": idx,
-                        "size": [130, 78],
-                        "layer": 6,
-                        "focus_enabled": True,
-                        "default_control": "default",
-                        "hover_control": "hover",
-                        "pressed_control": "pressed",
-                        "button_mappings": [
-                            {"from_button_id": "button.menu_select", "to_button_id": "button.form_button_click", "mapping_type": "pressed"},
-                            {"from_button_id": "button.menu_ok", "to_button_id": "button.form_button_click", "mapping_type": "focused"},
-                        ],
-                        "controls": [
-                            {"default": {"type": "image", "texture": f"textures/ui/celestiaanarchy/card_{key}", "size": ["100%", "100%"]}},
-                            {"hover": {"type": "image", "texture": f"textures/ui/celestiaanarchy/card_{key}_hover", "size": ["100%", "100%"]}},
-                            {"pressed": {"type": "image", "texture": f"textures/ui/celestiaanarchy/card_{key}_hover", "size": ["100%", "100%"]}},
-                        ],
-                    }
-                }],
-            }
-        }
-
-    def pill_btn(idx: int, tex: str, w: int, h: int) -> dict:
+    def btn_ctrl(idx: int, tex: str, w: int, h: int) -> dict:
         return {
             f"slot_{idx}": {
                 "type": "stack_panel",
@@ -656,8 +806,11 @@ def _build_anarchy_bedrock_screens() -> dict:
             ],
         }
 
-    def gap_x(px: int) -> dict:
+    def gx(px: int) -> dict:
         return {f"gx_{px}": {"type": "panel", "size": [px, "100%"]}}
+
+    def gy(px: int) -> dict:
+        return {f"gy_{px}": {"type": "panel", "size": ["100%", px]}}
 
     return {
         "celestiaanarchy_close_button": close_btn(),
@@ -669,7 +822,7 @@ def _build_anarchy_bedrock_screens() -> dict:
                 {"binding_type": "view", "source_property_name": f"(not ((#title_text - '{TAG_MAIN}') = #title_text))", "target_property_name": "#visible"},
             ],
             "controls": [
-                {"dim_bg": {"type": "image", "texture": "textures/ui/Black", "alpha": 0.74, "size": ["100%", "100%"], "layer": 1}},
+                {"dim_bg": {"type": "image", "texture": "textures/ui/Black", "alpha": 0.72, "size": ["100%", "100%"], "layer": 1}},
                 {
                     "anarchy_frame": {
                         "type": "image",
@@ -678,90 +831,96 @@ def _build_anarchy_bedrock_screens() -> dict:
                         "anchor_from": "center",
                         "anchor_to": "center",
                         "layer": 2,
-                        "controls": [{
-                            "inner": {
-                                "type": "stack_panel",
-                                "orientation": "vertical",
-                                "size": [404, 248],
-                                "anchor_from": "top_middle",
-                                "anchor_to": "top_middle",
-                                "layer": 3,
-                                "controls": [
-                                    {"top_pad": {"type": "panel", "size": ["100%", 9]}},
-                                    {
-                                        "header": {
-                                            "type": "panel",
-                                            "size": ["100%", 19],
-                                            "controls": [
-                                                {"wordmark": {"type": "image", "texture": "textures/ui/celestiaanarchy/wordmark", "size": [150, 18], "anchor_from": "left_middle", "anchor_to": "left_middle", "layer": 5}},
-                                                {
-                                                    "nav_right": {
-                                                        "type": "stack_panel",
-                                                        "orientation": "horizontal",
-                                                        "size": ["100%c", 19],
-                                                        "anchor_from": "right_middle",
-                                                        "anchor_to": "right_middle",
-                                                        "controls": [
-                                                            pill_btn(10, "btn_hub", 54, 19),
-                                                            gap_x(6),
-                                                            {"close_btn@server_form.celestiaanarchy_close_button": {}},
-                                                        ],
-                                                    }
-                                                },
-                                            ],
-                                        }
-                                    },
-                                    {"gap_h": {"type": "panel", "size": ["100%", 12]}},
-                                    {
-                                        "row0": {
-                                            "type": "stack_panel",
-                                            "orientation": "horizontal",
-                                            "size": [404, 78],
-                                            "controls": [
-                                                card_btn(0, "auction"),
-                                                gap_x(7),
-                                                card_btn(1, "orders"),
-                                                gap_x(7),
-                                                card_btn(2, "bounty"),
-                                            ],
-                                        }
-                                    },
-                                    {"gap_r": {"type": "panel", "size": ["100%", 8]}},
-                                    {
-                                        "row1": {
-                                            "type": "stack_panel",
-                                            "orientation": "horizontal",
-                                            "size": [404, 78],
-                                            "controls": [
-                                                card_btn(3, "duels"),
-                                                gap_x(7),
-                                                card_btn(4, "shards"),
-                                                gap_x(7),
-                                                card_btn(5, "rtp"),
-                                            ],
-                                        }
-                                    },
-                                    {"gap_u": {"type": "panel", "size": ["100%", 8]}},
-                                    {
-                                        "util_row": {
-                                            "type": "stack_panel",
-                                            "orientation": "horizontal",
-                                            "size": [404, 24],
-                                            "controls": [
-                                                pill_btn(6, "pill_spawn", 95, 24),
-                                                gap_x(8),
-                                                pill_btn(7, "pill_team", 95, 24),
-                                                gap_x(8),
-                                                pill_btn(8, "pill_stats", 95, 24),
-                                                gap_x(8),
-                                                pill_btn(9, "pill_rules", 95, 24),
-                                            ],
-                                        }
-                                    },
-                                    {"hint_img": {"type": "image", "texture": "textures/ui/celestiaanarchy/hint_bedrock", "size": [404, 11], "layer": 5}},
-                                ],
-                            }
-                        }],
+                        "controls": [
+                            # Left Sidebar Rail (x=14..118, y=14..234)
+                            {
+                                "left_rail": {
+                                    "type": "stack_panel",
+                                    "orientation": "vertical",
+                                    "size": [104, 220],
+                                    "anchor_from": "top_left",
+                                    "anchor_to": "top_left",
+                                    "offset": [14, 14],
+                                    "layer": 3,
+                                    "controls": [
+                                        {"crest": {"type": "image", "texture": "textures/ui/celestiaanarchy/crest", "size": [104, 68]}},
+                                        gy(6),
+                                        {"r_spawn": {"type": "panel", "size": ["100%", 24], "controls": [btn_ctrl(6, "rail_spawn", 88, 24)]}},
+                                        gy(4),
+                                        {"r_team": {"type": "panel", "size": ["100%", 24], "controls": [btn_ctrl(7, "rail_team", 88, 24)]}},
+                                        gy(4),
+                                        {"r_stats": {"type": "panel", "size": ["100%", 24], "controls": [btn_ctrl(8, "rail_stats", 88, 24)]}},
+                                        gy(4),
+                                        {"r_rules": {"type": "panel", "size": ["100%", 24], "controls": [btn_ctrl(9, "rail_rules", 88, 24)]}},
+                                        gy(10),
+                                        {"r_hub": {"type": "panel", "size": ["100%", 24], "controls": [btn_ctrl(10, "rail_hub", 88, 24)]}},
+                                    ],
+                                }
+                            },
+                            # Right Main Split Area (x=130..426, y=14..234)
+                            {
+                                "right_area": {
+                                    "type": "stack_panel",
+                                    "orientation": "vertical",
+                                    "size": [296, 220],
+                                    "anchor_from": "top_left",
+                                    "anchor_to": "top_left",
+                                    "offset": [130, 14],
+                                    "layer": 3,
+                                    "controls": [
+                                        {
+                                            "header": {
+                                                "type": "panel",
+                                                "size": ["100%", 20],
+                                                "controls": [
+                                                    {"title_img": {"type": "image", "texture": "textures/ui/celestiaanarchy/right_title", "size": [160, 20], "anchor_from": "left_middle", "anchor_to": "left_middle"}},
+                                                    {"close_btn@server_form.celestiaanarchy_close_button": {"anchor_from": "right_middle", "anchor_to": "right_middle"}},
+                                                ],
+                                            }
+                                        },
+                                        gy(8),
+                                        {
+                                            "row0": {
+                                                "type": "stack_panel",
+                                                "orientation": "horizontal",
+                                                "size": [296, 66],
+                                                "controls": [
+                                                    btn_ctrl(0, "card_auction", 144, 66),
+                                                    gx(8),
+                                                    btn_ctrl(1, "card_orders", 144, 66),
+                                                ],
+                                            }
+                                        },
+                                        gy(8),
+                                        {
+                                            "row1": {
+                                                "type": "stack_panel",
+                                                "orientation": "horizontal",
+                                                "size": [296, 66],
+                                                "controls": [
+                                                    btn_ctrl(2, "card_bounty", 144, 66),
+                                                    gx(8),
+                                                    btn_ctrl(3, "card_duels", 144, 66),
+                                                ],
+                                            }
+                                        },
+                                        gy(8),
+                                        {
+                                            "row2": {
+                                                "type": "stack_panel",
+                                                "orientation": "horizontal",
+                                                "size": [296, 44],
+                                                "controls": [
+                                                    btn_ctrl(4, "card_shards", 144, 44),
+                                                    gx(8),
+                                                    btn_ctrl(5, "card_rtp", 144, 44),
+                                                ],
+                                            }
+                                        },
+                                    ],
+                                }
+                            },
+                        ],
                     }
                 },
             ],
@@ -774,7 +933,7 @@ def _build_anarchy_bedrock_screens() -> dict:
                 {"binding_type": "view", "source_property_name": f"(not ((#title_text - '{TAG_INFO}') = #title_text))", "target_property_name": "#visible"},
             ],
             "controls": [
-                {"dim_bg": {"type": "image", "texture": "textures/ui/Black", "alpha": 0.74, "size": ["100%", "100%"], "layer": 1}},
+                {"dim_bg": {"type": "image", "texture": "textures/ui/Black", "alpha": 0.72, "size": ["100%", "100%"], "layer": 1}},
                 {
                     "sub_frame": {
                         "type": "image",
@@ -803,7 +962,7 @@ def _build_anarchy_bedrock_screens() -> dict:
                                                     "sub_title": {
                                                         "type": "label",
                                                         "text": "#text",
-                                                        "color": [0.96, 0.77, 0.26],
+                                                        "color": [0.89, 0.70, 0.25],
                                                         "shadow": True,
                                                         "anchor_from": "left_middle",
                                                         "anchor_to": "left_middle",
@@ -818,7 +977,7 @@ def _build_anarchy_bedrock_screens() -> dict:
                                             ],
                                         }
                                     },
-                                    {"gap_a": {"type": "panel", "size": ["100%", 6]}},
+                                    gy(6),
                                     {
                                         "scroll@common.scrolling_panel": {
                                             "size": ["100%", "fill"],
@@ -840,7 +999,7 @@ def _build_anarchy_bedrock_screens() -> dict:
     }
 
 
-def build_merged_bedrock_v17(sprites: Dict[str, Image.Image]) -> Path:
+def build_merged_bedrock_v18(sprites: Dict[str, Image.Image]) -> Path:
     b_root = ASSETS_OUT / "bedrock-rp"
     if b_root.exists():
         shutil.rmtree(b_root)
@@ -851,19 +1010,15 @@ def build_merged_bedrock_v17(sprites: Dict[str, Image.Image]) -> Path:
     with zipfile.ZipFile(HUB_BEDROCK_V16) as z:
         z.extractall(b_root)
 
-    # 1. Save isolated textures under textures/ui/celestiaanarchy/
     tex_dir = b_root / "textures" / "ui" / "celestiaanarchy"
     tex_dir.mkdir(parents=True, exist_ok=True)
     for key, im in sprites.items():
         im.save(tex_dir / f"{key}.png", optimize=True)
-    # 9-slice metadata for panel_bg
     write_json(tex_dir / "panel_bg.json", {"nineslice_size": 16, "base_size": [880, 496]})
 
-    # 2. Surgically extend ui/server_form.json (ZERO edits to existing Hub or Earth controls!)
     sf_path = b_root / "ui" / "server_form.json"
     sf = json.loads(sf_path.read_text(encoding="utf-8"))
 
-    # Add §c§a§u§m and §c§a§u§i to long_form vanilla-hide AND-chain
     lf_bind = sf["long_form"]["modifications"][0]["value"][1]
     expr = lf_bind["source_property_name"]
     for t in (TAG_MAIN, TAG_INFO):
@@ -871,22 +1026,19 @@ def build_merged_bedrock_v17(sprites: Dict[str, Image.Image]) -> Path:
         expr = expr.replace("(#title_text - ", f"(#title_text - '{t}' - ", 1)
     lf_bind["source_property_name"] = expr
 
-    # Route §c§a§u§m and §c§a§u§i inside existing celestiahub_long_form_router
     router_ctrls = sf["celestiahub_long_form_router"]["controls"]
     router_ctrls.append({"anarchy_menu_screen@server_form.celestiaanarchy_menu_screen": {}})
     router_ctrls.append({"anarchy_info_screen@server_form.celestiaanarchy_info_screen": {}})
 
-    # Append new controls
     sf.update(_build_anarchy_bedrock_screens())
     write_json(sf_path, sf)
 
-    # 3. Bump manifest version 1.0.20 -> 1.0.21 (same UUIDs for seamless update!)
     man_path = b_root / "manifest.json"
     man = json.loads(man_path.read_text(encoding="utf-8"))
-    man["header"]["name"] = "Celestia Nation Hub ALL v17"
-    man["header"]["description"] = "Celestia Anarchy /menu UI + Dynamic Badges + SULTAN-FINAL Ranks + Logos"
-    man["header"]["version"] = [1, 0, 21]
-    man["modules"][0]["version"] = [1, 0, 21]
+    man["header"]["name"] = "Celestia Nation Hub ALL v18"
+    man["header"]["description"] = "Celestia Anarchy /menu v1.1 (Left-Rail Basalt) + Dynamic Badges + SULTAN-FINAL"
+    man["header"]["version"] = [1, 0, 22]
+    man["modules"][0]["version"] = [1, 0, 22]
     write_json(man_path, man)
 
     out_mcpack = DELIV_DIR / BEDROCK_PACK_NAME
@@ -896,40 +1048,45 @@ def build_merged_bedrock_v17(sprites: Dict[str, Image.Image]) -> Path:
 
 
 def build_preview(sprites: Dict[str, Image.Image]) -> Path:
-    """Render side-by-side preview of Java /menu (default + LELANG hovered) & Bedrock /menu."""
     pw, ph = 960, 1140
-    canvas = Image.new("RGBA", (pw, ph), (7, 5, 11, 255))
+    canvas = Image.new("RGBA", (pw, ph), (12, 11, 14, 255))
 
-    def draw_instance(ox: int, oy: int, hover_idx: int | None, hint_key: str, show_info_pill: bool) -> None:
+    def draw_instance(ox: int, oy: int, hover_card: str | None, hover_rail: str | None, show_info: bool) -> None:
         canvas.alpha_composite(sprites["panel_bg"], (ox, oy))
-        canvas.alpha_composite(sprites["wordmark"], (ox + 36, oy + 14))
-        # Flush right edge at logical x=422 (844px @ 2x): [INFO] [KE HUB] [x]
-        if show_info_pill:
-            canvas.alpha_composite(sprites["btn_info"], (ox + 590, oy + 13))
-        canvas.alpha_composite(sprites["btn_hub"], (ox + 690, oy + 13))
-        canvas.alpha_composite(sprites["btn_close"], (ox + 806, oy + 13))
+        # Left rail
+        canvas.alpha_composite(sprites["crest"], (ox + 28, oy + 28))
+        for i, (rid, _lbl) in enumerate(RAIL_ITEMS):
+            key = f"rail_{rid}_hover" if hover_rail == rid else f"rail_{rid}"
+            canvas.alpha_composite(sprites[key], (ox + 44, oy + 176 + i * 56))
+        hkey = "rail_hub_hover" if hover_rail == "hub" else "rail_hub"
+        canvas.alpha_composite(sprites[hkey], (ox + 44, oy + 408))
 
-        for idx, c in enumerate(CARDS):
-            col, row = idx % 3, idx // 3
-            tx = ox + 36 + col * (260 + 14)
-            ty = oy + 80 + row * (156 + 16)
-            key = f"card_{c['id']}_hover" if hover_idx == idx else f"card_{c['id']}"
+        # Right area
+        canvas.alpha_composite(sprites["right_title"], (ox + 260, oy + 28))
+        if show_info:
+            canvas.alpha_composite(sprites["btn_info"], (ox + 716, oy + 28))
+        canvas.alpha_composite(sprites["btn_close"], (ox + 814, oy + 28))
+
+        for i, c in enumerate(PRIMARY_CARDS):
+            col, row = i % 2, i // 2
+            tx = ox + 260 + col * (288 + 16)
+            ty = oy + 84 + row * (132 + 16)
+            key = f"card_{c['id']}_hover" if hover_card == c["id"] else f"card_{c['id']}"
             canvas.alpha_composite(sprites[key], (tx, ty))
 
-        for idx, (pid, _lbl, _acc) in enumerate(UTILITY_PILLS):
-            tx = ox + 36 + idx * (190 + 16)
-            ty = oy + 422
-            canvas.alpha_composite(sprites[f"pill_{pid}"], (tx, ty))
+        for i, c in enumerate(COMPACT_CARDS):
+            tx = ox + 260 + i * (288 + 16)
+            ty = oy + 380
+            key = f"card_{c['id']}_hover" if hover_card == c["id"] else f"card_{c['id']}"
+            canvas.alpha_composite(sprites[key], (tx, ty))
 
-        canvas.alpha_composite(sprites[hint_key], (ox + 36, oy + 472))
-
-    draw_mc_text(canvas, 40, 26, "CELESTIA ANARCHY  /MENU  ·  JAVA 1.21.11 CANVAS (U+EA00..EB1A)",
+    draw_mc_text(canvas, 40, 26, "CELESTIA ANARCHY /MENU V1.1  ·  JAVA 1.21.11  (LEFT-RAIL BASALT)",
                  PAL["gold_hi"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2))
-    draw_instance(40, 56, hover_idx=None, hint_key="hint_java", show_info_pill=True)
+    draw_instance(40, 56, hover_card=None, hover_rail=None, show_info=True)
 
-    draw_mc_text(canvas, 40, 586, "BEDROCK EDITION (GEYSER/FLOODGATE)  ·  HOVER STATE + v17 MERGED",
-                 PAL["cyan"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2))
-    draw_instance(40, 616, hover_idx=2, hint_key="hint_bedrock", show_info_pill=False)
+    draw_mc_text(canvas, 40, 586, "BEDROCK EDITION (V18 MERGED)  ·  HOVER BOUNTY + SPAWN",
+                 PAL["text"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2))
+    draw_instance(40, 616, hover_card="bounty", hover_rail="spawn", show_info=False)
 
     PREVIEW_OUT.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(PREVIEW_OUT, optimize=True)
@@ -939,7 +1096,7 @@ def build_preview(sprites: Dict[str, Image.Image]) -> Path:
 def main() -> None:
     sprites = build_all_sprites()
     java_zip = build_java_rp(sprites)
-    bedrock_mcpack = build_merged_bedrock_v17(sprites)
+    bedrock_mcpack = build_merged_bedrock_v18(sprites)
     preview = build_preview(sprites)
 
     j_sha1 = sha1_hex(java_zip)
