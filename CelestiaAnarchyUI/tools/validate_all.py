@@ -14,7 +14,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 REPO_ROOT = ROOT.parent
 JAVA_ZIP = REPO_ROOT / "deliverables" / "CelestiaAnarchyUI-Java-RP-v1.9.1.zip"
-BEDROCK_MCPACK = REPO_ROOT / "deliverables" / "CelestiaNation-Hub-ALL-v31-ANARCHY-UI-Bedrock-RP.mcpack"
+BEDROCK_MCPACK = REPO_ROOT / "deliverables" / "CelestiaNation-Hub-ALL-v32-ANARCHY-UI-Bedrock-RP.mcpack"
 PLUGIN_YML = ROOT / "src" / "main" / "resources" / "plugin.yml"
 CONFIG_YML = ROOT / "src" / "main" / "resources" / "config.yml"
 
@@ -100,25 +100,36 @@ def main() -> int:
         with zipfile.ZipFile(BEDROCK_MCPACK) as z:
             names = set(z.namelist())
             man = json.loads(z.read("manifest.json").decode("utf-8"))
-            if man["header"]["version"] != [1, 0, 35]:
+            if man["header"]["version"] != [1, 0, 36]:
                 errors.append(f"Unexpected Bedrock version: {man['header']['version']}")
+            # Verify v32 nineslice_size=0 on all Anarchy full-panel / fixed-size artwork
+            for jname in ("panel_bg.json", "sub_bg.json", "stat_box.json", "hub_box.json", "team_box.json"):
+                jp = f"textures/ui/celestiaanarchy/{jname}"
+                if jp in names:
+                    jd = json.loads(z.read(jp).decode("utf-8"))
+                    if jd.get("nineslice_size", 0) != 0:
+                        errors.append(f"{jp} must have nineslice_size=0 (got {jd.get('nineslice_size')})")
             sf = json.loads(z.read("ui/server_form.json").decode("utf-8"))
-            # Verify v31 Bedrock fixes: proven v16 modifications/insert_back pattern on main_screen_content & long_form
-            # (NO bare long_form override colliding with @common_dialogs.main_panel_no_buttons!), NO static visible/enabled=false,
+            # Verify v32 Bedrock fixes: proven v16 modifications/insert_back pattern on main_screen_content,
+            # long_form & long_form_panel (NO bare override colliding with @common_dialogs.main_panel_no_buttons!),
+            # binding_type=global on #title_text, root dim_bg>=30 & *_frame>=31, NO static visible/enabled=false,
             # and collection_details binding on every Anarchy form button.
             msc_txt = json.dumps(sf.get("main_screen_content", {}))
             if "modifications" not in sf.get("main_screen_content", {}) or "celestiahub_server_form_factory" not in msc_txt:
                 errors.append("main_screen_content must use proven v16 modifications/insert_back celestiahub_server_form_factory!")
-            lf = sf.get("long_form", {})
-            if "modifications" not in lf or "controls" in lf or "type" in lf:
-                errors.append("long_form must use proven v16 modifications/insert_back bindings (never bare override!)")
-            else:
-                lf_vals = lf["modifications"][0]["value"]
-                lf_expr = lf_vals[1].get("source_property_name", "")
-                for req_tag in ("§c§a§u§m", "§c§a§u§u", "§c§a§u§p", "§c§a§u§s", "§c§a§u§t", "§c§a§u§h", "§c§a§u§w", "§c§a§u§i",
-                                "§c§h§u§b", "§c§h§u§i", "§c§h§u§w"):
-                    if req_tag not in lf_expr:
-                        errors.append(f"long_form hide expression missing tag {req_tag}")
+            for lf_key in ("long_form", "long_form_panel"):
+                lf = sf.get(lf_key, {})
+                if "modifications" not in lf or "controls" in lf or "type" in lf:
+                    errors.append(f"{lf_key} must use proven v16 modifications/insert_back bindings (never bare override!)")
+                else:
+                    lf_vals = lf["modifications"][0]["value"]
+                    if lf_vals[0].get("binding_type") != "global":
+                        errors.append(f"{lf_key} #title_text binding should set binding_type=global")
+                    lf_expr = lf_vals[1].get("source_property_name", "")
+                    for req_tag in ("§c§a§u§m", "§c§a§u§u", "§c§a§u§p", "§c§a§u§s", "§c§a§u§t", "§c§a§u§h", "§c§a§u§w", "§c§a§u§i",
+                                    "§c§h§u§b", "§c§h§u§i", "§c§h§u§w"):
+                        if req_tag not in lf_expr:
+                            errors.append(f"{lf_key} hide expression missing tag {req_tag}")
             # Verify every Anarchy form button carries collection_details binding for reliable clicks
             def _check_btns(node: object, path: str) -> None:
                 if isinstance(node, dict):
@@ -144,6 +155,12 @@ def main() -> int:
                         errors.append(f"{k} missing #visible binding!")
                     if any("binding_condition" in b for b in v.get("bindings", [])):
                         errors.append(f"{k} should use clean v16 bindings (no binding_condition override!)")
+                    for cw in v.get("controls", []):
+                        for cn, cv in cw.items():
+                            if cn == "dim_bg" and cv.get("layer", 0) < 30:
+                                errors.append(f"{k}/{cn} layer {cv.get('layer')} < 30 (vanilla scrollbar leak risk!)")
+                            if cn.endswith("_frame") and cv.get("layer", 0) < 31:
+                                errors.append(f"{k}/{cn} layer {cv.get('layer')} < 31 (vanilla scrollbar leak risk!)")
             if "btn_info" not in json.dumps(sf["celestiaanarchy_menu_screen"]):
                 errors.append("celestiaanarchy_menu_screen missing header btn_info (index 11)!")
             if "info_strip" not in json.dumps(sf["celestiaanarchy_info_screen"]):

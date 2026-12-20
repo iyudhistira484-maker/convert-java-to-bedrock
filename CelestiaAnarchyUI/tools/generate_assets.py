@@ -44,7 +44,7 @@ ANARCHY_LOGO_ZIP = DELIV_DIR / "CelestiaAnarchy-Logo-SULTAN-FINAL-ONLY-Java-RP.z
 HUB_BEDROCK_V16 = DELIV_DIR / "CelestiaNation-Hub-ALL-v16-DYN-BADGE-Bedrock-RP.mcpack"
 
 JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.9.1.zip"
-BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v31-ANARCHY-UI-Bedrock-RP.mcpack"
+BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v32-ANARCHY-UI-Bedrock-RP.mcpack"
 
 TAG_MAIN = "§c§a§u§m"
 TAG_UTIL = "§c§a§u§u"
@@ -1039,13 +1039,13 @@ def _build_anarchy_bedrock_screens() -> dict:
                                 "live_footer": {
                                     "type": "label",
                                     "text": "#form_text",
-                                    "font_scale_factor": 0.70,
-                                    "color": [0.90, 0.92, 0.98],
+                                    "font_scale_factor": 0.80,
+                                    "color": [0.95, 0.97, 1.0],
                                     "shadow": True,
                                     "anchor_from": "bottom_middle",
                                     "anchor_to": "bottom_middle",
-                                    "offset": [56, -5],
-                                    "layer": 15,
+                                    "offset": [58, -4],
+                                    "layer": 10,
                                     "bindings": [{"binding_name": "#form_text"}],
                                 }
                             },
@@ -1178,11 +1178,11 @@ def _build_anarchy_bedrock_screens() -> dict:
                                                                 "skin_viewer": {
                                                                     "type": "custom",
                                                                     "renderer": "live_player_renderer",
-                                                                    "size": [86, 128],
+                                                                    "size": [86, 136],
                                                                     "anchor_from": "top_middle",
                                                                     "anchor_to": "top_middle",
-                                                                    "offset": [0, 10],
-                                                                    "layer": 16,
+                                                                    "offset": [0, 12],
+                                                                    "layer": 12,
                                                                 }
                                                             }
                                                         ],
@@ -1581,11 +1581,13 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
     tex_dir.mkdir(parents=True, exist_ok=True)
     for key, im in sprites.items():
         im.save(tex_dir / f"{key}.png", optimize=True)
-    write_json(tex_dir / "panel_bg.json", {"nineslice_size": 16, "base_size": [880, 496]})
-    write_json(tex_dir / "sub_bg.json", {"nineslice_size": 16, "base_size": [880, 496]})
+    # Disable nineslice on ALL full-panel / fixed-size 2x artwork so Bedrock scales 880x496 -> 440x248
+    # 1:1 with exact borders, left-rail margins, and visible cyan/magenta header seam lines!
+    write_json(tex_dir / "panel_bg.json", {"nineslice_size": 0, "base_size": [880, 496]})
+    write_json(tex_dir / "sub_bg.json", {"nineslice_size": 0, "base_size": [880, 496]})
     write_json(tex_dir / "stat_box.json", {"nineslice_size": 0, "base_size": [560, 224]})
-    write_json(tex_dir / "hub_box.json", {"nineslice_size": 10, "base_size": [408, 92]})
-    write_json(tex_dir / "team_box.json", {"nineslice_size": 10, "base_size": [408, 34]})
+    write_json(tex_dir / "hub_box.json", {"nineslice_size": 0, "base_size": [408, 92]})
+    write_json(tex_dir / "team_box.json", {"nineslice_size": 0, "base_size": [408, 34]})
 
     sf_path = b_root / "ui" / "server_form.json"
     sf = json.loads(sf_path.read_text(encoding="utf-8"))
@@ -1594,12 +1596,33 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
     # and v16's PROVEN long_form (modifications/insert_back -> bindings)!
     # Replacing bare "long_form" (without @common_dialogs.main_panel_no_buttons) in v29/v30 collided
     # with vanilla's inheritance merge and made BOTH Hub Welcome & Anarchy render completely blank!
-    lf_bind = sf["long_form"]["modifications"][0]["value"][1]
+    lf_vals = sf["long_form"]["modifications"][0]["value"]
+    lf_vals[0]["binding_type"] = "global"
+    lf_bind = lf_vals[1]
     expr = lf_bind["source_property_name"]
     for t in (TAG_MAIN, TAG_UTIL, TAG_PROF, TAG_SPAWN, TAG_TEAM, TAG_HUB, TAG_WARPS, TAG_INFO):
         assert t not in expr, f"Tag {t} already in long_form!"
         expr = expr.replace("(#title_text - ", f"(#title_text - '{t}' - ", 1)
     lf_bind["source_property_name"] = expr
+
+    # Also bind #visible on long_form_panel (owns scrolling_panel & its #C6C6C6 scrollbar_box)
+    # so vanilla scrollbar can never leak behind/between custom cards even if a client ignores parent #visible.
+    sf["long_form_panel"] = {
+        "modifications": [
+            {
+                "array_name": "bindings",
+                "operation": "insert_back",
+                "value": [
+                    {"binding_type": "global", "binding_name": "#title_text"},
+                    {
+                        "binding_type": "view",
+                        "source_property_name": expr,
+                        "target_property_name": "#visible",
+                    },
+                ],
+            }
+        ]
+    }
 
     router_ctrls = sf["celestiahub_long_form_router"]["controls"]
     router_ctrls.extend([
@@ -1615,50 +1638,42 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
 
     anarchy_screens = _build_anarchy_bedrock_screens()
 
-    def _bump_layers(node: object, delta: int = 10) -> None:
-        if isinstance(node, dict):
-            if isinstance(node.get("layer"), int):
-                node["layer"] += delta
-            for v in node.values():
-                _bump_layers(v, delta)
-        elif isinstance(node, list):
-            for item in node:
-                _bump_layers(item, delta)
+    def _lift_screen_root_layers(scr: dict, dim_layer: int = 30, frame_layer: int = 31) -> None:
+        """Elevate screen dim_bg & frame root layers well above vanilla long_form/scrollbar (~layer 13-15)
+        while keeping child relative layers small and cleanly ordered."""
+        for ctrl_wrap in scr.get("controls", []):
+            if not isinstance(ctrl_wrap, dict):
+                continue
+            for cname, cval in ctrl_wrap.items():
+                if not isinstance(cval, dict):
+                    continue
+                if cname == "dim_bg":
+                    cval["layer"] = dim_layer
+                elif cname.endswith("_frame"):
+                    cval["layer"] = frame_layer
 
-    # Elevate ALL Anarchy & Hub layers above vanilla long_form (layer 2), keeping exact v16 bindings format
-    # (no static visible=false / enabled=false, no #enabled, no binding_condition override!).
+    # Keep exact v16 bindings format (no static visible=false / enabled=false, no #enabled, no binding_condition).
     for scr_name, scr in anarchy_screens.items():
         if scr_name.endswith("_screen"):
             scr.pop("visible", None)
             scr.pop("enabled", None)
-            _bump_layers(scr, 10)
-            # Keep btn_ctrl / close_btn / skin_viewer at clean layer 16 (avoid double-bump on 15/16)
-            def _clamp_high(n: object) -> None:
-                if isinstance(n, dict):
-                    if isinstance(n.get("layer"), int) and n["layer"] >= 25:
-                        n["layer"] -= 10
-                    for v in n.values():
-                        _clamp_high(v)
-                elif isinstance(n, list):
-                    for item in n:
-                        _clamp_high(item)
-            _clamp_high(scr)
+            _lift_screen_root_layers(scr, dim_layer=30, frame_layer=31)
     sf.update(anarchy_screens)
 
     for hub_scr_name in ("celestiahub_welcome_screen", "celestiahub_games_screen", "celestiahub_sub_screen"):
         hscr = sf[hub_scr_name]
         hscr.pop("visible", None)
         hscr.pop("enabled", None)
-        _bump_layers(hscr, 10)
+        _lift_screen_root_layers(hscr, dim_layer=30, frame_layer=31)
 
     write_json(sf_path, sf)
 
     man_path = b_root / "manifest.json"
     man = json.loads(man_path.read_text(encoding="utf-8"))
-    man["header"]["name"] = "Celestia Nation Hub ALL v31"
-    man["header"]["description"] = "Celestia Hub + Anarchy v1.9.4 (Proven v16 Factory/LongForm Merge + collection_details + Bright Colors)"
-    man["header"]["version"] = [1, 0, 35]
-    man["modules"][0]["version"] = [1, 0, 35]
+    man["header"]["name"] = "Celestia Nation Hub ALL v32"
+    man["header"]["description"] = "Celestia Hub + Anarchy v1.9.5 (Fix nineslice frame warp, hide vanilla scrollbar, crisp footer, 3D skin on pedestal)"
+    man["header"]["version"] = [1, 0, 36]
+    man["modules"][0]["version"] = [1, 0, 36]
     write_json(man_path, man)
 
     out_mcpack = DELIV_DIR / BEDROCK_PACK_NAME
