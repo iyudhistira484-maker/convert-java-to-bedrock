@@ -1,0 +1,66 @@
+name: Build CelestiaUI
+
+on:
+  push:
+    paths:
+      - "CelestiaUI/**"
+      - "dist/**"
+      - "CARA-PASANG.md"
+      - ".github/workflows/build-celestiaui.yml"
+  pull_request:
+    paths:
+      - "CelestiaUI/**"
+      - ".github/workflows/build-celestiaui.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: "8.12.1"
+
+      - name: Build CelestiaUI JAR
+        working-directory: CelestiaUI
+        run: gradle build --no-daemon
+
+      - name: Stage release bundle & SHA1SUMS
+        run: |
+          mkdir -p _bundle
+          cp CelestiaUI/build/libs/CelestiaUI-*.jar _bundle/
+          cp dist/CelestiaUI-Bedrock.mcpack _bundle/
+          cp dist/CelestiaUI-Java-RP.zip _bundle/
+          cp dist/CelestiaUI-Java-QuickActions-DP.zip _bundle/
+          cp CARA-PASANG.md _bundle/
+          (cd _bundle && sha1sum CelestiaUI-* CARA-PASANG.md > SHA1SUMS.txt)
+          ls -lh _bundle/
+          cat _bundle/SHA1SUMS.txt
+
+      - name: Upload CelestiaUI JAR artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: CelestiaUI-jar
+          path: CelestiaUI/build/libs/CelestiaUI-*.jar
+          if-no-files-found: error
+
+      - name: Upload CelestiaUI full bundle artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: CelestiaUI-bundle
+          path: _bundle/
+          if-no-files-found: error

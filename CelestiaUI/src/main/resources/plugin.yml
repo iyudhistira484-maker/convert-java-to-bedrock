@@ -1,0 +1,166 @@
+name: CelestiaUI
+version: '${version}'
+main: net.celestiaearth.celestiaui.CelestiaUIPlugin
+api-version: '1.21.7'
+description: Suite UI non-inventory modular untuk CelestiaEarth (Java Paper Dialog API + Bedrock Floodgate JSON UI)
+author: CelestiaEarth
+softdepend:
+  - PlaceholderAPI
+  - floodgate
+  - Geyser-Spigot
+  - SkinsRestorer
+  - Vault
+  - LuckPerms
+  - BetterTeams
+  - GriefPrevention
+  - AuraSkills
+  - CoinsEngine
+  - Jobs
+  - DeluxeMenus
+  - DeluxeTags
+  - SuperbVote
+  - squaremap
+  - ajLeaderboards
+  - BetterRTP
+
+commands:
+  celestiaui:
+    description: Perintah admin CelestiaUI (reload konfigurasi)
+    usage: /celestiaui reload
+    permission: celestiaui.admin
+    aliases: [cui]
+  profile:
+    description: Buka paspor profil pemain
+    usage: /profile [nama_pemain]
+    permission: celestiaui.profile
+    aliases: [profil, p]
+  welcome:
+    description: Buka layar sambutan CelestiaEarth
+    usage: /welcome
+    permission: celestiaui.welcome
+    aliases: [sambutan]
+  cmenu:
+    description: Buka menu cepat non-inventory CelestiaEarth
+    usage: /cmenu
+    permission: celestiaui.menu
+    aliases: [menucepat]
+  crules:
+    description: Buka daftar aturan server
+    usage: /crules
+    permission: celestiaui.rules
+    aliases: [aturan]
+  cvote:
+    description: Buka halaman tautan vote server
+    usage: /cvote
+    permission: celestiaui.vote
+  changelog:
+    description: Buka catatan pembaruan terbaru server
+    usage: /changelog
+    permission: celestiaui.changelog
+    aliases: [pembaruan]
+  cmap:
+    description: Buka menu peta dunia Squaremap dan titik lokasi
+    usage: /cmap
+    permission: celestiaui.map
+    aliases: [lokasi, waypoints]
+  coords:
+    description: Nyalakan atau matikan bilah koordinat di actionbar
+    usage: /coords
+    permission: celestiaui.coords
+    aliases: [koordinat]
+  csettings:
+    description: Buka pengaturan pribadi CelestiaUI (koordinat, suara, privasi)
+    usage: /csettings
+    permission: celestiaui.settings
+    aliases: [pengaturan, cset]
+  cguide:
+    description: Buka panduan bermain & wiki cepat CelestiaEarth
+    usage: /cguide
+    permission: celestiaui.guide
+    aliases: [panduan, cwiki]
+  cteleport:
+    description: Buka hub teleportasi & TPA atau kirim TPA cepat ke pemain
+    usage: /cteleport [nama_pemain]
+    permission: celestiaui.teleport
+    aliases: [ctpa, tphub]
+  creport:
+    description: Buka formulir laporan pemain atau bug
+    usage: /creport [nama_pemain]
+    permission: celestiaui.report
+    aliases: [lapor, laporkan]
+  cbug:
+    description: Buka formulir laporan bug / error secara cepat
+    usage: /cbug
+    permission: celestiaui.report
+    aliases: [laporbug]
+  ctop:
+    description: Buka papan peringkat server CelestiaEarth
+    usage: /ctop
+    permission: celestiaui.top
+    aliases: [peringkat, cleaderboard]
+  crank:
+    description: Buka daftar rank & keuntungan CelestiaEarth
+    usage: /crank
+    permission: celestiaui.rank
+    aliases: [pangkat, cranks]
+  cearthrtp:
+    description: Buka menu Earth RTP native (6 benua & dimensi lain)
+    usage: /cearthrtp
+    permission: celestiaui.earthrtp
+    aliases: [ertp, earthwarp]
+
+permissions:
+  celestiaui.admin:
+    description: Akses perintah admin /celestiaui reload
+    default: op
+  celestiaui.profile:
+    description: Membuka /profile
+    default: true
+  celestiaui.profile.others:
+    description: Melihat profil pemain lain
+    default: true
+  celestiaui.welcome:
+    description: Membuka /welcome
+    default: true
+  celestiaui.menu:
+    description: Membuka /cmenu
+    default: true
+  celestiaui.rules:
+    description: Membuka /crules
+    default: true
+  celestiaui.vote:
+    description: Membuka /cvote
+    default: true
+  celestiaui.changelog:
+    description: Membuka /changelog
+    default: true
+  celestiaui.map:
+    description: Membuka /cmap dan titik lokasi pribadi
+    default: true
+  celestiaui.coords:
+    description: Menyalakan atau mematikan bilah koordinat
+    default: true
+  celestiaui.settings:
+    description: Membuka pengaturan pribadi CelestiaUI (/csettings)
+    default: true
+  celestiaui.guide:
+    description: Membuka panduan server (/cguide)
+    default: true
+  celestiaui.teleport:
+    description: Membuka hub teleportasi & TPA (/cteleport, /ctpa)
+    default: true
+  celestiaui.report:
+    description: Mengirim laporan pemain atau bug (/creport, /cbug)
+    default: true
+  celestiaui.report.notify:
+    description: Menerima notifikasi chat saat ada laporan baru masuk
+    default: op
+  celestiaui.top:
+    description: Membuka papan peringkat server (/ctop)
+    default: true
+  celestiaui.rank:
+    description: Membuka daftar rank & keuntungan (/crank)
+    default: true
+  celestiaui.earthrtp:
+    description: Membuka menu Earth RTP (/cearthrtp, /ertp, /earthwarp)
+    default: true
