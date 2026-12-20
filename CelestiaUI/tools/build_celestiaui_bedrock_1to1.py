@@ -38,7 +38,7 @@ PREVIEW_DIR = ROOT / "CelestiaUI" / "tools" / "previews"
 
 PACK_UUID = "9c4b2e81-6a1f-4d73-8b52-3e90a1f7c412"
 MODULE_UUID = "5f18d402-3c7b-49e5-a164-7d23b8e9053a"
-PACK_VERSION = [3, 2, 1]
+PACK_VERSION = [3, 2, 2]
 MIN_ENGINE = [1, 21, 0]
 
 # Canonical icon names matching BedrockFormRenderer.java (textures/celestiaui/icons/<key>)
@@ -387,11 +387,13 @@ def _btn_text_bindings(expr: str) -> list[dict]:
             "binding_type": "collection",
             "binding_collection_name": "form_buttons",
             "binding_name": "#form_button_text",
+            "binding_condition": "always",
         },
         {
             "binding_type": "view",
             "source_property_name": expr,
             "target_property_name": "#visible",
+            "binding_condition": "always",
         },
     ]
 
@@ -415,14 +417,16 @@ def _backdrop() -> dict:
         "backdrop": {
             "type": "image",
             "texture": "textures/ui/Black",
-            "alpha": 0.72,
-            "size": ["100%", "100%"],
+            "alpha": 0.65,
+            "size": [4000, 4000],
+            "anchor_from": "center",
+            "anchor_to": "center",
             "layer": 30,
         }
     }
 
 
-def _server_banner_title(offset_y: int = -129) -> dict:
+def _server_banner_title(offset_y: int = -120) -> dict:
     """Matches Java Paper Dialog API's centered 'CelestiaEarth' title above the window (image-29.png)."""
     return {
         "server_banner_title": {
@@ -800,66 +804,78 @@ def _tile_button(name: str, btn_idx: int, x: int, y: int, w: int, h: int, prefix
         return {
             "type": "panel",
             "size": ["100%", "100%"],
-            "bindings": _btn_text_bindings(vis_not_empty),
             "controls": [
-                _variant_bg(f"std{suf}", _expr_excludes("#form_button_text", ACC_DIS, ACC_GREEN, ACC_AMBER)),
-                _variant_bg(f"ready{suf}", _expr_contains("#form_button_text", ACC_GREEN)),
-                _variant_bg(f"feat{suf}", _expr_contains("#form_button_text", ACC_AMBER)),
-                _variant_bg(f"dis{suf}", _expr_contains("#form_button_text", ACC_DIS)),
                 {
-                    "tile_icon": {
-                        "type": "image",
-                        "size": [icon_sz, icon_sz],
-                        "offset": [icon_x, dy - 1.5],
-                        "anchor_from": "left_middle",
-                        "anchor_to": "left_middle",
-                        "bilinear": False,
-                        "layer": 4,
-                        "bindings": [
+                    "inner": {
+                        "type": "panel",
+                        "size": ["100%", "100%"],
+                        "bindings": _btn_text_bindings(vis_not_empty),
+                        "controls": [
+                            _variant_bg(f"std{suf}", _expr_excludes("#form_button_text", ACC_DIS, ACC_GREEN, ACC_AMBER)),
+                            _variant_bg(f"ready{suf}", _expr_contains("#form_button_text", ACC_GREEN)),
+                            _variant_bg(f"feat{suf}", _expr_contains("#form_button_text", ACC_AMBER)),
+                            _variant_bg(f"dis{suf}", _expr_contains("#form_button_text", ACC_DIS)),
                             {
-                                "binding_name": "#form_button_texture",
-                                "binding_name_override": "#texture",
-                                "binding_type": "collection",
-                                "binding_collection_name": "form_buttons",
+                                "tile_icon": {
+                                    "type": "image",
+                                    "size": [icon_sz, icon_sz],
+                                    "offset": [icon_x, dy - 1.5],
+                                    "anchor_from": "left_middle",
+                                    "anchor_to": "left_middle",
+                                    "bilinear": False,
+                                    "layer": 4,
+                                    "bindings": [
+                                        {
+                                            "binding_name": "#form_button_texture",
+                                            "binding_name_override": "#texture",
+                                            "binding_type": "collection",
+                                            "binding_collection_name": "form_buttons",
+                                            "binding_condition": "always",
+                                        },
+                                        {
+                                            "binding_name": "#form_button_texture_file_system",
+                                            "binding_name_override": "#texture_file_system",
+                                            "binding_type": "collection",
+                                            "binding_collection_name": "form_buttons",
+                                            "binding_condition": "always",
+                                        },
+                                        {
+                                            "binding_type": "view",
+                                            "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))",
+                                            "target_property_name": "#visible",
+                                            "binding_condition": "always",
+                                        },
+                                    ],
+                                }
                             },
                             {
-                                "binding_name": "#form_button_texture_file_system",
-                                "binding_name_override": "#texture_file_system",
-                                "binding_type": "collection",
-                                "binding_collection_name": "form_buttons",
-                            },
-                            {
-                                "binding_type": "view",
-                                "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))",
-                                "target_property_name": "#visible",
+                                "tile_label": {
+                                    "type": "label",
+                                    "font_type": "default",
+                                    "text": "#form_button_text",
+                                    "color": [0.96, 0.96, 0.97],
+                                    "font_scale_factor": font_scale,
+                                    "line_padding": 1.5,
+                                    "shadow": True,
+                                    "text_alignment": "left",
+                                    "size": [text_w, "default"],
+                                    "offset": [text_x, dy - 1.0],
+                                    "anchor_from": "left_middle",
+                                    "anchor_to": "left_middle",
+                                    "layer": 5,
+                                    "bindings": [
+                                        {
+                                            "binding_type": "collection",
+                                            "binding_collection_name": "form_buttons",
+                                            "binding_name": "#form_button_text",
+                                            "binding_condition": "always",
+                                        }
+                                    ],
+                                }
                             },
                         ],
                     }
-                },
-                {
-                    "tile_label": {
-                        "type": "label",
-                        "font_type": "default",
-                        "text": "#form_button_text",
-                        "color": [0.96, 0.96, 0.97],
-                        "font_scale_factor": font_scale,
-                        "line_padding": 1.5,
-                        "shadow": True,
-                        "text_alignment": "left",
-                        "size": [text_w, "default"],
-                        "offset": [text_x, dy - 1.0],
-                        "anchor_from": "left_middle",
-                        "anchor_to": "left_middle",
-                        "layer": 5,
-                        "bindings": [
-                            {
-                                "binding_type": "collection",
-                                "binding_collection_name": "form_buttons",
-                                "binding_name": "#form_button_text",
-                            }
-                        ],
-                    }
-                },
+                }
             ],
         }
 
@@ -1078,7 +1094,7 @@ def _make_hub_screen(
         "bindings": _title_vis(include=tag),
         "controls": [
             _backdrop(),
-            _server_banner_title(-129),
+            _server_banner_title(-120),
             {
                 "sheet": {
                     "type": "image",
@@ -1086,13 +1102,13 @@ def _make_hub_screen(
                     "size": [432, 222],
                     "anchor_from": "center",
                     "anchor_to": "center",
-                    "offset": [0, -7],
+                    "offset": [0, 0],
                     "bilinear": True,
                     "layer": 31,
                     "controls": controls,
                 }
             },
-            _tutup_btn(offset_y=113, w=92, h=14),
+            _tutup_btn(offset_y=120, w=92, h=14),
         ],
     }
 
@@ -1154,7 +1170,7 @@ def _make_wide_grid_screen(include_tag: str, excludes: tuple[str, ...] = ()) -> 
         "bindings": _title_vis(include=include_tag, excludes=excludes),
         "controls": [
             _backdrop(),
-            _server_banner_title(-129),
+            _server_banner_title(-120),
             {
                 "sheet": {
                     "type": "image",
@@ -1162,13 +1178,13 @@ def _make_wide_grid_screen(include_tag: str, excludes: tuple[str, ...] = ()) -> 
                     "size": [432, 222],
                     "anchor_from": "center",
                     "anchor_to": "center",
-                    "offset": [0, -7],
+                    "offset": [0, 0],
                     "bilinear": True,
                     "layer": 31,
                     "controls": controls,
                 }
             },
-            _tutup_btn(offset_y=113, w=92, h=14),
+            _tutup_btn(offset_y=120, w=92, h=14),
         ],
     }
 
@@ -1178,66 +1194,78 @@ def _profile_action_btn(name: str, btn_idx: int, y: int) -> dict:
 
     def _state(tex: str, dy: float = 0.0) -> dict:
         return {
-            "type": "image",
-            "texture": f"textures/celestiaui/{tex}",
+            "type": "panel",
             "size": ["100%", "100%"],
-            "bilinear": True,
-            "bindings": _btn_text_bindings(vis),
             "controls": [
                 {
-                    "icon": {
+                    "inner": {
                         "type": "image",
-                        "size": [14, 14],
-                        "offset": [6, dy - 0.75],
-                        "anchor_from": "left_middle",
-                        "anchor_to": "left_middle",
-                        "bilinear": False,
-                        "layer": 2,
-                        "bindings": [
+                        "texture": f"textures/celestiaui/{tex}",
+                        "size": ["100%", "100%"],
+                        "bilinear": True,
+                        "bindings": _btn_text_bindings(vis),
+                        "controls": [
                             {
-                                "binding_name": "#form_button_texture",
-                                "binding_name_override": "#texture",
-                                "binding_type": "collection",
-                                "binding_collection_name": "form_buttons",
+                                "icon": {
+                                    "type": "image",
+                                    "size": [14, 14],
+                                    "offset": [6, dy - 0.75],
+                                    "anchor_from": "left_middle",
+                                    "anchor_to": "left_middle",
+                                    "bilinear": False,
+                                    "layer": 2,
+                                    "bindings": [
+                                        {
+                                            "binding_name": "#form_button_texture",
+                                            "binding_name_override": "#texture",
+                                            "binding_type": "collection",
+                                            "binding_collection_name": "form_buttons",
+                                            "binding_condition": "always",
+                                        },
+                                        {
+                                            "binding_name": "#form_button_texture_file_system",
+                                            "binding_name_override": "#texture_file_system",
+                                            "binding_type": "collection",
+                                            "binding_collection_name": "form_buttons",
+                                            "binding_condition": "always",
+                                        },
+                                        {
+                                            "binding_type": "view",
+                                            "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))",
+                                            "target_property_name": "#visible",
+                                            "binding_condition": "always",
+                                        },
+                                    ],
+                                }
                             },
                             {
-                                "binding_name": "#form_button_texture_file_system",
-                                "binding_name_override": "#texture_file_system",
-                                "binding_type": "collection",
-                                "binding_collection_name": "form_buttons",
-                            },
-                            {
-                                "binding_type": "view",
-                                "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))",
-                                "target_property_name": "#visible",
+                                "lbl": {
+                                    "type": "label",
+                                    "font_type": "default",
+                                    "text": "#form_button_text",
+                                    "color": [0.96, 0.96, 0.97],
+                                    "font_scale_factor": 0.53,
+                                    "line_padding": 0.8,
+                                    "shadow": True,
+                                    "text_alignment": "left",
+                                    "size": [108, "default"],
+                                    "offset": [25, dy - 0.75],
+                                    "anchor_from": "left_middle",
+                                    "anchor_to": "left_middle",
+                                    "layer": 3,
+                                    "bindings": [
+                                        {
+                                            "binding_type": "collection",
+                                            "binding_collection_name": "form_buttons",
+                                            "binding_name": "#form_button_text",
+                                            "binding_condition": "always",
+                                        }
+                                    ],
+                                }
                             },
                         ],
                     }
-                },
-                {
-                    "lbl": {
-                        "type": "label",
-                        "font_type": "default",
-                        "text": "#form_button_text",
-                        "color": [0.96, 0.96, 0.97],
-                        "font_scale_factor": 0.53,
-                        "line_padding": 0.8,
-                        "shadow": True,
-                        "text_alignment": "left",
-                        "size": [108, "default"],
-                        "offset": [25, dy - 0.75],
-                        "anchor_from": "left_middle",
-                        "anchor_to": "left_middle",
-                        "layer": 3,
-                        "bindings": [
-                            {
-                                "binding_type": "collection",
-                                "binding_collection_name": "form_buttons",
-                                "binding_name": "#form_button_text",
-                            }
-                        ],
-                    }
-                },
+                }
             ],
         }
 
@@ -1311,20 +1339,20 @@ def _make_profile_screen(is_self: bool) -> dict:
         _meta_dot("strip_dot", 18, x=15, y=61, offline_tex="dot_offline"),
         _meta_label("status_strip", 18, x=22, y=59, w=241, h=10, color=[0.84, 0.85, 0.88], scale=0.53),
         # Dynamic online/offline 4x4 square dot cleanly inside bottom-right corner of avatar pedestal (15..39, 29..55)
-        _meta_dot("prof_dot", 18, x=33, y=49, offline_tex="dot_offline"),
+        _meta_dot("prof_dot", 18, x=34, y=50, offline_tex="dot_offline"),
         _static_lbl("prof_footer", "Pilih tombol di kanan untuk membuka menu terkait", 12, 205, 380, 10, [0.62, 0.63, 0.66], 0.54),
     ]
     if is_self:
-        # Calibrated from CelestiaAnarchyUI v34 live_player_renderer (1.265x scale -> h~24px inside 24x25 well)
+        # Calibrated from live image-33.png crop: keep 3D feet & shadow fully inside 24x25 well, clear of prof_dot
         controls.append(
             {
                 "live_avatar": {
                     "type": "custom",
                     "renderer": "live_player_renderer",
-                    "size": [12, 19],
+                    "size": [10, 15],
                     "anchor_from": "top_left",
                     "anchor_to": "top_left",
-                    "offset": [21, 28],
+                    "offset": [22, 27],
                     "layer": 16,
                 }
             }
@@ -1381,7 +1409,7 @@ def _make_profile_screen(is_self: bool) -> dict:
         "bindings": _title_vis(include=tag),
         "controls": [
             _backdrop(),
-            _server_banner_title(-129),
+            _server_banner_title(-120),
             {
                 "sheet": {
                     "type": "image",
@@ -1389,13 +1417,13 @@ def _make_profile_screen(is_self: bool) -> dict:
                     "size": [432, 222],
                     "anchor_from": "center",
                     "anchor_to": "center",
-                    "offset": [0, -7],
+                    "offset": [0, 0],
                     "bilinear": True,
                     "layer": 31,
                     "controls": controls,
                 }
             },
-            _tutup_btn(offset_y=113, w=92, h=14),
+            _tutup_btn(offset_y=120, w=92, h=14),
         ],
     }
 
@@ -1418,63 +1446,75 @@ def _split_row_btn(name: str, btn_idx: int, y: int) -> dict:
         return {
             "type": "panel",
             "size": ["100%", "100%"],
-            "bindings": _btn_text_bindings(vis),
             "controls": [
-                {"bg_std": _bg(f"row_std{suf}", _expr_excludes("#form_button_text", ACC_AMBER))},
-                {"bg_act": _bg(f"row_act{suf}", _expr_contains("#form_button_text", ACC_AMBER))},
                 {
-                    "icon": {
-                        "type": "image",
-                        "size": [10, 10],
-                        "offset": [6, dy],
-                        "anchor_from": "left_middle",
-                        "anchor_to": "left_middle",
-                        "bilinear": False,
-                        "layer": 3,
-                        "bindings": [
+                    "inner": {
+                        "type": "panel",
+                        "size": ["100%", "100%"],
+                        "bindings": _btn_text_bindings(vis),
+                        "controls": [
+                            {"bg_std": _bg(f"row_std{suf}", _expr_excludes("#form_button_text", ACC_AMBER))},
+                            {"bg_act": _bg(f"row_act{suf}", _expr_contains("#form_button_text", ACC_AMBER))},
                             {
-                                "binding_name": "#form_button_texture",
-                                "binding_name_override": "#texture",
-                                "binding_type": "collection",
-                                "binding_collection_name": "form_buttons",
+                                "icon": {
+                                    "type": "image",
+                                    "size": [10, 10],
+                                    "offset": [6, dy],
+                                    "anchor_from": "left_middle",
+                                    "anchor_to": "left_middle",
+                                    "bilinear": False,
+                                    "layer": 3,
+                                    "bindings": [
+                                        {
+                                            "binding_name": "#form_button_texture",
+                                            "binding_name_override": "#texture",
+                                            "binding_type": "collection",
+                                            "binding_collection_name": "form_buttons",
+                                            "binding_condition": "always",
+                                        },
+                                        {
+                                            "binding_name": "#form_button_texture_file_system",
+                                            "binding_name_override": "#texture_file_system",
+                                            "binding_type": "collection",
+                                            "binding_collection_name": "form_buttons",
+                                            "binding_condition": "always",
+                                        },
+                                        {
+                                            "binding_type": "view",
+                                            "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))",
+                                            "target_property_name": "#visible",
+                                            "binding_condition": "always",
+                                        },
+                                    ],
+                                }
                             },
                             {
-                                "binding_name": "#form_button_texture_file_system",
-                                "binding_name_override": "#texture_file_system",
-                                "binding_type": "collection",
-                                "binding_collection_name": "form_buttons",
-                            },
-                            {
-                                "binding_type": "view",
-                                "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))",
-                                "target_property_name": "#visible",
+                                "lbl": {
+                                    "type": "label",
+                                    "font_type": "default",
+                                    "text": "#form_button_text",
+                                    "color": [0.92, 0.92, 0.94],
+                                    "font_scale_factor": 0.56,
+                                    "shadow": True,
+                                    "text_alignment": "left",
+                                    "size": [120, "default"],
+                                    "offset": [20, dy - 0.5],
+                                    "anchor_from": "left_middle",
+                                    "anchor_to": "left_middle",
+                                    "layer": 4,
+                                    "bindings": [
+                                        {
+                                            "binding_type": "collection",
+                                            "binding_collection_name": "form_buttons",
+                                            "binding_name": "#form_button_text",
+                                            "binding_condition": "always",
+                                        }
+                                    ],
+                                }
                             },
                         ],
                     }
-                },
-                {
-                    "lbl": {
-                        "type": "label",
-                        "font_type": "default",
-                        "text": "#form_button_text",
-                        "color": [0.92, 0.92, 0.94],
-                        "font_scale_factor": 0.56,
-                        "shadow": True,
-                        "text_alignment": "left",
-                        "size": [120, 12],
-                        "offset": [20, dy - 0.5],
-                        "anchor_from": "left_middle",
-                        "anchor_to": "left_middle",
-                        "layer": 4,
-                        "bindings": [
-                            {
-                                "binding_type": "collection",
-                                "binding_collection_name": "form_buttons",
-                                "binding_name": "#form_button_text",
-                            }
-                        ],
-                    }
-                },
+                }
             ],
         }
 
@@ -1514,17 +1554,22 @@ def _split_row_btn(name: str, btn_idx: int, y: int) -> dict:
 
 def _scroll_panel(name: str, content_ref: str, size: list, offset: list, anchor: str = "top_left") -> dict:
     return {
-        name: {
-            "type": "scroll_view",
+        f"{name}@common.scrolling_panel": {
             "size": size,
             "offset": offset,
             "anchor_from": anchor,
             "anchor_to": anchor,
             "layer": 14,
-            "scrollbar_track_image": "server_form.celestia_scroll_track",
-            "scrollbar_box_image": "server_form.celestia_scroll_box",
-            "scrollbar_size": [3, "100%"],
-            "scrolling_content": content_ref,
+            "$show_background": False,
+            "$scrolling_content": content_ref,
+            "$scroll_size": [4, "100% - 2px"],
+            "$scrolling_pane_size": ["100% - 4px", "100%"],
+            "$scrolling_pane_offset": [0, 0],
+            "$scroll_bar_left_padding_size": [2, 0],
+            "$scroll_bar_right_padding_size": [0, 0],
+            "$scroll_track_image_control": "server_form.celestia_scroll_track",
+            "$scroll_box_mouse_image_control": "server_form.celestia_scroll_box",
+            "$scroll_box_touch_image_control": "server_form.celestia_scroll_box",
         }
     }
 
@@ -1549,7 +1594,7 @@ def _make_split_screen() -> dict:
         "bindings": _title_vis(include=TAG_PROFILE_BASE, excludes=(TAG_PROFILE_SELF, TAG_PROFILE_OTHER)),
         "controls": [
             _backdrop(),
-            _server_banner_title(-129),
+            _server_banner_title(-120),
             {
                 "sheet": {
                     "type": "image",
@@ -1557,13 +1602,13 @@ def _make_split_screen() -> dict:
                     "size": [432, 222],
                     "anchor_from": "center",
                     "anchor_to": "center",
-                    "offset": [0, -7],
+                    "offset": [0, 0],
                     "bilinear": True,
                     "layer": 31,
                     "controls": controls,
                 }
             },
-            _tutup_btn(offset_y=113, w=92, h=14),
+            _tutup_btn(offset_y=120, w=92, h=14),
         ],
     }
 
@@ -1575,7 +1620,7 @@ def _make_confirm_screen() -> dict:
         "bindings": _title_vis(include=TAG_CONFIRM),
         "controls": [
             _backdrop(),
-            _server_banner_title(-69),
+            _server_banner_title(-66),
             {
                 "sheet": {
                     "type": "image",
@@ -1622,7 +1667,7 @@ def _make_custom_form_screen() -> dict:
         "bindings": _title_vis(include=TAG_FORM),
         "controls": [
             _backdrop(),
-            _server_banner_title(-129),
+            _server_banner_title(-120),
             {
                 "sheet": {
                     "type": "image",
@@ -1630,7 +1675,7 @@ def _make_custom_form_screen() -> dict:
                     "size": [380, 222],
                     "anchor_from": "center",
                     "anchor_to": "center",
-                    "offset": [0, -7],
+                    "offset": [0, 0],
                     "bilinear": True,
                     "layer": 31,
                     "controls": [
@@ -1640,7 +1685,7 @@ def _make_custom_form_screen() -> dict:
                     ],
                 }
             },
-            _tutup_btn(offset_y=113, w=92, h=14),
+            _tutup_btn(offset_y=120, w=92, h=14),
         ],
     }
 
@@ -1652,17 +1697,18 @@ def build_server_form_json() -> dict:
         "celestia_scroll_track": {
             "type": "image",
             "texture": "textures/celestiaui/scroll_track",
-            "size": [3, "100%"],
+            "size": ["100%", "100%"],
         },
         "celestia_scroll_box": {
             "type": "image",
             "texture": "textures/celestiaui/scroll_thumb",
-            "size": [3, "100%"],
+            "size": ["100%", "100%"],
         },
         "celestia_split_text_content": {
             "type": "stack_panel",
             "orientation": "vertical",
             "size": ["100% - 6px", "100%c"],
+            "offset": [2, 0],
             "controls": [
                 {
                     "text": {
@@ -1684,6 +1730,7 @@ def build_server_form_json() -> dict:
             "type": "stack_panel",
             "orientation": "vertical",
             "size": ["100% - 6px", "100%c"],
+            "offset": [2, 0],
             "controls": [
                 {"generated_form@server_form.generated_contents": {}},
                 {"gap": {"type": "panel", "size": ["100%", 6]}},
@@ -2231,7 +2278,39 @@ def validate_pack(entries: dict[str, bytes]) -> None:
 
     check_collections(sf)
     assert ci_count >= 100, f"Expected >= 100 collection_index controls, got {ci_count}"
-    print(f"VALIDATION OK: server_form_factory + {ci_count} strict stack_panel collection_index slots")
+
+    # 4. Prevent regression of image-32/33/34.png bugs:
+    #    - Never use raw type='scroll_view' with template prop 'scrolling_content' (must use @common.scrolling_panel)
+    #    - Never put #visible bindings directly on a button's default/hover/pressed state root (state machine clobbers it!)
+    #    - Every backdrop must use an explicit non-percentage size so [0, 0] main_screen_content never collapses it
+    def check_v322(node, path="root"):
+        if isinstance(node, dict):
+            if node.get("type") == "scroll_view":
+                assert "scrolling_content" not in node, f"{path} raw scroll_view cannot use 'scrolling_content'"
+            if node.get("type") == "button":
+                state_names = {node.get(k) for k in ("default_control", "hover_control", "pressed_control") if isinstance(node.get(k), str)}
+                for item in node.get("controls", []):
+                    if isinstance(item, dict):
+                        for sk, sv in item.items():
+                            if sk in state_names and isinstance(sv, dict):
+                                has_vis = any(
+                                    isinstance(b, dict) and b.get("target_property_name") == "#visible"
+                                    for b in sv.get("bindings", [])
+                                )
+                                assert not has_vis, f"{path}.{sk} must not put #visible directly on button state root"
+            for k, v in node.items():
+                if k == "backdrop" and isinstance(v, dict):
+                    sz = v.get("size", [0, 0])
+                    assert isinstance(sz[0], int) and sz[0] >= 1920 and isinstance(sz[1], int) and sz[1] >= 1080, (
+                        f"{path}.backdrop must have explicit fullscreen size (got {sz})"
+                    )
+                check_v322(v, f"{path}.{k}")
+        elif isinstance(node, list):
+            for i, item in enumerate(node):
+                check_v322(item, f"{path}[{i}]")
+
+    check_v322(sf)
+    print(f"VALIDATION OK: server_form_factory + {ci_count} strict stack_panel slots + @common.scrolling_panel + clean state roots + fullscreen backdrop")
 
 
 def main() -> None:
@@ -2239,8 +2318,8 @@ def main() -> None:
     manifest = {
         "format_version": 2,
         "header": {
-            "name": "CelestiaUI v3.2.1 (Bedrock 1:1 Ore UI Dark)",
-            "description": "Full 1:1 parity with Java CelestiaUI 576x296 Ore UI Dark (server_form_factory + strict stack_panel collection_index + live avatar + 38 Nautical icons)",
+            "name": "CelestiaUI v3.2.2 (Bedrock 1:1 Ore UI Dark)",
+            "description": "Full 1:1 parity with Java CelestiaUI 576x296 Ore UI Dark (@common.scrolling_panel + empty-slot hover fix + top banner safe offset + live avatar fit + fullscreen dim)",
             "uuid": PACK_UUID,
             "version": PACK_VERSION,
             "min_engine_version": MIN_ENGINE,
