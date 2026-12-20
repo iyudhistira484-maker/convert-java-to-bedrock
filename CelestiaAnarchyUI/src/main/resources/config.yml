@@ -1,8 +1,9 @@
-# CelestiaAnarchyUI v1.9.7 — Rich Java /profil Left Identity Card + SULTAN-FINAL Rank Badges + Bedrock v33
-# Fitur v1.9.7 (kompatibel langsung dengan Java RP v1.9.0: CelestiaAnarchyUI-Java-RP-v1.9.0.zip!):
-#   - Java /profil left portrait card: kini dilengkapi garis pemisah tipis + info survival live
-#     (HP/LVL, Food/Mob kills, Dunia: Overworld/Nether/The End) di bawah AMAN sehingga panel kiri seimbang & padat!
-#   - Muka skin player asli (1.21.11 ObjectContents.playerHead) & texture rank SULTAN-FINAL (U+E770..U+E77B) tetap rapi!
+# CelestiaAnarchyUI v1.9.8 — Big 32x32 Java /profil Face + Rich Left Card + SULTAN-FINAL Badges + Bedrock v33
+# Fitur v1.9.8 (WAJIB pakai Java RP v1.9.2: CelestiaAnarchyUI-Java-RP-v1.9.2.zip!):
+#   - Java /profil left portrait socket: MUKA SKIN PLAYER DIPERBESAR 4x (32x32 px = 16x area dari 8x8!)
+#     di dalam socket 38x38 glowing, mendukung PlayerProfile -> SkinsRestorer -> Mojang lookup + Steve fallback!
+#   - Panel kiri lengkap: hairline tipis + HP/LVL + Food/Mob kills + Dunia: Overworld/Nether/The End + SKIN ASLI/DEFAULT!
+#   - Texture rank SULTAN-FINAL (U+E770..U+E77B) di panel kiri & kanan tetap rapi!
 #   - Tight BODY_W: 468 (468 - 8 padding = 460 >= CANVAS_W=457) tanpa wrap/scrollbar & focus outline rapat di frame!
 #   - Bedrock v33 ([1,0,37]): kalibrasi live_player_renderer ([60,95]@[0,10]) pas di pedestal oval + stats_label 0.90
 #   - /menu utama (Left-Rail logo bersih + AUCTION/ORDERS/BOUNTY/DUELS/SHARDS/RTP) + live status footer

@@ -13,7 +13,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO_ROOT = ROOT.parent
-JAVA_ZIP = REPO_ROOT / "deliverables" / "CelestiaAnarchyUI-Java-RP-v1.9.0.zip"
+JAVA_ZIP = REPO_ROOT / "deliverables" / "CelestiaAnarchyUI-Java-RP-v1.9.2.zip"
 BEDROCK_MCPACK = REPO_ROOT / "deliverables" / "CelestiaNation-Hub-ALL-v33-ANARCHY-UI-Bedrock-RP.mcpack"
 PLUGIN_YML = ROOT / "src" / "main" / "resources" / "plugin.yml"
 CONFIG_YML = ROOT / "src" / "main" / "resources" / "config.yml"
@@ -49,6 +49,11 @@ def main() -> int:
             rank_pngs = [n for n in names if n.startswith("assets/minecraft/textures/celestiaanarchy/ranks/rank_")]
             if len(rank_pngs) != 12:
                 errors.append(f"Expected 12 SULTAN-FINAL rank PNGs, got {len(rank_pngs)}")
+            for gname in ("head_r3_6", "head_r7_8", "head_r0_1", "head_r2_5", "head_r6_8",
+                          "head_r0_0", "head_r1_4", "head_r5_8", "head_r0_3", "head_r4_7"):
+                hp = f"assets/celestiaanarchy/textures/font/canvas/{gname}.png"
+                if hp not in names:
+                    errors.append(f"Java RP missing enlarged head glyph {hp}")
 
             seen: dict[int, str] = {}
             for font_file in ("assets/minecraft/font/default.json",

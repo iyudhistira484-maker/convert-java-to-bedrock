@@ -43,7 +43,7 @@ DIST_DIR = ANARCHY_ROOT / "dist"
 ANARCHY_LOGO_ZIP = DELIV_DIR / "CelestiaAnarchy-Logo-SULTAN-FINAL-ONLY-Java-RP.zip"
 HUB_BEDROCK_V16 = DELIV_DIR / "CelestiaNation-Hub-ALL-v16-DYN-BADGE-Bedrock-RP.mcpack"
 
-JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.9.0.zip"
+JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.9.2.zip"
 BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v33-ANARCHY-UI-Bedrock-RP.mcpack"
 
 TAG_MAIN = "§c§a§u§m"
@@ -771,13 +771,13 @@ def build_java_rp(sprites: Dict[str, Image.Image]) -> Path:
         add_tiled(0xEC10 + i * 2, f"info_{c['id']}", sprites[f"info_{c['id']}"], 2, 1, 42, 98 + (i // 2) * 48)
     add_tiled(0xEC20, "prof_banner", sprites["prof_banner"], 4, 1, 24, 0)
 
-    # Seamless unified Java /profil 460x270 frame (sub_bg + portrait_box_java + stat_box_java, U+EC30..EC3C)
+    # Seamless unified Java /profil 460x270 frame (sub_bg + enlarged 38x38 head socket + stat_box_java, U+EC30..EC59)
     prof_bg = sprites["sub_bg"].copy()
     pbox_j = rounded_rect((232, 364), 14, PAL["rail_bg"], outline=PAL["rail_rim"], border=2, ss=2)
-    # Compact glowing 20x20 logical (40x40 @ 2x) avatar socket framing live ObjectContents.playerHead on row 8 (y=72..80)!
-    sock_j = rounded_rect((40, 40), 8, PAL["socket"], outline=PAL["ice"], border=2, ss=2)
-    pbox_j.alpha_composite(sock_j, ((232 - 40) // 2, 32))
-    # Subtle corner accents framing identity lines (crisp "SKIN ASLI" label rendered via FONT_DEFAULT in Java, NOT blurred in 0.25x frame!)
+    # Enlarged 38x38 logical (76x76 @ 2x) glowing socket framing crisp 32x32 enlarged player face (sub_bg x=58..90, y=57..89)!
+    sock_j = rounded_rect((76, 76), 10, PAL["socket"], outline=PAL["ice"], border=2, ss=2)
+    pbox_j.alpha_composite(sock_j, ((232 - 76) // 2, 8))
+    # Horizontal ice+orchid accent bar centered between row 21 Dunia (y=189..197) and row 23 SKIN ASLI/DEFAULT (y=207)
     ImageDraw.Draw(pbox_j).rectangle([28, 302, 116, 304], fill=PAL["ice"])
     ImageDraw.Draw(pbox_j).rectangle([118, 302, 204, 304], fill=PAL["orchid"])
     prof_bg.alpha_composite(pbox_j, (32, 100))
@@ -797,11 +797,30 @@ def build_java_rp(sprites: Dict[str, Image.Image]) -> Path:
     add_tiled(0xEC3A, "prof_team", sprites["prof_team"], 2, 1, 28, 204)
     add_glyph(0xEC3C, "hit_136", make_hit_rect(136, 9), 9, 0, pin=False)
 
+    # Pure-white 4x9 vertical-slice glyphs (U+EC50..EC59, height=9, ascent=7) for enlarged 32x32 /profil face
+    # mapped seamlessly across rows 6..9 (y=57..88) with zero scanlines or gaps.
+    head_slices = [
+        (0xEC50, "head_r3_6", 3, 6),
+        (0xEC51, "head_r7_8", 7, 8),
+        (0xEC52, "head_r0_1", 0, 1),
+        (0xEC53, "head_r2_5", 2, 5),
+        (0xEC54, "head_r6_8", 6, 8),
+        (0xEC55, "head_r0_0", 0, 0),
+        (0xEC56, "head_r1_4", 1, 4),
+        (0xEC57, "head_r5_8", 5, 8),
+        (0xEC58, "head_r0_3", 0, 3),
+        (0xEC59, "head_r4_7", 4, 7),
+    ]
+    for cp, gname, y0, y1 in head_slices:
+        hd_im = Image.new("RGBA", (4, 9), (0, 0, 0, 0))
+        ImageDraw.Draw(hd_im).rectangle([0, y0, 3, y1], fill=(255, 255, 255, 255))
+        add_glyph(cp, gname, hd_im, 9, 0, pin=False)
+
     write_json(j_font / "canvas.json", {"providers": providers})
 
     mcmeta_path = java_root / "pack.mcmeta"
     mcmeta = json.loads(mcmeta_path.read_text(encoding="utf-8"))
-    mcmeta["pack"]["description"] = "Celestia Anarchy UI v1.9.0 (Seamless /profil + Fixed Header Seam + Clean Team/Rank + v28)"
+    mcmeta["pack"]["description"] = "Celestia Anarchy UI v1.9.2 (Big 32x32 /profil Face + Rank Badges + v33)"
     write_json(mcmeta_path, mcmeta)
 
     out_zip = DELIV_DIR / JAVA_PACK_NAME

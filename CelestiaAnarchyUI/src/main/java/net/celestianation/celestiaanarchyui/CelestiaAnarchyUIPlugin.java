@@ -15,6 +15,7 @@ import net.celestianation.celestiaanarchyui.service.AnarchyUiService;
 import net.celestianation.celestiaanarchyui.service.BedrockFormRenderer;
 import net.celestianation.celestiaanarchyui.service.CombatTagTracker;
 import net.celestianation.celestiaanarchyui.service.JavaCanvasRenderer;
+import net.celestianation.celestiaanarchyui.service.PlayerHeadCache;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -28,6 +29,7 @@ public final class CelestiaAnarchyUIPlugin extends JavaPlugin {
     private BedrockBridge bedrock;
     private PlaceholderBridge placeholders;
     private CombatTagTracker combatTracker;
+    private PlayerHeadCache headCache;
     private AnarchyUiService uiService;
     private final Set<UUID> packLoaded = ConcurrentHashMap.newKeySet();
 
@@ -51,6 +53,7 @@ public final class CelestiaAnarchyUIPlugin extends JavaPlugin {
         }
 
         this.combatTracker = new CombatTagTracker(this);
+        this.headCache = new PlayerHeadCache();
         getServer().getMessenger().registerOutgoingPluginChannel(this, ActionDispatcher.BUNGEE_CHANNEL);
 
         ActionDispatcher actions = new ActionDispatcher(this);
@@ -81,6 +84,9 @@ public final class CelestiaAnarchyUIPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         getServer().getMessenger().unregisterOutgoingPluginChannel(this, ActionDispatcher.BUNGEE_CHANNEL);
+        if (headCache != null) {
+            headCache.shutdown();
+        }
         packLoaded.clear();
     }
 
@@ -93,6 +99,7 @@ public final class CelestiaAnarchyUIPlugin extends JavaPlugin {
     public BedrockBridge bedrock() { return bedrock; }
     public PlaceholderBridge placeholders() { return placeholders; }
     public CombatTagTracker combatTracker() { return combatTracker; }
+    public PlayerHeadCache headCache() { return headCache; }
     public AnarchyUiService uiService() { return uiService; }
 
     public void markPackLoaded(UUID uuid, boolean loaded) {

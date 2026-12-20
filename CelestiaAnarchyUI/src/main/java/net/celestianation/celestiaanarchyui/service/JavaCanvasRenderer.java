@@ -19,7 +19,6 @@ import net.kyori.adventure.text.format.ShadowColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
-import net.kyori.adventure.text.object.ObjectContents;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.Statistic;
@@ -147,6 +146,17 @@ public final class JavaCanvasRenderer {
     private static final int CP_PROF_LB_BASE = 0xEC38;
     private static final int CP_PROF_TEAM_BASE = 0xEC3A;
     private static final char CP_HIT_136 = '\uEC3C';
+    // Pure-white 4x9 vertical-slice glyphs (U+EC50..EC59, height=9, ascent=7) for enlarged 32x32 /profil face
+    private static final char CP_HD_R3_6 = '\uEC50';
+    private static final char CP_HD_R7_8 = '\uEC51';
+    private static final char CP_HD_R0_1 = '\uEC52';
+    private static final char CP_HD_R2_5 = '\uEC53';
+    private static final char CP_HD_R6_8 = '\uEC54';
+    private static final char CP_HD_R0_0 = '\uEC55';
+    private static final char CP_HD_R1_4 = '\uEC56';
+    private static final char CP_HD_R5_8 = '\uEC57';
+    private static final char CP_HD_R0_3 = '\uEC58';
+    private static final char CP_HD_R4_7 = '\uEC59';
 
     private record Entry(String id, String label, String sub) {}
 
@@ -366,9 +376,10 @@ public final class JavaCanvasRenderer {
                 switchClick(() -> plugin.uiService().openMain(player)), tooltip("KEMBALI", "Kembali ke /menu utama"));
         b.button(CP_BTN_CLOSE, 20, OFF_X + 405, 1, 3, CP_HIT_19, closeClick(), tooltip("TUTUP", "Tekan ESC"));
 
-        // Gather clean sanitized live stats + real SULTAN-FINAL rank badge
+        // Gather clean sanitized live stats + real SULTAN-FINAL rank badge + cached enlarged 32x32 player face
         String pName = truncate(player.getName(), 16);
         PlayerSnapshot.RankBadge badge = PlayerSnapshot.resolveRankBadge(plugin, player);
+        PlayerHeadCache.HeadSprite head = plugin.headCache().getOrWarm(player);
         String pTeam = truncate(PlayerSnapshot.resolveTeam(plugin, player), 22);
         String pBal = truncate(PlayerSnapshot.resolveBalance(plugin, player), 14);
         String pShards = truncate(PlayerSnapshot.resolveShards(plugin, player), 12);
@@ -383,21 +394,15 @@ public final class JavaCanvasRenderer {
         String combatStr = combatSecs > 0 ? "COMBAT (" + combatSecs + "s)" : "AMAN";
         TextColor combatCol = combatSecs > 0 ? COL_ORCHID : COL_ICE;
 
-        // Left portrait pedestal (x = OFF_X+16..132, center = OFF_X+74)
+        // Left portrait socket (sub_bg x=55..93, y=54..92; 38x38 glowing bezel framing crisp 32x32 face at x=58..90, y=57..89)
         final int pCenterX = OFF_X + 74;
-        // Row 8: live player skin head (1.21.11 ObjectContents) dead-center inside glowing 20x20 socket!
-        // When profile has real textures (premium / SkinsRestorer), pass full Player SkinSource (instant, zero HTTP).
-        // When offline-mode has empty properties, send ONLY name so client can fetch Mojang skin & avoid Paper #13727 429 spam.
-        Component headObj = Component.object(
-                        player.getPlayerProfile().hasTextures()
-                                ? ObjectContents.playerHead(player)
-                                : ObjectContents.playerHead().name(player.getName()).hat(true).build())
-                .color(NamedTextColor.WHITE)
-                .shadowColor(ShadowColor.none());
-        b.inlineAt(8, pCenterX - 4, headObj, 9);
-
-        // Right stats box left margin (x = OFF_X+158, strictly left-aligned!)
+        final int headX = pCenterX - 16;
         final int sx = OFF_X + 158;
+        int[][] hp = head.pixels();
+
+        // Row 6: draw top slices of enlarged face FIRST (x=68..100), then right header name + badge (x=168)
+        b.headSlice(6, headX, hp[0], CP_HD_R3_6);
+        b.headSlice(6, headX, hp[1], CP_HD_R7_8);
         int nameW = mcTextWidth(pName, true);
         b.textSegments(6, sx, seg(pName, COL_ICE, true));
         if (badge.glyph() != 0) {
@@ -405,9 +410,23 @@ public final class JavaCanvasRenderer {
         } else {
             b.textSegments(6, sx + nameW + 6, seg(badge.fallbackText(), COL_ICE_HI, false));
         }
+
+        // Row 7: face slices only (right side open)
+        b.headSlice(7, headX, hp[1], CP_HD_R0_1);
+        b.headSlice(7, headX, hp[2], CP_HD_R2_5);
+        b.headSlice(7, headX, hp[3], CP_HD_R6_8);
+
+        // Row 8: face slices FIRST (x=68..100), then right Team line (x=168)
+        b.headSlice(8, headX, hp[3], CP_HD_R0_0);
+        b.headSlice(8, headX, hp[4], CP_HD_R1_4);
+        b.headSlice(8, headX, hp[5], CP_HD_R5_8);
         b.textSegments(8, sx,
                 seg("Team: ", COL_MUTED, false),
                 seg(pTeam, COL_ICE_HI, false));
+
+        // Row 9: bottom slices of enlarged face (y=81..88, 3px bezel above socket rim y=92)
+        b.headSlice(9, headX, hp[6], CP_HD_R0_3);
+        b.headSlice(9, headX, hp[7], CP_HD_R4_7);
         // (Horizontal seam baked cleanly into prof_frame_460x270 between row 8 and row 10!)
         b.textSegments(10, sx,
                 seg("Saldo: ", COL_MUTED, false),
@@ -495,8 +514,8 @@ public final class JavaCanvasRenderer {
                 seg("Dunia: ", COL_MUTED, false),
                 seg(worldName, worldCol, false));
 
-        // Emit crisp native "SKIN ASLI" label on row 23 (left x~55 << right button hitbox x=154)
-        String skinLbl = "SKIN ASLI";
+        // Emit honest skin source label on row 23 (left x~55 << right button hitbox x=154)
+        String skinLbl = head.realSkin() ? "SKIN ASLI" : "SKIN DEFAULT";
         b.textSegments(23, pCenterX - mcTextWidth(skinLbl, false) / 2,
                 seg(skinLbl, COL_MUTED, false));
 
@@ -977,6 +996,13 @@ public final class JavaCanvasRenderer {
             line(row).addComponent(comp, advance, x);
         }
 
+        void headSlice(int row, int headX, int[] rgbRow, char sliceCp) {
+            Line ln = line(row);
+            for (int c = 0; c < PlayerHeadCache.HEAD_SIZE; c++) {
+                ln.addHeadPixel(sliceCp, headX + c * 4, TextColor.color(rgbRow[c] & 0x00FFFFFF));
+            }
+        }
+
         void textSegments(int row, int x, TextSeg... segments) {
             Line ln = line(row);
             int curX = x;
@@ -1104,6 +1130,26 @@ public final class JavaCanvasRenderer {
             moveTo(x);
             buf.append(comp);
             cursor += advance;
+            if (cursor > maxCursor) {
+                maxCursor = cursor;
+            }
+        }
+
+        // Draws one 4px-wide vertical-slice glyph tinted to exact RGB, canceling MC's +1 gap via \uEB10 (-1).
+        void addHeadPixel(char cp, int x, TextColor color) {
+            used = true;
+            moveTo(x);
+            buf.append(Component.text(String.valueOf(cp))
+                    .font(FONT_CANVAS)
+                    .color(color)
+                    .shadowColor(ShadowColor.none())
+                    .decoration(TextDecoration.BOLD, false)
+                    .decoration(TextDecoration.ITALIC, false));
+            buf.append(Component.text("\uEB10")
+                    .font(FONT_SPACE)
+                    .decoration(TextDecoration.BOLD, false)
+                    .decoration(TextDecoration.ITALIC, false));
+            cursor += 4;
             if (cursor > maxCursor) {
                 maxCursor = cursor;
             }
