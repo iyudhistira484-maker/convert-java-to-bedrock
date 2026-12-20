@@ -14,7 +14,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 REPO_ROOT = ROOT.parent
 JAVA_ZIP = REPO_ROOT / "deliverables" / "CelestiaAnarchyUI-Java-RP-v1.9.0.zip"
-BEDROCK_MCPACK = REPO_ROOT / "deliverables" / "CelestiaNation-Hub-ALL-v32-ANARCHY-UI-Bedrock-RP.mcpack"
+BEDROCK_MCPACK = REPO_ROOT / "deliverables" / "CelestiaNation-Hub-ALL-v33-ANARCHY-UI-Bedrock-RP.mcpack"
 PLUGIN_YML = ROOT / "src" / "main" / "resources" / "plugin.yml"
 CONFIG_YML = ROOT / "src" / "main" / "resources" / "config.yml"
 
@@ -95,7 +95,7 @@ def main() -> int:
         with zipfile.ZipFile(BEDROCK_MCPACK) as z:
             names = set(z.namelist())
             man = json.loads(z.read("manifest.json").decode("utf-8"))
-            if man["header"]["version"] != [1, 0, 36]:
+            if man["header"]["version"] != [1, 0, 37]:
                 errors.append(f"Unexpected Bedrock version: {man['header']['version']}")
             # Verify v32 nineslice_size=0 on all Anarchy full-panel / fixed-size artwork
             for jname in ("panel_bg.json", "sub_bg.json", "stat_box.json", "hub_box.json", "team_box.json"):

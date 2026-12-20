@@ -44,7 +44,7 @@ ANARCHY_LOGO_ZIP = DELIV_DIR / "CelestiaAnarchy-Logo-SULTAN-FINAL-ONLY-Java-RP.z
 HUB_BEDROCK_V16 = DELIV_DIR / "CelestiaNation-Hub-ALL-v16-DYN-BADGE-Bedrock-RP.mcpack"
 
 JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.9.0.zip"
-BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v32-ANARCHY-UI-Bedrock-RP.mcpack"
+BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v33-ANARCHY-UI-Bedrock-RP.mcpack"
 
 TAG_MAIN = "§c§a§u§m"
 TAG_UTIL = "§c§a§u§u"
@@ -1161,10 +1161,14 @@ def _build_anarchy_bedrock_screens() -> dict:
                                                                 "skin_viewer": {
                                                                     "type": "custom",
                                                                     "renderer": "live_player_renderer",
-                                                                    "size": [86, 136],
+                                                                    # Calibrated from in-game Bedrock v32 image-26.png:
+                                                                    # [86,136]@[0,12] rendered 174px tall (head=34, boots=208, waist=148).
+                                                                    # Scaling uniformly by 60/86=0.698 yields ~121px tall, shoulders ~63px,
+                                                                    # head/ears top ~26, boots seated dead-center on pedestal oval (y=143..150.5, center=147).
+                                                                    "size": [60, 95],
                                                                     "anchor_from": "top_middle",
                                                                     "anchor_to": "top_middle",
-                                                                    "offset": [0, 12],
+                                                                    "offset": [0, 10],
                                                                     "layer": 12,
                                                                 }
                                                             }
@@ -1188,8 +1192,8 @@ def _build_anarchy_bedrock_screens() -> dict:
                                                                         "stats_label": {
                                                                             "type": "label",
                                                                             "text": "#form_text",
-                                                                            "font_scale_factor": 0.78,
-                                                                            "line_padding": 4,
+                                                                            "font_scale_factor": 0.90,
+                                                                            "line_padding": 6,
                                                                             "text_alignment": "left",
                                                                             "size": ["100% - 24px", "100% - 16px"],
                                                                             "anchor_from": "center",
@@ -1653,10 +1657,10 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
 
     man_path = b_root / "manifest.json"
     man = json.loads(man_path.read_text(encoding="utf-8"))
-    man["header"]["name"] = "Celestia Nation Hub ALL v32"
-    man["header"]["description"] = "Celestia Hub + Anarchy v1.9.5 (Fix nineslice frame warp, hide vanilla scrollbar, crisp footer, 3D skin on pedestal)"
-    man["header"]["version"] = [1, 0, 36]
-    man["modules"][0]["version"] = [1, 0, 36]
+    man["header"]["name"] = "Celestia Nation Hub ALL v33"
+    man["header"]["description"] = "Celestia Hub + Anarchy v1.9.6 (Calibrated /profil 3D skin on pedestal oval + larger crisp stats text)"
+    man["header"]["version"] = [1, 0, 37]
+    man["modules"][0]["version"] = [1, 0, 37]
     write_json(man_path, man)
 
     out_mcpack = DELIV_DIR / BEDROCK_PACK_NAME
