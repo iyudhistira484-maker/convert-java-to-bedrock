@@ -1,0 +1,60 @@
+# CelestiaAnarchyUI v1.0.0 — Config Ringkas & Siap Pakai
+# Desain khusus Anarchy:
+#   - TANPA item kompas/menu di hotbar (slot 0-8 aman untuk PvP!)
+#   - TANPA auto-popup saat join (tidak mengganggu pemain yang sedang raid/combat!)
+#   - Buka kapan saja dengan /menu (alias: /amenu, /anarchymenu, /canarchy, /panel)
+
+title: "Celestia Anarchy"
+prefix: "<#F5C542><bold>ᴄᴇʟᴇꜱᴛɪᴀ ᴀɴᴀʀᴄʜʏ</bold> <dark_gray>→</dark_gray> "
+
+# Server Velocity tujuan untuk tombol [KE HUB]
+hub-server: "Hub"
+
+# Bedrock Cumulus title tags (JANGAN diubah — wajib cocok dengan ui/server_form.json v17)
+bedrock-tags:
+  main: "§c§a§u§m"
+  info: "§c§a§u§i"
+
+# Push Resource Pack Java (opsional; kosongkan url jika dikirim dari proxy atau pack lain).
+# Pack ini SUDAH berisi Logo + 12 Rank SULTAN-FINAL + Canvas /menu (U+EA00..EB1A)!
+resource-pack:
+  enabled: false
+  url: ""
+  sha1: ""
+  required: false
+  prompt: "<#F5C542>Memuat tampilan <bold>Celestia Anarchy</bold> (logo, rank & /menu)..."
+
+# Perintah untuk setiap kartu & tombol bawah.
+# Sesuaikan jika alias di pluginmu berbeda (contoh: /order vs /orders).
+commands:
+  auction: "ah"
+  orders: "order"
+  bounty: "bounty"
+  duels: "duel"
+  shards: "shard shop"
+  rtp: "rtp"
+  spawn: "spawn"
+  team: "team"
+
+# Isi halaman Info / Stats (PlaceholderAPI otomatis di-parse jika terpasang)
+stats-lines:
+  - "<#F5C542><bold>Statistik Kamu</bold>"
+  - "<gray>Nama: <white>%player_name%"
+  - "<#22C55E>Saldo: <white>$%vault_eco_balance_formatted%"
+  - "<#A78BFA>Shards: <white>%shards_value%"
+  - "<#EF4444>Kills: <white>%statistic_player_kills%"
+  - "<#F97316>Deaths: <white>%statistic_deaths%"
+  - "<#38BDF8>Team: <white>%donutcore_team_name%"
+  - "<#F5C542>Playtime: <white>%statistic_time_played:hours% jam"
+
+# Isi halaman Aturan & Panduan Singkat
+rules-lines:
+  - "<#EF4444><bold>Aturan Celestia Anarchy</bold>"
+  - "<white>1. <gray>PvP, raid & grief diperbolehkan di dunia Anarchy."
+  - "<white>2. <gray>Dilarang hack, cheat, X-Ray, dupe, atau exploit."
+  - "<white>3. <gray>Dilarang lag machine atau menjatuhkan performa server."
+  - "<white>4. <gray>Jaga etika chat: tanpa SARA, doxxing, atau iklan server."
+  - ""
+  - "<#F5C542><bold>Perintah Cepat:</bold>"
+  - "<gray>/ah <dark_gray>• <gray>/order <dark_gray>• <gray>/bounty <dark_gray>• <gray>/duel"
+  - "<gray>/shard shop <dark_gray>• <gray>/rtp <dark_gray>• <gray>/spawn <dark_gray>• <gray>/team"

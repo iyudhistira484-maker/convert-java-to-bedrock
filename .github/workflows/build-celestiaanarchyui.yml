@@ -1,0 +1,61 @@
+name: Build CelestiaAnarchyUI
+
+on:
+  push:
+    paths:
+      - 'CelestiaAnarchyUI/**'
+      - '.github/workflows/build-celestiaanarchyui.yml'
+  pull_request:
+    paths:
+      - 'CelestiaAnarchyUI/**'
+      - '.github/workflows/build-celestiaanarchyui.yml'
+  workflow_dispatch:
+
+jobs:
+  build-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python validation dependencies
+        run: python -m pip install --upgrade pip pillow pyyaml
+
+      - name: Validate YAML configs
+        run: |
+          python -c "import yaml, pathlib; [yaml.safe_load(pathlib.Path(p).read_text('utf-8')) for p in ('CelestiaAnarchyUI/src/main/resources/plugin.yml','CelestiaAnarchyUI/src/main/resources/config.yml')]; print('YAML OK')"
+
+      - name: Set up Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Gradle 8.12.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.12.1'
+
+      - name: Build CelestiaAnarchyUI plugin JAR
+        working-directory: CelestiaAnarchyUI
+        run: |
+          set -o pipefail
+          gradle --no-daemon clean build 2>&1 | tee /tmp/gradle-build.log || {
+            grep -E "error:|symbol:|location:|cannot find|incompatible|FAILURE:|FAILED|Could not |Caused by:|Execution failed" /tmp/gradle-build.log | head -n 35 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit 1
+          }
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: CelestiaAnarchyUI-release
+          path: |
+            CelestiaAnarchyUI/build/libs/CelestiaAnarchyUI-*.jar
+          if-no-files-found: error
