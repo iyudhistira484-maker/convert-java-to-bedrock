@@ -14,7 +14,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 REPO_ROOT = ROOT.parent
 JAVA_ZIP = REPO_ROOT / "deliverables" / "CelestiaAnarchyUI-Java-RP-v1.9.0.zip"
-BEDROCK_MCPACK = REPO_ROOT / "deliverables" / "CelestiaNation-Hub-ALL-v30-ANARCHY-UI-Bedrock-RP.mcpack"
+BEDROCK_MCPACK = REPO_ROOT / "deliverables" / "CelestiaNation-Hub-ALL-v31-ANARCHY-UI-Bedrock-RP.mcpack"
 PLUGIN_YML = ROOT / "src" / "main" / "resources" / "plugin.yml"
 CONFIG_YML = ROOT / "src" / "main" / "resources" / "config.yml"
 
@@ -95,27 +95,25 @@ def main() -> int:
         with zipfile.ZipFile(BEDROCK_MCPACK) as z:
             names = set(z.namelist())
             man = json.loads(z.read("manifest.json").decode("utf-8"))
-            if man["header"]["version"] != [1, 0, 34]:
+            if man["header"]["version"] != [1, 0, 35]:
                 errors.append(f"Unexpected Bedrock version: {man['header']['version']}")
             sf = json.loads(z.read("ui/server_form.json").decode("utf-8"))
-            # Verify v30 Bedrock fixes (clean single factory + direct long_form wrapper + NO static visible/enabled=false + binding_condition=always + collection_details)
-            msc = sf.get("main_screen_content", {})
-            if "celestiahub_server_form_factory" in json.dumps(msc):
-                errors.append("Duplicate celestiahub_server_form_factory still present in main_screen_content!")
-            lf_ctrls = {next(iter(c.keys())): next(iter(c.values())) for c in sf.get("long_form", {}).get("controls", [])}
-            vlf_key = "vanilla_long_form@common_dialogs.main_panel_no_buttons"
-            if vlf_key not in lf_ctrls:
-                errors.append("long_form missing direct vanilla_long_form@common_dialogs.main_panel_no_buttons!")
+            # Verify v31 Bedrock fixes: proven v16 modifications/insert_back pattern on main_screen_content & long_form
+            # (NO bare long_form override colliding with @common_dialogs.main_panel_no_buttons!), NO static visible/enabled=false,
+            # and collection_details binding on every Anarchy form button.
+            msc_txt = json.dumps(sf.get("main_screen_content", {}))
+            if "modifications" not in sf.get("main_screen_content", {}) or "celestiahub_server_form_factory" not in msc_txt:
+                errors.append("main_screen_content must use proven v16 modifications/insert_back celestiahub_server_form_factory!")
+            lf = sf.get("long_form", {})
+            if "modifications" not in lf or "controls" in lf or "type" in lf:
+                errors.append("long_form must use proven v16 modifications/insert_back bindings (never bare override!)")
             else:
-                vlf = lf_ctrls[vlf_key]
-                if vlf.get("visible") is False or vlf.get("enabled") is False:
-                    errors.append("vanilla_long_form must NOT set static visible=false or enabled=false (blocks #visible evaluation!)")
-                lf_exprs = [b.get("source_property_name", "") for b in vlf.get("bindings", []) if b.get("binding_type") == "view"]
-                for req_pfx in ("§c§a§u", "§c§h§u", "§b§c§e"):
-                    if not any(req_pfx in e for e in lf_exprs):
-                        errors.append(f"vanilla_long_form hide expression missing prefix {req_pfx}")
-                if not any(b.get("target_property_name") == "#visible" and b.get("binding_condition") == "always" for b in vlf.get("bindings", [])):
-                    errors.append("vanilla_long_form #visible binding must set binding_condition=always")
+                lf_vals = lf["modifications"][0]["value"]
+                lf_expr = lf_vals[1].get("source_property_name", "")
+                for req_tag in ("§c§a§u§m", "§c§a§u§u", "§c§a§u§p", "§c§a§u§s", "§c§a§u§t", "§c§a§u§h", "§c§a§u§w", "§c§a§u§i",
+                                "§c§h§u§b", "§c§h§u§i", "§c§h§u§w"):
+                    if req_tag not in lf_expr:
+                        errors.append(f"long_form hide expression missing tag {req_tag}")
             # Verify every Anarchy form button carries collection_details binding for reliable clicks
             def _check_btns(node: object, path: str) -> None:
                 if isinstance(node, dict):
@@ -136,9 +134,11 @@ def main() -> int:
                     if k.startswith("celestiaanarchy_"):
                         _check_btns(v, k)
                     if v.get("visible") is False or v.get("enabled") is False:
-                        errors.append(f"{k} must NOT set static visible=false or enabled=false (caused blank screen in v29!)")
-                    if not any(b.get("target_property_name") == "#visible" and b.get("binding_condition") == "always" for b in v.get("bindings", [])):
-                        errors.append(f"{k} #visible binding must set binding_condition=always")
+                        errors.append(f"{k} must NOT set static visible=false or enabled=false!")
+                    if not any(b.get("target_property_name") == "#visible" for b in v.get("bindings", [])):
+                        errors.append(f"{k} missing #visible binding!")
+                    if any("binding_condition" in b for b in v.get("bindings", [])):
+                        errors.append(f"{k} should use clean v16 bindings (no binding_condition override!)")
             if "btn_info" not in json.dumps(sf["celestiaanarchy_menu_screen"]):
                 errors.append("celestiaanarchy_menu_screen missing header btn_info (index 11)!")
             if "info_strip" not in json.dumps(sf["celestiaanarchy_info_screen"]):

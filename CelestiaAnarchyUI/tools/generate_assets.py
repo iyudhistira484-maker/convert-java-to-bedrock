@@ -44,7 +44,7 @@ ANARCHY_LOGO_ZIP = DELIV_DIR / "CelestiaAnarchy-Logo-SULTAN-FINAL-ONLY-Java-RP.z
 HUB_BEDROCK_V16 = DELIV_DIR / "CelestiaNation-Hub-ALL-v16-DYN-BADGE-Bedrock-RP.mcpack"
 
 JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.9.0.zip"
-BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v30-ANARCHY-UI-Bedrock-RP.mcpack"
+BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v31-ANARCHY-UI-Bedrock-RP.mcpack"
 
 TAG_MAIN = "§c§a§u§m"
 TAG_UTIL = "§c§a§u§u"
@@ -873,10 +873,9 @@ def _build_anarchy_bedrock_screens() -> dict:
         return {f"gy_{px}": {"type": "panel", "size": ["100%", px]}}
 
     def tag_visible(tag: str) -> list:
-        expr = f"(not ((#title_text - '{tag}') = #title_text))"
         return [
-            {"binding_name": "#title_text", "binding_condition": "always"},
-            {"binding_type": "view", "binding_condition": "always", "source_property_name": expr, "target_property_name": "#visible"},
+            {"binding_name": "#title_text"},
+            {"binding_type": "view", "source_property_name": f"(not ((#title_text - '{tag}') = #title_text))", "target_property_name": "#visible"},
         ]
 
     util_rows = []
@@ -1574,53 +1573,16 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
     sf_path = b_root / "ui" / "server_form.json"
     sf = json.loads(sf_path.read_text(encoding="utf-8"))
 
-    # Replace main_screen_content cleanly (single server_form_factory, full-screen bounds, custom_form preserved!)
-    sf["main_screen_content"] = {
-        "type": "panel",
-        "size": ["100%", "100%"],
-        "controls": [{
-            "server_form_factory": {
-                "type": "factory",
-                "control_ids": {
-                    "long_form": "@server_form.long_form",
-                    "custom_form": "@server_form.custom_form",
-                },
-            }
-        }],
-    }
-
-    # Replace long_form directly (no fragile modifications insert_back on absent bindings array!)
-    # Short 3-prefix guard matches ALL Anarchy (§c§a§u*), Hub (§c§h§u*), and legacy Earth (§b§c§e*) tags.
-    hide_vanilla_expr = "((#title_text - '§c§a§u' - '§c§h§u' - '§b§c§e') = #title_text)"
-    sf["long_form"] = {
-        "type": "panel",
-        "size": ["100%", "100%"],
-        "controls": [
-            {
-                "vanilla_long_form@common_dialogs.main_panel_no_buttons": {
-                    "$title_panel": "common_dialogs.standard_title_label",
-                    "$title_size": ["100% - 15px", 10],
-                    "$title_max_size": ["100% - 15px", 10],
-                    "size": [225, 200],
-                    "$text_name": "#title_text",
-                    "$title_text_binding_type": "none",
-                    "$child_control": "server_form.long_form_panel",
-                    "layer": 2,
-                    # NO static visible=false / enabled=false! Default binding_condition (always_when_visible)
-                    # prevents hidden controls from ever re-evaluating #visible (caused blank screen in v29!).
-                    "bindings": [
-                        {"binding_name": "#title_text", "binding_condition": "always"},
-                        {"binding_type": "view", "binding_condition": "always", "source_property_name": hide_vanilla_expr, "target_property_name": "#visible"},
-                    ],
-                }
-            },
-            {
-                "celestiahub_long_form_router@server_form.celestiahub_long_form_router": {
-                    "layer": 10,
-                }
-            },
-        ],
-    }
+    # Keep v16's PROVEN main_screen_content (modifications/insert_back -> celestiahub_server_form_factory)
+    # and v16's PROVEN long_form (modifications/insert_back -> bindings)!
+    # Replacing bare "long_form" (without @common_dialogs.main_panel_no_buttons) in v29/v30 collided
+    # with vanilla's inheritance merge and made BOTH Hub Welcome & Anarchy render completely blank!
+    lf_bind = sf["long_form"]["modifications"][0]["value"][1]
+    expr = lf_bind["source_property_name"]
+    for t in (TAG_MAIN, TAG_UTIL, TAG_PROF, TAG_SPAWN, TAG_TEAM, TAG_HUB, TAG_WARPS, TAG_INFO):
+        assert t not in expr, f"Tag {t} already in long_form!"
+        expr = expr.replace("(#title_text - ", f"(#title_text - '{t}' - ", 1)
+    lf_bind["source_property_name"] = expr
 
     router_ctrls = sf["celestiahub_long_form_router"]["controls"]
     router_ctrls.extend([
@@ -1646,8 +1608,8 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
             for item in node:
                 _bump_layers(item, delta)
 
-    # Elevate ALL Anarchy & Hub layers above vanilla_long_form (layer 2).
-    # NEVER set static visible=false / enabled=false on routed screens — always evaluate #visible with binding_condition=always!
+    # Elevate ALL Anarchy & Hub layers above vanilla long_form (layer 2), keeping exact v16 bindings format
+    # (no static visible=false / enabled=false, no #enabled, no binding_condition override!).
     for scr_name, scr in anarchy_screens.items():
         if scr_name.endswith("_screen"):
             scr.pop("visible", None)
@@ -1670,23 +1632,16 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
         hscr = sf[hub_scr_name]
         hscr.pop("visible", None)
         hscr.pop("enabled", None)
-        hb = hscr.get("bindings", [])
-        if len(hb) == 2 and "source_property_name" in hb[1]:
-            h_expr = hb[1]["source_property_name"]
-            hscr["bindings"] = [
-                {"binding_name": "#title_text", "binding_condition": "always"},
-                {"binding_type": "view", "binding_condition": "always", "source_property_name": h_expr, "target_property_name": "#visible"},
-            ]
         _bump_layers(hscr, 10)
 
     write_json(sf_path, sf)
 
     man_path = b_root / "manifest.json"
     man = json.loads(man_path.read_text(encoding="utf-8"))
-    man["header"]["name"] = "Celestia Nation Hub ALL v30"
-    man["header"]["description"] = "Celestia Anarchy v1.9.3 + Hub Welcome Fix (no static visible=false + binding_condition=always)"
-    man["header"]["version"] = [1, 0, 34]
-    man["modules"][0]["version"] = [1, 0, 34]
+    man["header"]["name"] = "Celestia Nation Hub ALL v31"
+    man["header"]["description"] = "Celestia Hub + Anarchy v1.9.4 (Proven v16 Factory/LongForm Merge + collection_details + Bright Colors)"
+    man["header"]["version"] = [1, 0, 35]
+    man["modules"][0]["version"] = [1, 0, 35]
     write_json(man_path, man)
 
     out_mcpack = DELIV_DIR / BEDROCK_PACK_NAME
