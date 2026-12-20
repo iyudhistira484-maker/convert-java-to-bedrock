@@ -29,9 +29,13 @@ public final class MenuCommand implements CommandExecutor {
         }
         if (args.length >= 1) {
             switch (args[0].toLowerCase(Locale.ROOT)) {
+                case "spawn", "lokasi" -> plugin.uiService().openSpawn(player);
+                case "warp", "warps" -> plugin.uiService().openWarps(player);
+                case "team", "teams", "clan" -> plugin.uiService().openTeam(player);
                 case "profil", "profile", "stats", "pstats" -> plugin.uiService().openProfile(player);
                 case "util", "utilitas", "utility", "lain", "lainnya", "more" -> plugin.uiService().openUtil(player);
-                case "rules", "aturan", "info" -> plugin.uiService().openInfo(player, true);
+                case "hub", "lobby" -> plugin.uiService().openHub(player);
+                case "rules", "aturan", "info", "fitur" -> plugin.uiService().openInfo(player, true);
                 default -> plugin.uiService().openMain(player);
             }
             return true;

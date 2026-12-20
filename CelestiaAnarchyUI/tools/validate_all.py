@@ -13,8 +13,8 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO_ROOT = ROOT.parent
-JAVA_ZIP = REPO_ROOT / "deliverables" / "CelestiaAnarchyUI-Java-RP-v1.6.0.zip"
-BEDROCK_MCPACK = REPO_ROOT / "deliverables" / "CelestiaNation-Hub-ALL-v25-ANARCHY-UI-Bedrock-RP.mcpack"
+JAVA_ZIP = REPO_ROOT / "deliverables" / "CelestiaAnarchyUI-Java-RP-v1.7.0.zip"
+BEDROCK_MCPACK = REPO_ROOT / "deliverables" / "CelestiaNation-Hub-ALL-v26-ANARCHY-UI-Bedrock-RP.mcpack"
 PLUGIN_YML = ROOT / "src" / "main" / "resources" / "plugin.yml"
 CONFIG_YML = ROOT / "src" / "main" / "resources" / "config.yml"
 
@@ -95,7 +95,7 @@ def main() -> int:
         with zipfile.ZipFile(BEDROCK_MCPACK) as z:
             names = set(z.namelist())
             man = json.loads(z.read("manifest.json").decode("utf-8"))
-            if man["header"]["version"] != [1, 0, 29]:
+            if man["header"]["version"] != [1, 0, 30]:
                 errors.append(f"Unexpected Bedrock version: {man['header']['version']}")
             sf = json.loads(z.read("ui/server_form.json").decode("utf-8"))
             lf_expr = sf["long_form"]["modifications"][0]["value"][1]["source_property_name"]
@@ -117,14 +117,16 @@ def main() -> int:
                 if r not in router_txt:
                     errors.append(f"Router missing {r}")
             for ref in ("panel_bg", "sub_bg", "portrait_box", "stat_box", "hub_box", "team_box", "crest",
-                        "right_title", "util_title", "prof_title", "spawn_title", "warps_title", "team_title", "hub_title",
+                        "right_title", "util_title", "prof_title", "spawn_title", "warps_title", "info_title", "team_title", "hub_title",
+                        "info_box",
                         "btn_close", "btn_close_hover", "btn_back", "btn_back_hover",
                         "rail_spawn", "rail_team", "rail_profil", "rail_util", "rail_hub",
                         "card_auction", "card_orders", "card_bounty", "card_duels", "card_shards", "card_rtp",
                         "util_shop", "util_sell", "util_crates", "util_home", "util_warp", "util_ec", "util_lb", "util_settings",
                         "prof_settings", "prof_stats", "prof_lb", "prof_team",
                         "spawn_tp", "spawn_afk", "spawn_warps", "spawn_rtp",
-                        "warp_spawn", "warp_crates", "warp_shop", "warp_afk", "warp_billford", "warp_rtpzone", "warp_nether", "warp_end",
+                        "warp_spawn", "warp_crates", "warp_shop", "warp_afk", "warp_billford", "warp_rtpzone", "warp_nether", "warp_end", "warp_overworld",
+                        "info_nv", "info_discord", "info_media", "info_rules", "info_worth", "info_billford",
                         "team_gui", "team_home", "team_sethome", "team_chat",
                         "hub_confirm", "hub_cancel"):
                 tpath = f"textures/ui/celestiaanarchy/{ref}.png"

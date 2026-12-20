@@ -2,7 +2,7 @@ name: CelestiaAnarchyUI
 version: '${version}'
 main: net.celestianation.celestiaanarchyui.CelestiaAnarchyUIPlugin
 api-version: '1.21'
-description: Signature midnight-indigo /menu with 5/5 dedicated left-rail sub-pages and full 8-warp menu (Java 1.21.11 Canvas + Bedrock Cumulus Form v25). 26 official Mojang 1.21.11 icons.
+description: Signature midnight-indigo /menu with 8 custom pages (5/5 rail sub-pages + 9/9 warps + framed Info & Fitur), live 3D skin /profil, and 32 official Mojang 1.21.11 icons (Java 1.21.11 + Bedrock v26).
 author: CelestiaNation
 softdepend:
   - floodgate
@@ -12,7 +12,7 @@ commands:
   menu:
     description: Buka menu cepat Celestia Anarchy
     aliases: [amenu, anarchymenu, canarchy, panel]
-    usage: /menu [profil|utilitas|stats|aturan]
+    usage: /menu [spawn|warps|team|profil|utilitas|hub|info|aturan]
   profil:
     description: Buka halaman Profil & statistik pemain Celestia Anarchy
     aliases: [profile, pstats]

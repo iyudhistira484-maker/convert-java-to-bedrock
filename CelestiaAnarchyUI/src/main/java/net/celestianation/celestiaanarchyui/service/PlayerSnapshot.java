@@ -80,14 +80,35 @@ public final class PlayerSnapshot {
     }
 
     private static String resolveRank(CelestiaAnarchyUIPlugin plugin, Player player) {
-        String raw = resolvePapi(plugin, player, "%luckperms_primary_group_name%",
-                resolvePapi(plugin, player, "%vault_prefix%", "MEMBER"));
-        // Strip legacy color codes / brackets into clean badge text to avoid broken MiniMessage tags
-        String clean = raw.replaceAll("(?i)[§&][0-9a-fk-orx]", "").replaceAll("&#[0-9a-fA-F]{6}", "").trim();
-        if (clean.isEmpty()) {
-            clean = "MEMBER";
+        // 1) Prefer LuckPerms group name (plain ASCII, never corrupted by custom badge glyphs)
+        String group = resolvePapi(plugin, player, "%luckperms_primary_group_name%", "");
+        if (!group.isBlank()) {
+            String cleanGroup = sanitizeAsciiRank(group);
+            if (!cleanGroup.isEmpty()) {
+                return "<#C6DEFF>[" + MM.escapeTags(cleanGroup.toUpperCase(Locale.ROOT)) + "]";
+            }
         }
-        return "<#C6DEFF>[" + MM.escapeTags(clean.toUpperCase(Locale.ROOT)) + "]";
+        // 2) Fallback to Vault prefix, stripping legacy colors, hex codes & PUA Unicode badge glyphs
+        //    so custom SULTAN-FINAL icon prefixes never render as broken "[□]" characters in /profil.
+        String prefix = resolvePapi(plugin, player, "%vault_prefix%", "");
+        String cleanPrefix = sanitizeAsciiRank(prefix);
+        if (!cleanPrefix.isEmpty()) {
+            return "<#C6DEFF>[" + MM.escapeTags(cleanPrefix.toUpperCase(Locale.ROOT)) + "]";
+        }
+        return "<#C6DEFF>[MEMBER]";
+    }
+
+    private static String sanitizeAsciiRank(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return "";
+        }
+        return raw
+                .replaceAll("(?i)[§&][0-9a-fk-orx]", "")
+                .replaceAll("&#[0-9a-fA-F]{6}", "")
+                .replaceAll("[\\uE000-\\uF8FF]", "")
+                .replaceAll("[^A-Za-z0-9_+\\- ]", "")
+                .replaceAll("\\s+", " ")
+                .trim();
     }
 
     private static int parseIntFallback(String s, int fallback) {

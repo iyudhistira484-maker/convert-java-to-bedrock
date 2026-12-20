@@ -43,8 +43,8 @@ DIST_DIR = ANARCHY_ROOT / "dist"
 ANARCHY_LOGO_ZIP = DELIV_DIR / "CelestiaAnarchy-Logo-SULTAN-FINAL-ONLY-Java-RP.zip"
 HUB_BEDROCK_V16 = DELIV_DIR / "CelestiaNation-Hub-ALL-v16-DYN-BADGE-Bedrock-RP.mcpack"
 
-JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.6.0.zip"
-BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v25-ANARCHY-UI-Bedrock-RP.mcpack"
+JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.7.0.zip"
+BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v26-ANARCHY-UI-Bedrock-RP.mcpack"
 
 TAG_MAIN = "§c§a§u§m"
 TAG_UTIL = "§c§a§u§u"
@@ -114,7 +114,7 @@ UTIL_CARDS = [
 SPAWN_CARDS = [
     {"id": "spawn_tp",    "icon": "spawn", "title": "SPAWN UTAMA",  "sub": "/spawn · titik awal",     "accent": PAL["ice"]},
     {"id": "spawn_afk",   "icon": "afk",   "title": "AFK ZONE",     "sub": "/afk · kumpul shards",    "accent": PAL["orchid"]},
-    {"id": "spawn_warps", "icon": "warp",  "title": "DAFTAR WARPS", "sub": "8 lokasi cepat server",   "accent": PAL["ice"]},
+    {"id": "spawn_warps", "icon": "warp",  "title": "DAFTAR WARPS", "sub": "9 lokasi lengkap server", "accent": PAL["ice"]},
     {"id": "spawn_rtp",   "icon": "rtp",   "title": "RTP ACAK",     "sub": "/rtp · keluar aman",      "accent": PAL["orchid"]},
 ]
 WARP_CARDS = [
@@ -126,6 +126,14 @@ WARP_CARDS = [
     {"id": "rtpzone",  "icon": "rtpzone",  "title": "RTP ZONE", "sub": "/warp rtpzone · pvp",      "accent": PAL["orchid"]},
     {"id": "nether",   "icon": "nether",   "title": "NETHER",   "sub": "/warp nether · portal",    "accent": PAL["orchid"]},
     {"id": "end",      "icon": "end",      "title": "END",      "sub": "/warp end · portal",       "accent": PAL["ice"]},
+]
+INFO_CARDS = [
+    {"id": "nv",       "icon": "nv",       "title": "NIGHT VISION", "sub": "/nv · terang / normal",     "accent": PAL["ice"]},
+    {"id": "discord",  "icon": "discord",  "title": "DISCORD",      "sub": "/discord · komunitas",      "accent": PAL["orchid"]},
+    {"id": "media",    "icon": "media",    "title": "MEDIA",        "sub": "/media · rank creator",     "accent": PAL["ice"]},
+    {"id": "rules",    "icon": "rules",    "title": "RULES",        "sub": "/rules · aturan lengkap",   "accent": PAL["orchid"]},
+    {"id": "worth",    "icon": "worth",    "title": "WORTH",        "sub": "/worth · cek harga item",   "accent": PAL["ice"]},
+    {"id": "billford", "icon": "billford", "title": "BILLFORD",     "sub": "/billford · gui trade",     "accent": PAL["orchid"]},
 ]
 TEAM_CARDS = [
     {"id": "team_gui",     "icon": "team",   "title": "TEAM GUI",    "sub": "/team · anggota & izin",  "accent": PAL["ice"]},
@@ -323,6 +331,75 @@ def build_util_card(card: dict, hovered: bool = False) -> Image.Image:
     return btn
 
 
+def build_warp_card(card: dict, hovered: bool = False) -> Image.Image:
+    """396x68 @ 2x (198x34 logical) crisp card for 9-warp page (4x2 + full-width OVERWORLD)."""
+    w, h = 396, 68
+    acc: RGBA = card["accent"]
+    face = PAL["tile_hi"] if hovered else PAL["tile"]
+    rim = acc if hovered else PAL["tile_rim"]
+    btn = tactile_tile((w, h), 10, face, rim, PAL["tile_top"], PAL["tile_lip"], hovered=hovered)
+
+    sock = rounded_rect((48, 48), 8, PAL["socket"], outline=acc if hovered else PAL["socket_rim"], border=2, ss=2)
+    btn.alpha_composite(sock, (12, 8))
+    btn.alpha_composite(load_mc_icon(card.get("icon", card["id"]), 30), (12 + 9, 8 + 9))
+
+    title_col = (PAL["ice_hi"] if acc == PAL["ice"] else PAL["orchid_hi"]) if hovered else PAL["text"]
+    draw_mc_text(btn, 74, 13, card["title"], title_col, scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
+    draw_mc_text(btn, 74, 38, card["sub"].upper(), PAL["text"] if hovered else PAL["muted"],
+                 scale=1, shadow=PAL["shadow"], shadow_offset=(0, 1), tracking=1)
+    ImageDraw.Draw(btn).rectangle([w - 22, 9, w - 12, 12], fill=acc)
+    if hovered:
+        ImageDraw.Draw(btn).polygon([(w - 24, h - 26), (w - 16, h - 20), (w - 24, h - 14)], fill=acc)
+    return btn
+
+
+def build_warp_wide_card(hovered: bool = False) -> Image.Image:
+    """816x64 @ 2x (408x32 logical) full-width OVERWORLD warp card."""
+    w, h = 816, 64
+    acc: RGBA = PAL["ice"]
+    face = PAL["tile_hi"] if hovered else PAL["tile"]
+    rim = acc if hovered else PAL["tile_rim"]
+    btn = tactile_tile((w, h), 10, face, rim, PAL["tile_top"], PAL["tile_lip"], hovered=hovered)
+
+    sock = rounded_rect((44, 44), 8, PAL["socket"], outline=acc if hovered else PAL["socket_rim"], border=2, ss=2)
+    btn.alpha_composite(sock, (12, 8))
+    btn.alpha_composite(load_mc_icon("overworld", 28), (12 + 8, 8 + 8))
+
+    title_col = PAL["ice_hi"] if hovered else PAL["text"]
+    draw_mc_text(btn, 70, 19, "OVERWORLD", title_col, scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
+    draw_mc_text(btn, 260, 22, "/WARP OVERWORLD  ·  GERBANG PORTAL DUNIA UTAMA",
+                 PAL["text"] if hovered else PAL["muted"], scale=1, shadow=PAL["shadow"], shadow_offset=(0, 1), tracking=1)
+    ImageDraw.Draw(btn).rectangle([w - 24, 9, w - 13, 12], fill=acc)
+    ImageDraw.Draw(btn).polygon([(w - 28, h // 2 - 7), (w - 18, h // 2 - 1), (w - 28, h // 2 + 5)],
+                                fill=PAL["ice_hi"] if hovered else PAL["muted"])
+    return btn
+
+
+def build_info_strip_java() -> Image.Image:
+    """816x88 @ 2x (408x44 logical) clean 3-line summary banner for INFO & FITUR page."""
+    w, h = 816, 88
+    im = rounded_rect((w, h), 10, PAL["rail_bg"], outline=PAL["rail_rim"], border=2, ss=2)
+    ImageDraw.Draw(im).rectangle([20, 18, 26, 70], fill=PAL["orchid"])
+    draw_mc_text(im, 42, 14, "CELESTIA ANARCHY  ·  PURPUR 1.21.11  ·  JAVA & BEDROCK",
+                 PAL["ice_hi"], scale=1, shadow=PAL["shadow"], shadow_offset=(0, 1), tracking=1)
+    draw_mc_text(im, 42, 38, "PVP AKTIF  ·  HARD  ·  KEEPINVENTORY NONAKTIF  ·  NO CHEAT / DUPE",
+                 PAL["text"], scale=1, shadow=PAL["shadow"], shadow_offset=(0, 1), tracking=1)
+    draw_mc_text(im, 42, 62, "RTP: OVERWORLD 175K  ·  NETHER 7.5K  ·  END 225K",
+                 PAL["muted"], scale=1, shadow=PAL["shadow"], shadow_offset=(0, 1), tracking=1)
+    return im
+
+
+def build_prof_banner_java() -> Image.Image:
+    """720x48 @ 2x (360x24 logical) sleek header banner for Java /profil dialog above live PLAYER_HEAD."""
+    w, h = 720, 48
+    im = rounded_rect((w, h), 10, PAL["rail_bg"], outline=PAL["rail_rim"], border=2, ss=2)
+    ImageDraw.Draw(im).rectangle([16, 12, 22, 36], fill=PAL["ice"])
+    draw_mc_text(im, 36, 13, "PROFIL PEMAIN", PAL["ice_hi"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
+    draw_mc_text(im, 420, 17, "SKIN 3D ASLI  ·  STATS LIVE", PAL["muted"], scale=1, shadow=PAL["shadow"], shadow_offset=(0, 1), tracking=1)
+    ImageDraw.Draw(im).rectangle([w - 28, 10, w - 16, 13], fill=PAL["orchid"])
+    return im
+
+
 def build_prof_action_btn(icon_name: str, label: str, acc: RGBA, hovered: bool = False) -> Image.Image:
     """272x56 @ 2x (136x28 logical) crisp action tile for PROFIL 2x2 grid."""
     w, h = 272, 56
@@ -462,13 +539,17 @@ def build_all_sprites() -> Dict[str, Image.Image]:
     s["util_title"] = build_header_title("UTILITAS & FITUR", "AKSES CEPAT MODUL DONUTCORE")
     s["prof_title"] = build_header_title("PROFIL PEMAIN", "SKIN, STATISTIK & KONEKSI")
     s["spawn_title"] = build_header_title("SPAWN & LOKASI", "PILIH DESTINASI CEPAT")
-    s["warps_title"] = build_header_title("DAFTAR WARPS", "8 LOKASI CEPAT SERVER")
+    s["warps_title"] = build_header_title("DAFTAR WARPS", "9 LOKASI LENGKAP SERVER")
+    s["info_title"] = build_header_title("INFO & FITUR", "ATURAN, KOMUNITAS & PINTASAN")
     s["team_title"] = build_header_title("MENU TEAM", "KELOLA SQUAD & MARKAS")
     s["hub_title"] = build_header_title("PINDAH KE HUB", "KONFIRMASI PINDAH SERVER")
     s["hub_banner"] = build_hub_banner_java()
     s["team_strip"] = build_team_strip_java()
+    s["info_strip"] = build_info_strip_java()
+    s["prof_banner"] = build_prof_banner_java()
     s["hub_box"] = build_info_box_bedrock(408, 92)
     s["team_box"] = build_info_box_bedrock(408, 34)
+    s["info_box"] = build_info_box_bedrock(408, 44)
     s["btn_close"] = build_close_btn(False)
     s["btn_close_hover"] = build_close_btn(True)
     s["btn_info"] = build_info_btn(False)
@@ -492,8 +573,13 @@ def build_all_sprites() -> Dict[str, Image.Image]:
         s[f"util_{c['id']}"] = build_util_card(c, False)
         s[f"util_{c['id']}_hover"] = build_util_card(c, True)
     for c in WARP_CARDS:
-        s[f"warp_{c['id']}"] = build_util_card(c, False)
-        s[f"warp_{c['id']}_hover"] = build_util_card(c, True)
+        s[f"warp_{c['id']}"] = build_warp_card(c, False)
+        s[f"warp_{c['id']}_hover"] = build_warp_card(c, True)
+    s["warp_overworld"] = build_warp_wide_card(False)
+    s["warp_overworld_hover"] = build_warp_wide_card(True)
+    for c in INFO_CARDS:
+        s[f"info_{c['id']}"] = build_util_card(c, False)
+        s[f"info_{c['id']}_hover"] = build_util_card(c, True)
 
     s["prof_settings"] = build_prof_action_btn("settings", "SETTINGS", PAL["ice"], False)
     s["prof_settings_hover"] = build_prof_action_btn("settings", "SETTINGS", PAL["ice"], True)
@@ -577,7 +663,7 @@ def build_java_rp(sprites: Dict[str, Image.Image]) -> Path:
 
     def add_glyph(cp: int, rel: str, img: Image.Image, height: int, y_top: int, pin: bool = True) -> None:
         assert cp not in used_cps, f"duplicate cp {hex(cp)}"
-        assert 0xEA00 <= cp <= 0xEAFF, f"cp out of range: {hex(cp)}"
+        assert 0xEA00 <= cp <= 0xECFF and not (0xEB00 <= cp <= 0xEBFF), f"cp out of range: {hex(cp)}"
         assert img.width <= 256 and img.height <= 256, f"{rel} size {img.size} > 256"
         used_cps.add(cp)
         ascent = 7 - y_top
@@ -665,16 +751,25 @@ def build_java_rp(sprites: Dict[str, Image.Image]) -> Path:
     add_tiled(0xEAC6, "hub_cancel", sprites["hub_cancel"], 2, 1, 46, 164)
     add_tiled(0xEAC8, "hub_banner", sprites["hub_banner"], 4, 1, 92, 52)
 
-    # DAFTAR WARPS sub-screen (U+EAD0..EAEF)
+    # DAFTAR WARPS sub-screen (U+EAD0..EAF3): 4x2 compact (34px) + full-width OVERWORLD (32px)
     add_tiled(0xEAD0, "warps_title", sprites["warps_title"], 2, 1, 20, 14)
     for i, c in enumerate(WARP_CARDS):
-        add_tiled(0xEAE0 + i * 2, f"warp_{c['id']}", sprites[f"warp_{c['id']}"], 2, 1, 42, 48 + (i // 2) * 48)
+        add_tiled(0xEAE0 + i * 2, f"warp_{c['id']}", sprites[f"warp_{c['id']}"], 2, 1, 34, 46 + (i // 2) * 39)
+    add_tiled(0xEAF0, "warp_overworld", sprites["warp_overworld"], 4, 1, 32, 202)
+    add_glyph(0xEAF4, "hit_204", make_hit_rect(204, 9), 9, 0, pin=False)
+
+    # INFO & FITUR sub-screen (U+EC00..EC1B) + Java /profil header banner (U+EC20..EC23)
+    add_tiled(0xEC00, "info_title", sprites["info_title"], 2, 1, 20, 14)
+    add_tiled(0xEC04, "info_strip", sprites["info_strip"], 4, 1, 44, 44)
+    for i, c in enumerate(INFO_CARDS):
+        add_tiled(0xEC10 + i * 2, f"info_{c['id']}", sprites[f"info_{c['id']}"], 2, 1, 42, 98 + (i // 2) * 48)
+    add_tiled(0xEC20, "prof_banner", sprites["prof_banner"], 4, 1, 24, 0)
 
     write_json(j_font / "canvas.json", {"providers": providers})
 
     mcmeta_path = java_root / "pack.mcmeta"
     mcmeta = json.loads(mcmeta_path.read_text(encoding="utf-8"))
-    mcmeta["pack"]["description"] = "Celestia Anarchy UI v1.6.0 (Full 8-Warp Menu + 5/5 Rail Sub-Pages + Vanilla 1.21.11 Icons) + SULTAN-FINAL"
+    mcmeta["pack"]["description"] = "Celestia Anarchy UI v1.7.0 (9 Warps + Framed Info + 32 Official Mojang 1.21.11 Icons) + SULTAN-FINAL"
     write_json(mcmeta_path, mcmeta)
 
     out_zip = DELIV_DIR / JAVA_PACK_NAME
@@ -770,16 +865,36 @@ def _build_anarchy_bedrock_screens() -> dict:
     for r in range(4):
         c0, c1 = WARP_CARDS[r * 2], WARP_CARDS[r * 2 + 1]
         if r > 0:
-            warp_rows.append(gy(6))
+            warp_rows.append(gy(5))
         warp_rows.append({
             f"wrow_{r}": {
                 "type": "stack_panel",
                 "orientation": "horizontal",
+                "size": [408, 34],
+                "controls": [
+                    btn_ctrl(r * 2, f"warp_{c0['id']}", 198, 34),
+                    gx(12),
+                    btn_ctrl(r * 2 + 1, f"warp_{c1['id']}", 198, 34),
+                ],
+            }
+        })
+    warp_rows.append(gy(5))
+    warp_rows.append({"wrow_overworld": {"type": "panel", "size": [408, 32], "controls": [btn_ctrl(8, "warp_overworld", 408, 32)]}})
+
+    info_rows = []
+    for r in range(3):
+        c0, c1 = INFO_CARDS[r * 2], INFO_CARDS[r * 2 + 1]
+        if r > 0:
+            info_rows.append(gy(6))
+        info_rows.append({
+            f"irow_{r}": {
+                "type": "stack_panel",
+                "orientation": "horizontal",
                 "size": [408, 42],
                 "controls": [
-                    btn_ctrl(r * 2, f"warp_{c0['id']}", 198, 42),
+                    btn_ctrl(r * 2, f"info_{c0['id']}", 198, 42),
                     gx(12),
-                    btn_ctrl(r * 2 + 1, f"warp_{c1['id']}", 198, 42),
+                    btn_ctrl(r * 2 + 1, f"info_{c1['id']}", 198, 42),
                 ],
             }
         })
@@ -1312,7 +1427,7 @@ def _build_anarchy_bedrock_screens() -> dict:
                                                         "anchor_from": "right_middle",
                                                         "anchor_to": "right_middle",
                                                         "controls": [
-                                                            btn_ctrl(8, "btn_back", 70, 19),
+                                                            btn_ctrl(9, "btn_back", 70, 19),
                                                             gx(7),
                                                             {"close_btn@server_form.celestiaanarchy_close_button": {}},
                                                         ],
@@ -1321,7 +1436,7 @@ def _build_anarchy_bedrock_screens() -> dict:
                                             ],
                                         }
                                     },
-                                    gy(14),
+                                    gy(12),
                                     *warp_rows,
                                 ],
                             }
@@ -1330,7 +1445,7 @@ def _build_anarchy_bedrock_screens() -> dict:
                 },
             ],
         },
-        # 8) INFO / RULES scrollable screen (§c§a§u§i)
+        # 8) INFO & FITUR framed screen (§c§a§u§i): 440x248 info strip + 2x3 quick-action grid (0..5) + back (6)
         "celestiaanarchy_info_screen": {
             "type": "panel",
             "size": ["100%", "100%"],
@@ -1338,60 +1453,72 @@ def _build_anarchy_bedrock_screens() -> dict:
             "controls": [
                 {"dim_bg": {"type": "image", "texture": "textures/ui/Black", "alpha": 0.72, "size": ["100%", "100%"], "layer": 1}},
                 {
-                    "sub_frame": {
+                    "info_frame": {
                         "type": "image",
                         "texture": "textures/ui/celestiaanarchy/sub_bg",
-                        "size": ["86%", "80%"],
-                        "max_size": [390, 224],
-                        "min_size": [250, 155],
+                        "size": [440, 248],
                         "anchor_from": "center",
                         "anchor_to": "center",
                         "layer": 2,
                         "controls": [{
-                            "sub_inner": {
+                            "info_body": {
                                 "type": "stack_panel",
                                 "orientation": "vertical",
-                                "size": ["100% - 32px", "100% - 24px"],
-                                "anchor_from": "center",
-                                "anchor_to": "center",
+                                "size": [408, 222],
+                                "anchor_from": "top_left",
+                                "anchor_to": "top_left",
+                                "offset": [16, 14],
                                 "layer": 3,
                                 "controls": [
                                     {
-                                        "sub_header": {
+                                        "info_header": {
                                             "type": "panel",
-                                            "size": ["100%", 22],
+                                            "size": ["100%", 20],
                                             "controls": [
+                                                {"i_title": {"type": "image", "texture": "textures/ui/celestiaanarchy/info_title", "size": [180, 20], "anchor_from": "left_middle", "anchor_to": "left_middle"}},
                                                 {
-                                                    "sub_title": {
-                                                        "type": "label",
-                                                        "text": "#text",
-                                                        "color": [0.58, 0.74, 0.99],
-                                                        "shadow": True,
-                                                        "anchor_from": "left_middle",
-                                                        "anchor_to": "left_middle",
-                                                        "layer": 5,
-                                                        "bindings": [
-                                                            {"binding_name": "#title_text"},
-                                                            {"binding_type": "view", "source_property_name": f"(#title_text - '{TAG_INFO}')", "target_property_name": "#text"},
+                                                    "i_actions": {
+                                                        "type": "stack_panel",
+                                                        "orientation": "horizontal",
+                                                        "size": [96, 19],
+                                                        "anchor_from": "right_middle",
+                                                        "anchor_to": "right_middle",
+                                                        "controls": [
+                                                            btn_ctrl(6, "btn_back", 70, 19),
+                                                            gx(7),
+                                                            {"close_btn@server_form.celestiaanarchy_close_button": {}},
                                                         ],
                                                     }
                                                 },
-                                                {"close_btn@server_form.celestiaanarchy_close_button": {"anchor_from": "right_middle", "anchor_to": "right_middle"}},
                                             ],
                                         }
                                     },
-                                    gy(6),
+                                    gy(10),
                                     {
-                                        "scroll@common.scrolling_panel": {
-                                            "size": ["100%", "fill"],
-                                            "$show_background": False,
-                                            "$scrolling_content": "server_form.long_form_scrolling_content",
-                                            "$scroll_size": [5, "100% - 4px"],
-                                            "$scrolling_pane_size": ["100% - 4px", "100% - 2px"],
-                                            "$scrolling_pane_offset": [2, 0],
-                                            "$scroll_bar_right_padding_size": [0, 0],
+                                        "info_box": {
+                                            "type": "image",
+                                            "texture": "textures/ui/celestiaanarchy/info_box",
+                                            "size": [408, 44],
+                                            "controls": [
+                                                {
+                                                    "info_text": {
+                                                        "type": "label",
+                                                        "text": "#form_text",
+                                                        "color": [0.78, 0.87, 1.0],
+                                                        "font_scale_factor": 0.68,
+                                                        "size": [384, 34],
+                                                        "text_alignment": "left",
+                                                        "anchor_from": "center",
+                                                        "anchor_to": "center",
+                                                        "layer": 5,
+                                                        "bindings": [{"binding_name": "#form_text"}],
+                                                    }
+                                                }
+                                            ],
                                         }
                                     },
+                                    gy(10),
+                                    *info_rows,
                                 ],
                             }
                         }],
@@ -1448,10 +1575,10 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
 
     man_path = b_root / "manifest.json"
     man = json.loads(man_path.read_text(encoding="utf-8"))
-    man["header"]["name"] = "Celestia Nation Hub ALL v25"
-    man["header"]["description"] = "Celestia Anarchy v1.6.0 (Full 8-Warp Menu + 5/5 Rail Sub-Pages + Vanilla 1.21.11 Icons) + SULTAN-FINAL"
-    man["header"]["version"] = [1, 0, 29]
-    man["modules"][0]["version"] = [1, 0, 29]
+    man["header"]["name"] = "Celestia Nation Hub ALL v26"
+    man["header"]["description"] = "Celestia Anarchy v1.7.0 (9 Warps + Framed Info + 32 Official Mojang 1.21.11 Icons) + SULTAN-FINAL"
+    man["header"]["version"] = [1, 0, 30]
+    man["modules"][0]["version"] = [1, 0, 30]
     write_json(man_path, man)
 
     out_mcpack = DELIV_DIR / BEDROCK_PACK_NAME
@@ -1497,7 +1624,7 @@ def build_preview(sprites: Dict[str, Image.Image]) -> Path:
     canvas = Image.new("RGBA", (pw, ph), (9, 7, 17, 255))
 
     # 1) Main /menu
-    draw_mc_text(canvas, 40, 24, "1. /MENU UTAMA V1.6.0  ·  5/5 RAIL PAGES + 8-WARP LENGKAP",
+    draw_mc_text(canvas, 40, 24, "1. /MENU UTAMA V1.7.0  ·  8 HALAMAN LENGKAP + 9 WARPS + INFO",
                  PAL["ice_hi"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2))
     ox, oy = 40, 52
     canvas.alpha_composite(sprites["panel_bg"], (ox, oy))
@@ -1616,8 +1743,8 @@ def build_preview(sprites: Dict[str, Image.Image]) -> Path:
     canvas.alpha_composite(sprites["hub_confirm_hover"], (ox + 32, oy + 328))
     canvas.alpha_composite(sprites["hub_cancel"], (ox + 452, oy + 328))
 
-    # 7) NEW: DAFTAR WARPS — 8 real destinations!
-    draw_mc_text(canvas, 40, 1704, "7. DAFTAR WARPS (/WARP)  ·  8 LOKASI LENGKAP ANARCHY (HOVER AFK ZONE)",
+    # 7) DAFTAR WARPS — ALL 9 real destinations (4x2 + full-width OVERWORLD)!
+    draw_mc_text(canvas, 40, 1704, "7. DAFTAR WARPS (/MENU WARPS)  ·  9/9 LOKASI LENGKAP (HOVER AFK ZONE)",
                  PAL["ice_hi"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2))
     ox, oy = 40, 1732
     canvas.alpha_composite(sprites["sub_bg"], (ox, oy))
@@ -1627,31 +1754,24 @@ def build_preview(sprites: Dict[str, Image.Image]) -> Path:
     for i, c in enumerate(WARP_CARDS):
         col, row = i % 2, i // 2
         key = f"warp_{c['id']}_hover" if c["id"] == "afk" else f"warp_{c['id']}"
-        canvas.alpha_composite(sprites[key], (ox + 32 + col * 420, oy + 96 + row * 96))
+        canvas.alpha_composite(sprites[key], (ox + 32 + col * 420, oy + 92 + row * 78))
+    canvas.alpha_composite(sprites["warp_overworld"], (ox + 32, oy + 404))
 
-    # Right legend card summarizing DonutCore-Warps-warps-LENGKAP.yml
-    leg = rounded_rect((880, 496), 16, PAL["rail_bg"], outline=PAL["rail_rim"], border=2, ss=2)
-    canvas.alpha_composite(leg, (rx, 1732))
-    draw_mc_text(canvas, rx + 36, 1772, "RINGKASAN WARPS.YML (LENGKAP)", PAL["orchid_hi"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
-    ImageDraw.Draw(canvas).rectangle([rx + 36, 1808, rx + 844, 1810], fill=PAL["seam"])
-    lines = [
-        ("EXACT",    "CRATES   ·  SPAWN -55.8, 103.0, 22.5  (WARPS.YML ASLI)", PAL["ice_hi"]),
-        ("EXACT",    "SHOP     ·  SPAWN -76.6, 106.0, -16.5 (WARPS.YML ASLI)", PAL["ice_hi"]),
-        ("EXACT",    "SPAWN    ·  SPAWN 8.4, 106.5, 8.5     (SPAWNS.YML)",    PAL["ice_hi"]),
-        ("EXACT",    "AFK      ·  AFK 0.5, 73.0, 0.5        (AFKS.YML)",      PAL["ice_hi"]),
-        ("ESTIMASI", "BILLFORD ·  SPAWN -37.5, 105.0, -25.5 (HOLOGRAM)",     PAL["orchid_hi"]),
-        ("ESTIMASI", "RTPZONE  ·  SPAWN -40.5, 122.0, -81.5 (REGION)",       PAL["orchid_hi"]),
-        ("ESTIMASI", "NETHER   ·  SPAWN 8.5, 104.5, 120.5   (PORTAL)",       PAL["orchid_hi"]),
-        ("ESTIMASI", "END      ·  SPAWN 28.5, 104.5, 120.5  (PORTAL)",       PAL["orchid_hi"]),
-        ("BONUS",    "OVERWORLD·  SPAWN 18.5, 104.5, 132.5  (PORTAL)",       PAL["muted"]),
-    ]
-    for idx, (tag, desc, col) in enumerate(lines):
-        ly = 1834 + idx * 38
-        draw_mc_text(canvas, rx + 36, ly, f"({tag})", col, scale=1, tracking=1)
-        draw_mc_text(canvas, rx + 148, ly, desc, PAL["text"] if idx < 4 else PAL["muted"], scale=1, tracking=1)
-    draw_mc_text(canvas, rx + 36, 2190, "CEK TITIK ESTIMASI DI GAME DENGAN /SETWARP (NAMA) BILA PERLU.", PAL["ice"], scale=1, tracking=1)
+    # 8) NEW: INFO & FITUR framed screen — Rules strip + 2x3 quick-action cards!
+    draw_mc_text(canvas, rx, 1704, "8. INFO & FITUR (/MENU INFO)  ·  ATURAN + 6 PINTASAN (HOVER DISCORD)",
+                 PAL["orchid_hi"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2))
+    ox, oy = rx, 1732
+    canvas.alpha_composite(sprites["sub_bg"], (ox, oy))
+    canvas.alpha_composite(sprites["info_title"], (ox + 32, oy + 28))
+    canvas.alpha_composite(sprites["btn_back"], (ox + 656, oy + 28))
+    canvas.alpha_composite(sprites["btn_close"], (ox + 810, oy + 28))
+    canvas.alpha_composite(sprites["info_strip"], (ox + 32, oy + 88))
+    for i, c in enumerate(INFO_CARDS):
+        col, row = i % 2, i // 2
+        key = f"info_{c['id']}_hover" if c["id"] == "discord" else f"info_{c['id']}"
+        canvas.alpha_composite(sprites[key], (ox + 32 + col * 420, oy + 196 + row * 96))
 
-    draw_mc_text(canvas, 40, 2248, "V1.6.0: 7 HALAMAN LENGKAP  ·  26 IKON RESMI MOJANG 1.21.11  ·  DONUTCORE-WARPS-LENGKAP.YML  ·  ZERO EXTERNAL URL",
+    draw_mc_text(canvas, 40, 2248, "V1.7.0: 8 HALAMAN CUSTOM  ·  9/9 WARPS  ·  32 IKON RESMI MOJANG 1.21.11  ·  PL-HIDE & DONUTCORE CONFIG FIXED",
                  PAL["subtle"], scale=1, tracking=1)
 
     PREVIEW_OUT.parent.mkdir(parents=True, exist_ok=True)

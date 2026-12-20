@@ -9,15 +9,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Bedrock Cumulus SimpleForm renderer matching ui/server_form.json v25:
+ * Bedrock Cumulus SimpleForm renderer matching ui/server_form.json v26:
  *   §c§a§u§m (Main /menu)  : 0..3 primary, 4..5 compact, 6..9 rail (spawn, team, profil, util), 10 hub (ALL open sub-pages!)
- *   §c§a§u§s (Spawn)       : 0 spawn, 1 afk, 2 openWarps, 3 rtp, 4 back
- *   §c§a§u§w (Warps)       : 0..7 full 8-warp grid (spawn, crates, shop, afk, billford, rtpzone, nether, end), 8 back
+ *   §c§a§u§s (Spawn)       : 0 spawn, 1 afk, 2 openWarps(SPAWN), 3 rtp, 4 back
+ *   §c§a§u§w (Warps)       : 0..7 compact warps, 8 full-width OVERWORLD, 9 context-aware back
  *   §c§a§u§t (Team)        : info strip + 0 team gui, 1 team home, 2 team sethome, 3 team chat, 4 back
  *   §c§a§u§p (Profil)      : live_player_renderer 3D skin + 0 settings, 1 stats, 2 lb, 3 openTeam, 4 back
- *   §c§a§u§u (Utilitas)    : 0..7 DonutCore modules (WARPS opens §c§a§u§w!), 8 back
+ *   §c§a§u§u (Utilitas)    : 0..7 DonutCore modules (WARPS opens §c§a§u§w returning to UTIL!), 8 back
  *   §c§a§u§h (Pindah Hub)  : confirm banner + 0 confirm hub, 1 batal, 2 back
- *   §c§a§u§i (Rules/Info)  : 0 back
+ *   §c§a§u§i (Info/Fitur)  : 3-line summary + 0..5 quick actions (nv, discord, media, rules, worth, billford), 6 back
  */
 public final class BedrockFormRenderer {
     private final CelestiaAnarchyUIPlugin plugin;
@@ -93,7 +93,7 @@ public final class BedrockFormRenderer {
             final String id = u[0];
             buttons.add(new BedrockBridge.FormButtonSpec(u[1], u[2]));
             if ("warp".equals(id)) {
-                handlers.add(() -> openWarps(player));
+                handlers.add(() -> openWarps(player, AnarchyUiService.WarpReturn.UTIL));
             } else {
                 handlers.add(() -> actions.runCommand(player, id));
             }
@@ -152,7 +152,7 @@ public final class BedrockFormRenderer {
             switch (idx) {
                 case 0 -> actions.runCommand(player, "spawn");
                 case 1 -> actions.runCommand(player, "afk");
-                case 2 -> openWarps(player);
+                case 2 -> openWarps(player, AnarchyUiService.WarpReturn.SPAWN);
                 case 3 -> actions.runCommand(player, "rtp");
                 case 4 -> openMain(player);
                 default -> {}
@@ -161,28 +161,39 @@ public final class BedrockFormRenderer {
     }
 
     public boolean openWarps(Player player) {
+        return openWarps(player, AnarchyUiService.WarpReturn.MAIN);
+    }
+
+    public boolean openWarps(Player player, AnarchyUiService.WarpReturn backTo) {
         AnarchyConfig cfg = plugin.anarchyConfig();
         List<BedrockBridge.FormButtonSpec> buttons = new ArrayList<>();
         List<Runnable> handlers = new ArrayList<>();
 
         String[][] warps = {
-                {"spawn",        "SPAWN",     "textures/ui/celestiaanarchy/warp_spawn"},
-                {"crates",       "CRATES",    "textures/ui/celestiaanarchy/warp_crates"},
-                {"warpshop",     "SHOP",      "textures/ui/celestiaanarchy/warp_shop"},
-                {"afk",          "AFK ZONE",  "textures/ui/celestiaanarchy/warp_afk"},
-                {"warpbillford", "BILLFORD",  "textures/ui/celestiaanarchy/warp_billford"},
-                {"warprtpzone",  "RTP ZONE",  "textures/ui/celestiaanarchy/warp_rtpzone"},
-                {"warpnether",   "NETHER",    "textures/ui/celestiaanarchy/warp_nether"},
-                {"warpend",      "END",       "textures/ui/celestiaanarchy/warp_end"},
+                {"spawn",         "SPAWN",     "textures/ui/celestiaanarchy/warp_spawn"},
+                {"crates",        "CRATES",    "textures/ui/celestiaanarchy/warp_crates"},
+                {"warpshop",      "SHOP",      "textures/ui/celestiaanarchy/warp_shop"},
+                {"afk",           "AFK ZONE",  "textures/ui/celestiaanarchy/warp_afk"},
+                {"warpbillford",  "BILLFORD",  "textures/ui/celestiaanarchy/warp_billford"},
+                {"warprtpzone",   "RTP ZONE",  "textures/ui/celestiaanarchy/warp_rtpzone"},
+                {"warpnether",    "NETHER",    "textures/ui/celestiaanarchy/warp_nether"},
+                {"warpend",       "END",       "textures/ui/celestiaanarchy/warp_end"},
+                {"warpoverworld", "OVERWORLD", "textures/ui/celestiaanarchy/warp_overworld"},
         };
         for (String[] w : warps) {
             final String id = w[0];
             buttons.add(new BedrockBridge.FormButtonSpec(w[1], w[2]));
             handlers.add(() -> actions.runCommand(player, id));
         }
-        // 8 back button
+        // 9 context-aware back button
         buttons.add(new BedrockBridge.FormButtonSpec("KEMBALI", "textures/ui/celestiaanarchy/btn_back"));
-        handlers.add(() -> openMain(player));
+        handlers.add(() -> {
+            switch (backTo) {
+                case SPAWN -> openSpawn(player);
+                case UTIL -> openUtil(player);
+                default -> openMain(player);
+            }
+        });
 
         return bridge.sendSimpleForm(player, cfg.bedrockWarpsTag() + "DAFTAR WARPS", "", buttons, idx -> {
             if (idx >= 0 && idx < handlers.size()) {
@@ -237,20 +248,29 @@ public final class BedrockFormRenderer {
 
     public boolean openRules(Player player) {
         AnarchyConfig cfg = plugin.anarchyConfig();
-        List<String> lines = cfg.rulesLines();
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < lines.size(); i++) {
-            if (i > 0) {
-                sb.append('\n');
-            }
-            sb.append(PlayerSnapshot.applyLegacy(plugin, player, lines.get(i)));
-        }
+        String summary = PlayerSnapshot.applyLegacy(plugin, player,
+                "<#94BCFC><bold>Celestia Anarchy</bold> <dark_gray>• <#C6DEFF>Purpur 1.21.11 <dark_gray>• <#9A9CBA>Java & Bedrock\n"
+                        + "<white>PvP Aktif <dark_gray>• <white>Hard <dark_gray>• <white>keepInventory Nonaktif <dark_gray>• <#DC5CEB>No Cheat / Dupe\n"
+                        + "<#9A9CBA>RTP: <white>Overworld 175k <dark_gray>• <white>Nether 7.5k <dark_gray>• <white>End 225k");
         List<BedrockBridge.FormButtonSpec> buttons = List.of(
-                new BedrockBridge.FormButtonSpec("« Kembali ke /menu", "")
+                new BedrockBridge.FormButtonSpec("NIGHT VISION", "textures/ui/celestiaanarchy/info_nv"),
+                new BedrockBridge.FormButtonSpec("DISCORD", "textures/ui/celestiaanarchy/info_discord"),
+                new BedrockBridge.FormButtonSpec("MEDIA", "textures/ui/celestiaanarchy/info_media"),
+                new BedrockBridge.FormButtonSpec("RULES", "textures/ui/celestiaanarchy/info_rules"),
+                new BedrockBridge.FormButtonSpec("WORTH", "textures/ui/celestiaanarchy/info_worth"),
+                new BedrockBridge.FormButtonSpec("BILLFORD", "textures/ui/celestiaanarchy/info_billford"),
+                new BedrockBridge.FormButtonSpec("KEMBALI", "textures/ui/celestiaanarchy/btn_back")
         );
-        return bridge.sendSimpleForm(player, cfg.bedrockInfoTag() + "ATURAN & PERINTAH", sb.toString(), buttons, idx -> {
-            if (idx == 0) {
-                openMain(player);
+        return bridge.sendSimpleForm(player, cfg.bedrockInfoTag() + "INFO & FITUR", summary, buttons, idx -> {
+            switch (idx) {
+                case 0 -> actions.runCommand(player, "nv");
+                case 1 -> actions.runCommand(player, "discord");
+                case 2 -> actions.runCommand(player, "media");
+                case 3 -> actions.runCommand(player, "rules");
+                case 4 -> actions.runCommand(player, "worth");
+                case 5 -> actions.runCommand(player, "billford");
+                case 6 -> openMain(player);
+                default -> {}
             }
         });
     }

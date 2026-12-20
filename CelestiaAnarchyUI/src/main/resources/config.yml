@@ -1,13 +1,14 @@
-# CelestiaAnarchyUI v1.6.0 — Config Ringkas & Siap Pakai (Full 8-Warp Menu + 5/5 Rail Sub-Pages)
-# Fitur v1.6.0:
+# CelestiaAnarchyUI v1.7.0 — Config Ringkas & Siap Pakai (8 Custom Pages + 9/9 Warps + Framed Info)
+# Fitur v1.7.0:
 #   - /menu utama (Left-Rail logo bersih + AUCTION/ORDERS/BOUNTY/DUELS/SHARDS/RTP) + live status footer
 #   - SEMUA 5 tombol left-rail membuka halaman menu baru sendiri:
 #       SPAWN    -> §c§a§u§s (SPAWN UTAMA, AFK ZONE, DAFTAR WARPS, RTP ACAK)
 #       TEAM     -> §c§a§u§t (TEAM GUI, TEAM HOME, SET HOME, TEAM CHAT)
-#       PROFIL   -> §c§a§u§p (Skin 3D pemain + statistik + 2x2 aksi)
-#       UTILITAS -> §c§a§u§u (8 modul aktif DonutCore; tombol WARPS membuka daftar 8 warp!)
+#       PROFIL   -> §c§a§u§p (Skin 3D asli + banner custom + statistik + 2x2 aksi)
+#       UTILITAS -> §c§a§u§u (8 modul aktif DonutCore; WARPS -> halaman 9 warps + KEMBALI pintar!)
 #       KE HUB   -> §c§a§u§h (Halaman konfirmasi pindah server + combat-guard)
-#   - DAFTAR WARPS -> §c§a§u§w (8 lokasi lengkap: Spawn, Crates, Shop, AFK Zone, Billford, RTP Zone, Nether, End)
+#   - DAFTAR WARPS -> §c§a§u§w (9/9 lokasi: Spawn, Crates, Shop, AFK, Billford, RTP Zone, Nether, End, Overworld)
+#   - INFO & FITUR -> §c§a§u§i (Frame custom + 6 pintasan: Night Vision, Discord, Media, Rules, Worth, Billford)
 #   - Combat-Tag Guard 15s (cegah gagal diam-diam saat klik teleport ketika PvP!)
 #   - TANPA item hotbar (slot 0-8 aman) & TANPA auto-popup saat join!
 
@@ -17,7 +18,7 @@ prefix: "<#94BCFC><bold>ᴄᴇʟᴇꜱᴛɪᴀ</bold> <#DC5CEB><bold>ᴀɴᴀʀ�
 # Server Velocity tujuan untuk tombol [KE HUB]
 hub-server: "Hub"
 
-# Bedrock Cumulus title tags (JANGAN diubah — wajib cocok dengan ui/server_form.json v25)
+# Bedrock Cumulus title tags (JANGAN diubah — wajib cocok dengan ui/server_form.json v26)
 bedrock-tags:
   main: "§c§a§u§m"
   util: "§c§a§u§u"
@@ -52,6 +53,7 @@ combat-guard:
     - warprtpzone
     - warpnether
     - warpend
+    - warpoverworld
     - crates
     - teamhome
     - hub
@@ -80,6 +82,13 @@ commands:
   warprtpzone: "warp rtpzone"
   warpnether: "warp nether"
   warpend: "warp end"
+  warpoverworld: "warp overworld"
+  nv: "nv"
+  discord: "discord"
+  media: "media"
+  rules: "rules"
+  worth: "worth"
+  billford: "billford"
   sell: "sell"
   crates: "warp crates"
   home: "home"

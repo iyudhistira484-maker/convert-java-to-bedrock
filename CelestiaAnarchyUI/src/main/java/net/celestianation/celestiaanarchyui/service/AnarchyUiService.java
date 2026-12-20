@@ -5,6 +5,8 @@ import net.celestianation.celestiaanarchyui.hook.BedrockBridge;
 import org.bukkit.entity.Player;
 
 public final class AnarchyUiService {
+    public enum WarpReturn { MAIN, SPAWN, UTIL }
+
     private final CelestiaAnarchyUIPlugin plugin;
     private final BedrockBridge bedrock;
     private final JavaCanvasRenderer javaRenderer;
@@ -55,12 +57,17 @@ public final class AnarchyUiService {
     }
 
     public void openWarps(Player player) {
+        openWarps(player, WarpReturn.MAIN);
+    }
+
+    public void openWarps(Player player, WarpReturn backTo) {
+        WarpReturn ret = backTo == null ? WarpReturn.MAIN : backTo;
         if (bedrock.isAvailable() && bedrock.isBedrockPlayer(player)) {
-            if (bedrockRenderer.openWarps(player)) {
+            if (bedrockRenderer.openWarps(player, ret)) {
                 return;
             }
         }
-        javaRenderer.openWarps(player, plugin.hasLoadedPack(player.getUniqueId()));
+        javaRenderer.openWarps(player, plugin.hasLoadedPack(player.getUniqueId()), ret);
     }
 
     public void openTeam(Player player) {
@@ -91,6 +98,6 @@ public final class AnarchyUiService {
                 return;
             }
         }
-        javaRenderer.openRules(player);
+        javaRenderer.openRules(player, plugin.hasLoadedPack(player.getUniqueId()));
     }
 }

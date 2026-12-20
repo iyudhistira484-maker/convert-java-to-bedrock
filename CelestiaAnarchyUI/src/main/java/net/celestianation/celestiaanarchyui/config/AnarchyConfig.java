@@ -95,7 +95,7 @@ public final class AnarchyConfig {
         Set<String> blocked = new HashSet<>();
         List<String> rawBlocked = cfg.getStringList("combat-guard.blocked-features");
         if (rawBlocked.isEmpty()) {
-            blocked.addAll(List.of("spawn", "afk", "rtp", "home", "warp", "warpshop", "warpbillford", "warprtpzone", "warpnether", "warpend", "crates", "teamhome", "hub"));
+            blocked.addAll(List.of("spawn", "afk", "rtp", "home", "warp", "warpshop", "warpbillford", "warprtpzone", "warpnether", "warpend", "warpoverworld", "crates", "teamhome", "hub"));
         } else {
             for (String b : rawBlocked) {
                 if (b != null && !b.isBlank()) {
@@ -126,6 +126,13 @@ public final class AnarchyConfig {
         cmds.put("warprtpzone", "warp rtpzone");
         cmds.put("warpnether", "warp nether");
         cmds.put("warpend", "warp end");
+        cmds.put("warpoverworld", "warp overworld");
+        cmds.put("nv", "nv");
+        cmds.put("discord", "discord");
+        cmds.put("media", "media");
+        cmds.put("rules", "rules");
+        cmds.put("worth", "worth");
+        cmds.put("billford", "billford");
         cmds.put("sell", "sell");
         cmds.put("crates", "warp crates");
         cmds.put("home", "home");

@@ -10,3 +10,9 @@ billford.png <- data/1.21.11/items/totem_of_undying.png
 nether.png   <- data/1.21.11/items/blaze_powder.png
 end.png      <- data/1.21.11/items/end_crystal.png
 rtpzone.png  <- data/1.21.11/items/netherite_sword.png (brightness 1.38x)
+overworld.png = data/1.21.11/blocks/grass_block_side.png
+nv.png = data/1.21.11/items/golden_carrot.png
+discord.png = data/1.21.11/items/heart_of_the_sea.png
+media.png = data/1.21.11/items/spyglass.png
+rules.png = data/1.21.11/items/writable_book.png
+worth.png = data/1.21.11/items/gold_nugget.png

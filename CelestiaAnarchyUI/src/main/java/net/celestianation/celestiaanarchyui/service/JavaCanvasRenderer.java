@@ -33,15 +33,15 @@ import java.util.List;
 import java.util.TreeMap;
 
 /**
- * CelestiaAnarchyUI v1.6.0 Java 1.21.11 Canvas Renderer:
+ * CelestiaAnarchyUI v1.7.0 Java 1.21.11 Canvas Renderer:
  *   - Main /menu (U+EA00..EA63) : Left-Rail real logo + 2-column Split Board + live status footer
- *   - UTILITAS   (U+EA70..EA91) : 2x4 DonutCore utility grid (WARPS -> openWarps) + [KEMBALI] + [x]
- *   - SPAWN      (U+EAA0..EAAB) : 2x2 fast destinations (Spawn, AFK Zone, Daftar Warps, RTP) + [KEMBALI] + [x]
+ *   - UTILITAS   (U+EA70..EA91) : 2x4 DonutCore utility grid (WARPS -> openWarps(UTIL)) + [KEMBALI] + [x]
+ *   - SPAWN      (U+EAA0..EAAB) : 2x2 fast destinations (Spawn, AFK Zone, Daftar Warps -> openWarps(SPAWN), RTP) + [KEMBALI] + [x]
  *   - TEAM       (U+EAB0..EABF) : Info strip + 2x2 DonutCore Team actions + [KEMBALI] + [x]
  *   - KE HUB     (U+EAC0..EACB) : Confirmation banner + [PINDAH KE HUB] / [BATAL] + [KEMBALI] + [x]
- *   - WARPS      (U+EAD0..EAEF) : 2x4 full 8-warp grid (Spawn, Crates, Shop, AFK Zone, Billford, RTP Zone, Nether, End) + [KEMBALI] + [x]
- *   - PROFIL                    : Native 3D player skin head (DialogBody.item) + stats + 2x2 buttons
- *   - ATURAN / INFO             : Scrollable rules & quick commands
+ *   - WARPS      (U+EAD0..EAF4) : 4x2 warps + full-width OVERWORLD (9/9) + context-aware [KEMBALI] + [x]
+ *   - INFO/FITUR (U+EC00..EC1B) : Framed summary strip + 2x3 quick actions (nv, discord, media, rules, worth, billford) + [KEMBALI] + [x]
+ *   - PROFIL     (U+EC20..EC23) : Custom banner header + native 3D player skin head (DialogBody.item) + stats + 2x2 buttons
  *
  * Frame origin alignment (0.00px exact):
  *   - Line 0 alone: mask (460x270, ascent=9, height=270), frame placed at (+10, +11).
@@ -113,10 +113,19 @@ public final class JavaCanvasRenderer {
     private static final char CP_HUB_CANCEL_R = '\uEAC7';
     private static final int CP_HUB_BANNER_BASE = 0xEAC8;
 
-    // WARPS sub-screen codepoints (U+EAD0..EAEF)
+    // WARPS sub-screen codepoints (U+EAD0..EAF4)
     private static final char CP_WARPS_TITLE_L = '\uEAD0';
     private static final char CP_WARPS_TITLE_R = '\uEAD1';
     private static final int CP_WARPS_BASE = 0xEAE0;
+    private static final int CP_WARP_OVERWORLD_BASE = 0xEAF0;
+    private static final char CP_HIT_204 = '\uEAF4';
+
+    // INFO & FITUR sub-screen codepoints (U+EC00..EC1B) + Java /profil header banner (U+EC20..EC23)
+    private static final char CP_INFO_TITLE_L = '\uEC00';
+    private static final char CP_INFO_TITLE_R = '\uEC01';
+    private static final int CP_INFO_STRIP_BASE = 0xEC04;
+    private static final int CP_INFO_BASE = 0xEC10;
+    private static final int CP_PROF_BANNER_BASE = 0xEC20;
 
     private record Entry(String id, String label, String sub) {}
 
@@ -149,18 +158,37 @@ public final class JavaCanvasRenderer {
     private static final List<Entry> SPAWN_ENTRIES = List.of(
             new Entry("spawn", "SPAWN UTAMA",  "Teleport ke spawn (/spawn)"),
             new Entry("afk",   "AFK ZONE",     "Kumpul Shards di area AFK (/afk)"),
-            new Entry("warps", "DAFTAR WARPS", "Buka 8 lokasi lengkap (/warp)"),
+            new Entry("warps", "DAFTAR WARPS", "Buka 9 lokasi lengkap (/warp)"),
             new Entry("rtp",   "RTP ACAK",     "Random teleport aman (/rtp)")
     );
     private static final List<Entry> WARP_ENTRIES = List.of(
-            new Entry("spawn",        "SPAWN",    "Area aman awal (/spawn)"),
-            new Entry("crates",       "CRATES",   "Buka crate & keyall (/warp crates)"),
-            new Entry("warpshop",     "SHOP",     "Pasar & toko spawn (/warp shop)"),
-            new Entry("afk",          "AFK ZONE", "Farm Shards otomatis (/afk)"),
-            new Entry("warpbillford", "BILLFORD", "NPC Billford & trade (/warp billford)"),
-            new Entry("warprtpzone",  "RTP ZONE", "Zona RTP & PvP (/warp rtpzone)"),
-            new Entry("warpnether",   "NETHER",   "Portal Nether spawn (/warp nether)"),
-            new Entry("warpend",      "END",      "Portal End spawn (/warp end)")
+            new Entry("spawn",         "SPAWN",     "Area aman awal (/spawn)"),
+            new Entry("crates",        "CRATES",    "Buka crate & keyall (/warp crates)"),
+            new Entry("warpshop",      "SHOP",      "Pasar & toko spawn (/warp shop)"),
+            new Entry("afk",           "AFK ZONE",  "Farm Shards otomatis (/afk)"),
+            new Entry("warpbillford",  "BILLFORD",  "NPC Billford & trade (/warp billford)"),
+            new Entry("warprtpzone",   "RTP ZONE",  "Zona RTP & PvP (/warp rtpzone)"),
+            new Entry("warpnether",    "NETHER",    "Portal Nether spawn (/warp nether)"),
+            new Entry("warpend",       "END",       "Portal End spawn (/warp end)")
+    );
+    private static final List<Entry> WARP_ALL_FALLBACK = List.of(
+            new Entry("spawn",         "SPAWN",     "Area aman awal (/spawn)"),
+            new Entry("crates",        "CRATES",    "Buka crate & keyall (/warp crates)"),
+            new Entry("warpshop",      "SHOP",      "Pasar & toko spawn (/warp shop)"),
+            new Entry("afk",           "AFK ZONE",  "Farm Shards otomatis (/afk)"),
+            new Entry("warpbillford",  "BILLFORD",  "NPC Billford & trade (/warp billford)"),
+            new Entry("warprtpzone",   "RTP ZONE",  "Zona RTP & PvP (/warp rtpzone)"),
+            new Entry("warpnether",    "NETHER",    "Portal Nether spawn (/warp nether)"),
+            new Entry("warpend",       "END",       "Portal End spawn (/warp end)"),
+            new Entry("warpoverworld", "OVERWORLD", "Portal Dunia Utama (/warp overworld)")
+    );
+    private static final List<Entry> INFO_ENTRIES = List.of(
+            new Entry("nv",       "NIGHT VISION", "Toggle terang / normal (/nv)"),
+            new Entry("discord",  "DISCORD",      "Link komunitas Discord (/discord)"),
+            new Entry("media",    "MEDIA",        "Info rank creator (/media)"),
+            new Entry("rules",    "RULES",        "Aturan lengkap server (/rules)"),
+            new Entry("worth",    "WORTH",        "Cek harga jual item (/worth)"),
+            new Entry("billford", "BILLFORD",     "Buka GUI trade Billford (/billford)")
     );
     private static final List<Entry> TEAM_ENTRIES = List.of(
             new Entry("team",        "TEAM GUI",  "Buka panel anggota & izin (/team)"),
@@ -265,7 +293,7 @@ public final class JavaCanvasRenderer {
             int y = 48 + row * 48;
             int cp = CP_UTIL_BASE + i * 2;
             ClickEvent click = "warp".equals(e.id())
-                    ? switchClick(() -> plugin.uiService().openWarps(player))
+                    ? switchClick(() -> plugin.uiService().openWarps(player, AnarchyUiService.WarpReturn.UTIL))
                     : closeAndRunClick(() -> actions.runCommand(player, e.id()));
             HoverEvent<Component> tip = tooltip(e.label(), e.sub());
             b.sprite((char) cp, 100, tx, click, tip);
@@ -284,7 +312,19 @@ public final class JavaCanvasRenderer {
     }
 
     public void openProfile(Player player) {
-        // Native 3D player skin head (offline-safe, works for Java + Floodgate/SkinsRestorer!)
+        // Optional cohesive midnight-indigo banner above native 3D player skin head (offline-safe!)
+        List<DialogBody> bodies = new ArrayList<>();
+        if (plugin.hasLoadedPack(player.getUniqueId())) {
+            TextComponent.Builder banner = Component.text();
+            for (int k = 0; k < 4; k++) {
+                banner.append(Component.text(String.valueOf((char) (CP_PROF_BANNER_BASE + k)))
+                        .font(FONT_CANVAS)
+                        .color(NamedTextColor.WHITE)
+                        .shadowColor(ShadowColor.none()));
+            }
+            bodies.add(DialogBody.plainMessage(banner.build(), 380));
+        }
+
         ItemStack head = new ItemStack(Material.PLAYER_HEAD);
         head.editMeta(SkullMeta.class, meta -> {
             meta.setPlayerProfile(player.getPlayerProfile());
@@ -306,39 +346,17 @@ public final class JavaCanvasRenderer {
                         + "<#9A9CBA>Koneksi: <#94BCFC>{ping}ms <dark_gray>• <#9A9CBA>{online} Online <dark_gray>• <#C6DEFF>{playtime} jam\n"
                         + "<dark_gray>──────────────────────────────")));
 
+        bodies.add(DialogBody.item(head, identityHeader, false, true, 48, 48));
+        bodies.add(DialogBody.plainMessage(stats.build(), 340));
+
         List<ActionButton> buttons = List.of(
                 actionBtn("SETTINGS", COL_ICE, () -> actions.runCommand(player, "settings")),
                 actionBtn("STATS ASLI", COL_ICE, () -> actions.runCommand(player, "stats")),
                 actionBtn("LEADERBOARD", COL_ORCHID, () -> actions.runCommand(player, "lb")),
-                ActionButton.builder(Component.text("TEAM", COL_ICE))
-                        .width(120)
-                        .action(DialogAction.customClick((view, audience) -> {
-                            if (audience instanceof Player p) {
-                                Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                                    if (p.isOnline()) {
-                                        plugin.uiService().openTeam(p);
-                                    }
-                                }, 1L);
-                            }
-                        }, SINGLE_USE))
-                        .build(),
-                ActionButton.builder(Component.text("« Kembali ke /menu", COL_ORCHID))
-                        .width(140)
-                        .action(DialogAction.customClick((view, audience) -> {
-                            if (audience instanceof Player p) {
-                                Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                                    if (p.isOnline()) {
-                                        plugin.uiService().openMain(p);
-                                    }
-                                }, 1L);
-                            }
-                        }, SINGLE_USE))
-                        .build()
+                switchBtn("TEAM", COL_ICE, () -> plugin.uiService().openTeam(player)),
+                switchBtn("« Kembali ke /menu", COL_ORCHID, () -> plugin.uiService().openMain(player))
         );
-        showDialog(player, "Profil Pemain — " + player.getName(), List.of(
-                DialogBody.item(head, identityHeader, false, true, 48, 48),
-                DialogBody.plainMessage(stats.build(), 340)
-        ), buttons);
+        showDialog(player, "Profil Pemain — " + player.getName(), bodies, buttons);
     }
 
     public void openSpawn(Player player, boolean useCustomPack) {
@@ -360,7 +378,7 @@ public final class JavaCanvasRenderer {
             int y = 52 + (i / 2) * 92;
             int cp = CP_SPAWN_BASE + i * 2;
             ClickEvent click = "warps".equals(e.id())
-                    ? switchClick(() -> plugin.uiService().openWarps(player))
+                    ? switchClick(() -> plugin.uiService().openWarps(player, AnarchyUiService.WarpReturn.SPAWN))
                     : closeAndRunClick(() -> actions.runCommand(player, e.id()));
             HoverEvent<Component> tip = tooltip(e.label(), e.sub());
             b.sprite((char) cp, 100, tx, click, tip);
@@ -379,16 +397,29 @@ public final class JavaCanvasRenderer {
     }
 
     public void openWarps(Player player, boolean useCustomPack) {
+        openWarps(player, useCustomPack, AnarchyUiService.WarpReturn.MAIN);
+    }
+
+    public void openWarps(Player player, boolean useCustomPack, AnarchyUiService.WarpReturn backTo) {
         AnarchyConfig cfg = plugin.anarchyConfig();
         if (!useCustomPack) {
-            openEntriesFallback(player, "Daftar Warps", "8 lokasi lengkap Celestia Anarchy", WARP_ENTRIES);
+            openEntriesFallback(player, "Daftar Warps", "9 lokasi lengkap Celestia Anarchy", WARP_ALL_FALLBACK);
             return;
         }
+        Runnable backTask = switch (backTo) {
+            case SPAWN -> () -> plugin.uiService().openSpawn(player);
+            case UTIL -> () -> plugin.uiService().openUtil(player);
+            default -> () -> plugin.uiService().openMain(player);
+        };
+        String backTip = switch (backTo) {
+            case SPAWN -> "Kembali ke SPAWN & LOKASI";
+            case UTIL -> "Kembali ke UTILITAS";
+            default -> "Kembali ke /menu utama";
+        };
         CanvasBuilder b = new CanvasBuilder();
         b.sprite(CP_WARPS_TITLE_L, 91, OFF_X + 16, null, null);
         b.sprite(CP_WARPS_TITLE_R, 91, OFF_X + 106, null, null);
-        b.button(CP_BTN_BACK, 71, OFF_X + 328, 1, 3, CP_HIT_70,
-                switchClick(() -> plugin.uiService().openMain(player)), tooltip("KEMBALI", "Kembali ke /menu utama"));
+        b.button(CP_BTN_BACK, 71, OFF_X + 328, 1, 3, CP_HIT_70, switchClick(backTask), tooltip("KEMBALI", backTip));
         b.button(CP_BTN_CLOSE, 20, OFF_X + 405, 1, 3, CP_HIT_19, closeClick(), tooltip("TUTUP", "Tekan ESC"));
 
         for (int i = 0; i < WARP_ENTRIES.size(); i++) {
@@ -396,15 +427,26 @@ public final class JavaCanvasRenderer {
             int col = i % 2;
             int row = i / 2;
             int tx = OFF_X + 16 + col * (198 + 12);
-            int y = 48 + row * 48;
+            int y = 46 + row * 39;
             int cp = CP_WARPS_BASE + i * 2;
             ClickEvent click = closeAndRunClick(() -> actions.runCommand(player, e.id()));
             HoverEvent<Component> tip = tooltip(e.label(), e.sub());
             b.sprite((char) cp, 100, tx, click, tip);
             b.sprite((char) (cp + 1), 100, tx + 99, click, tip);
-            for (int r = y / 9; r <= (y + 41) / 9; r++) {
+            for (int r = y / 9; r <= (y + 33) / 9; r++) {
                 b.hitRow(r, tx, CP_HIT_198, 199, click, tip);
             }
+        }
+
+        // Full-width OVERWORLD bar (4x102px tiles at y=202..234, hit rows via 2x hit_204)
+        ClickEvent owClick = closeAndRunClick(() -> actions.runCommand(player, "warpoverworld"));
+        HoverEvent<Component> owTip = tooltip("OVERWORLD", "Portal Dunia Utama (/warp overworld)");
+        for (int k = 0; k < 4; k++) {
+            b.sprite((char) (CP_WARP_OVERWORLD_BASE + k), 103, OFF_X + 16 + k * 102, owClick, owTip);
+        }
+        for (int r = 202 / 9; r <= 233 / 9; r++) {
+            b.hitRow(r, OFF_X + 16, CP_HIT_204, 205, owClick, owTip);
+            b.hitRow(r, OFF_X + 220, CP_HIT_204, 205, owClick, owTip);
         }
 
         Component canvas = b.build(BODY_W - 8, LAST_ROW, CP_UTIL_MASK);
@@ -506,28 +548,58 @@ public final class JavaCanvasRenderer {
     }
 
     public void openRules(Player player) {
+        openRules(player, plugin.hasLoadedPack(player.getUniqueId()));
+    }
+
+    public void openRules(Player player, boolean useCustomPack) {
         AnarchyConfig cfg = plugin.anarchyConfig();
-        TextComponent.Builder body = Component.text();
-        List<String> lines = cfg.rulesLines();
-        for (int i = 0; i < lines.size(); i++) {
-            if (i > 0) {
-                body.append(Component.newline());
+        if (!useCustomPack) {
+            TextComponent.Builder body = Component.text();
+            List<String> lines = cfg.rulesLines();
+            for (int i = 0; i < lines.size(); i++) {
+                if (i > 0) {
+                    body.append(Component.newline());
+                }
+                body.append(MM.deserialize(PlayerSnapshot.apply(plugin, player, lines.get(i))));
             }
-            body.append(MM.deserialize(PlayerSnapshot.apply(plugin, player, lines.get(i))));
+            ActionButton back = switchBtn("« Kembali ke /menu", COL_ICE, () -> plugin.uiService().openMain(player));
+            showDialog(player, "Info & Fitur — " + cfg.title(), List.of(DialogBody.plainMessage(body.build(), 340)), List.of(back));
+            return;
         }
-        ActionButton back = ActionButton.builder(Component.text("« Kembali ke /menu", COL_ICE))
-                .width(140)
-                .action(DialogAction.customClick((view, audience) -> {
-                    if (audience instanceof Player p) {
-                        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                            if (p.isOnline()) {
-                                plugin.uiService().openMain(p);
-                            }
-                        }, 1L);
-                    }
-                }, SINGLE_USE))
-                .build();
-        showDialog(player, "Aturan & Perintah Anarchy", List.of(DialogBody.plainMessage(body.build(), 340)), List.of(back));
+
+        CanvasBuilder b = new CanvasBuilder();
+        b.sprite(CP_INFO_TITLE_L, 91, OFF_X + 16, null, null);
+        b.sprite(CP_INFO_TITLE_R, 91, OFF_X + 106, null, null);
+        b.button(CP_BTN_BACK, 71, OFF_X + 328, 1, 3, CP_HIT_70,
+                switchClick(() -> plugin.uiService().openMain(player)), tooltip("KEMBALI", "Kembali ke /menu utama"));
+        b.button(CP_BTN_CLOSE, 20, OFF_X + 405, 1, 3, CP_HIT_19, closeClick(), tooltip("TUTUP", "Tekan ESC"));
+
+        for (int k = 0; k < 4; k++) {
+            b.sprite((char) (CP_INFO_STRIP_BASE + k), 103, OFF_X + 16 + k * 102, null, null);
+        }
+
+        for (int i = 0; i < INFO_ENTRIES.size(); i++) {
+            Entry e = INFO_ENTRIES.get(i);
+            int col = i % 2;
+            int row = i / 2;
+            int tx = OFF_X + 16 + col * (198 + 12);
+            int y = 98 + row * 48;
+            int cp = CP_INFO_BASE + i * 2;
+            ClickEvent click = closeAndRunClick(() -> actions.runCommand(player, e.id()));
+            HoverEvent<Component> tip = tooltip(e.label(), e.sub());
+            b.sprite((char) cp, 100, tx, click, tip);
+            b.sprite((char) (cp + 1), 100, tx + 99, click, tip);
+            for (int r = y / 9; r <= (y + 41) / 9; r++) {
+                b.hitRow(r, tx, CP_HIT_198, 199, click, tip);
+            }
+        }
+
+        Component canvas = b.build(BODY_W - 8, LAST_ROW, CP_UTIL_MASK);
+        Component liveFooter = MM.deserialize(PlayerSnapshot.apply(plugin, player, cfg.liveStatusFormat()));
+        showDialog(player, "Info & Fitur — " + cfg.title(), List.of(
+                DialogBody.plainMessage(canvas, BODY_W),
+                DialogBody.plainMessage(liveFooter, BODY_W)
+        ), null);
     }
 
     private ActionButton actionBtn(String label, TextColor color, Runnable task) {
