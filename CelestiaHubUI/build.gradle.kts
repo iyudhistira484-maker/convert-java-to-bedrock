@@ -15,6 +15,7 @@ repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
     maven("https://repo.opencollab.dev/main/")
+    maven("https://repo.helpch.at/releases/")
     maven("https://repo.extendedclip.com/content/repositories/placeholderapi/")
 }
 
