@@ -5,7 +5,6 @@ import io.papermc.paper.registry.data.dialog.ActionButton;
 import io.papermc.paper.registry.data.dialog.DialogBase;
 import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import io.papermc.paper.registry.data.dialog.body.DialogBody;
-import io.papermc.paper.registry.data.dialog.body.PlainMessageDialogBody;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.celestianation.celestiaanarchyui.CelestiaAnarchyUIPlugin;
 import net.celestianation.celestiaanarchyui.config.AnarchyConfig;
@@ -20,28 +19,28 @@ import net.kyori.adventure.text.format.ShadowColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.object.ObjectContents;
 import org.bukkit.Bukkit;
-import org.bukkit.Material;
 import org.bukkit.Sound;
+import org.bukkit.Statistic;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.SkullMeta;
 
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.TreeMap;
 
 /**
- * CelestiaAnarchyUI v1.8.0 Java 1.21.11 Canvas Renderer (1:1 parity with Bedrock v27 & Preview):
+ * CelestiaAnarchyUI v1.9.0 Java 1.21.11 Canvas Renderer (Seamless 440x248 Frames + Clean /profil):
  *   - Main /menu (U+EA00..EA63) : Left-Rail real logo + 2-column Split Board + [INFO] + [x] + live status footer
  *   - UTILITAS   (U+EA70..EA91) : 2x4 DonutCore utility grid (WARPS -> openWarps(UTIL)) + [KEMBALI] + [x]
  *   - SPAWN      (U+EAA0..EAAB) : 2x2 fast destinations (Spawn, AFK Zone, Daftar Warps -> openWarps(SPAWN), RTP) + [KEMBALI] + [x]
- *   - TEAM       (U+EAB0..EABF) : Baked team_strip + live badge + 2x2 DonutCore Team actions + [KEMBALI] + [x]
+ *   - TEAM       (U+EAB0..EABF) : Baked team_strip + 2x2 DonutCore Team actions + [KEMBALI] + [x]
  *   - KE HUB     (U+EAC0..EACB) : Baked hub_banner + [PINDAH KE HUB] / [BATAL] + [KEMBALI] + [x]
  *   - WARPS      (U+EAD0..EAF4) : 4x2 warps + full-width OVERWORLD (9/9) + context-aware [KEMBALI] + [x]
  *   - INFO/FITUR (U+EC00..EC1B) : Baked info_strip + 2x3 quick actions (nv, discord, media, rules, worth, billford) + [KEMBALI] + [x]
- *   - PROFIL     (U+EC30..EC3C) : Custom prof_header ([KEMBALI]+[x]) + 64x64 live 3D PLAYER_HEAD + synced profile-lines + custom 2x2 graphic buttons
+ *   - PROFIL     (U+EC30..EC3C) : Single seamless 460x270 frame + framed live playerHead socket + left-aligned stats + 2x2 custom buttons
  *
  * Frame origin alignment (0.00px exact):
  *   - Line 0 alone: mask (460x270, ascent=9, height=270), frame placed at (+10, +11).
@@ -58,9 +57,13 @@ public final class JavaCanvasRenderer {
 
     private static final Key FONT_SPACE = Key.key("celestiaanarchy", "space");
     private static final Key FONT_CANVAS = Key.key("celestiaanarchy", "canvas");
+    private static final Key FONT_DEFAULT = Key.key("minecraft", "default");
 
     private static final TextColor COL_ICE = TextColor.color(0x94BCFC);
+    private static final TextColor COL_ICE_HI = TextColor.color(0xC6DEFF);
+    private static final TextColor COL_BAL = TextColor.color(0x8FB8FA);
     private static final TextColor COL_ORCHID = TextColor.color(0xDC5CEB);
+    private static final TextColor COL_ORCHID_HI = TextColor.color(0xF4B8FF);
     private static final TextColor COL_MUTED = TextColor.color(0x9A9CBA);
     private static final TextColor COL_SUBTLE = TextColor.color(0x666888);
 
@@ -120,13 +123,12 @@ public final class JavaCanvasRenderer {
     private static final int CP_WARP_OVERWORLD_BASE = 0xEAF0;
     private static final char CP_HIT_204 = '\uEAF4';
 
-    // INFO & FITUR sub-screen codepoints (U+EC00..EC1B) + Java /profil custom frame parts (U+EC20..EC3C)
+    // INFO & FITUR sub-screen codepoints (U+EC00..EC1B) + seamless Java /profil frame (U+EC30..EC3C)
     private static final char CP_INFO_TITLE_L = '\uEC00';
     private static final char CP_INFO_TITLE_R = '\uEC01';
     private static final int CP_INFO_STRIP_BASE = 0xEC04;
     private static final int CP_INFO_BASE = 0xEC10;
-    private static final char CP_PROF_HDR_MASK = '\uEC30';
-    private static final char CP_PROF_ACT_MASK = '\uEC31';
+    private static final char CP_PROF_MASK = '\uEC30';
     private static final char CP_PROF_TITLE_L = '\uEC32';
     private static final char CP_PROF_TITLE_R = '\uEC33';
     private static final int CP_PROF_SETTINGS_BASE = 0xEC34;
@@ -323,25 +325,15 @@ public final class JavaCanvasRenderer {
         AnarchyConfig cfg = plugin.anarchyConfig();
         boolean useCustomPack = plugin.hasLoadedPack(player.getUniqueId());
 
-        ItemStack head = new ItemStack(Material.PLAYER_HEAD);
-        head.editMeta(SkullMeta.class, meta -> {
-            meta.setPlayerProfile(player.getPlayerProfile());
-            meta.displayName(Component.text(player.getName(), COL_ICE, TextDecoration.BOLD)
-                    .decoration(TextDecoration.ITALIC, false));
-        });
-
-        // Synced exact profile-lines from config.yml (identical text & order across Java, Bedrock & Preview!)
-        List<String> lines = cfg.profileLines();
-        TextComponent.Builder stats = Component.text();
-        for (int i = 0; i < lines.size(); i++) {
-            if (i > 0) {
-                stats.append(Component.newline());
-            }
-            stats.append(MM.deserialize(PlayerSnapshot.apply(plugin, player, lines.get(i))));
-        }
-        PlainMessageDialogBody statsBody = DialogBody.plainMessage(stats.build(), 320);
-
         if (!useCustomPack) {
+            List<String> lines = cfg.profileLines();
+            TextComponent.Builder stats = Component.text();
+            for (int i = 0; i < lines.size(); i++) {
+                if (i > 0) {
+                    stats.append(Component.newline());
+                }
+                stats.append(MM.deserialize(PlayerSnapshot.apply(plugin, player, lines.get(i))));
+            }
             List<ActionButton> buttons = List.of(
                     actionBtn("SETTINGS", COL_ICE, () -> actions.runCommand(player, "settings")),
                     actionBtn("STATS ASLI", COL_ICE, () -> actions.runCommand(player, "stats")),
@@ -350,47 +342,146 @@ public final class JavaCanvasRenderer {
                     switchBtn("« Kembali ke /menu", COL_ORCHID, () -> plugin.uiService().openMain(player))
             );
             showDialog(player, "Profil Pemain — " + player.getName(),
-                    List.of(DialogBody.item(head, statsBody, false, true, 64, 64)), buttons);
+                    List.of(DialogBody.plainMessage(stats.build(), 340)), buttons);
             return;
         }
 
-        // Custom midnight-indigo header bar matching sub_bg (prof_title + clickable [KEMBALI] + [x])
-        CanvasBuilder hdr = new CanvasBuilder();
-        hdr.sprite(CP_PROF_TITLE_L, 91, OFF_X + 16, null, null);
-        hdr.sprite(CP_PROF_TITLE_R, 91, OFF_X + 106, null, null);
-        hdr.button(CP_BTN_BACK, 71, OFF_X + 328, 1, 3, CP_HIT_70,
+        // Single seamless 460x270 midnight-indigo frame matching /menu & Bedrock Panel 3!
+        CanvasBuilder b = new CanvasBuilder();
+        b.sprite(CP_PROF_TITLE_L, 91, OFF_X + 16, null, null);
+        b.sprite(CP_PROF_TITLE_R, 91, OFF_X + 106, null, null);
+        b.button(CP_BTN_BACK, 71, OFF_X + 328, 1, 3, CP_HIT_70,
                 switchClick(() -> plugin.uiService().openMain(player)), tooltip("KEMBALI", "Kembali ke /menu utama"));
-        hdr.button(CP_BTN_CLOSE, 20, OFF_X + 405, 1, 3, CP_HIT_19, closeClick(), tooltip("TUTUP", "Tekan ESC"));
+        b.button(CP_BTN_CLOSE, 20, OFF_X + 405, 1, 3, CP_HIT_19, closeClick(), tooltip("TUTUP", "Tekan ESC"));
 
-        // Custom 2x2 graphic button panel (identical textures to Bedrock & Preview — zero grey vanilla buttons!)
-        CanvasBuilder act = new CanvasBuilder();
-        int leftX = OFF_X + 78;
-        int rightX = OFF_X + 226;
-        addProfTile(act, CP_PROF_SETTINGS_BASE, leftX, 10,
+        // Gather clean sanitized live stats (zero raw "&7N/A" or PUA rank boxes!)
+        String pName = truncate(player.getName(), 16);
+        String pRank = truncate(PlayerSnapshot.resolveRankPlain(plugin, player), 14);
+        String pTeam = truncate(PlayerSnapshot.resolveTeam(plugin, player), 22);
+        String pBal = truncate(PlayerSnapshot.resolveBalance(plugin, player), 14);
+        String pShards = truncate(PlayerSnapshot.resolveShards(plugin, player), 12);
+        int kills = player.getStatistic(Statistic.PLAYER_KILLS);
+        int deaths = player.getStatistic(Statistic.DEATHS);
+        String kdr = deaths <= 0 ? String.format(Locale.US, "%.2f", (double) kills)
+                : String.format(Locale.US, "%.2f", (double) kills / deaths);
+        int playHours = Math.max(0, player.getStatistic(Statistic.PLAY_ONE_MINUTE) / (20 * 3600));
+        int ping = Math.max(0, player.getPing());
+        int online = Bukkit.getOnlinePlayers().size();
+        int combatSecs = plugin.combatTracker().remainingSeconds(player.getUniqueId());
+        String combatStr = combatSecs > 0 ? "COMBAT (" + combatSecs + "s)" : "AMAN";
+        TextColor combatCol = combatSecs > 0 ? COL_ORCHID : COL_ICE;
+
+        // Left portrait pedestal (x = OFF_X+16..132, center = OFF_X+74)
+        final int pCenterX = OFF_X + 74;
+        // Row 8: live player skin head (1.21.11 PlayerProfile ObjectContents) inside framed glowing 20x20 socket!
+        Component headObj = Component.object(ObjectContents.playerHead(player))
+                .color(NamedTextColor.WHITE)
+                .shadowColor(ShadowColor.none());
+        b.inlineAt(8, pCenterX - 4, headObj, 9);
+
+        // Right stats box left margin (x = OFF_X+158, strictly left-aligned!)
+        final int sx = OFF_X + 158;
+        b.textSegments(6, sx,
+                seg(pName, COL_ICE, true),
+                seg("   " + pRank, COL_ICE_HI, false));
+        b.textSegments(8, sx,
+                seg("Team: ", COL_MUTED, false),
+                seg(pTeam, COL_ICE_HI, false));
+        // (Horizontal seam baked cleanly into prof_frame_460x270 between row 8 and row 10!)
+        b.textSegments(10, sx,
+                seg("Saldo: ", COL_MUTED, false),
+                seg("$" + pBal, COL_BAL, false),
+                seg("   •   Shards: ", COL_MUTED, false),
+                seg(pShards, COL_ORCHID, false));
+        b.textSegments(12, sx,
+                seg("Kills: ", COL_MUTED, false),
+                seg(String.valueOf(kills), NamedTextColor.WHITE, false),
+                seg("   •   Deaths: ", COL_MUTED, false),
+                seg(String.valueOf(deaths), NamedTextColor.WHITE, false),
+                seg("  (KDR " + kdr + ")", COL_ORCHID_HI, false));
+        b.textSegments(14, sx,
+                seg("Ping: ", COL_MUTED, false),
+                seg(ping + "ms", COL_ICE, false),
+                seg("   •   Online: ", COL_MUTED, false),
+                seg(String.valueOf(online), NamedTextColor.WHITE, false),
+                seg("   •   " + playHours + " jam", COL_ICE_HI, false));
+        b.textSegments(16, sx,
+                seg("Status: ", COL_MUTED, false),
+                seg(combatStr, combatCol, false));
+
+        // Left portrait identity lines (placed strictly on rows 11, 13, 15 where right stat_box is open space!)
+        b.textSegments(11, pCenterX - mcTextWidth(pName, true) / 2,
+                seg(pName, NamedTextColor.WHITE, true));
+        b.textSegments(13, pCenterX - mcTextWidth(pRank, false) / 2,
+                seg(pRank, COL_ORCHID_HI, false));
+        b.textSegments(15, pCenterX - mcTextWidth(combatStr, false) / 2,
+                seg(combatStr, combatCol, false));
+        // Emit crisp native "SKIN ASLI" label FIRST on row 23 (left x~55 << right button hitbox x=154)
+        String skinLbl = "SKIN ASLI";
+        b.textSegments(23, pCenterX - mcTextWidth(skinLbl, false) / 2,
+                seg(skinLbl, COL_MUTED, false));
+
+        // Bottom-right 2x2 graphic tiles (exact Bedrock/Preview coords: x=144/288, y=170/204!)
+        addProfTile(b, CP_PROF_SETTINGS_BASE, OFF_X + 144, 170,
                 closeAndRunClick(() -> actions.runCommand(player, "settings")),
                 tooltip("SETTINGS", "Pengaturan akun & preferensi"));
-        addProfTile(act, CP_PROF_STATS_BASE, rightX, 10,
+        addProfTile(b, CP_PROF_STATS_BASE, OFF_X + 288, 170,
                 closeAndRunClick(() -> actions.runCommand(player, "stats")),
                 tooltip("STATS ASLI", "Lihat statistik detail server"));
-        addProfTile(act, CP_PROF_LB_BASE, leftX, 44,
+        addProfTile(b, CP_PROF_LB_BASE, OFF_X + 144, 204,
                 closeAndRunClick(() -> actions.runCommand(player, "lb")),
                 tooltip("LEADERBOARD", "Peringkat pemain teratas"));
-        addProfTile(act, CP_PROF_TEAM_BASE, rightX, 44,
+        addProfTile(b, CP_PROF_TEAM_BASE, OFF_X + 288, 204,
                 switchClick(() -> plugin.uiService().openTeam(player)),
                 tooltip("TEAM", "Buka Menu Team & markas"));
 
+        Component canvas = b.build(BODY_W - 8, LAST_ROW, CP_PROF_MASK);
+        Component liveFooter = MM.deserialize(PlayerSnapshot.apply(plugin, player, cfg.liveStatusFormat()));
         showDialog(player, "", List.of(
-                DialogBody.plainMessage(hdr.build(BODY_W - 8, 4, CP_PROF_HDR_MASK), BODY_W),
-                DialogBody.item(head, statsBody, false, true, 64, 64),
-                DialogBody.plainMessage(act.build(BODY_W - 8, 8, CP_PROF_ACT_MASK), BODY_W)
+                DialogBody.plainMessage(canvas, BODY_W),
+                DialogBody.plainMessage(liveFooter, BODY_W)
         ), null);
+    }
+
+    private record TextSeg(String text, TextColor color, boolean bold) {}
+
+    private static TextSeg seg(String text, TextColor color, boolean bold) {
+        return new TextSeg(text == null ? "" : text, color, bold);
+    }
+
+    private static String truncate(String s, int max) {
+        if (s == null) {
+            return "";
+        }
+        return s.length() <= max ? s : s.substring(0, max - 1) + "…";
+    }
+
+    private static int mcCharWidth(char c) {
+        return switch (c) {
+            case 'i', '!', '.', ',', ':', ';', '|', '\'' -> 2;
+            case 'l', '`' -> 3;
+            case 'I', 't', '[', ']', ' ', '"' -> 4;
+            case 'f', 'k', '(', ')', '<', '>', '{', '}' -> 5;
+            case '•' -> 4;
+            default -> 6;
+        };
+    }
+
+    private static int mcTextWidth(String s, boolean bold) {
+        int w = 0;
+        for (int i = 0; i < s.length(); i++) {
+            w += mcCharWidth(s.charAt(i)) + (bold ? 1 : 0);
+        }
+        return w;
     }
 
     private static void addProfTile(CanvasBuilder cb, int baseCp, int x, int y,
                                     ClickEvent click, HoverEvent<Component> tip) {
         cb.sprite((char) baseCp, 69, x, click, tip);
         cb.sprite((char) (baseCp + 1), 69, x + 68, click, tip);
-        for (int r = Math.max(1, y / 9); r <= (y + 27) / 9; r++) {
+        int startRow = y == 170 ? 19 : 23;
+        int endRow = y == 170 ? 21 : 25;
+        for (int r = startRow; r <= endRow; r++) {
             cb.hitRow(r, x, CP_HIT_136, 137, click, tip);
         }
     }
@@ -786,6 +877,28 @@ public final class JavaCanvasRenderer {
             }
         }
 
+        void inlineAt(int row, int x, Component comp, int advance) {
+            line(row).addComponent(comp, advance, x);
+        }
+
+        void textSegments(int row, int x, TextSeg... segments) {
+            Line ln = line(row);
+            int curX = x;
+            for (TextSeg s : segments) {
+                if (s.text.isEmpty()) {
+                    continue;
+                }
+                int w = mcTextWidth(s.text, s.bold);
+                Component comp = Component.text(s.text)
+                        .font(FONT_DEFAULT)
+                        .color(s.color)
+                        .decoration(TextDecoration.BOLD, s.bold)
+                        .decoration(TextDecoration.ITALIC, false);
+                ln.addComponent(comp, w, curX);
+                curX += w;
+            }
+        }
+
         void button(char cp, int advance, int x, int rowStart, int rowEnd,
                     char hitCp, ClickEvent click, HoverEvent<Component> hover) {
             sprite(cp, advance, x, click, hover);
@@ -883,6 +996,16 @@ public final class JavaCanvasRenderer {
                 c.hoverEvent(hover);
             }
             buf.append(c.build());
+            cursor += advance;
+            if (cursor > maxCursor) {
+                maxCursor = cursor;
+            }
+        }
+
+        void addComponent(Component comp, int advance, int x) {
+            used = true;
+            moveTo(x);
+            buf.append(comp);
             cursor += advance;
             if (cursor > maxCursor) {
                 maxCursor = cursor;

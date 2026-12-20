@@ -26,12 +26,9 @@ public final class PlayerSnapshot {
         }
         String name = player.getName();
         String rank = resolveRank(plugin, player);
-        String team = resolvePapi(plugin, player, "%donutcore_team_name%", "-");
-        if (team.equalsIgnoreCase("none") || team.isBlank()) {
-            team = "-";
-        }
-        String balance = resolvePapi(plugin, player, "%vault_eco_balance_formatted%", "0");
-        String shards = resolvePapi(plugin, player, "%shards_value%", "0");
+        String team = resolveTeam(plugin, player);
+        String balance = resolveBalance(plugin, player);
+        String shards = resolveShards(plugin, player);
 
         int kills = parseIntFallback(resolvePapi(plugin, player, "%statistic_player_kills%", ""),
                 player.getStatistic(Statistic.PLAYER_KILLS));
@@ -71,6 +68,47 @@ public final class PlayerSnapshot {
         return LEGACY.serialize(MM.deserialize(apply(plugin, player, template)));
     }
 
+    public static String resolveTeam(CelestiaAnarchyUIPlugin plugin, Player player) {
+        String raw = resolvePapi(plugin, player, "%donutcore_team_name%", "");
+        String clean = sanitizePlain(raw);
+        if (clean.isBlank()
+                || clean.equalsIgnoreCase("none")
+                || clean.equalsIgnoreCase("n/a")
+                || clean.equalsIgnoreCase("null")
+                || clean.equals("-")) {
+            return "Belum Ada";
+        }
+        return clean;
+    }
+
+    public static String resolveBalance(CelestiaAnarchyUIPlugin plugin, Player player) {
+        String clean = sanitizePlain(resolvePapi(plugin, player, "%vault_eco_balance_formatted%", "0"));
+        return clean.isBlank() ? "0" : clean;
+    }
+
+    public static String resolveShards(CelestiaAnarchyUIPlugin plugin, Player player) {
+        String clean = sanitizePlain(resolvePapi(plugin, player, "%shards_value%", "0"));
+        return clean.isBlank() ? "0" : clean;
+    }
+
+    public static String resolveRankPlain(CelestiaAnarchyUIPlugin plugin, Player player) {
+        // 1) Prefer LuckPerms group name (plain ASCII, never corrupted by custom badge glyphs)
+        String group = resolvePapi(plugin, player, "%luckperms_primary_group_name%", "");
+        if (!group.isBlank()) {
+            String cleanGroup = sanitizeAsciiRank(group);
+            if (!cleanGroup.isEmpty()) {
+                return "[" + cleanGroup.toUpperCase(Locale.ROOT) + "]";
+            }
+        }
+        // 2) Fallback to Vault prefix, stripping legacy colors, hex codes & PUA Unicode badge glyphs
+        String prefix = resolvePapi(plugin, player, "%vault_prefix%", "");
+        String cleanPrefix = sanitizeAsciiRank(prefix);
+        if (!cleanPrefix.isEmpty()) {
+            return "[" + cleanPrefix.toUpperCase(Locale.ROOT) + "]";
+        }
+        return "[MEMBER]";
+    }
+
     private static String resolvePapi(CelestiaAnarchyUIPlugin plugin, Player player, String token, String fallback) {
         String val = plugin.placeholders().apply(player, token);
         if (val == null || val.isBlank() || val.equals(token) || (val.startsWith("%") && val.endsWith("%"))) {
@@ -80,22 +118,19 @@ public final class PlayerSnapshot {
     }
 
     private static String resolveRank(CelestiaAnarchyUIPlugin plugin, Player player) {
-        // 1) Prefer LuckPerms group name (plain ASCII, never corrupted by custom badge glyphs)
-        String group = resolvePapi(plugin, player, "%luckperms_primary_group_name%", "");
-        if (!group.isBlank()) {
-            String cleanGroup = sanitizeAsciiRank(group);
-            if (!cleanGroup.isEmpty()) {
-                return "<#C6DEFF>[" + MM.escapeTags(cleanGroup.toUpperCase(Locale.ROOT)) + "]";
-            }
+        return "<#C6DEFF>" + MM.escapeTags(resolveRankPlain(plugin, player));
+    }
+
+    private static String sanitizePlain(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return "";
         }
-        // 2) Fallback to Vault prefix, stripping legacy colors, hex codes & PUA Unicode badge glyphs
-        //    so custom SULTAN-FINAL icon prefixes never render as broken "[□]" characters in /profil.
-        String prefix = resolvePapi(plugin, player, "%vault_prefix%", "");
-        String cleanPrefix = sanitizeAsciiRank(prefix);
-        if (!cleanPrefix.isEmpty()) {
-            return "<#C6DEFF>[" + MM.escapeTags(cleanPrefix.toUpperCase(Locale.ROOT)) + "]";
-        }
-        return "<#C6DEFF>[MEMBER]";
+        return raw
+                .replaceAll("(?i)&#[0-9a-f]{6}", "")
+                .replaceAll("(?i)[§&][0-9a-fk-orx]", "")
+                .replaceAll("[\\uE000-\\uF8FF]", "")
+                .replaceAll("\\s+", " ")
+                .trim();
     }
 
     private static String sanitizeAsciiRank(String raw) {

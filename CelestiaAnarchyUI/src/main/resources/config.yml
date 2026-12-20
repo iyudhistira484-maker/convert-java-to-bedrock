@@ -1,5 +1,5 @@
-# CelestiaAnarchyUI v1.8.0 — Config Ringkas & Siap Pakai (1:1 Parity Java + Bedrock v27)
-# Fitur v1.8.0:
+# CelestiaAnarchyUI v1.9.0 — Config Ringkas & Siap Pakai (Seamless /profil + Clean Team/Rank + v28)
+# Fitur v1.9.0:
 #   - /menu utama (Left-Rail logo bersih + AUCTION/ORDERS/BOUNTY/DUELS/SHARDS/RTP) + live status footer
 #   - SEMUA 5 tombol left-rail membuka halaman menu baru sendiri:
 #       SPAWN    -> §c§a§u§s (SPAWN UTAMA, AFK ZONE, DAFTAR WARPS, RTP ACAK)
@@ -18,7 +18,7 @@ prefix: "<#94BCFC><bold>ᴄᴇʟᴇꜱᴛɪᴀ</bold> <#DC5CEB><bold>ᴀɴᴀʀ�
 # Server Velocity tujuan untuk tombol [KE HUB]
 hub-server: "Hub"
 
-# Bedrock Cumulus title tags (JANGAN diubah — wajib cocok dengan ui/server_form.json v27)
+# Bedrock Cumulus title tags (JANGAN diubah — wajib cocok dengan ui/server_form.json v28)
 bedrock-tags:
   main: "§c§a§u§m"
   util: "§c§a§u§u"

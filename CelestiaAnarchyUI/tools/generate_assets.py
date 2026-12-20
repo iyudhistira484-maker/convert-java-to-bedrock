@@ -43,8 +43,8 @@ DIST_DIR = ANARCHY_ROOT / "dist"
 ANARCHY_LOGO_ZIP = DELIV_DIR / "CelestiaAnarchy-Logo-SULTAN-FINAL-ONLY-Java-RP.zip"
 HUB_BEDROCK_V16 = DELIV_DIR / "CelestiaNation-Hub-ALL-v16-DYN-BADGE-Bedrock-RP.mcpack"
 
-JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.8.0.zip"
-BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v27-ANARCHY-UI-Bedrock-RP.mcpack"
+JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.9.0.zip"
+BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v28-ANARCHY-UI-Bedrock-RP.mcpack"
 
 TAG_MAIN = "§c§a§u§m"
 TAG_UTIL = "§c§a§u§u"
@@ -191,9 +191,10 @@ def build_panel_bg(w: int = 880, h: int = 496) -> Image.Image:
     ImageDraw.Draw(frame).rectangle([136, 166, 160, 168], fill=PAL["orchid"])
     ImageDraw.Draw(frame).rectangle([48, 400, 216, 401], fill=PAL["seam"])
 
-    ImageDraw.Draw(frame).rectangle([260, 70, 852, 71], fill=PAL["seam"])
-    ImageDraw.Draw(frame).rectangle([260, 70, 326, 72], fill=PAL["ice"])
-    ImageDraw.Draw(frame).rectangle([328, 70, 360, 72], fill=PAL["orchid"])
+    # Lower right header seam from y=70 -> y=76 (matches sub_bg!) so subtitle never touches seam at 0.25x Java scale
+    ImageDraw.Draw(frame).rectangle([260, 76, 852, 77], fill=PAL["seam"])
+    ImageDraw.Draw(frame).rectangle([260, 76, 326, 78], fill=PAL["ice"])
+    ImageDraw.Draw(frame).rectangle([328, 76, 360, 78], fill=PAL["orchid"])
     return frame
 
 
@@ -248,8 +249,8 @@ def build_crest_block() -> Image.Image:
 
 def build_header_title(title: str, subtitle: str) -> Image.Image:
     im = Image.new("RGBA", (360, 40), (0, 0, 0, 0))
-    draw_mc_text(im, 0, 6, title, PAL["text"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
-    draw_mc_text(im, 0, 26, subtitle, PAL["subtle"], scale=1, tracking=1)
+    draw_mc_text(im, 0, 5, title, PAL["text"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
+    draw_mc_text(im, 0, 24, subtitle, PAL["subtle"], scale=1, tracking=1)
     return im
 
 
@@ -770,52 +771,37 @@ def build_java_rp(sprites: Dict[str, Image.Image]) -> Path:
         add_tiled(0xEC10 + i * 2, f"info_{c['id']}", sprites[f"info_{c['id']}"], 2, 1, 42, 98 + (i // 2) * 48)
     add_tiled(0xEC20, "prof_banner", sprites["prof_banner"], 4, 1, 24, 0)
 
-    # Java /profil custom midnight-indigo header + 2x2 graphic buttons (U+EC30..EC3C)
-    hdr_padded = Image.new("RGBA", (920, 98), (0, 0, 0, 0))
-    hdr_bar = rounded_rect((880, 76), 16, PAL["bg"], outline=PAL["outer_rim"], border=3, ss=2)
-    ImageDraw.Draw(hdr_bar).rectangle([28, 3, 851, 5], fill=(143, 184, 250, 72))
-    ImageDraw.Draw(hdr_bar).rectangle([32, 70, 848, 72], fill=PAL["seam"])
-    ImageDraw.Draw(hdr_bar).rectangle([32, 70, 118, 73], fill=PAL["ice"])
-    ImageDraw.Draw(hdr_bar).rectangle([120, 70, 164, 73], fill=PAL["orchid"])
-    hdr_padded.alpha_composite(hdr_bar, (20, 22))
-    hdr_glyph = hdr_padded.resize((230, 25), Image.Resampling.LANCZOS)
-    used_cps.add(0xEC30)
-    hdr_glyph.save(j_tex / "prof_hdr_frame.png", optimize=True)
-    providers.append({
-        "type": "bitmap",
-        "file": "celestiaanarchy:font/canvas/prof_hdr_frame.png",
-        "ascent": 9,
-        "height": 49,
-        "chars": [chr(0xEC30)],
-    })
+    # Seamless unified Java /profil 460x270 frame (sub_bg + portrait_box_java + stat_box_java, U+EC30..EC3C)
+    prof_bg = sprites["sub_bg"].copy()
+    pbox_j = rounded_rect((232, 364), 14, PAL["rail_bg"], outline=PAL["rail_rim"], border=2, ss=2)
+    # Compact glowing 20x20 logical (40x40 @ 2x) avatar socket framing live ObjectContents.playerHead on row 8 (y=72..80)!
+    sock_j = rounded_rect((40, 40), 8, PAL["socket"], outline=PAL["ice"], border=2, ss=2)
+    pbox_j.alpha_composite(sock_j, ((232 - 40) // 2, 32))
+    # Subtle corner accents framing identity lines (crisp "SKIN ASLI" label rendered via FONT_DEFAULT in Java, NOT blurred in 0.25x frame!)
+    ImageDraw.Draw(pbox_j).rectangle([28, 302, 116, 304], fill=PAL["ice"])
+    ImageDraw.Draw(pbox_j).rectangle([118, 302, 204, 304], fill=PAL["orchid"])
+    prof_bg.alpha_composite(pbox_j, (32, 100))
 
-    act_padded = Image.new("RGBA", (920, 188), (0, 0, 0, 0))
-    act_bar = rounded_rect((880, 160), 16, PAL["bg"], outline=PAL["outer_rim"], border=3, ss=2)
-    ImageDraw.Draw(act_bar).rectangle([28, 3, 851, 5], fill=(220, 92, 235, 62))
-    act_padded.alpha_composite(act_bar, (20, 22))
-    act_glyph = act_padded.resize((230, 47), Image.Resampling.LANCZOS)
-    used_cps.add(0xEC31)
-    act_glyph.save(j_tex / "prof_act_frame.png", optimize=True)
-    providers.append({
-        "type": "bitmap",
-        "file": "celestiaanarchy:font/canvas/prof_act_frame.png",
-        "ascent": 9,
-        "height": 94,
-        "chars": [chr(0xEC31)],
-    })
+    sbox_j = rounded_rect((560, 224), 12, PAL["rail_bg"], outline=PAL["rail_rim"], border=2, ss=2)
+    ImageDraw.Draw(sbox_j).rectangle([2, 24, 6, 200], fill=PAL["ice"])
+    ImageDraw.Draw(sbox_j).rectangle([2, 112, 6, 200], fill=PAL["orchid"])
+    # Seam line between row 8 (y=72..81 -> y_rel=22..31) and row 10 (y=90..99 -> y_rel=40..49) => y_rel=36 (72 @ 2x)!
+    ImageDraw.Draw(sbox_j).rectangle([28, 72, 532, 74], fill=PAL["seam"])
+    prof_bg.alpha_composite(sbox_j, (288, 100))
 
+    add_frame_mask(0xEC30, "prof_frame_460x270", prof_bg)
     add_tiled(0xEC32, "prof_title", sprites["prof_title"], 2, 1, 20, 14)
-    add_tiled(0xEC34, "prof_settings", sprites["prof_settings"], 2, 1, 28, 10)
-    add_tiled(0xEC36, "prof_stats", sprites["prof_stats"], 2, 1, 28, 10)
-    add_tiled(0xEC38, "prof_lb", sprites["prof_lb"], 2, 1, 28, 44)
-    add_tiled(0xEC3A, "prof_team", sprites["prof_team"], 2, 1, 28, 44)
+    add_tiled(0xEC34, "prof_settings", sprites["prof_settings"], 2, 1, 28, 170)
+    add_tiled(0xEC36, "prof_stats", sprites["prof_stats"], 2, 1, 28, 170)
+    add_tiled(0xEC38, "prof_lb", sprites["prof_lb"], 2, 1, 28, 204)
+    add_tiled(0xEC3A, "prof_team", sprites["prof_team"], 2, 1, 28, 204)
     add_glyph(0xEC3C, "hit_136", make_hit_rect(136, 9), 9, 0, pin=False)
 
     write_json(j_font / "canvas.json", {"providers": providers})
 
     mcmeta_path = java_root / "pack.mcmeta"
     mcmeta = json.loads(mcmeta_path.read_text(encoding="utf-8"))
-    mcmeta["pack"]["description"] = "Celestia Anarchy UI v1.8.0 (1:1 Parity Java+Bedrock v27 + Custom /profil + 9 Warps + 32 Icons)"
+    mcmeta["pack"]["description"] = "Celestia Anarchy UI v1.9.0 (Seamless /profil + Fixed Header Seam + Clean Team/Rank + v28)"
     write_json(mcmeta_path, mcmeta)
 
     out_zip = DELIV_DIR / JAVA_PACK_NAME
@@ -1606,10 +1592,10 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
 
     man_path = b_root / "manifest.json"
     man = json.loads(man_path.read_text(encoding="utf-8"))
-    man["header"]["name"] = "Celestia Nation Hub ALL v27"
-    man["header"]["description"] = "Celestia Anarchy v1.8.0 (1:1 Parity Java+Bedrock v27 + INFO btn + Baked Banners + 9 Warps)"
-    man["header"]["version"] = [1, 0, 31]
-    man["modules"][0]["version"] = [1, 0, 31]
+    man["header"]["name"] = "Celestia Nation Hub ALL v28"
+    man["header"]["description"] = "Celestia Anarchy v1.9.0 (Fixed Header Seam + Seamless Java /profil + Clean Team/Rank)"
+    man["header"]["version"] = [1, 0, 32]
+    man["modules"][0]["version"] = [1, 0, 32]
     write_json(man_path, man)
 
     out_mcpack = DELIV_DIR / BEDROCK_PACK_NAME
@@ -1655,7 +1641,7 @@ def build_preview(sprites: Dict[str, Image.Image]) -> Path:
     canvas = Image.new("RGBA", (pw, ph), (9, 7, 17, 255))
 
     # 1) Main /menu
-    draw_mc_text(canvas, 40, 24, "1. /MENU UTAMA V1.8.0  ·  1:1 PARITY JAVA + BEDROCK V27 (+ INFO BTN)",
+    draw_mc_text(canvas, 40, 24, "1. /MENU UTAMA V1.9.0  ·  SEAM FIXED + SEAMLESS /PROFIL + V28",
                  PAL["ice_hi"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2))
     ox, oy = 40, 52
     canvas.alpha_composite(sprites["panel_bg"], (ox, oy))
@@ -1805,7 +1791,7 @@ def build_preview(sprites: Dict[str, Image.Image]) -> Path:
         key = f"info_{c['id']}_hover" if c["id"] == "discord" else f"info_{c['id']}"
         canvas.alpha_composite(sprites[key], (ox + 32 + col * 420, oy + 196 + row * 96))
 
-    draw_mc_text(canvas, 40, 2248, "V1.8.0 (1:1 PARITY): INFO BTN + BAKED BANNERS + CUSTOM JAVA /PROFIL  ·  ENGINE DIFF: JAVA TOOLTIP/64PX HEAD/TUTUP VS BEDROCK HOVER/FULL-BODY SKIN",
+    draw_mc_text(canvas, 40, 2248, "V1.9.0: SEAMLESS 440X248 JAVA /PROFIL + TEAM &7N/A FIXED + HEADER SEAM FIXED + BEDROCK V28 ([1,0,32])",
                  PAL["subtle"], scale=1, tracking=1)
 
     PREVIEW_OUT.parent.mkdir(parents=True, exist_ok=True)
