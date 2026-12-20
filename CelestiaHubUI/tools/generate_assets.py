@@ -29,7 +29,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from mc_font import build_java_font_sheet, draw_mc_text, measure_mc_text  # noqa: E402
-from showcase_art import MODE_IDS, PALETTE, SUB_IDS, build_all_sprites, build_panel_showcase  # noqa: E402
+from showcase_art import BADGE_SPECS, MODE_IDS, PALETTE, SUB_IDS, build_all_sprites, build_panel_showcase  # noqa: E402
 
 ROOT = SCRIPT_DIR.parent
 REPO_ROOT = ROOT.parent
@@ -197,7 +197,36 @@ def build_bedrock_server_form(cfg: dict) -> dict:
             }
         }
 
+    def make_badge_overlays(prefix: str, size: list, offset: list) -> list:
+        out_ctrls = []
+        for b_key, _hero_lbl, _card_lbl, _st_key, tag in BADGE_SPECS:
+            out_ctrls.append({
+                f"{prefix}{b_key}": {
+                    "type": "image",
+                    "texture": f"textures/ui/celestiahub/{prefix}{b_key}",
+                    "size": size,
+                    "anchor_from": "top_right",
+                    "anchor_to": "top_right",
+                    "offset": offset,
+                    "layer": 11,
+                    "bindings": [
+                        {
+                            "binding_type": "collection",
+                            "binding_collection_name": "form_buttons",
+                            "binding_name": "#form_button_text",
+                        },
+                        {
+                            "binding_type": "view",
+                            "source_property_name": f"(not ((#form_button_text - '{tag}') = #form_button_text))",
+                            "target_property_name": "#visible",
+                        },
+                    ],
+                }
+            })
+        return out_ctrls
+
     def make_mode_card(index: int) -> dict:
+        card_badges = make_badge_overlays("badge_card_", [34, 9], [-7, 7])
         return {
             f"card_{index}": {
                 "type": "stack_panel",
@@ -233,6 +262,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                         "binding_type": "collection",
                                         "binding_collection_name": "form_buttons",
                                     }],
+                                    "controls": card_badges,
                                 }
                             },
                             {
@@ -247,6 +277,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                         "binding_type": "collection",
                                         "binding_collection_name": "form_buttons",
                                     }],
+                                    "controls": card_badges,
                                 }
                             },
                             {
@@ -261,6 +292,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                                         "binding_type": "collection",
                                         "binding_collection_name": "form_buttons",
                                     }],
+                                    "controls": card_badges,
                                 }
                             },
                         ],
@@ -349,6 +381,7 @@ def build_bedrock_server_form(cfg: dict) -> dict:
                     }],
                 }
             },
+            *make_badge_overlays("badge_hero_", [56, 9], [-12, 11]),
         ]
 
     return {
@@ -814,9 +847,10 @@ def render_showcase_instance(
     canvas.alpha_composite(sprites["btn_nav_sm"], (disc_x, nav_y))
     canvas.alpha_composite(sprites["btn_close_x"], (close_x, nav_y))
 
-    # Wide rounded Hero Stage (808x232) — eyebrow, 5x title & desc baked directly into sprite!
+    # Wide rounded Hero Stage (808x232) + dynamic status badge overlay
     hero_x, hero_y = ox + 36, oy + 84
     canvas.alpha_composite(sprites[f"hero_{active['id']}"], (hero_x, hero_y))
+    canvas.alpha_composite(sprites[f"badge_hero_{active['badge_key']}"], (hero_x + 808 - 24 - 112, hero_y + 22))
 
     # Baked golden pill CTA (PLAY for live realms, violet COMING SOON for unreleased/unconfigured)
     if active.get("is_live", True):
@@ -831,6 +865,7 @@ def render_showcase_instance(
         tx = ox + 36 + idx * (260 + 14)
         state = "active" if idx == active_idx else "default"
         canvas.alpha_composite(sprites[f"card_{mode['id']}" + ("" if state == "default" else f"_{state}")], (tx, ty))
+        canvas.alpha_composite(sprites[f"badge_card_{mode['badge_key']}"], (tx + 260 - 14 - 68, ty + 14))
 
     # Baked bottom hint strip (404x12 logical -> 808x24 @ 2x)
     hint_key = "hint_java" if edition == "java" else "hint_bedrock"
@@ -848,6 +883,7 @@ def render_preview(cfg: dict, sprites: Dict[str, Image.Image]) -> Path:
             "eyebrow": str(g.get("features") or "REALM"),
             "desc": str(g["description"]),
             "is_live": is_live,
+            "badge_key": "live" if is_live else ("soon_violet" if str(g["id"]) == "skyblock" else "soon_amber"),
         })
 
     W, H = 960, 1140
@@ -1024,7 +1060,12 @@ def _add_java_canvas_pack(java_root: Path, sprites: Dict[str, Image.Image]) -> N
         add_tiled(0xE886 + idx * 2, f"chip_welcome_{idx}", sprites[f"chip_welcome_{idx}"], 2, 1, 30, 186)
     add_tiled(0xE88C, "hint_welcome", sprites["hint_welcome"], 4, 1, 12, 224)
 
-    # 9. Invisible clickable hitbox glyphs (height 9, ascent 7)
+    # 9. Dynamic status badge overlays (U+E8A0..E8A6 hero 56x9 at y=47, U+E8B0..E8B6 card 34x9 at y=167)
+    for b_idx, (b_key, _hl, _cl, _sk, _tag) in enumerate(BADGE_SPECS):
+        add_glyph(0xE8A0 + b_idx, f"badge_hero_{b_key}", sprites[f"badge_hero_{b_key}"], 9, 47)
+        add_glyph(0xE8B0 + b_idx, f"badge_card_{b_key}", sprites[f"badge_card_{b_key}"], 9, 167)
+
+    # 10. Invisible clickable hitbox glyphs (height 9, ascent 7)
     for cp, hw in ((0xE860, 130), (0xE861, 112), (0xE862, 68), (0xE863, 60),
                    (0xE864, 58), (0xE865, 46), (0xE866, 19), (0xE867, 98)):
         add_glyph(cp, f"hit_{hw}", make_hit_rect(hw, 9), 9, 0, pin=False)
@@ -1118,6 +1159,9 @@ def main() -> None:
         sprites[f"hero_{key}"].save(b_ui_tex / f"hero_{key}.png", optimize=True)
         sprites[f"card_{key}"].save(b_ui_tex / f"card_{key}.png", optimize=True)
         sprites[f"card_{key}_active"].save(b_ui_tex / f"card_{key}_active.png", optimize=True)
+    for b_key, _hl, _cl, _sk, _tag in BADGE_SPECS:
+        sprites[f"badge_hero_{b_key}"].save(b_ui_tex / f"badge_hero_{b_key}.png", optimize=True)
+        sprites[f"badge_card_{b_key}"].save(b_ui_tex / f"badge_card_{b_key}.png", optimize=True)
 
     server_form = build_bedrock_server_form(cfg)
     write_json(bedrock_root / "ui" / "server_form.json", server_form)

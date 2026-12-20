@@ -18,7 +18,8 @@ public record GameCard(
         ActionType actionType,
         String targetServer,
         String command,
-        String message
+        String message,
+        StatusBadge statusBadge
 ) {
     public enum ActionType {
         CONNECT,

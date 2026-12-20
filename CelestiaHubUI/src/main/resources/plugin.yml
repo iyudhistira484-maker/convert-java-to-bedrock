@@ -25,8 +25,8 @@ commands:
     permission: celestiahub.use
     aliases: [hubui, gameselector]
   celestiahub:
-    description: Perintah admin CelestiaHubUI (reload, status, packinfo, open)
-    usage: /celestiahub <reload|status|packinfo|open [player] [tab]>
+    description: Perintah admin CelestiaHubUI (reload, status, packinfo, open, setstatus)
+    usage: /celestiahub <reload|status|packinfo|open [player] [tab]|setstatus <realm> <status>>
     permission: celestiahub.admin
     aliases: [chubadmin]
 

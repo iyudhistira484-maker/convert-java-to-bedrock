@@ -3,6 +3,7 @@ package net.celestianation.celestiahubui.service;
 import net.celestianation.celestiahubui.CelestiaHubUIPlugin;
 import net.celestianation.celestiahubui.config.GameCard;
 import net.celestianation.celestiahubui.config.HubConfig;
+import net.celestianation.celestiahubui.config.StatusBadge;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Bukkit;
@@ -33,9 +34,6 @@ public final class ServerStatusTracker implements PluginMessageListener {
     private static final long STALE_AFTER_MS = 45_000L;
 
     private static final TextColor COL_LIVE = TextColor.color(0x5CEE90);
-    private static final TextColor COL_SOON_VIOLET = TextColor.color(0xC4A8FF);
-    private static final TextColor COL_SOON_AMBER = TextColor.color(0xFABE56);
-    private static final TextColor COL_OFFLINE = TextColor.color(0xF26870);
 
     private final CelestiaHubUIPlugin plugin;
     private final Map<String, Integer> onlineCounts = new ConcurrentHashMap<>();
@@ -136,19 +134,35 @@ public final class ServerStatusTracker implements PluginMessageListener {
                 && !card.targetServer().isBlank();
     }
 
-    public String formatStatusPlain(GameCard card) {
+    public StatusBadge resolveBadge(GameCard card) {
         if (card == null || !card.enabled()) {
-            return "OFFLINE";
+            return StatusBadge.OFFLINE;
         }
-        if (!isLiveRealm(card)) {
-            return "COMING SOON";
+        return card.statusBadge().resolveEffective(isLiveRealm(card), card.id());
+    }
+
+    public boolean shouldShowPlayCta(GameCard card) {
+        if (card == null || !card.enabled()) {
+            return false;
         }
-        int count = getOnlineCount(card.targetServer());
-        return count >= 0 ? count + " ONLINE" : "ONLINE";
+        return card.statusBadge().showPlayCta(isLiveRealm(card));
+    }
+
+    public String formatStatusPlain(GameCard card) {
+        StatusBadge badge = resolveBadge(card);
+        if (badge == StatusBadge.HIDDEN) {
+            return "";
+        }
+        if (badge == StatusBadge.LIVE) {
+            int count = getOnlineCount(card.targetServer());
+            return count >= 0 ? count + " ONLINE" : "ONLINE";
+        }
+        return badge.heroLabel();
     }
 
     public String formatBedrockLivePill(GameCard card) {
-        if (!isLiveRealm(card)) {
+        StatusBadge badge = resolveBadge(card);
+        if (!badge.allowLiveCount() || !isLiveRealm(card)) {
             return "";
         }
         int count = getOnlineCount(card.targetServer());
@@ -156,31 +170,32 @@ public final class ServerStatusTracker implements PluginMessageListener {
     }
 
     public String formatStatusBedrock(GameCard card) {
-        if (card == null || !card.enabled()) {
-            return "§cOFFLINE";
+        StatusBadge badge = resolveBadge(card);
+        if (badge == StatusBadge.HIDDEN) {
+            return "";
         }
-        if (!isLiveRealm(card)) {
-            boolean violet = "skyblock".equalsIgnoreCase(card.id());
-            return (violet ? "§d" : "§6") + "COMING SOON";
+        if (badge == StatusBadge.LIVE) {
+            int count = getOnlineCount(card.targetServer());
+            return count >= 0 ? "§a" + count + " ONLINE" : "§aONLINE";
         }
-        int count = getOnlineCount(card.targetServer());
-        return count >= 0 ? "§a" + count + " ONLINE" : "§aONLINE";
+        return badge.bedrockColorCode() + badge.heroLabel();
     }
 
     public Component formatStatusJava(GameCard card) {
-        if (card == null || !card.enabled()) {
-            return Component.text("● OFFLINE", COL_OFFLINE);
+        StatusBadge badge = resolveBadge(card);
+        if (badge == StatusBadge.HIDDEN) {
+            return Component.empty();
         }
-        if (!isLiveRealm(card)) {
-            boolean violet = "skyblock".equalsIgnoreCase(card.id());
-            return Component.text("● COMING SOON", violet ? COL_SOON_VIOLET : COL_SOON_AMBER);
+        if (badge == StatusBadge.LIVE) {
+            int count = getOnlineCount(card.targetServer());
+            return Component.text(count >= 0 ? "● " + count + " ONLINE" : "● ONLINE", COL_LIVE);
         }
-        int count = getOnlineCount(card.targetServer());
-        return Component.text(count >= 0 ? "● " + count + " ONLINE" : "● ONLINE", COL_LIVE);
+        return Component.text("● " + badge.heroLabel(), badge.color());
     }
 
     public String formatHeaderSuffix(GameCard active) {
-        if (!isLiveRealm(active)) {
+        StatusBadge badge = resolveBadge(active);
+        if (!badge.allowLiveCount() || !isLiveRealm(active)) {
             return "";
         }
         int count = getOnlineCount(active.targetServer());

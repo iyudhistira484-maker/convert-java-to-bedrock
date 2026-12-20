@@ -213,6 +213,7 @@ public record HubConfig(
             String bedrockIcon = asString(map.get("bedrock-icon"), "textures/items/compass_item");
             String accentColor = asString(map.get("accent-color"), "#52A8FF");
             String buttonTint = asString(map.get("button-tint"), "#1C324E");
+            StatusBadge statusBadge = StatusBadge.parse(asString(map.get("status-badge"), "auto"));
 
             Object actionObj = map.get("action");
             String actionTypeRaw = "none";
@@ -247,7 +248,8 @@ public record HubConfig(
                     GameCard.ActionType.parse(actionTypeRaw),
                     targetServer,
                     command,
-                    message
+                    message,
+                    statusBadge
             ));
             gameIndex++;
         }

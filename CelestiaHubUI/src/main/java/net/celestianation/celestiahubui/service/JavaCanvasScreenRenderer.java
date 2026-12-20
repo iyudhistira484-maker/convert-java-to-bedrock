@@ -9,6 +9,7 @@ import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.celestianation.celestiahubui.CelestiaHubUIPlugin;
 import net.celestianation.celestiahubui.config.GameCard;
 import net.celestianation.celestiahubui.config.HubConfig;
+import net.celestianation.celestiahubui.config.StatusBadge;
 import net.celestianation.celestiahubui.config.TabConfig;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
@@ -82,6 +83,8 @@ public final class JavaCanvasScreenRenderer {
     private static final int CP_CARD_DEF_BASE = 0xE840;       // + modeIdx*2 + col (2x1 tiles of 65x64)
     private static final int CP_CARD_ACT_BASE = 0xE846;       // + modeIdx*2 + col (2x1 tiles of 65x64)
     private static final char CP_HINT_BASE = '\uE850';        // 4x1 tiles of 101x12
+    private static final int CP_BADGE_HERO_BASE = 0xE8A0;     // + StatusBadge.spriteIndex() (56x9 logical @ 2x)
+    private static final int CP_BADGE_CARD_BASE = 0xE8B0;     // + StatusBadge.spriteIndex() (34x9 logical @ 2x)
 
     // Dedicated Welcome Join screen PUA glyphs (U+E884..E897)
     private static final int CP_WELCOME_HERO_BASE = 0xE890;   // 4x2 tiles of 101x74 (202x148 @ 2x <= 256!)
@@ -235,32 +238,40 @@ public final class JavaCanvasScreenRenderer {
         for (int c = 0; c < 4; c++) {
             b.sprite((char) (CP_HERO_BASE + activeArtIdx * 4 + c), 102, OFF_X + 18 + c * 101, null, null);
         }
+        // 4b. Dynamic Hero status badge overlay (right-aligned 56x9 at top-right of hero)
+        StatusBadge activeBadge = plugin.statusTracker().resolveBadge(active);
+        if (activeBadge.spriteIndex() >= 0) {
+            b.sprite((char) (CP_BADGE_HERO_BASE + activeBadge.spriteIndex()), 57, OFF_X + 354, null, null);
+        }
 
-        // 5. CTA button (112x24 at x=35, y=115 -> hit rows 12..15): gold PLAY if live, muted violet COMING SOON otherwise
+        // 5. CTA button (112x24 at x=35, y=115 -> hit rows 12..15): gold PLAY or muted violet COMING SOON
         boolean activeLive = plugin.statusTracker().isLiveRealm(active);
+        boolean showPlayCta = plugin.statusTracker().shouldShowPlayCta(active);
         ClickEvent launchActive = closeAndRunClick(() -> {
-            if (activeLive) {
+            if (showPlayCta) {
                 player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.45f, 1.18f);
             } else {
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.35f, 0.72f);
             }
             actions.executeGameAction(player, active, false);
         });
-        HoverEvent<Component> playTip = statusTooltip(active, activeLive ? "Click to enter realm" : "Not released yet");
-        b.button(activeLive ? CP_BTN_CTA : CP_BTN_CTA_SOON, 113, OFF_X + 35, 12, 15, CP_HIT_112, launchActive, playTip);
+        HoverEvent<Component> playTip = statusTooltip(active, showPlayCta ? "Click to enter realm" : (activeLive ? "Status: " + activeBadge.heroLabel() : "Not released yet"));
+        b.button(showPlayCta ? CP_BTN_CTA : CP_BTN_CTA_SOON, 113, OFF_X + 35, 12, 15, CP_HIT_112, launchActive, playTip);
 
         // 6. 3 wide mode cards (130x64 each, 7px gap at y=160..224 -> hit rows 17..24)
         for (int i = 0; i < cards.size(); i++) {
             final int idx = i;
             GameCard card = cards.get(i);
             boolean cardLive = plugin.statusTracker().isLiveRealm(card);
+            StatusBadge cardBadge = plugin.statusTracker().resolveBadge(card);
+            boolean cardPlayCta = plugin.statusTracker().shouldShowPlayCta(card);
             int artIdx = modeIndex(card.id());
             boolean isAct = (i == safeIdx);
             int tx = OFF_X + 18 + i * (130 + 7);
             int base = (isAct ? CP_CARD_ACT_BASE : CP_CARD_DEF_BASE) + artIdx * 2;
             ClickEvent cardClick = isAct
                     ? closeAndRunClick(() -> {
-                        if (cardLive) {
+                        if (cardPlayCta) {
                             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.45f, 1.18f);
                         } else {
                             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.35f, 0.72f);
@@ -273,10 +284,13 @@ public final class JavaCanvasScreenRenderer {
                     });
             HoverEvent<Component> cardTip = statusTooltip(
                     card,
-                    isAct ? (cardLive ? "Click to enter realm" : "Not released yet") : "Click to preview"
+                    isAct ? (cardPlayCta ? "Click to enter realm" : (cardLive ? "Status: " + cardBadge.heroLabel() : "Not released yet")) : "Click to preview"
             );
             b.sprite((char) base, 66, tx, cardClick, cardTip);
             b.sprite((char) (base + 1), 66, tx + 65, cardClick, cardTip);
+            if (cardBadge.spriteIndex() >= 0) {
+                b.sprite((char) (CP_BADGE_CARD_BASE + cardBadge.spriteIndex()), 35, tx + 89, cardClick, cardTip);
+            }
             for (int hr = 17; hr <= 24; hr++) {
                 b.hitRow(hr, tx, CP_HIT_130, 131, cardClick, cardTip);
             }
@@ -525,11 +539,12 @@ public final class JavaCanvasScreenRenderer {
     }
 
     private HoverEvent<Component> statusTooltip(GameCard card, String actionHint) {
-        return HoverEvent.showText(Component.text(card.name().toUpperCase(Locale.ROOT), COL_GOLD_HI, TextDecoration.BOLD)
-                .append(Component.newline())
-                .append(plugin.statusTracker().formatStatusJava(card))
-                .append(Component.newline())
-                .append(Component.text(actionHint, COL_MUTED)));
+        Component statusComp = plugin.statusTracker().formatStatusJava(card);
+        Component body = Component.text(card.name().toUpperCase(Locale.ROOT), COL_GOLD_HI, TextDecoration.BOLD);
+        if (!statusComp.equals(Component.empty())) {
+            body = body.append(Component.newline()).append(statusComp);
+        }
+        return HoverEvent.showText(body.append(Component.newline()).append(Component.text(actionHint, COL_MUTED)));
     }
 
     private static List<GameCard> modeCards(HubConfig cfg) {

@@ -3,6 +3,7 @@ package net.celestianation.celestiahubui.service;
 import net.celestianation.celestiahubui.CelestiaHubUIPlugin;
 import net.celestianation.celestiahubui.config.GameCard;
 import net.celestianation.celestiahubui.config.HubConfig;
+import net.celestianation.celestiahubui.config.StatusBadge;
 import net.celestianation.celestiahubui.config.TabConfig;
 import net.celestianation.celestiahubui.hook.BedrockBridge;
 import org.bukkit.entity.Player;
@@ -98,7 +99,8 @@ public final class BedrockFormRenderer {
             GameCard card = top3.get(i);
             String key = artKey(card.id());
             String tex = "textures/ui/celestiahub/card_" + key + (i == safeIdx ? "_active" : "");
-            buttons.add(new BedrockBridge.FormButtonSpec(card.name().toUpperCase(Locale.ROOT), tex));
+            StatusBadge cardBadge = plugin.statusTracker().resolveBadge(card);
+            buttons.add(new BedrockBridge.FormButtonSpec(cardBadge.bedrockTag() + card.name().toUpperCase(Locale.ROOT), tex));
             handlers.add(() -> {
                 if (idx == safeIdx) {
                     actions.executeGameAction(player, card, true);
@@ -148,11 +150,14 @@ public final class BedrockFormRenderer {
         buttons.add(new BedrockBridge.FormButtonSpec(discordLabel, "textures/ui/celestiahub/btn_nav_sm"));
         handlers.add(() -> actions.sendLinkToChat(player, discordLink, true));
 
-        // 7 active Hero Stage CTA — prefix §s§o§o§n switches gold PLAY -> muted violet COMING SOON pill
+        // 7 active Hero Stage CTA — §s§o§o§n switches gold PLAY -> muted violet COMING SOON pill;
+        //   §z§* tags toggle the dynamic top-right hero badge image in server_form.json
         GameCard active = top3.get(safeIdx);
-        boolean isLive = plugin.statusTracker().isLiveRealm(active);
+        StatusBadge activeBadge = plugin.statusTracker().resolveBadge(active);
+        boolean showPlayCta = plugin.statusTracker().shouldShowPlayCta(active);
         String eye = (active.features().isBlank() ? "REALM" : active.features()).toUpperCase(Locale.ROOT);
-        String heroCopy = (isLive ? "" : "§s§o§o§n")
+        String heroCopy = (showPlayCta ? "" : "§s§o§o§n")
+                + activeBadge.bedrockTag()
                 + "§e" + eye + "\n§6§l" + active.name().toUpperCase(Locale.ROOT)
                 + "\n§f" + active.description().toUpperCase(Locale.ROOT);
         String heroTex = "textures/ui/celestiahub/hero_" + artKey(active.id());

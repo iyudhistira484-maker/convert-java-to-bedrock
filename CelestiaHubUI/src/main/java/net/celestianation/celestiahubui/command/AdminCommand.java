@@ -1,7 +1,9 @@
 package net.celestianation.celestiahubui.command;
 
 import net.celestianation.celestiahubui.CelestiaHubUIPlugin;
+import net.celestianation.celestiahubui.config.GameCard;
 import net.celestianation.celestiahubui.config.HubConfig;
+import net.celestianation.celestiahubui.config.StatusBadge;
 import net.celestianation.celestiahubui.service.ActionDispatcher;
 import net.celestianation.celestiahubui.service.HubTab;
 import net.celestianation.celestiahubui.service.HubUiService;
@@ -36,7 +38,7 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length == 0) {
-            sender.sendMessage(Component.text("Usage: /celestiahub <reload|status|packinfo|open [player] [tab]>", NamedTextColor.GRAY));
+            sender.sendMessage(Component.text("Usage: /celestiahub <reload|status|packinfo|open [player] [tab]|setstatus <realm> <status>>", NamedTextColor.GRAY));
             return true;
         }
 
@@ -82,7 +84,27 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
                 }
                 uiService.open(target, tab);
             }
-            default -> sender.sendMessage(Component.text("Usage: /celestiahub <reload|status|packinfo|open [player] [tab]>", NamedTextColor.GRAY));
+            case "setstatus" -> {
+                if (args.length < 3) {
+                    sender.sendMessage(Component.text("Usage: /celestiahub setstatus <survival|skyblock|kitpvp|earth|anarchy> <" + String.join("|", StatusBadge.CONFIG_VALUES) + ">", NamedTextColor.YELLOW));
+                    return true;
+                }
+                StatusBadge badge = StatusBadge.parseStrict(args[2]);
+                if (badge == null) {
+                    sender.sendMessage(Component.text("Status tidak dikenal: " + args[2] + ". Pilihan: " + String.join(", ", StatusBadge.CONFIG_VALUES), NamedTextColor.RED));
+                    return true;
+                }
+                String updatedId = plugin.setGameStatusBadge(args[1], badge);
+                if (updatedId == null) {
+                    sender.sendMessage(Component.text("Realm tidak ditemukan: " + args[1] + " (gunakan survival/earth, skyblock/unknown, kitpvp/anarchy)", NamedTextColor.RED));
+                    return true;
+                }
+                sender.sendMessage(Component.text("[CelestiaHubUI] ", NamedTextColor.GOLD)
+                        .append(Component.text("Badge '" + updatedId + "' diubah ke ", NamedTextColor.GRAY))
+                        .append(Component.text(badge.configKey(), NamedTextColor.GREEN))
+                        .append(Component.text(" (tersimpan di config.yml).", NamedTextColor.GRAY)));
+            }
+            default -> sender.sendMessage(Component.text("Usage: /celestiahub <reload|status|packinfo|open [player] [tab]|setstatus <realm> <status>>", NamedTextColor.GRAY));
         }
         return true;
     }
@@ -104,7 +126,32 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             String prefix = args[0].toLowerCase(Locale.ROOT);
             List<String> out = new ArrayList<>();
-            for (String s : List.of("reload", "status", "packinfo", "open")) {
+            for (String s : List.of("reload", "status", "packinfo", "open", "setstatus")) {
+                if (s.startsWith(prefix)) {
+                    out.add(s);
+                }
+            }
+            return out;
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("setstatus")) {
+            String prefix = args[1].toLowerCase(Locale.ROOT);
+            List<String> out = new ArrayList<>();
+            for (GameCard g : plugin.hubConfig().games()) {
+                if (g.id().toLowerCase(Locale.ROOT).startsWith(prefix)) {
+                    out.add(g.id());
+                }
+            }
+            for (String alias : List.of("earth", "unknown", "anarchy")) {
+                if (alias.startsWith(prefix) && !out.contains(alias)) {
+                    out.add(alias);
+                }
+            }
+            return out;
+        }
+        if (args.length == 3 && args[0].equalsIgnoreCase("setstatus")) {
+            String prefix = args[2].toLowerCase(Locale.ROOT);
+            List<String> out = new ArrayList<>();
+            for (String s : StatusBadge.CONFIG_VALUES) {
                 if (s.startsWith(prefix)) {
                     out.add(s);
                 }

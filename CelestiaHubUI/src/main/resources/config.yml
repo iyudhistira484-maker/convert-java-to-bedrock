@@ -71,9 +71,12 @@ tabs:
         url: ""
 
 # 3 realm utama di Hero Stage + strip carousel bawah
+# status-badge: auto | live | soon | soon_violet | maintenance | offline | beta | new | hidden
+#   (atau ubah langsung in-game: /celestiahub setstatus <realm> <status>)
 games:
   - id: "survival"
     enabled: true
+    status-badge: "auto"
     name: "Celestia Earth"
     description: "Explore a living Earth map\nwith towns, claims & trade."
     features: "SURVIVAL EARTH"
@@ -92,6 +95,7 @@ games:
 
   - id: "skyblock"
     enabled: true
+    status-badge: "auto"
     name: "Unknown"
     description: "A classified realm awaits.\nDetails remain under wraps."
     features: "COMING SOON"
@@ -110,6 +114,7 @@ games:
 
   - id: "kitpvp"
     enabled: true
+    status-badge: "auto"
     name: "Celestia Anarchy"
     description: "Survive lawless ruins with\nno rules, raids & chaos."
     features: "ANARCHY PVP"
@@ -121,11 +126,10 @@ games:
     accent-color: "#F5C542"
     button-tint: "#F5C542"
     action:
-      # TODO: Ubah ke type: "connect" dan isi target-server sesuai nama di velocity.toml bila sudah online!
-      type: "message"
-      target-server: ""
+      type: "connect"
+      target-server: "Celestia-Anarchy"
       command: ""
-      message: "<gray>[Hub]</gray> <gold>Celestia Anarchy</gold> <gray>is not connected to Velocity yet.</gray>"
+      message: "<gray>[Hub]</gray> <gold>Connecting to <white>Celestia Anarchy</white>...</gold>"
 
 java:
   # auto = pakai tekstur showcase custom bila RP diterima,

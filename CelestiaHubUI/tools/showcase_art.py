@@ -27,6 +27,18 @@ RAW_DIR = Path(__file__).resolve().parent / "hero_raw"
 MODE_IDS = ("survival", "skyblock", "kitpvp")
 SUB_IDS = ("wardrobe", "skills")
 
+# Dynamic status badge registry — exact order MUST match StatusBadge.RENDERED in Java!
+# Tuple: (sprite_key, hero_label, card_label, style_key, bedrock_tag)
+BADGE_SPECS = (
+    ("live",        "ONLINE",      "LIVE",  "live",        "§z§l§i§v"),
+    ("soon_amber",  "COMING SOON", "SOON",  "soon_amber",  "§z§s§a§m"),
+    ("soon_violet", "COMING SOON", "SOON",  "soon_violet", "§z§s§v§i"),
+    ("maintenance", "MAINTENANCE", "MAINT", "maintenance", "§z§m§n§t"),
+    ("offline",     "OFFLINE",     "OFF",   "offline",     "§z§o§f§f"),
+    ("beta",        "BETA",        "BETA",  "beta",        "§z§b§e§t"),
+    ("new",         "NEW",         "NEW",   "new",         "§z§n§e§w"),
+)
+
 PALETTE = {
     "bg": (10, 13, 20, 255),          # #0A0D14 matte console obsidian-navy
     "rim": (34, 42, 58, 255),         # #222A3A subtle 1px hairline border
@@ -118,7 +130,10 @@ def draw_status_badge(canvas: Image.Image, right_x: int, y: int, label: str, sty
         "live":        ((8, 22, 16, 220),  (52, 178, 108, 255),  (92, 238, 144, 255),  (174, 250, 200, 255)),
         "soon_violet": ((20, 14, 34, 226), (138, 108, 224, 255), (196, 168, 255, 255), (232, 220, 255, 255)),
         "soon_amber":  ((28, 20, 10, 224), (206, 148, 56, 255),  (250, 190, 86, 255),  (255, 228, 162, 255)),
+        "maintenance": ((34, 20, 10, 226), (224, 123, 57, 255),  (255, 166, 77, 255),  (255, 226, 186, 255)),
         "offline":     ((32, 14, 18, 226), (196, 78, 86, 255),   (242, 104, 112, 255), (255, 196, 200, 255)),
+        "beta":        ((10, 22, 34, 226), (58, 160, 216, 255),  (108, 212, 255, 255), (200, 240, 255, 255)),
+        "new":         ((14, 28, 12, 226), (88, 196, 74, 255),   (155, 255, 114, 255), (218, 255, 196, 255)),
     }
     fill_c, rim_c, dot_c, txt_c = styles.get(style, styles["soon_violet"])
     txt = label.upper()
@@ -144,6 +159,13 @@ def draw_status_badge(canvas: Image.Image, right_x: int, y: int, label: str, sty
     draw_mc_text(rendered, pad_x + dot_d + gap, ty, txt, txt_c, scale=scale,
                  shadow=(10, 12, 18, 255), shadow_offset=(0, 1))
     canvas.alpha_composite(rendered, (right_x - w, y))
+
+
+def build_badge_sprite(label: str, style: str, canvas_w: int, canvas_h: int = 18) -> Image.Image:
+    """Right-aligned standalone rounded status badge sprite for dynamic Java + Bedrock overlays."""
+    sprite = Image.new("RGBA", (canvas_w, canvas_h), (0, 0, 0, 0))
+    draw_status_badge(sprite, canvas_w, 0, label, style, scale=1)
+    return sprite
 
 
 def build_hero_banner(
@@ -629,23 +651,27 @@ def build_all_sprites(cfg: dict | None = None) -> Dict[str, Image.Image]:
         out[f"chip_welcome_{i}_pressed"] = build_welcome_chip(meta["eyebrow"], meta["title"], chip_accents[i], "pressed")
     for key in MODE_IDS:
         meta = mode_meta[key]
+        # Dynamic badge sprites are overlaid at runtime (Java canvas U+E8A0/E8B0, Bedrock #visible)
         out[f"hero_{key}"] = build_hero_banner(
             key, w=808, h=232, r=16, scrim_left=True,
             eyebrow=meta["eyebrow"], title=meta["title"], desc=meta["desc"],
-            status_label=meta["hero_status"], status_style=meta["status_style"],
+            status_label=None, status_style=meta["status_style"],
         )
         out[f"card_{key}"] = build_wide_card(
             key, "default", meta["title"], meta["eyebrow"],
-            status_label=meta["card_status"], status_style=meta["status_style"],
+            status_label=None, status_style=meta["status_style"],
         )
         out[f"card_{key}_hover"] = build_wide_card(
             key, "hover", meta["title"], meta["eyebrow"],
-            status_label=meta["card_status"], status_style=meta["status_style"],
+            status_label=None, status_style=meta["status_style"],
         )
         out[f"card_{key}_active"] = build_wide_card(
             key, "active", meta["title"], meta["eyebrow"],
-            status_label=meta["card_status"], status_style=meta["status_style"],
+            status_label=None, status_style=meta["status_style"],
         )
+    for b_key, hero_lbl, card_lbl, st_key, _tag in BADGE_SPECS:
+        out[f"badge_hero_{b_key}"] = build_badge_sprite(hero_lbl, st_key, 112, 18)
+        out[f"badge_card_{b_key}"] = build_badge_sprite(card_lbl, st_key, 68, 18)
     for key in SUB_IDS:
         out[f"sub_{key}"] = build_hero_banner(key, w=808, h=116, r=14, scrim_left=True)
     return out
