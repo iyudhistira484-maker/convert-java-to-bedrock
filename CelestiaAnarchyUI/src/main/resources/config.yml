@@ -1,8 +1,9 @@
-# CelestiaAnarchyUI v1.3.0 — Config Ringkas & Siap Pakai (Brand-Matched Indigo/Orchid)
-# Fitur v1.3.0:
-#   - /menu utama (Left-Rail logo asli + Split Board) + live status footer
-#   - /profil (alias: /profile, /pstats) dengan kartu statistik, rank, KDR, ping & tombol cepat
+# CelestiaAnarchyUI v1.4.0 — Config Ringkas & Siap Pakai (Official Mojang 1.21.11 Icons + Real Skin /profil)
+# Fitur v1.4.0:
+#   - /menu utama (Left-Rail logo asli + AUCTION/ORDERS/BOUNTY/DUELS/SHARDS/RTP) + live status footer
+#   - /profil (alias: /profile, /pstats) dengan SKIN PEMAIN 3D (Java Player Head / Bedrock live_player_renderer)
 #   - Sub-halaman UTILITAS (8 modul aktif DonutCore: Shop, Sell, Crates, Homes, Warps, EC, Leaderboard, Settings)
+#   - Seluruh 21 ikon memakai tekstur resmi vanilla Minecraft 1.21.11 (konsisten & profesional)
 #   - Combat-Tag Guard 15s (cegah gagal diam-diam saat klik teleport ketika PvP!)
 #   - TANPA item hotbar (slot 0-8 aman) & TANPA auto-popup saat join!
 
@@ -12,7 +13,7 @@ prefix: "<#94BCFC><bold>ᴄᴇʟᴇꜱᴛɪᴀ</bold> <#DC5CEB><bold>ᴀɴᴀʀ�
 # Server Velocity tujuan untuk tombol [KE HUB]
 hub-server: "Hub"
 
-# Bedrock Cumulus title tags (JANGAN diubah — wajib cocok dengan ui/server_form.json v20)
+# Bedrock Cumulus title tags (JANGAN diubah — wajib cocok dengan ui/server_form.json v21)
 bedrock-tags:
   main: "§c§a§u§m"
   util: "§c§a§u§u"
@@ -67,10 +68,10 @@ commands:
 # Baris halaman PROFIL (mendukung placeholder internal {name}, {rank}, {team}, {balance},
 # {shards}, {kills}, {deaths}, {kdr}, {playtime}, {ping}, {online}, {combat} + PlaceholderAPI)
 profile-lines:
-  - "<#94BCFC><bold>Profil Pemain</bold>"
-  - "<#9A9CBA>Pemain: <white>{name}  {rank}"
+  - "<#94BCFC><bold>{name}</bold>  {rank}"
   - "<#9A9CBA>Team: <#C6DEFF>{team}"
-  - "<#9A9CBA>Saldo: <#8FB8FA>${balance}   <dark_gray>•   <#9A9CBA>Shards: <#DC5CEB>{shards}"
+  - "<dark_gray>────────────────────"
+  - "<#9A9CBA>Saldo: <#8FB8FA>${balance}  <dark_gray>•  <#9A9CBA>Shards: <#DC5CEB>{shards}"
   - "<#9A9CBA>PvP: <white>{kills} Kills <dark_gray>/ <white>{deaths} Deaths <dark_gray>(<#F4B8FF>KDR {kdr}<dark_gray>)"
   - "<#9A9CBA>Koneksi: <#94BCFC>{ping}ms <dark_gray>• <#9A9CBA>{online} Online <dark_gray>• <#C6DEFF>{playtime} jam"
   - "<#9A9CBA>Status: {combat}"

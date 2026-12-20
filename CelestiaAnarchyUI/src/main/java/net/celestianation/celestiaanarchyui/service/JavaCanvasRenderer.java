@@ -5,6 +5,7 @@ import io.papermc.paper.registry.data.dialog.ActionButton;
 import io.papermc.paper.registry.data.dialog.DialogBase;
 import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import io.papermc.paper.registry.data.dialog.body.DialogBody;
+import io.papermc.paper.registry.data.dialog.body.PlainMessageDialogBody;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.celestianation.celestiaanarchyui.CelestiaAnarchyUIPlugin;
 import net.celestianation.celestiaanarchyui.config.AnarchyConfig;
@@ -20,8 +21,11 @@ import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.SkullMeta;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -29,10 +33,10 @@ import java.util.List;
 import java.util.TreeMap;
 
 /**
- * CelestiaAnarchyUI v1.3.0 Java 1.21.11 Canvas Renderer:
+ * CelestiaAnarchyUI v1.4.0 Java 1.21.11 Canvas Renderer:
  *   - Main /menu (U+EA00..EA63) : Left-Rail real logo + 2-column Split Board + live status footer
  *   - UTILITAS   (U+EA70..EA91) : 2x4 DonutCore utility grid + [KEMBALI] + [x]
- *   - PROFIL                    : Brand-matched card dialog + 2x2 quick buttons
+ *   - PROFIL                    : Native 3D player skin head (DialogBody.item) + stats + 2x2 buttons
  *   - ATURAN / INFO             : Scrollable rules & quick commands
  *
  * Frame origin alignment (0.00px exact):
@@ -94,10 +98,10 @@ public final class JavaCanvasRenderer {
             new Entry("util",   "UTILITAS", "Shop, Sell, Crates, Homes, Warps, EC & Settings")
     );
     private static final List<Entry> PRIMARY = List.of(
-            new Entry("auction", "LELANG", "Buka Auction House (/ah)"),
-            new Entry("orders",  "ORDERS", "Buka permintaan item (/order)"),
-            new Entry("bounty",  "BOUNTY", "Pasang / buru bounty (/bounty)"),
-            new Entry("duels",   "DUELS",  "Masuk arena 1v1 PvP (/duel)")
+            new Entry("auction", "AUCTION", "Buka Auction House (/ah)"),
+            new Entry("orders",  "ORDERS",  "Buka permintaan item (/order)"),
+            new Entry("bounty",  "BOUNTY",  "Pasang / buru bounty (/bounty)"),
+            new Entry("duels",   "DUELS",   "Masuk arena 1v1 PvP (/duel)")
     );
     private static final List<Entry> COMPACT = List.of(
             new Entry("shards", "SHARDS", "Buka toko Shard (/shard shop)"),
@@ -225,22 +229,35 @@ public final class JavaCanvasRenderer {
     }
 
     public void openProfile(Player player) {
-        AnarchyConfig cfg = plugin.anarchyConfig();
-        TextComponent.Builder body = Component.text();
-        List<String> lines = cfg.profileLines();
-        for (int i = 0; i < lines.size(); i++) {
-            if (i > 0) {
-                body.append(Component.newline());
-            }
-            body.append(MM.deserialize(PlayerSnapshot.apply(plugin, player, lines.get(i))));
-        }
+        // Native 3D player skin head (offline-safe, works for Java + Floodgate/SkinsRestorer!)
+        ItemStack head = new ItemStack(Material.PLAYER_HEAD);
+        head.editMeta(SkullMeta.class, meta -> {
+            meta.setPlayerProfile(player.getPlayerProfile());
+            meta.displayName(Component.text(player.getName(), COL_ICE, TextDecoration.BOLD)
+                    .decoration(TextDecoration.ITALIC, false));
+        });
+
+        PlainMessageDialogBody identityHeader = DialogBody.plainMessage(
+                MM.deserialize(PlayerSnapshot.apply(plugin, player,
+                        "<#94BCFC><bold>{name}</bold>  {rank}\n<#9A9CBA>Team: <#C6DEFF>{team}   <dark_gray>•   <#9A9CBA>Status: {combat}")),
+                260
+        );
+
+        TextComponent.Builder stats = Component.text();
+        stats.append(MM.deserialize(PlayerSnapshot.apply(plugin, player,
+                "<dark_gray>──────────────────────────────\n"
+                        + "<#9A9CBA>Saldo: <#8FB8FA>${balance}   <dark_gray>•   <#9A9CBA>Shards: <#DC5CEB>{shards}\n"
+                        + "<#9A9CBA>PvP: <white>{kills} Kills <dark_gray>/ <white>{deaths} Deaths <dark_gray>(<#F4B8FF>KDR {kdr}<dark_gray>)\n"
+                        + "<#9A9CBA>Koneksi: <#94BCFC>{ping}ms <dark_gray>• <#9A9CBA>{online} Online <dark_gray>• <#C6DEFF>{playtime} jam\n"
+                        + "<dark_gray>──────────────────────────────")));
 
         List<ActionButton> buttons = List.of(
                 actionBtn("SETTINGS", COL_ICE, () -> actions.runCommand(player, "settings")),
                 actionBtn("STATS ASLI", COL_ICE, () -> actions.runCommand(player, "stats")),
-                actionBtn("LEADERBOARD", COL_ICE, () -> actions.runCommand(player, "lb")),
-                ActionButton.builder(Component.text("« Kembali", COL_ORCHID))
-                        .width(120)
+                actionBtn("LEADERBOARD", COL_ORCHID, () -> actions.runCommand(player, "lb")),
+                actionBtn("TEAM", COL_ICE, () -> actions.runCommand(player, "team")),
+                ActionButton.builder(Component.text("« Kembali ke /menu", COL_ORCHID))
+                        .width(140)
                         .action(DialogAction.customClick((view, audience) -> {
                             if (audience instanceof Player p) {
                                 Bukkit.getScheduler().runTaskLater(plugin, () -> {
@@ -252,7 +269,10 @@ public final class JavaCanvasRenderer {
                         }, SINGLE_USE))
                         .build()
         );
-        showDialog(player, "Profil Pemain — " + player.getName(), List.of(DialogBody.plainMessage(body.build(), 340)), buttons);
+        showDialog(player, "Profil Pemain — " + player.getName(), List.of(
+                DialogBody.item(head, identityHeader, false, true, 48, 48),
+                DialogBody.plainMessage(stats.build(), 340)
+        ), buttons);
     }
 
     public void openRules(Player player) {

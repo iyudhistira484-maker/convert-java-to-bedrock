@@ -1,0 +1,5 @@
+All item/block/entity base textures in this directory originate from
+official vanilla Minecraft 1.21.11 assets via:
+https://github.com/PrismarineJS/minecraft-assets (data/1.21.11)
+util.png and ec.png are isometric renders of those vanilla textures;
+profil.png is the vanilla Steve head (face + hat overlay).

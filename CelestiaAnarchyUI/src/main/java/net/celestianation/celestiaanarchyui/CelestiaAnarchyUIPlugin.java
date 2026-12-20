@@ -38,7 +38,7 @@ public final class CelestiaAnarchyUIPlugin extends JavaPlugin {
 
         if (Bukkit.getPluginManager().isPluginEnabled("floodgate")) {
             this.bedrock = new FloodgateBedrockBridge(this);
-            getLogger().info("Floodgate terdeteksi: Bedrock Cumulus UI v20 aktif (§c§a§u§m/u/p/i).");
+            getLogger().info("Floodgate terdeteksi: Bedrock Cumulus UI v21 aktif (§c§a§u§m/u/p/i + live_player_renderer).");
         } else {
             this.bedrock = new NoOpBedrockBridge();
         }

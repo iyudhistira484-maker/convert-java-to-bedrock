@@ -9,10 +9,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Bedrock Cumulus SimpleForm renderer matching ui/server_form.json v20:
+ * Bedrock Cumulus SimpleForm renderer matching ui/server_form.json v21:
  *   §c§a§u§m (Main /menu)  : 0..3 primary, 4..5 compact, 6..9 rail (spawn, team, profil, util), 10 hub
  *   §c§a§u§u (Utilitas)    : 0..7 DonutCore modules (shop, sell, crates, home, warp, ec, lb, settings), 8 back
- *   §c§a§u§p (Profil)      : 0 settings, 1 stats, 2 lb, 3 back
+ *   §c§a§u§p (Profil)      : live_player_renderer 3D skin + 0 settings, 1 stats, 2 lb, 3 team, 4 back
  *   §c§a§u§i (Rules/Info)  : 0 back
  */
 public final class BedrockFormRenderer {
@@ -32,7 +32,7 @@ public final class BedrockFormRenderer {
         List<Runnable> handlers = new ArrayList<>();
 
         String[][] cards = {
-                {"auction", "LELANG (/ah)", "textures/ui/celestiaanarchy/card_auction"},
+                {"auction", "AUCTION (/ah)", "textures/ui/celestiaanarchy/card_auction"},
                 {"orders",  "ORDERS (/order)", "textures/ui/celestiaanarchy/card_orders"},
                 {"bounty",  "BOUNTY (/bounty)", "textures/ui/celestiaanarchy/card_bounty"},
                 {"duels",   "DUELS (/duel)", "textures/ui/celestiaanarchy/card_duels"},
@@ -116,14 +116,16 @@ public final class BedrockFormRenderer {
                 new BedrockBridge.FormButtonSpec("SETTINGS", "textures/ui/celestiaanarchy/prof_settings"),
                 new BedrockBridge.FormButtonSpec("STATS ASLI", "textures/ui/celestiaanarchy/prof_stats"),
                 new BedrockBridge.FormButtonSpec("LEADERBOARD", "textures/ui/celestiaanarchy/prof_lb"),
-                new BedrockBridge.FormButtonSpec("KEMBALI", "textures/ui/celestiaanarchy/prof_back")
+                new BedrockBridge.FormButtonSpec("TEAM", "textures/ui/celestiaanarchy/prof_team"),
+                new BedrockBridge.FormButtonSpec("KEMBALI", "textures/ui/celestiaanarchy/btn_back")
         );
         return bridge.sendSimpleForm(player, cfg.bedrockProfilTag() + "PROFIL PEMAIN", sb.toString(), buttons, idx -> {
             switch (idx) {
                 case 0 -> actions.runCommand(player, "settings");
                 case 1 -> actions.runCommand(player, "stats");
                 case 2 -> actions.runCommand(player, "lb");
-                case 3 -> openMain(player);
+                case 3 -> actions.runCommand(player, "team");
+                case 4 -> openMain(player);
                 default -> {}
             }
         });
