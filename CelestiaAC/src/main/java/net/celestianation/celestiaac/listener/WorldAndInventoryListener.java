@@ -131,9 +131,9 @@ public final class WorldAndInventoryListener implements Listener {
                     event.setCancelled(true);
                     return;
                 }
-            } else if (!player.isOnGround() && player.isSprinting()) {
+            } else if (!player.isOnGround() && player.isSprinting() && state.airTicks() > 3 && !state.inventoryOpen()) {
                 boolean cancel = engine.flag(player, state, CheckType.AUTOTOTEM, 1.2, 1.2,
-                        "TotemSwapWhileSprinting");
+                        "SilentTotemSwapWhileSprinting");
                 if (cancel) {
                     event.setCancelled(true);
                     return;

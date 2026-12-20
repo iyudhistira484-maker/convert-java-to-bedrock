@@ -8,6 +8,7 @@ import com.comphenix.protocol.events.PacketAdapter;
 import com.comphenix.protocol.events.PacketContainer;
 import com.comphenix.protocol.events.PacketEvent;
 import com.comphenix.protocol.wrappers.BlockPosition;
+import com.comphenix.protocol.wrappers.EnumWrappers;
 import net.celestianation.celestiaac.check.CheckEngine;
 import net.celestianation.celestiaac.check.CheckType;
 import net.celestianation.celestiaac.check.CompatExemptions;
@@ -123,19 +124,28 @@ public final class PacketCheckListener {
                     return;
                 }
 
-                // 3. Packet-level Freecam block reach check (sync raycast verified on main thread via Bukkit listener too)
+                // 3. Packet-level Freecam block reach check (ignore DROP/SWAP/RELEASE actions which send (0,0,0)!)
                 if (type == PacketType.Play.Client.BLOCK_DIG) {
                     try {
+                        EnumWrappers.PlayerDigType digType = packet.getPlayerDigTypes().read(0);
+                        if (digType != EnumWrappers.PlayerDigType.START_DESTROY_BLOCK
+                                && digType != EnumWrappers.PlayerDigType.ABORT_DESTROY_BLOCK
+                                && digType != EnumWrappers.PlayerDigType.STOP_DESTROY_BLOCK) {
+                            return;
+                        }
                         BlockPosition pos = packet.getBlockPositionModifier().read(0);
-                        if (pos != null) {
-                            Location eye = player.getEyeLocation();
-                            double dist = eye.distance(new Location(player.getWorld(), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5));
-                            double maxReach = exemptions.effectiveBlockReach(player, state) + 1.0;
-                            if (dist > maxReach) {
-                                event.setCancelled(true);
-                                scheduleFlag(player, state, CheckType.FREECAM, 1.5, 1.5,
-                                        String.format("DigReach=%.2f > %.2f", dist, maxReach));
-                            }
+                        if (pos != null && !(pos.getX() == 0 && pos.getY() == 0 && pos.getZ() == 0)) {
+                            int bx = pos.getX(), by = pos.getY(), bz = pos.getZ();
+                            Bukkit.getScheduler().runTask(plugin, () -> {
+                                if (!player.isOnline()) return;
+                                Location eye = player.getEyeLocation();
+                                double dist = eye.distance(new Location(player.getWorld(), bx + 0.5, by + 0.5, bz + 0.5));
+                                double maxReach = exemptions.effectiveBlockReach(player, state) + 1.0;
+                                if (dist > maxReach) {
+                                    engine.flag(player, state, CheckType.FREECAM, 1.5, 1.5,
+                                            String.format("DigReach=%.2f > %.2f", dist, maxReach));
+                                }
+                            });
                         }
                     } catch (Throwable ignored) {
                     }

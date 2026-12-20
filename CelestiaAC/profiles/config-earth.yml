@@ -238,7 +238,7 @@ checks:
     enabled: true
     max-vl: 10
     buffer: 3.0
-    obsidian-min-ms: 1200
+    obsidian-min-ms: 900
     cancel: true
     setback: false
     decay-per-minute: 1.3
