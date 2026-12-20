@@ -398,11 +398,11 @@ public final class JavaCanvasRenderer {
         final int pCenterX = OFF_X + 74;
         final int headX = pCenterX - 16;
         final int sx = OFF_X + 158;
-        int[][] hp = head.pixels();
+        int[][] headPx = head.pixels();
 
         // Row 6: draw top slices of enlarged face FIRST (x=68..100), then right header name + badge (x=168)
-        b.headSlice(6, headX, hp[0], CP_HD_R3_6);
-        b.headSlice(6, headX, hp[1], CP_HD_R7_8);
+        b.headSlice(6, headX, headPx[0], CP_HD_R3_6);
+        b.headSlice(6, headX, headPx[1], CP_HD_R7_8);
         int nameW = mcTextWidth(pName, true);
         b.textSegments(6, sx, seg(pName, COL_ICE, true));
         if (badge.glyph() != 0) {
@@ -412,21 +412,21 @@ public final class JavaCanvasRenderer {
         }
 
         // Row 7: face slices only (right side open)
-        b.headSlice(7, headX, hp[1], CP_HD_R0_1);
-        b.headSlice(7, headX, hp[2], CP_HD_R2_5);
-        b.headSlice(7, headX, hp[3], CP_HD_R6_8);
+        b.headSlice(7, headX, headPx[1], CP_HD_R0_1);
+        b.headSlice(7, headX, headPx[2], CP_HD_R2_5);
+        b.headSlice(7, headX, headPx[3], CP_HD_R6_8);
 
         // Row 8: face slices FIRST (x=68..100), then right Team line (x=168)
-        b.headSlice(8, headX, hp[3], CP_HD_R0_0);
-        b.headSlice(8, headX, hp[4], CP_HD_R1_4);
-        b.headSlice(8, headX, hp[5], CP_HD_R5_8);
+        b.headSlice(8, headX, headPx[3], CP_HD_R0_0);
+        b.headSlice(8, headX, headPx[4], CP_HD_R1_4);
+        b.headSlice(8, headX, headPx[5], CP_HD_R5_8);
         b.textSegments(8, sx,
                 seg("Team: ", COL_MUTED, false),
                 seg(pTeam, COL_ICE_HI, false));
 
         // Row 9: bottom slices of enlarged face (y=81..88, 3px bezel above socket rim y=92)
-        b.headSlice(9, headX, hp[6], CP_HD_R0_3);
-        b.headSlice(9, headX, hp[7], CP_HD_R4_7);
+        b.headSlice(9, headX, headPx[6], CP_HD_R0_3);
+        b.headSlice(9, headX, headPx[7], CP_HD_R4_7);
         // (Horizontal seam baked cleanly into prof_frame_460x270 between row 8 and row 10!)
         b.textSegments(10, sx,
                 seg("Saldo: ", COL_MUTED, false),
