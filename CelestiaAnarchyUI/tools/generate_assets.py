@@ -43,8 +43,8 @@ DIST_DIR = ANARCHY_ROOT / "dist"
 ANARCHY_LOGO_ZIP = DELIV_DIR / "CelestiaAnarchy-Logo-SULTAN-FINAL-ONLY-Java-RP.zip"
 HUB_BEDROCK_V16 = DELIV_DIR / "CelestiaNation-Hub-ALL-v16-DYN-BADGE-Bedrock-RP.mcpack"
 
-JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.5.0.zip"
-BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v24-ANARCHY-UI-Bedrock-RP.mcpack"
+JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.6.0.zip"
+BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v25-ANARCHY-UI-Bedrock-RP.mcpack"
 
 TAG_MAIN = "§c§a§u§m"
 TAG_UTIL = "§c§a§u§u"
@@ -53,6 +53,7 @@ TAG_INFO = "§c§a§u§i"
 TAG_SPAWN = "§c§a§u§s"
 TAG_TEAM = "§c§a§u§t"
 TAG_HUB = "§c§a§u§h"
+TAG_WARPS = "§c§a§u§w"
 
 RGBA = Tuple[int, int, int, int]
 
@@ -111,10 +112,20 @@ UTIL_CARDS = [
     {"id": "settings", "title": "SETTINGS",    "sub": "/settings · preferensi", "accent": PAL["ice"]},
 ]
 SPAWN_CARDS = [
-    {"id": "spawn_tp",     "icon": "spawn",  "title": "SPAWN UTAMA", "sub": "/spawn · titik awal",     "accent": PAL["ice"]},
-    {"id": "spawn_crates", "icon": "crates", "title": "CRATES",      "sub": "/warp crates · keyall",   "accent": PAL["orchid"]},
-    {"id": "spawn_shop",   "icon": "shop",   "title": "WARP SHOP",   "sub": "/warp shop · pasar",      "accent": PAL["ice"]},
-    {"id": "spawn_rtp",    "icon": "rtp",    "title": "RTP ACAK",    "sub": "/rtp · keluar aman",      "accent": PAL["orchid"]},
+    {"id": "spawn_tp",    "icon": "spawn", "title": "SPAWN UTAMA",  "sub": "/spawn · titik awal",     "accent": PAL["ice"]},
+    {"id": "spawn_afk",   "icon": "afk",   "title": "AFK ZONE",     "sub": "/afk · kumpul shards",    "accent": PAL["orchid"]},
+    {"id": "spawn_warps", "icon": "warp",  "title": "DAFTAR WARPS", "sub": "8 lokasi cepat server",   "accent": PAL["ice"]},
+    {"id": "spawn_rtp",   "icon": "rtp",   "title": "RTP ACAK",     "sub": "/rtp · keluar aman",      "accent": PAL["orchid"]},
+]
+WARP_CARDS = [
+    {"id": "spawn",    "icon": "spawn",    "title": "SPAWN",    "sub": "/spawn · area aman",       "accent": PAL["ice"]},
+    {"id": "crates",   "icon": "crates",   "title": "CRATES",   "sub": "/warp crates · keyall",    "accent": PAL["orchid"]},
+    {"id": "shop",     "icon": "shop",     "title": "SHOP",     "sub": "/warp shop · pasar spawn", "accent": PAL["ice"]},
+    {"id": "afk",      "icon": "afk",      "title": "AFK ZONE", "sub": "/afk · farm shards",       "accent": PAL["orchid"]},
+    {"id": "billford", "icon": "billford", "title": "BILLFORD", "sub": "/warp billford · trade",   "accent": PAL["ice"]},
+    {"id": "rtpzone",  "icon": "rtpzone",  "title": "RTP ZONE", "sub": "/warp rtpzone · pvp",      "accent": PAL["orchid"]},
+    {"id": "nether",   "icon": "nether",   "title": "NETHER",   "sub": "/warp nether · portal",    "accent": PAL["orchid"]},
+    {"id": "end",      "icon": "end",      "title": "END",      "sub": "/warp end · portal",       "accent": PAL["ice"]},
 ]
 TEAM_CARDS = [
     {"id": "team_gui",     "icon": "team",   "title": "TEAM GUI",    "sub": "/team · anggota & izin",  "accent": PAL["ice"]},
@@ -300,7 +311,7 @@ def build_util_card(card: dict, hovered: bool = False) -> Image.Image:
 
     sock = rounded_rect((56, 56), 9, PAL["socket"], outline=acc if hovered else PAL["socket_rim"], border=2, ss=2)
     btn.alpha_composite(sock, (14, 12))
-    btn.alpha_composite(load_mc_icon(card["id"], 32), (14 + 12, 12 + 12))
+    btn.alpha_composite(load_mc_icon(card.get("icon", card["id"]), 32), (14 + 12, 12 + 12))
 
     title_col = (PAL["ice_hi"] if acc == PAL["ice"] else PAL["orchid_hi"]) if hovered else PAL["text"]
     draw_mc_text(btn, 86, 20, card["title"], title_col, scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
@@ -451,6 +462,7 @@ def build_all_sprites() -> Dict[str, Image.Image]:
     s["util_title"] = build_header_title("UTILITAS & FITUR", "AKSES CEPAT MODUL DONUTCORE")
     s["prof_title"] = build_header_title("PROFIL PEMAIN", "SKIN, STATISTIK & KONEKSI")
     s["spawn_title"] = build_header_title("SPAWN & LOKASI", "PILIH DESTINASI CEPAT")
+    s["warps_title"] = build_header_title("DAFTAR WARPS", "8 LOKASI CEPAT SERVER")
     s["team_title"] = build_header_title("MENU TEAM", "KELOLA SQUAD & MARKAS")
     s["hub_title"] = build_header_title("PINDAH KE HUB", "KONFIRMASI PINDAH SERVER")
     s["hub_banner"] = build_hub_banner_java()
@@ -479,6 +491,9 @@ def build_all_sprites() -> Dict[str, Image.Image]:
     for c in UTIL_CARDS:
         s[f"util_{c['id']}"] = build_util_card(c, False)
         s[f"util_{c['id']}_hover"] = build_util_card(c, True)
+    for c in WARP_CARDS:
+        s[f"warp_{c['id']}"] = build_util_card(c, False)
+        s[f"warp_{c['id']}_hover"] = build_util_card(c, True)
 
     s["prof_settings"] = build_prof_action_btn("settings", "SETTINGS", PAL["ice"], False)
     s["prof_settings_hover"] = build_prof_action_btn("settings", "SETTINGS", PAL["ice"], True)
@@ -650,11 +665,16 @@ def build_java_rp(sprites: Dict[str, Image.Image]) -> Path:
     add_tiled(0xEAC6, "hub_cancel", sprites["hub_cancel"], 2, 1, 46, 164)
     add_tiled(0xEAC8, "hub_banner", sprites["hub_banner"], 4, 1, 92, 52)
 
+    # DAFTAR WARPS sub-screen (U+EAD0..EAEF)
+    add_tiled(0xEAD0, "warps_title", sprites["warps_title"], 2, 1, 20, 14)
+    for i, c in enumerate(WARP_CARDS):
+        add_tiled(0xEAE0 + i * 2, f"warp_{c['id']}", sprites[f"warp_{c['id']}"], 2, 1, 42, 48 + (i // 2) * 48)
+
     write_json(j_font / "canvas.json", {"providers": providers})
 
     mcmeta_path = java_root / "pack.mcmeta"
     mcmeta = json.loads(mcmeta_path.read_text(encoding="utf-8"))
-    mcmeta["pack"]["description"] = "Celestia Anarchy UI v1.5.0 (All Rail Sub-Pages + Vanilla 1.21.11 Icons) + SULTAN-FINAL"
+    mcmeta["pack"]["description"] = "Celestia Anarchy UI v1.6.0 (Full 8-Warp Menu + 5/5 Rail Sub-Pages + Vanilla 1.21.11 Icons) + SULTAN-FINAL"
     write_json(mcmeta_path, mcmeta)
 
     out_zip = DELIV_DIR / JAVA_PACK_NAME
@@ -742,6 +762,24 @@ def _build_anarchy_bedrock_screens() -> dict:
                     btn_ctrl(r * 2, f"util_{c0['id']}", 198, 42),
                     gx(12),
                     btn_ctrl(r * 2 + 1, f"util_{c1['id']}", 198, 42),
+                ],
+            }
+        })
+
+    warp_rows = []
+    for r in range(4):
+        c0, c1 = WARP_CARDS[r * 2], WARP_CARDS[r * 2 + 1]
+        if r > 0:
+            warp_rows.append(gy(6))
+        warp_rows.append({
+            f"wrow_{r}": {
+                "type": "stack_panel",
+                "orientation": "horizontal",
+                "size": [408, 42],
+                "controls": [
+                    btn_ctrl(r * 2, f"warp_{c0['id']}", 198, 42),
+                    gx(12),
+                    btn_ctrl(r * 2 + 1, f"warp_{c1['id']}", 198, 42),
                 ],
             }
         })
@@ -1065,9 +1103,9 @@ def _build_anarchy_bedrock_screens() -> dict:
                                         }
                                     },
                                     gy(18),
-                                    {"srow0": {"type": "stack_panel", "orientation": "horizontal", "size": [408, 80], "controls": [btn_ctrl(0, "spawn_tp", 198, 80), gx(12), btn_ctrl(1, "spawn_crates", 198, 80)]}},
+                                    {"srow0": {"type": "stack_panel", "orientation": "horizontal", "size": [408, 80], "controls": [btn_ctrl(0, "spawn_tp", 198, 80), gx(12), btn_ctrl(1, "spawn_afk", 198, 80)]}},
                                     gy(12),
-                                    {"srow1": {"type": "stack_panel", "orientation": "horizontal", "size": [408, 80], "controls": [btn_ctrl(2, "spawn_shop", 198, 80), gx(12), btn_ctrl(3, "spawn_rtp", 198, 80)]}},
+                                    {"srow1": {"type": "stack_panel", "orientation": "horizontal", "size": [408, 80], "controls": [btn_ctrl(2, "spawn_warps", 198, 80), gx(12), btn_ctrl(3, "spawn_rtp", 198, 80)]}},
                                 ],
                             }
                         }],
@@ -1235,7 +1273,64 @@ def _build_anarchy_bedrock_screens() -> dict:
                 },
             ],
         },
-        # 7) INFO / RULES scrollable screen (§c§a§u§i)
+        # 7) DAFTAR WARPS (§c§a§u§w): 440x248 2x4 grid (0..7) + header back (8)
+        "celestiaanarchy_warps_screen": {
+            "type": "panel",
+            "size": ["100%", "100%"],
+            "bindings": tag_visible(TAG_WARPS),
+            "controls": [
+                {"dim_bg": {"type": "image", "texture": "textures/ui/Black", "alpha": 0.72, "size": ["100%", "100%"], "layer": 1}},
+                {
+                    "warps_frame": {
+                        "type": "image",
+                        "texture": "textures/ui/celestiaanarchy/sub_bg",
+                        "size": [440, 248],
+                        "anchor_from": "center",
+                        "anchor_to": "center",
+                        "layer": 2,
+                        "controls": [{
+                            "warps_body": {
+                                "type": "stack_panel",
+                                "orientation": "vertical",
+                                "size": [408, 220],
+                                "anchor_from": "top_left",
+                                "anchor_to": "top_left",
+                                "offset": [16, 14],
+                                "layer": 3,
+                                "controls": [
+                                    {
+                                        "warps_header": {
+                                            "type": "panel",
+                                            "size": ["100%", 20],
+                                            "controls": [
+                                                {"w_title": {"type": "image", "texture": "textures/ui/celestiaanarchy/warps_title", "size": [180, 20], "anchor_from": "left_middle", "anchor_to": "left_middle"}},
+                                                {
+                                                    "w_actions": {
+                                                        "type": "stack_panel",
+                                                        "orientation": "horizontal",
+                                                        "size": [96, 19],
+                                                        "anchor_from": "right_middle",
+                                                        "anchor_to": "right_middle",
+                                                        "controls": [
+                                                            btn_ctrl(8, "btn_back", 70, 19),
+                                                            gx(7),
+                                                            {"close_btn@server_form.celestiaanarchy_close_button": {}},
+                                                        ],
+                                                    }
+                                                },
+                                            ],
+                                        }
+                                    },
+                                    gy(14),
+                                    *warp_rows,
+                                ],
+                            }
+                        }],
+                    }
+                },
+            ],
+        },
+        # 8) INFO / RULES scrollable screen (§c§a§u§i)
         "celestiaanarchy_info_screen": {
             "type": "panel",
             "size": ["100%", "100%"],
@@ -1331,7 +1426,7 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
 
     lf_bind = sf["long_form"]["modifications"][0]["value"][1]
     expr = lf_bind["source_property_name"]
-    for t in (TAG_MAIN, TAG_UTIL, TAG_PROF, TAG_SPAWN, TAG_TEAM, TAG_HUB, TAG_INFO):
+    for t in (TAG_MAIN, TAG_UTIL, TAG_PROF, TAG_SPAWN, TAG_TEAM, TAG_HUB, TAG_WARPS, TAG_INFO):
         assert t not in expr, f"Tag {t} already in long_form!"
         expr = expr.replace("(#title_text - ", f"(#title_text - '{t}' - ", 1)
     lf_bind["source_property_name"] = expr
@@ -1344,6 +1439,7 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
         {"anarchy_spawn_screen@server_form.celestiaanarchy_spawn_screen": {}},
         {"anarchy_team_screen@server_form.celestiaanarchy_team_screen": {}},
         {"anarchy_hub_screen@server_form.celestiaanarchy_hub_screen": {}},
+        {"anarchy_warps_screen@server_form.celestiaanarchy_warps_screen": {}},
         {"anarchy_info_screen@server_form.celestiaanarchy_info_screen": {}},
     ])
 
@@ -1352,10 +1448,10 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
 
     man_path = b_root / "manifest.json"
     man = json.loads(man_path.read_text(encoding="utf-8"))
-    man["header"]["name"] = "Celestia Nation Hub ALL v24"
-    man["header"]["description"] = "Celestia Anarchy v1.5.0 (All Rail Sub-Pages + Vanilla 1.21.11 Icons) + SULTAN-FINAL"
-    man["header"]["version"] = [1, 0, 28]
-    man["modules"][0]["version"] = [1, 0, 28]
+    man["header"]["name"] = "Celestia Nation Hub ALL v25"
+    man["header"]["description"] = "Celestia Anarchy v1.6.0 (Full 8-Warp Menu + 5/5 Rail Sub-Pages + Vanilla 1.21.11 Icons) + SULTAN-FINAL"
+    man["header"]["version"] = [1, 0, 29]
+    man["modules"][0]["version"] = [1, 0, 29]
     write_json(man_path, man)
 
     out_mcpack = DELIV_DIR / BEDROCK_PACK_NAME
@@ -1396,12 +1492,12 @@ def _render_skin_mockup(skin_path: Path, scale: int = 8) -> Image.Image:
 
 
 def build_preview(sprites: Dict[str, Image.Image]) -> Path:
-    # 2-column panoramic dashboard (1920x1740): left = Main/Util/Profil, right = SPAWN/TEAM/KE HUB!
-    pw, ph = 1880, 1740
+    # 2-column panoramic dashboard (1880x2290): 7 complete screens!
+    pw, ph = 1880, 2290
     canvas = Image.new("RGBA", (pw, ph), (9, 7, 17, 255))
 
     # 1) Main /menu
-    draw_mc_text(canvas, 40, 24, "1. /MENU UTAMA V1.5.0  ·  SEMUA TOMBOL RAIL BUKA PAGE BARU",
+    draw_mc_text(canvas, 40, 24, "1. /MENU UTAMA V1.6.0  ·  5/5 RAIL PAGES + 8-WARP LENGKAP",
                  PAL["ice_hi"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2))
     ox, oy = 40, 52
     canvas.alpha_composite(sprites["panel_bg"], (ox, oy))
@@ -1482,7 +1578,7 @@ def build_preview(sprites: Dict[str, Image.Image]) -> Path:
 
     # 4) NEW: SPAWN & LOKASI sub-screen
     rx = 960
-    draw_mc_text(canvas, rx, 24, "4. SPAWN & LOKASI  ·  4 DESTINASI CEPAT (HOVER SPAWN)",
+    draw_mc_text(canvas, rx, 24, "4. SPAWN & LOKASI  ·  SPAWN / AFK / WARPS / RTP (HOVER SPAWN)",
                  PAL["ice_hi"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2))
     ox, oy = rx, 52
     canvas.alpha_composite(sprites["sub_bg"], (ox, oy))
@@ -1520,7 +1616,42 @@ def build_preview(sprites: Dict[str, Image.Image]) -> Path:
     canvas.alpha_composite(sprites["hub_confirm_hover"], (ox + 32, oy + 328))
     canvas.alpha_composite(sprites["hub_cancel"], (ox + 452, oy + 328))
 
-    draw_mc_text(canvas, 40, 1694, "V1.5.0: 5/5 TOMBOL LEFT-RAIL BUKA SUB-HALAMAN BARU  ·  OFFICIAL MOJANG 1.21.11 ICONS  ·  ZERO EXTERNAL URL",
+    # 7) NEW: DAFTAR WARPS — 8 real destinations!
+    draw_mc_text(canvas, 40, 1704, "7. DAFTAR WARPS (/WARP)  ·  8 LOKASI LENGKAP ANARCHY (HOVER AFK ZONE)",
+                 PAL["ice_hi"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2))
+    ox, oy = 40, 1732
+    canvas.alpha_composite(sprites["sub_bg"], (ox, oy))
+    canvas.alpha_composite(sprites["warps_title"], (ox + 32, oy + 28))
+    canvas.alpha_composite(sprites["btn_back"], (ox + 656, oy + 28))
+    canvas.alpha_composite(sprites["btn_close"], (ox + 810, oy + 28))
+    for i, c in enumerate(WARP_CARDS):
+        col, row = i % 2, i // 2
+        key = f"warp_{c['id']}_hover" if c["id"] == "afk" else f"warp_{c['id']}"
+        canvas.alpha_composite(sprites[key], (ox + 32 + col * 420, oy + 96 + row * 96))
+
+    # Right legend card summarizing DonutCore-Warps-warps-LENGKAP.yml
+    leg = rounded_rect((880, 496), 16, PAL["rail_bg"], outline=PAL["rail_rim"], border=2, ss=2)
+    canvas.alpha_composite(leg, (rx, 1732))
+    draw_mc_text(canvas, rx + 36, 1772, "RINGKASAN WARPS.YML (LENGKAP)", PAL["orchid_hi"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
+    ImageDraw.Draw(canvas).rectangle([rx + 36, 1808, rx + 844, 1810], fill=PAL["seam"])
+    lines = [
+        ("EXACT",    "CRATES   ·  SPAWN -55.8, 103.0, 22.5  (WARPS.YML ASLI)", PAL["ice_hi"]),
+        ("EXACT",    "SHOP     ·  SPAWN -76.6, 106.0, -16.5 (WARPS.YML ASLI)", PAL["ice_hi"]),
+        ("EXACT",    "SPAWN    ·  SPAWN 8.4, 106.5, 8.5     (SPAWNS.YML)",    PAL["ice_hi"]),
+        ("EXACT",    "AFK      ·  AFK 0.5, 73.0, 0.5        (AFKS.YML)",      PAL["ice_hi"]),
+        ("ESTIMASI", "BILLFORD ·  SPAWN -37.5, 105.0, -25.5 (HOLOGRAM)",     PAL["orchid_hi"]),
+        ("ESTIMASI", "RTPZONE  ·  SPAWN -40.5, 122.0, -81.5 (REGION)",       PAL["orchid_hi"]),
+        ("ESTIMASI", "NETHER   ·  SPAWN 8.5, 104.5, 120.5   (PORTAL)",       PAL["orchid_hi"]),
+        ("ESTIMASI", "END      ·  SPAWN 28.5, 104.5, 120.5  (PORTAL)",       PAL["orchid_hi"]),
+        ("BONUS",    "OVERWORLD·  SPAWN 18.5, 104.5, 132.5  (PORTAL)",       PAL["muted"]),
+    ]
+    for idx, (tag, desc, col) in enumerate(lines):
+        ly = 1834 + idx * 38
+        draw_mc_text(canvas, rx + 36, ly, f"({tag})", col, scale=1, tracking=1)
+        draw_mc_text(canvas, rx + 148, ly, desc, PAL["text"] if idx < 4 else PAL["muted"], scale=1, tracking=1)
+    draw_mc_text(canvas, rx + 36, 2190, "CEK TITIK ESTIMASI DI GAME DENGAN /SETWARP (NAMA) BILA PERLU.", PAL["ice"], scale=1, tracking=1)
+
+    draw_mc_text(canvas, 40, 2248, "V1.6.0: 7 HALAMAN LENGKAP  ·  26 IKON RESMI MOJANG 1.21.11  ·  DONUTCORE-WARPS-LENGKAP.YML  ·  ZERO EXTERNAL URL",
                  PAL["subtle"], scale=1, tracking=1)
 
     PREVIEW_OUT.parent.mkdir(parents=True, exist_ok=True)

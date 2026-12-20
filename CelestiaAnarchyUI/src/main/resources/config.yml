@@ -1,12 +1,13 @@
-# CelestiaAnarchyUI v1.5.0 — Config Ringkas & Siap Pakai (5/5 Rail Sub-Pages + Vanilla 1.21.11 Icons)
-# Fitur v1.5.0:
+# CelestiaAnarchyUI v1.6.0 — Config Ringkas & Siap Pakai (Full 8-Warp Menu + 5/5 Rail Sub-Pages)
+# Fitur v1.6.0:
 #   - /menu utama (Left-Rail logo bersih + AUCTION/ORDERS/BOUNTY/DUELS/SHARDS/RTP) + live status footer
 #   - SEMUA 5 tombol left-rail membuka halaman menu baru sendiri:
-#       SPAWN    -> §c§a§u§s (SPAWN UTAMA, CRATES, WARP SHOP, RTP ACAK)
+#       SPAWN    -> §c§a§u§s (SPAWN UTAMA, AFK ZONE, DAFTAR WARPS, RTP ACAK)
 #       TEAM     -> §c§a§u§t (TEAM GUI, TEAM HOME, SET HOME, TEAM CHAT)
 #       PROFIL   -> §c§a§u§p (Skin 3D pemain + statistik + 2x2 aksi)
-#       UTILITAS -> §c§a§u§u (8 modul aktif DonutCore)
+#       UTILITAS -> §c§a§u§u (8 modul aktif DonutCore; tombol WARPS membuka daftar 8 warp!)
 #       KE HUB   -> §c§a§u§h (Halaman konfirmasi pindah server + combat-guard)
+#   - DAFTAR WARPS -> §c§a§u§w (8 lokasi lengkap: Spawn, Crates, Shop, AFK Zone, Billford, RTP Zone, Nether, End)
 #   - Combat-Tag Guard 15s (cegah gagal diam-diam saat klik teleport ketika PvP!)
 #   - TANPA item hotbar (slot 0-8 aman) & TANPA auto-popup saat join!
 
@@ -16,12 +17,13 @@ prefix: "<#94BCFC><bold>ᴄᴇʟᴇꜱᴛɪᴀ</bold> <#DC5CEB><bold>ᴀɴᴀʀ�
 # Server Velocity tujuan untuk tombol [KE HUB]
 hub-server: "Hub"
 
-# Bedrock Cumulus title tags (JANGAN diubah — wajib cocok dengan ui/server_form.json v24)
+# Bedrock Cumulus title tags (JANGAN diubah — wajib cocok dengan ui/server_form.json v25)
 bedrock-tags:
   main: "§c§a§u§m"
   util: "§c§a§u§u"
   profil: "§c§a§u§p"
   spawn: "§c§a§u§s"
+  warps: "§c§a§u§w"
   team: "§c§a§u§t"
   hub: "§c§a§u§h"
   info: "§c§a§u§i"
@@ -41,10 +43,15 @@ combat-guard:
   duration-seconds: 15
   blocked-features:
     - spawn
+    - afk
     - rtp
     - home
     - warp
     - warpshop
+    - warpbillford
+    - warprtpzone
+    - warpnether
+    - warpend
     - crates
     - teamhome
     - hub
@@ -62,12 +69,17 @@ commands:
   shards: "shard shop"
   rtp: "rtp"
   spawn: "spawn"
+  afk: "afk"
   team: "team"
   teamhome: "team home"
   teamsethome: "team sethome"
   teamchat: "team chat"
   shop: "shop"
   warpshop: "warp shop"
+  warpbillford: "warp billford"
+  warprtpzone: "warp rtpzone"
+  warpnether: "warp nether"
+  warpend: "warp end"
   sell: "sell"
   crates: "warp crates"
   home: "home"

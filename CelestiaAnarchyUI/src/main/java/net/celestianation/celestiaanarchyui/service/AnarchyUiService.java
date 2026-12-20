@@ -54,6 +54,15 @@ public final class AnarchyUiService {
         javaRenderer.openSpawn(player, plugin.hasLoadedPack(player.getUniqueId()));
     }
 
+    public void openWarps(Player player) {
+        if (bedrock.isAvailable() && bedrock.isBedrockPlayer(player)) {
+            if (bedrockRenderer.openWarps(player)) {
+                return;
+            }
+        }
+        javaRenderer.openWarps(player, plugin.hasLoadedPack(player.getUniqueId()));
+    }
+
     public void openTeam(Player player) {
         if (bedrock.isAvailable() && bedrock.isBedrockPlayer(player)) {
             if (bedrockRenderer.openTeam(player)) {

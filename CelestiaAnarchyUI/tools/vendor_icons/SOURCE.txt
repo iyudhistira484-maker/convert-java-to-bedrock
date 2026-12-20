@@ -3,3 +3,10 @@ official vanilla Minecraft 1.21.11 assets via:
 https://github.com/PrismarineJS/minecraft-assets (data/1.21.11)
 util.png and ec.png are isometric renders of those vanilla textures;
 profil.png is the vanilla Steve head (face + hat overlay).
+
+# Added in v1.6.0 (Warps sub-page)
+afk.png      <- data/1.21.11/items/clock_00.png
+billford.png <- data/1.21.11/items/totem_of_undying.png
+nether.png   <- data/1.21.11/items/blaze_powder.png
+end.png      <- data/1.21.11/items/end_crystal.png
+rtpzone.png  <- data/1.21.11/items/netherite_sword.png (brightness 1.38x)

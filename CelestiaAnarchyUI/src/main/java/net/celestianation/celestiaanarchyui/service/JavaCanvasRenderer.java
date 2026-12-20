@@ -33,12 +33,13 @@ import java.util.List;
 import java.util.TreeMap;
 
 /**
- * CelestiaAnarchyUI v1.5.0 Java 1.21.11 Canvas Renderer:
+ * CelestiaAnarchyUI v1.6.0 Java 1.21.11 Canvas Renderer:
  *   - Main /menu (U+EA00..EA63) : Left-Rail real logo + 2-column Split Board + live status footer
- *   - UTILITAS   (U+EA70..EA91) : 2x4 DonutCore utility grid + [KEMBALI] + [x]
- *   - SPAWN      (U+EAA0..EAAB) : 2x2 fast destinations (Spawn, Crates, Warp Shop, RTP) + [KEMBALI] + [x]
+ *   - UTILITAS   (U+EA70..EA91) : 2x4 DonutCore utility grid (WARPS -> openWarps) + [KEMBALI] + [x]
+ *   - SPAWN      (U+EAA0..EAAB) : 2x2 fast destinations (Spawn, AFK Zone, Daftar Warps, RTP) + [KEMBALI] + [x]
  *   - TEAM       (U+EAB0..EABF) : Info strip + 2x2 DonutCore Team actions + [KEMBALI] + [x]
  *   - KE HUB     (U+EAC0..EACB) : Confirmation banner + [PINDAH KE HUB] / [BATAL] + [KEMBALI] + [x]
+ *   - WARPS      (U+EAD0..EAEF) : 2x4 full 8-warp grid (Spawn, Crates, Shop, AFK Zone, Billford, RTP Zone, Nether, End) + [KEMBALI] + [x]
  *   - PROFIL                    : Native 3D player skin head (DialogBody.item) + stats + 2x2 buttons
  *   - ATURAN / INFO             : Scrollable rules & quick commands
  *
@@ -112,6 +113,11 @@ public final class JavaCanvasRenderer {
     private static final char CP_HUB_CANCEL_R = '\uEAC7';
     private static final int CP_HUB_BANNER_BASE = 0xEAC8;
 
+    // WARPS sub-screen codepoints (U+EAD0..EAEF)
+    private static final char CP_WARPS_TITLE_L = '\uEAD0';
+    private static final char CP_WARPS_TITLE_R = '\uEAD1';
+    private static final int CP_WARPS_BASE = 0xEAE0;
+
     private record Entry(String id, String label, String sub) {}
 
     private static final List<Entry> RAIL = List.of(
@@ -141,10 +147,20 @@ public final class JavaCanvasRenderer {
             new Entry("settings", "SETTINGS",    "Preferensi akun (/settings)")
     );
     private static final List<Entry> SPAWN_ENTRIES = List.of(
-            new Entry("spawn",    "SPAWN UTAMA", "Teleport ke spawn (/spawn)"),
-            new Entry("crates",   "CRATES",      "Teleport ke crates (/warp crates)"),
-            new Entry("warpshop", "WARP SHOP",   "Teleport ke pasar spawn (/warp shop)"),
-            new Entry("rtp",      "RTP ACAK",    "Random teleport aman (/rtp)")
+            new Entry("spawn", "SPAWN UTAMA",  "Teleport ke spawn (/spawn)"),
+            new Entry("afk",   "AFK ZONE",     "Kumpul Shards di area AFK (/afk)"),
+            new Entry("warps", "DAFTAR WARPS", "Buka 8 lokasi lengkap (/warp)"),
+            new Entry("rtp",   "RTP ACAK",     "Random teleport aman (/rtp)")
+    );
+    private static final List<Entry> WARP_ENTRIES = List.of(
+            new Entry("spawn",        "SPAWN",    "Area aman awal (/spawn)"),
+            new Entry("crates",       "CRATES",   "Buka crate & keyall (/warp crates)"),
+            new Entry("warpshop",     "SHOP",     "Pasar & toko spawn (/warp shop)"),
+            new Entry("afk",          "AFK ZONE", "Farm Shards otomatis (/afk)"),
+            new Entry("warpbillford", "BILLFORD", "NPC Billford & trade (/warp billford)"),
+            new Entry("warprtpzone",  "RTP ZONE", "Zona RTP & PvP (/warp rtpzone)"),
+            new Entry("warpnether",   "NETHER",   "Portal Nether spawn (/warp nether)"),
+            new Entry("warpend",      "END",      "Portal End spawn (/warp end)")
     );
     private static final List<Entry> TEAM_ENTRIES = List.of(
             new Entry("team",        "TEAM GUI",  "Buka panel anggota & izin (/team)"),
@@ -248,7 +264,9 @@ public final class JavaCanvasRenderer {
             int tx = OFF_X + 16 + col * (198 + 12);
             int y = 48 + row * 48;
             int cp = CP_UTIL_BASE + i * 2;
-            ClickEvent click = closeAndRunClick(() -> actions.runCommand(player, e.id()));
+            ClickEvent click = "warp".equals(e.id())
+                    ? switchClick(() -> plugin.uiService().openWarps(player))
+                    : closeAndRunClick(() -> actions.runCommand(player, e.id()));
             HoverEvent<Component> tip = tooltip(e.label(), e.sub());
             b.sprite((char) cp, 100, tx, click, tip);
             b.sprite((char) (cp + 1), 100, tx + 99, click, tip);
@@ -341,7 +359,9 @@ public final class JavaCanvasRenderer {
             int tx = OFF_X + 16 + (i % 2) * (198 + 12);
             int y = 52 + (i / 2) * 92;
             int cp = CP_SPAWN_BASE + i * 2;
-            ClickEvent click = closeAndRunClick(() -> actions.runCommand(player, e.id()));
+            ClickEvent click = "warps".equals(e.id())
+                    ? switchClick(() -> plugin.uiService().openWarps(player))
+                    : closeAndRunClick(() -> actions.runCommand(player, e.id()));
             HoverEvent<Component> tip = tooltip(e.label(), e.sub());
             b.sprite((char) cp, 100, tx, click, tip);
             b.sprite((char) (cp + 1), 100, tx + 99, click, tip);
@@ -353,6 +373,43 @@ public final class JavaCanvasRenderer {
         Component canvas = b.build(BODY_W - 8, LAST_ROW, CP_UTIL_MASK);
         Component liveFooter = MM.deserialize(PlayerSnapshot.apply(plugin, player, cfg.liveStatusFormat()));
         showDialog(player, "Spawn & Lokasi — " + cfg.title(), List.of(
+                DialogBody.plainMessage(canvas, BODY_W),
+                DialogBody.plainMessage(liveFooter, BODY_W)
+        ), null);
+    }
+
+    public void openWarps(Player player, boolean useCustomPack) {
+        AnarchyConfig cfg = plugin.anarchyConfig();
+        if (!useCustomPack) {
+            openEntriesFallback(player, "Daftar Warps", "8 lokasi lengkap Celestia Anarchy", WARP_ENTRIES);
+            return;
+        }
+        CanvasBuilder b = new CanvasBuilder();
+        b.sprite(CP_WARPS_TITLE_L, 91, OFF_X + 16, null, null);
+        b.sprite(CP_WARPS_TITLE_R, 91, OFF_X + 106, null, null);
+        b.button(CP_BTN_BACK, 71, OFF_X + 328, 1, 3, CP_HIT_70,
+                switchClick(() -> plugin.uiService().openMain(player)), tooltip("KEMBALI", "Kembali ke /menu utama"));
+        b.button(CP_BTN_CLOSE, 20, OFF_X + 405, 1, 3, CP_HIT_19, closeClick(), tooltip("TUTUP", "Tekan ESC"));
+
+        for (int i = 0; i < WARP_ENTRIES.size(); i++) {
+            Entry e = WARP_ENTRIES.get(i);
+            int col = i % 2;
+            int row = i / 2;
+            int tx = OFF_X + 16 + col * (198 + 12);
+            int y = 48 + row * 48;
+            int cp = CP_WARPS_BASE + i * 2;
+            ClickEvent click = closeAndRunClick(() -> actions.runCommand(player, e.id()));
+            HoverEvent<Component> tip = tooltip(e.label(), e.sub());
+            b.sprite((char) cp, 100, tx, click, tip);
+            b.sprite((char) (cp + 1), 100, tx + 99, click, tip);
+            for (int r = y / 9; r <= (y + 41) / 9; r++) {
+                b.hitRow(r, tx, CP_HIT_198, 199, click, tip);
+            }
+        }
+
+        Component canvas = b.build(BODY_W - 8, LAST_ROW, CP_UTIL_MASK);
+        Component liveFooter = MM.deserialize(PlayerSnapshot.apply(plugin, player, cfg.liveStatusFormat()));
+        showDialog(player, "Daftar Warps — " + cfg.title(), List.of(
                 DialogBody.plainMessage(canvas, BODY_W),
                 DialogBody.plainMessage(liveFooter, BODY_W)
         ), null);

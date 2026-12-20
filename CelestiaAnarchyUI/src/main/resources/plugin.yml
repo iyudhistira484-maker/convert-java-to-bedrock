@@ -2,7 +2,7 @@ name: CelestiaAnarchyUI
 version: '${version}'
 main: net.celestianation.celestiaanarchyui.CelestiaAnarchyUIPlugin
 api-version: '1.21'
-description: Signature midnight-indigo /menu where every left-rail button (SPAWN, TEAM, PROFIL, UTILITAS, KE HUB) opens a dedicated custom sub-page (Java 1.21.11 Canvas + Bedrock Cumulus Form v24). Official Mojang 1.21.11 icons.
+description: Signature midnight-indigo /menu with 5/5 dedicated left-rail sub-pages and full 8-warp menu (Java 1.21.11 Canvas + Bedrock Cumulus Form v25). 26 official Mojang 1.21.11 icons.
 author: CelestiaNation
 softdepend:
   - floodgate

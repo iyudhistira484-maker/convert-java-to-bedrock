@@ -9,12 +9,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Bedrock Cumulus SimpleForm renderer matching ui/server_form.json v24:
+ * Bedrock Cumulus SimpleForm renderer matching ui/server_form.json v25:
  *   §c§a§u§m (Main /menu)  : 0..3 primary, 4..5 compact, 6..9 rail (spawn, team, profil, util), 10 hub (ALL open sub-pages!)
- *   §c§a§u§s (Spawn)       : 0 spawn, 1 crates, 2 warp shop, 3 rtp, 4 back
+ *   §c§a§u§s (Spawn)       : 0 spawn, 1 afk, 2 openWarps, 3 rtp, 4 back
+ *   §c§a§u§w (Warps)       : 0..7 full 8-warp grid (spawn, crates, shop, afk, billford, rtpzone, nether, end), 8 back
  *   §c§a§u§t (Team)        : info strip + 0 team gui, 1 team home, 2 team sethome, 3 team chat, 4 back
  *   §c§a§u§p (Profil)      : live_player_renderer 3D skin + 0 settings, 1 stats, 2 lb, 3 openTeam, 4 back
- *   §c§a§u§u (Utilitas)    : 0..7 DonutCore modules (shop, sell, crates, home, warp, ec, lb, settings), 8 back
+ *   §c§a§u§u (Utilitas)    : 0..7 DonutCore modules (WARPS opens §c§a§u§w!), 8 back
  *   §c§a§u§h (Pindah Hub)  : confirm banner + 0 confirm hub, 1 batal, 2 back
  *   §c§a§u§i (Rules/Info)  : 0 back
  */
@@ -91,7 +92,11 @@ public final class BedrockFormRenderer {
         for (String[] u : utils) {
             final String id = u[0];
             buttons.add(new BedrockBridge.FormButtonSpec(u[1], u[2]));
-            handlers.add(() -> actions.runCommand(player, id));
+            if ("warp".equals(id)) {
+                handlers.add(() -> openWarps(player));
+            } else {
+                handlers.add(() -> actions.runCommand(player, id));
+            }
         }
         // 8 back button
         buttons.add(new BedrockBridge.FormButtonSpec("KEMBALI", "textures/ui/celestiaanarchy/btn_back"));
@@ -138,19 +143,50 @@ public final class BedrockFormRenderer {
         AnarchyConfig cfg = plugin.anarchyConfig();
         List<BedrockBridge.FormButtonSpec> buttons = List.of(
                 new BedrockBridge.FormButtonSpec("SPAWN UTAMA", "textures/ui/celestiaanarchy/spawn_tp"),
-                new BedrockBridge.FormButtonSpec("CRATES", "textures/ui/celestiaanarchy/spawn_crates"),
-                new BedrockBridge.FormButtonSpec("WARP SHOP", "textures/ui/celestiaanarchy/spawn_shop"),
+                new BedrockBridge.FormButtonSpec("AFK ZONE", "textures/ui/celestiaanarchy/spawn_afk"),
+                new BedrockBridge.FormButtonSpec("DAFTAR WARPS", "textures/ui/celestiaanarchy/spawn_warps"),
                 new BedrockBridge.FormButtonSpec("RTP ACAK", "textures/ui/celestiaanarchy/spawn_rtp"),
                 new BedrockBridge.FormButtonSpec("KEMBALI", "textures/ui/celestiaanarchy/btn_back")
         );
         return bridge.sendSimpleForm(player, cfg.bedrockSpawnTag() + "SPAWN & LOKASI", "", buttons, idx -> {
             switch (idx) {
                 case 0 -> actions.runCommand(player, "spawn");
-                case 1 -> actions.runCommand(player, "crates");
-                case 2 -> actions.runCommand(player, "warpshop");
+                case 1 -> actions.runCommand(player, "afk");
+                case 2 -> openWarps(player);
                 case 3 -> actions.runCommand(player, "rtp");
                 case 4 -> openMain(player);
                 default -> {}
+            }
+        });
+    }
+
+    public boolean openWarps(Player player) {
+        AnarchyConfig cfg = plugin.anarchyConfig();
+        List<BedrockBridge.FormButtonSpec> buttons = new ArrayList<>();
+        List<Runnable> handlers = new ArrayList<>();
+
+        String[][] warps = {
+                {"spawn",        "SPAWN",     "textures/ui/celestiaanarchy/warp_spawn"},
+                {"crates",       "CRATES",    "textures/ui/celestiaanarchy/warp_crates"},
+                {"warpshop",     "SHOP",      "textures/ui/celestiaanarchy/warp_shop"},
+                {"afk",          "AFK ZONE",  "textures/ui/celestiaanarchy/warp_afk"},
+                {"warpbillford", "BILLFORD",  "textures/ui/celestiaanarchy/warp_billford"},
+                {"warprtpzone",  "RTP ZONE",  "textures/ui/celestiaanarchy/warp_rtpzone"},
+                {"warpnether",   "NETHER",    "textures/ui/celestiaanarchy/warp_nether"},
+                {"warpend",      "END",       "textures/ui/celestiaanarchy/warp_end"},
+        };
+        for (String[] w : warps) {
+            final String id = w[0];
+            buttons.add(new BedrockBridge.FormButtonSpec(w[1], w[2]));
+            handlers.add(() -> actions.runCommand(player, id));
+        }
+        // 8 back button
+        buttons.add(new BedrockBridge.FormButtonSpec("KEMBALI", "textures/ui/celestiaanarchy/btn_back"));
+        handlers.add(() -> openMain(player));
+
+        return bridge.sendSimpleForm(player, cfg.bedrockWarpsTag() + "DAFTAR WARPS", "", buttons, idx -> {
+            if (idx >= 0 && idx < handlers.size()) {
+                handlers.get(idx).run();
             }
         });
     }

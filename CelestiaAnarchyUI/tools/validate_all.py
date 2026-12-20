@@ -13,8 +13,8 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO_ROOT = ROOT.parent
-JAVA_ZIP = REPO_ROOT / "deliverables" / "CelestiaAnarchyUI-Java-RP-v1.5.0.zip"
-BEDROCK_MCPACK = REPO_ROOT / "deliverables" / "CelestiaNation-Hub-ALL-v24-ANARCHY-UI-Bedrock-RP.mcpack"
+JAVA_ZIP = REPO_ROOT / "deliverables" / "CelestiaAnarchyUI-Java-RP-v1.6.0.zip"
+BEDROCK_MCPACK = REPO_ROOT / "deliverables" / "CelestiaNation-Hub-ALL-v25-ANARCHY-UI-Bedrock-RP.mcpack"
 PLUGIN_YML = ROOT / "src" / "main" / "resources" / "plugin.yml"
 CONFIG_YML = ROOT / "src" / "main" / "resources" / "config.yml"
 
@@ -95,35 +95,36 @@ def main() -> int:
         with zipfile.ZipFile(BEDROCK_MCPACK) as z:
             names = set(z.namelist())
             man = json.loads(z.read("manifest.json").decode("utf-8"))
-            if man["header"]["version"] != [1, 0, 28]:
+            if man["header"]["version"] != [1, 0, 29]:
                 errors.append(f"Unexpected Bedrock version: {man['header']['version']}")
             sf = json.loads(z.read("ui/server_form.json").decode("utf-8"))
             lf_expr = sf["long_form"]["modifications"][0]["value"][1]["source_property_name"]
-            for req_tag in ("§c§a§u§m", "§c§a§u§u", "§c§a§u§p", "§c§a§u§s", "§c§a§u§t", "§c§a§u§h", "§c§a§u§i",
+            for req_tag in ("§c§a§u§m", "§c§a§u§u", "§c§a§u§p", "§c§a§u§s", "§c§a§u§t", "§c§a§u§h", "§c§a§u§w", "§c§a§u§i",
                             "§c§h§u§b", "§c§h§u§i", "§c§h§u§w", "§b§c§e§m"):
                 if req_tag not in lf_expr:
                     errors.append(f"long_form AND-chain missing tag {req_tag}")
             for req_ctrl in ("celestiaanarchy_menu_screen", "celestiaanarchy_util_screen",
                              "celestiaanarchy_prof_screen", "celestiaanarchy_spawn_screen",
                              "celestiaanarchy_team_screen", "celestiaanarchy_hub_screen",
-                             "celestiaanarchy_info_screen",
+                             "celestiaanarchy_warps_screen", "celestiaanarchy_info_screen",
                              "celestiahub_games_screen", "celestiahub_welcome_screen"):
                 if req_ctrl not in sf:
                     errors.append(f"server_form.json missing control {req_ctrl}")
             router_txt = json.dumps(sf["celestiahub_long_form_router"])
             for r in ("anarchy_menu_screen", "anarchy_util_screen", "anarchy_prof_screen",
                       "anarchy_spawn_screen", "anarchy_team_screen", "anarchy_hub_screen",
-                      "anarchy_info_screen"):
+                      "anarchy_warps_screen", "anarchy_info_screen"):
                 if r not in router_txt:
                     errors.append(f"Router missing {r}")
             for ref in ("panel_bg", "sub_bg", "portrait_box", "stat_box", "hub_box", "team_box", "crest",
-                        "right_title", "util_title", "prof_title", "spawn_title", "team_title", "hub_title",
+                        "right_title", "util_title", "prof_title", "spawn_title", "warps_title", "team_title", "hub_title",
                         "btn_close", "btn_close_hover", "btn_back", "btn_back_hover",
                         "rail_spawn", "rail_team", "rail_profil", "rail_util", "rail_hub",
                         "card_auction", "card_orders", "card_bounty", "card_duels", "card_shards", "card_rtp",
                         "util_shop", "util_sell", "util_crates", "util_home", "util_warp", "util_ec", "util_lb", "util_settings",
                         "prof_settings", "prof_stats", "prof_lb", "prof_team",
-                        "spawn_tp", "spawn_crates", "spawn_shop", "spawn_rtp",
+                        "spawn_tp", "spawn_afk", "spawn_warps", "spawn_rtp",
+                        "warp_spawn", "warp_crates", "warp_shop", "warp_afk", "warp_billford", "warp_rtpzone", "warp_nether", "warp_end",
                         "team_gui", "team_home", "team_sethome", "team_chat",
                         "hub_confirm", "hub_cancel"):
                 tpath = f"textures/ui/celestiaanarchy/{ref}.png"

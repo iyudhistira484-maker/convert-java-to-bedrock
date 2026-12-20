@@ -19,6 +19,7 @@ public final class AnarchyConfig {
     private final String bedrockUtilTag;
     private final String bedrockProfilTag;
     private final String bedrockSpawnTag;
+    private final String bedrockWarpsTag;
     private final String bedrockTeamTag;
     private final String bedrockHubTag;
     private final String bedrockInfoTag;
@@ -38,7 +39,7 @@ public final class AnarchyConfig {
     private AnarchyConfig(
             String title, String prefix, String hubServer,
             String bedrockMainTag, String bedrockUtilTag, String bedrockProfilTag,
-            String bedrockSpawnTag, String bedrockTeamTag, String bedrockHubTag, String bedrockInfoTag,
+            String bedrockSpawnTag, String bedrockWarpsTag, String bedrockTeamTag, String bedrockHubTag, String bedrockInfoTag,
             boolean rpEnabled, String rpUrl, String rpSha1, boolean rpRequired, String rpPrompt,
             boolean combatGuardEnabled, int combatDurationSeconds, Set<String> combatBlockedFeatures,
             String liveStatusFormat,
@@ -51,6 +52,7 @@ public final class AnarchyConfig {
         this.bedrockUtilTag = bedrockUtilTag;
         this.bedrockProfilTag = bedrockProfilTag;
         this.bedrockSpawnTag = bedrockSpawnTag;
+        this.bedrockWarpsTag = bedrockWarpsTag;
         this.bedrockTeamTag = bedrockTeamTag;
         this.bedrockHubTag = bedrockHubTag;
         this.bedrockInfoTag = bedrockInfoTag;
@@ -77,6 +79,7 @@ public final class AnarchyConfig {
         String utilTag = cfg.getString("bedrock-tags.util", "§c§a§u§u");
         String profilTag = cfg.getString("bedrock-tags.profil", "§c§a§u§p");
         String spawnTag = cfg.getString("bedrock-tags.spawn", "§c§a§u§s");
+        String warpsTag = cfg.getString("bedrock-tags.warps", "§c§a§u§w");
         String teamTag = cfg.getString("bedrock-tags.team", "§c§a§u§t");
         String hubTag = cfg.getString("bedrock-tags.hub", "§c§a§u§h");
         String infoTag = cfg.getString("bedrock-tags.info", "§c§a§u§i");
@@ -92,7 +95,7 @@ public final class AnarchyConfig {
         Set<String> blocked = new HashSet<>();
         List<String> rawBlocked = cfg.getStringList("combat-guard.blocked-features");
         if (rawBlocked.isEmpty()) {
-            blocked.addAll(List.of("spawn", "rtp", "home", "warp", "warpshop", "crates", "teamhome", "hub"));
+            blocked.addAll(List.of("spawn", "afk", "rtp", "home", "warp", "warpshop", "warpbillford", "warprtpzone", "warpnether", "warpend", "crates", "teamhome", "hub"));
         } else {
             for (String b : rawBlocked) {
                 if (b != null && !b.isBlank()) {
@@ -112,12 +115,17 @@ public final class AnarchyConfig {
         cmds.put("shards", "shard shop");
         cmds.put("rtp", "rtp");
         cmds.put("spawn", "spawn");
+        cmds.put("afk", "afk");
         cmds.put("team", "team");
         cmds.put("teamhome", "team home");
         cmds.put("teamsethome", "team sethome");
         cmds.put("teamchat", "team chat");
         cmds.put("shop", "shop");
         cmds.put("warpshop", "warp shop");
+        cmds.put("warpbillford", "warp billford");
+        cmds.put("warprtpzone", "warp rtpzone");
+        cmds.put("warpnether", "warp nether");
+        cmds.put("warpend", "warp end");
         cmds.put("sell", "sell");
         cmds.put("crates", "warp crates");
         cmds.put("home", "home");
@@ -144,7 +152,7 @@ public final class AnarchyConfig {
 
         return new AnarchyConfig(
                 title, prefix, hubServer,
-                mainTag, utilTag, profilTag, spawnTag, teamTag, hubTag, infoTag,
+                mainTag, utilTag, profilTag, spawnTag, warpsTag, teamTag, hubTag, infoTag,
                 rpEnabled, rpUrl, rpSha1, rpRequired, rpPrompt,
                 combatEnabled, combatSecs, Set.copyOf(blocked),
                 liveStatus,
@@ -159,6 +167,7 @@ public final class AnarchyConfig {
     public String bedrockUtilTag() { return bedrockUtilTag; }
     public String bedrockProfilTag() { return bedrockProfilTag; }
     public String bedrockSpawnTag() { return bedrockSpawnTag; }
+    public String bedrockWarpsTag() { return bedrockWarpsTag; }
     public String bedrockTeamTag() { return bedrockTeamTag; }
     public String bedrockHubTag() { return bedrockHubTag; }
     public String bedrockInfoTag() { return bedrockInfoTag; }
