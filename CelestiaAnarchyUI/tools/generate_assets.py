@@ -44,7 +44,7 @@ ANARCHY_LOGO_ZIP = DELIV_DIR / "CelestiaAnarchy-Logo-SULTAN-FINAL-ONLY-Java-RP.z
 HUB_BEDROCK_V16 = DELIV_DIR / "CelestiaNation-Hub-ALL-v16-DYN-BADGE-Bedrock-RP.mcpack"
 
 JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.9.0.zip"
-BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v29-ANARCHY-UI-Bedrock-RP.mcpack"
+BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v30-ANARCHY-UI-Bedrock-RP.mcpack"
 
 TAG_MAIN = "§c§a§u§m"
 TAG_UTIL = "§c§a§u§u"
@@ -875,9 +875,8 @@ def _build_anarchy_bedrock_screens() -> dict:
     def tag_visible(tag: str) -> list:
         expr = f"(not ((#title_text - '{tag}') = #title_text))"
         return [
-            {"binding_type": "global", "binding_name": "#title_text"},
-            {"binding_type": "view", "source_property_name": expr, "target_property_name": "#visible"},
-            {"binding_type": "view", "source_property_name": expr, "target_property_name": "#enabled"},
+            {"binding_name": "#title_text", "binding_condition": "always"},
+            {"binding_type": "view", "binding_condition": "always", "source_property_name": expr, "target_property_name": "#visible"},
         ]
 
     util_rows = []
@@ -1607,12 +1606,11 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
                     "$title_text_binding_type": "none",
                     "$child_control": "server_form.long_form_panel",
                     "layer": 2,
-                    "visible": False,
-                    "enabled": False,
+                    # NO static visible=false / enabled=false! Default binding_condition (always_when_visible)
+                    # prevents hidden controls from ever re-evaluating #visible (caused blank screen in v29!).
                     "bindings": [
-                        {"binding_type": "global", "binding_name": "#title_text"},
-                        {"binding_type": "view", "source_property_name": hide_vanilla_expr, "target_property_name": "#visible"},
-                        {"binding_type": "view", "source_property_name": hide_vanilla_expr, "target_property_name": "#enabled"},
+                        {"binding_name": "#title_text", "binding_condition": "always"},
+                        {"binding_type": "view", "binding_condition": "always", "source_property_name": hide_vanilla_expr, "target_property_name": "#visible"},
                     ],
                 }
             },
@@ -1648,11 +1646,12 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
             for item in node:
                 _bump_layers(item, delta)
 
-    # Harden ALL Anarchy & Hub screens: default hidden/disabled, global #title_text, #visible+#enabled, layers > vanilla!
+    # Elevate ALL Anarchy & Hub layers above vanilla_long_form (layer 2).
+    # NEVER set static visible=false / enabled=false on routed screens — always evaluate #visible with binding_condition=always!
     for scr_name, scr in anarchy_screens.items():
         if scr_name.endswith("_screen"):
-            scr["visible"] = False
-            scr["enabled"] = False
+            scr.pop("visible", None)
+            scr.pop("enabled", None)
             _bump_layers(scr, 10)
             # Keep btn_ctrl / close_btn / skin_viewer at clean layer 16 (avoid double-bump on 15/16)
             def _clamp_high(n: object) -> None:
@@ -1669,15 +1668,14 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
 
     for hub_scr_name in ("celestiahub_welcome_screen", "celestiahub_games_screen", "celestiahub_sub_screen"):
         hscr = sf[hub_scr_name]
-        hscr["visible"] = False
-        hscr["enabled"] = False
+        hscr.pop("visible", None)
+        hscr.pop("enabled", None)
         hb = hscr.get("bindings", [])
         if len(hb) == 2 and "source_property_name" in hb[1]:
             h_expr = hb[1]["source_property_name"]
             hscr["bindings"] = [
-                {"binding_type": "global", "binding_name": "#title_text"},
-                {"binding_type": "view", "source_property_name": h_expr, "target_property_name": "#visible"},
-                {"binding_type": "view", "source_property_name": h_expr, "target_property_name": "#enabled"},
+                {"binding_name": "#title_text", "binding_condition": "always"},
+                {"binding_type": "view", "binding_condition": "always", "source_property_name": h_expr, "target_property_name": "#visible"},
             ]
         _bump_layers(hscr, 10)
 
@@ -1685,10 +1683,10 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
 
     man_path = b_root / "manifest.json"
     man = json.loads(man_path.read_text(encoding="utf-8"))
-    man["header"]["name"] = "Celestia Nation Hub ALL v29"
-    man["header"]["description"] = "Celestia Anarchy v1.9.1 (Fixed Bedrock long_form Hide + collection_details Clicks + Layers + Colors)"
-    man["header"]["version"] = [1, 0, 33]
-    man["modules"][0]["version"] = [1, 0, 33]
+    man["header"]["name"] = "Celestia Nation Hub ALL v30"
+    man["header"]["description"] = "Celestia Anarchy v1.9.3 + Hub Welcome Fix (no static visible=false + binding_condition=always)"
+    man["header"]["version"] = [1, 0, 34]
+    man["modules"][0]["version"] = [1, 0, 34]
     write_json(man_path, man)
 
     out_mcpack = DELIV_DIR / BEDROCK_PACK_NAME
