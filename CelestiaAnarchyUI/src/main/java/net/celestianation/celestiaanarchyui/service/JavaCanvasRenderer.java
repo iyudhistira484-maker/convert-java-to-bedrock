@@ -49,9 +49,10 @@ public final class JavaCanvasRenderer {
     private static final Key FONT_SPACE = Key.key("celestiaanarchy", "space");
     private static final Key FONT_CANVAS = Key.key("celestiaanarchy", "canvas");
 
-    private static final TextColor COL_GOLD = TextColor.color(0xE2B340);
-    private static final TextColor COL_MUTED = TextColor.color(0x98929E);
-    private static final TextColor COL_SUBTLE = TextColor.color(0x66616D);
+    private static final TextColor COL_ICE = TextColor.color(0x94BCFC);
+    private static final TextColor COL_ORCHID = TextColor.color(0xDC5CEB);
+    private static final TextColor COL_MUTED = TextColor.color(0x9A9CBA);
+    private static final TextColor COL_SUBTLE = TextColor.color(0x666888);
 
     private static final ClickCallback.Options SINGLE_USE = ClickCallback.Options.builder()
             .uses(1)
@@ -183,7 +184,7 @@ public final class JavaCanvasRenderer {
             String resolved = plugin.placeholders().apply(player, lines.get(i));
             body.append(MM.deserialize(resolved));
         }
-        ActionButton back = ActionButton.builder(Component.text("« Kembali ke /menu", COL_GOLD))
+        ActionButton back = ActionButton.builder(Component.text("« Kembali ke /menu", COL_ICE))
                 .width(140)
                 .action(DialogAction.customClick((view, audience) -> {
                     if (audience instanceof Player p) {
@@ -201,7 +202,9 @@ public final class JavaCanvasRenderer {
 
     private void openPlainFallback(Player player, AnarchyConfig cfg) {
         TextComponent.Builder body = Component.text();
-        body.append(Component.text("Celestia Anarchy — Menu Cepat", COL_GOLD, TextDecoration.BOLD));
+        body.append(Component.text("Celestia ", COL_ICE, TextDecoration.BOLD))
+                .append(Component.text("Anarchy", COL_ORCHID, TextDecoration.BOLD))
+                .append(Component.text(" — Menu Cepat", COL_MUTED));
         body.append(Component.newline());
         body.append(Component.text("Pilih fitur di bawah ini (pasang Resource Pack untuk tampilan penuh).", COL_MUTED));
 
@@ -220,7 +223,7 @@ public final class JavaCanvasRenderer {
                     }, SINGLE_USE))
                     .build());
         }
-        buttons.add(ActionButton.builder(Component.text("SPAWN", COL_GOLD))
+        buttons.add(ActionButton.builder(Component.text("SPAWN", COL_ICE))
                 .width(96)
                 .action(DialogAction.customClick((view, audience) -> {
                     if (audience instanceof Player p) {
@@ -229,7 +232,7 @@ public final class JavaCanvasRenderer {
                     }
                 }, SINGLE_USE))
                 .build());
-        buttons.add(ActionButton.builder(Component.text("KE HUB", COL_GOLD))
+        buttons.add(ActionButton.builder(Component.text("KE HUB", COL_ORCHID))
                 .width(96)
                 .action(DialogAction.customClick((view, audience) -> {
                     if (audience instanceof Player p) {
@@ -291,7 +294,7 @@ public final class JavaCanvasRenderer {
     }
 
     private static HoverEvent<Component> tooltip(String title, String sub) {
-        return HoverEvent.showText(Component.text(title, COL_GOLD, TextDecoration.BOLD)
+        return HoverEvent.showText(Component.text(title, COL_ICE, TextDecoration.BOLD)
                 .append(Component.newline())
                 .append(Component.text(sub, COL_MUTED)));
     }

@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Bedrock Cumulus SimpleForm renderer matching ui/server_form.json v18 (§c§a§u§m & §c§a§u§i).
+ * Bedrock Cumulus SimpleForm renderer matching ui/server_form.json v19 (§c§a§u§m & §c§a§u§i).
  * Button indices for §c§a§u§m:
  *   0..5 : auction, orders, bounty, duels, shards, rtp
  *   6..9 : spawn, team, stats, rules
