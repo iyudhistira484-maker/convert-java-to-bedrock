@@ -2,7 +2,7 @@ name: CelestiaAnarchyUI
 version: '${version}'
 main: net.celestianation.celestiaanarchyui.CelestiaAnarchyUIPlugin
 api-version: '1.21'
-description: Signature dark obsidian /menu GUI for Celestia Anarchy (Java 1.21.11 Canvas + Bedrock Cumulus Form). Zero hotbar items, zero join popup.
+description: Signature midnight-indigo /menu, /profil, and Utilitas GUI for Celestia Anarchy (Java 1.21.11 Canvas + Bedrock Cumulus Form v20). Zero hotbar items, zero join popup.
 author: CelestiaNation
 softdepend:
   - floodgate
@@ -12,7 +12,11 @@ commands:
   menu:
     description: Buka menu cepat Celestia Anarchy
     aliases: [amenu, anarchymenu, canarchy, panel]
-    usage: /menu
+    usage: /menu [profil|utilitas|stats|aturan]
+  profil:
+    description: Buka halaman Profil & statistik pemain Celestia Anarchy
+    aliases: [profile, pstats]
+    usage: /profil
   anarchyui:
     description: Perintah admin CelestiaAnarchyUI
     permission: celestiaanarchyui.admin
@@ -20,7 +24,7 @@ commands:
 
 permissions:
   celestiaanarchyui.use:
-    description: Mengizinkan membuka /menu Celestia Anarchy
+    description: Mengizinkan membuka /menu & /profil Celestia Anarchy
     default: true
   celestiaanarchyui.admin:
     description: Mengizinkan /anarchyui reload & open

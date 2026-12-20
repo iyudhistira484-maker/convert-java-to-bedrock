@@ -4,60 +4,95 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 public final class AnarchyConfig {
     private final String title;
     private final String prefix;
     private final String hubServer;
     private final String bedrockMainTag;
+    private final String bedrockUtilTag;
+    private final String bedrockProfilTag;
     private final String bedrockInfoTag;
     private final boolean rpEnabled;
     private final String rpUrl;
     private final String rpSha1;
     private final boolean rpRequired;
     private final String rpPrompt;
+    private final boolean combatGuardEnabled;
+    private final int combatDurationSeconds;
+    private final Set<String> combatBlockedFeatures;
+    private final String liveStatusFormat;
     private final Map<String, String> commands;
-    private final List<String> statsLines;
+    private final List<String> profileLines;
     private final List<String> rulesLines;
 
     private AnarchyConfig(
             String title, String prefix, String hubServer,
-            String bedrockMainTag, String bedrockInfoTag,
+            String bedrockMainTag, String bedrockUtilTag, String bedrockProfilTag, String bedrockInfoTag,
             boolean rpEnabled, String rpUrl, String rpSha1, boolean rpRequired, String rpPrompt,
-            Map<String, String> commands, List<String> statsLines, List<String> rulesLines
+            boolean combatGuardEnabled, int combatDurationSeconds, Set<String> combatBlockedFeatures,
+            String liveStatusFormat,
+            Map<String, String> commands, List<String> profileLines, List<String> rulesLines
     ) {
         this.title = title;
         this.prefix = prefix;
         this.hubServer = hubServer;
         this.bedrockMainTag = bedrockMainTag;
+        this.bedrockUtilTag = bedrockUtilTag;
+        this.bedrockProfilTag = bedrockProfilTag;
         this.bedrockInfoTag = bedrockInfoTag;
         this.rpEnabled = rpEnabled;
         this.rpUrl = rpUrl;
         this.rpSha1 = rpSha1;
         this.rpRequired = rpRequired;
         this.rpPrompt = rpPrompt;
+        this.combatGuardEnabled = combatGuardEnabled;
+        this.combatDurationSeconds = combatDurationSeconds;
+        this.combatBlockedFeatures = combatBlockedFeatures;
+        this.liveStatusFormat = liveStatusFormat;
         this.commands = commands;
-        this.statsLines = statsLines;
+        this.profileLines = profileLines;
         this.rulesLines = rulesLines;
     }
 
     public static AnarchyConfig load(FileConfiguration cfg) {
         String title = cfg.getString("title", "Celestia Anarchy");
-        String prefix = cfg.getString("prefix", "<#F5C542><bold>ᴄᴇʟᴇꜱᴛɪᴀ ᴀɴᴀʀᴄʜʏ</bold> <dark_gray>→</dark_gray> ");
+        String prefix = cfg.getString("prefix", "<#94BCFC><bold>ᴄᴇʟᴇꜱᴛɪᴀ</bold> <#DC5CEB><bold>ᴀɴᴀʀᴄʜʏ</bold> <dark_gray>→</dark_gray> ");
         String hubServer = cfg.getString("hub-server", "Hub");
 
         String mainTag = cfg.getString("bedrock-tags.main", "§c§a§u§m");
+        String utilTag = cfg.getString("bedrock-tags.util", "§c§a§u§u");
+        String profilTag = cfg.getString("bedrock-tags.profil", "§c§a§u§p");
         String infoTag = cfg.getString("bedrock-tags.info", "§c§a§u§i");
 
         boolean rpEnabled = cfg.getBoolean("resource-pack.enabled", false);
         String rpUrl = cfg.getString("resource-pack.url", "").trim();
         String rpSha1 = cfg.getString("resource-pack.sha1", "").trim().toLowerCase(Locale.ROOT);
         boolean rpRequired = cfg.getBoolean("resource-pack.required", false);
-        String rpPrompt = cfg.getString("resource-pack.prompt", "<#F5C542>Memuat Celestia Anarchy...");
+        String rpPrompt = cfg.getString("resource-pack.prompt", "<#94BCFC>Memuat Celestia Anarchy...");
+
+        boolean combatEnabled = cfg.getBoolean("combat-guard.enabled", true);
+        int combatSecs = Math.max(1, cfg.getInt("combat-guard.duration-seconds", 15));
+        Set<String> blocked = new HashSet<>();
+        List<String> rawBlocked = cfg.getStringList("combat-guard.blocked-features");
+        if (rawBlocked.isEmpty()) {
+            blocked.addAll(List.of("spawn", "rtp", "home", "warp", "crates", "hub"));
+        } else {
+            for (String b : rawBlocked) {
+                if (b != null && !b.isBlank()) {
+                    blocked.add(b.trim().toLowerCase(Locale.ROOT));
+                }
+            }
+        }
+
+        String liveStatus = cfg.getString("live-status-format",
+                "<#9A9CBA>{online} Online <dark_gray>• <#94BCFC>{ping}ms <dark_gray>• <#C6DEFF>${balance} <dark_gray>• <#DC5CEB>{shards} Shards <dark_gray>• {combat}");
 
         Map<String, String> cmds = new LinkedHashMap<>();
         cmds.put("auction", "ah");
@@ -68,6 +103,15 @@ public final class AnarchyConfig {
         cmds.put("rtp", "rtp");
         cmds.put("spawn", "spawn");
         cmds.put("team", "team");
+        cmds.put("shop", "shop");
+        cmds.put("sell", "sell");
+        cmds.put("crates", "warp crates");
+        cmds.put("home", "home");
+        cmds.put("warp", "warp");
+        cmds.put("ec", "ec");
+        cmds.put("lb", "leaderboard");
+        cmds.put("settings", "settings");
+        cmds.put("stats", "stats");
         ConfigurationSection cSec = cfg.getConfigurationSection("commands");
         if (cSec != null) {
             for (String key : cSec.getKeys(false)) {
@@ -78,14 +122,19 @@ public final class AnarchyConfig {
             }
         }
 
-        List<String> stats = new ArrayList<>(cfg.getStringList("stats-lines"));
+        List<String> profile = new ArrayList<>(cfg.getStringList("profile-lines"));
+        if (profile.isEmpty()) {
+            profile.addAll(cfg.getStringList("stats-lines"));
+        }
         List<String> rules = new ArrayList<>(cfg.getStringList("rules-lines"));
 
         return new AnarchyConfig(
                 title, prefix, hubServer,
-                mainTag, infoTag,
+                mainTag, utilTag, profilTag, infoTag,
                 rpEnabled, rpUrl, rpSha1, rpRequired, rpPrompt,
-                Map.copyOf(cmds), List.copyOf(stats), List.copyOf(rules)
+                combatEnabled, combatSecs, Set.copyOf(blocked),
+                liveStatus,
+                Map.copyOf(cmds), List.copyOf(profile), List.copyOf(rules)
         );
     }
 
@@ -93,13 +142,21 @@ public final class AnarchyConfig {
     public String prefix() { return prefix; }
     public String hubServer() { return hubServer; }
     public String bedrockMainTag() { return bedrockMainTag; }
+    public String bedrockUtilTag() { return bedrockUtilTag; }
+    public String bedrockProfilTag() { return bedrockProfilTag; }
     public String bedrockInfoTag() { return bedrockInfoTag; }
     public boolean rpEnabled() { return rpEnabled; }
     public String rpUrl() { return rpUrl; }
     public String rpSha1() { return rpSha1; }
     public boolean rpRequired() { return rpRequired; }
     public String rpPrompt() { return rpPrompt; }
-    public List<String> statsLines() { return statsLines; }
+    public boolean combatGuardEnabled() { return combatGuardEnabled; }
+    public int combatDurationSeconds() { return combatDurationSeconds; }
+    public boolean isCombatBlocked(String featureId) {
+        return featureId != null && combatBlockedFeatures.contains(featureId.toLowerCase(Locale.ROOT));
+    }
+    public String liveStatusFormat() { return liveStatusFormat; }
+    public List<String> profileLines() { return profileLines; }
     public List<String> rulesLines() { return rulesLines; }
 
     public String commandFor(String id) {

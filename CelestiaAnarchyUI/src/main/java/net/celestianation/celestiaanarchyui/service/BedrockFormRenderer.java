@@ -3,24 +3,19 @@ package net.celestianation.celestiaanarchyui.service;
 import net.celestianation.celestiaanarchyui.CelestiaAnarchyUIPlugin;
 import net.celestianation.celestiaanarchyui.config.AnarchyConfig;
 import net.celestianation.celestiaanarchyui.hook.BedrockBridge;
-import net.kyori.adventure.text.minimessage.MiniMessage;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Bedrock Cumulus SimpleForm renderer matching ui/server_form.json v19 (§c§a§u§m & §c§a§u§i).
- * Button indices for §c§a§u§m:
- *   0..5 : auction, orders, bounty, duels, shards, rtp
- *   6..9 : spawn, team, stats, rules
- *   10   : connect back to Hub
+ * Bedrock Cumulus SimpleForm renderer matching ui/server_form.json v20:
+ *   §c§a§u§m (Main /menu)  : 0..3 primary, 4..5 compact, 6..9 rail (spawn, team, profil, util), 10 hub
+ *   §c§a§u§u (Utilitas)    : 0..7 DonutCore modules (shop, sell, crates, home, warp, ec, lb, settings), 8 back
+ *   §c§a§u§p (Profil)      : 0 settings, 1 stats, 2 lb, 3 back
+ *   §c§a§u§i (Rules/Info)  : 0 back
  */
 public final class BedrockFormRenderer {
-    private static final MiniMessage MM = MiniMessage.miniMessage();
-    private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacySection();
-
     private final CelestiaAnarchyUIPlugin plugin;
     private final BedrockBridge bridge;
     private final ActionDispatcher actions;
@@ -36,7 +31,6 @@ public final class BedrockFormRenderer {
         List<BedrockBridge.FormButtonSpec> buttons = new ArrayList<>();
         List<Runnable> handlers = new ArrayList<>();
 
-        // 0..5 main feature cards
         String[][] cards = {
                 {"auction", "LELANG (/ah)", "textures/ui/celestiaanarchy/card_auction"},
                 {"orders",  "ORDERS (/order)", "textures/ui/celestiaanarchy/card_orders"},
@@ -51,47 +45,104 @@ public final class BedrockFormRenderer {
             handlers.add(() -> actions.runCommand(player, id));
         }
 
-        // 6..9 left rail navigation
+        // 6..9 left rail
         buttons.add(new BedrockBridge.FormButtonSpec("SPAWN", "textures/ui/celestiaanarchy/rail_spawn"));
         handlers.add(() -> actions.runCommand(player, "spawn"));
 
         buttons.add(new BedrockBridge.FormButtonSpec("TEAM", "textures/ui/celestiaanarchy/rail_team"));
         handlers.add(() -> actions.runCommand(player, "team"));
 
-        buttons.add(new BedrockBridge.FormButtonSpec("STATS", "textures/ui/celestiaanarchy/rail_stats"));
-        handlers.add(() -> openInfo(player, false));
+        buttons.add(new BedrockBridge.FormButtonSpec("PROFIL", "textures/ui/celestiaanarchy/rail_profil"));
+        handlers.add(() -> openProfile(player));
 
-        buttons.add(new BedrockBridge.FormButtonSpec("ATURAN", "textures/ui/celestiaanarchy/rail_rules"));
-        handlers.add(() -> openInfo(player, true));
+        buttons.add(new BedrockBridge.FormButtonSpec("UTILITAS", "textures/ui/celestiaanarchy/rail_util"));
+        handlers.add(() -> openUtil(player));
 
-        // 10 Hub exit button
+        // 10 Hub exit
         buttons.add(new BedrockBridge.FormButtonSpec("KE HUB", "textures/ui/celestiaanarchy/rail_hub"));
         handlers.add(() -> actions.connectHub(player));
 
-        String title = cfg.bedrockMainTag() + cfg.title();
-        return bridge.sendSimpleForm(player, title, "Menu Cepat Celestia Anarchy", buttons, idx -> {
+        String footer = PlayerSnapshot.applyLegacy(plugin, player, cfg.liveStatusFormat());
+        return bridge.sendSimpleForm(player, cfg.bedrockMainTag() + cfg.title(), footer, buttons, idx -> {
             if (idx >= 0 && idx < handlers.size()) {
                 handlers.get(idx).run();
             }
         });
     }
 
-    public boolean openInfo(Player player, boolean showRules) {
+    public boolean openUtil(Player player) {
         AnarchyConfig cfg = plugin.anarchyConfig();
-        List<String> rawLines = showRules ? cfg.rulesLines() : cfg.statsLines();
+        List<BedrockBridge.FormButtonSpec> buttons = new ArrayList<>();
+        List<Runnable> handlers = new ArrayList<>();
+
+        String[][] utils = {
+                {"shop",     "SHOP",        "textures/ui/celestiaanarchy/util_shop"},
+                {"sell",     "SELL",        "textures/ui/celestiaanarchy/util_sell"},
+                {"crates",   "CRATES",      "textures/ui/celestiaanarchy/util_crates"},
+                {"home",     "HOMES",       "textures/ui/celestiaanarchy/util_home"},
+                {"warp",     "WARPS",       "textures/ui/celestiaanarchy/util_warp"},
+                {"ec",       "ENDERCHEST",  "textures/ui/celestiaanarchy/util_ec"},
+                {"lb",       "LEADERBOARD", "textures/ui/celestiaanarchy/util_lb"},
+                {"settings", "SETTINGS",    "textures/ui/celestiaanarchy/util_settings"},
+        };
+        for (String[] u : utils) {
+            final String id = u[0];
+            buttons.add(new BedrockBridge.FormButtonSpec(u[1], u[2]));
+            handlers.add(() -> actions.runCommand(player, id));
+        }
+        // 8 back button
+        buttons.add(new BedrockBridge.FormButtonSpec("KEMBALI", "textures/ui/celestiaanarchy/btn_back"));
+        handlers.add(() -> openMain(player));
+
+        return bridge.sendSimpleForm(player, cfg.bedrockUtilTag() + "UTILITAS & FITUR", "", buttons, idx -> {
+            if (idx >= 0 && idx < handlers.size()) {
+                handlers.get(idx).run();
+            }
+        });
+    }
+
+    public boolean openProfile(Player player) {
+        AnarchyConfig cfg = plugin.anarchyConfig();
+        List<String> lines = cfg.profileLines();
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < rawLines.size(); i++) {
+        for (int i = 0; i < lines.size(); i++) {
             if (i > 0) {
                 sb.append('\n');
             }
-            String applied = plugin.placeholders().apply(player, rawLines.get(i));
-            sb.append(LEGACY.serialize(MM.deserialize(applied)));
+            sb.append(PlayerSnapshot.applyLegacy(plugin, player, lines.get(i)));
         }
-        String heading = showRules ? "ATURAN & PERINTAH" : "STATISTIK KAMU";
+
+        List<BedrockBridge.FormButtonSpec> buttons = List.of(
+                new BedrockBridge.FormButtonSpec("SETTINGS", "textures/ui/celestiaanarchy/prof_settings"),
+                new BedrockBridge.FormButtonSpec("STATS ASLI", "textures/ui/celestiaanarchy/prof_stats"),
+                new BedrockBridge.FormButtonSpec("LEADERBOARD", "textures/ui/celestiaanarchy/prof_lb"),
+                new BedrockBridge.FormButtonSpec("KEMBALI", "textures/ui/celestiaanarchy/prof_back")
+        );
+        return bridge.sendSimpleForm(player, cfg.bedrockProfilTag() + "PROFIL PEMAIN", sb.toString(), buttons, idx -> {
+            switch (idx) {
+                case 0 -> actions.runCommand(player, "settings");
+                case 1 -> actions.runCommand(player, "stats");
+                case 2 -> actions.runCommand(player, "lb");
+                case 3 -> openMain(player);
+                default -> {}
+            }
+        });
+    }
+
+    public boolean openRules(Player player) {
+        AnarchyConfig cfg = plugin.anarchyConfig();
+        List<String> lines = cfg.rulesLines();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < lines.size(); i++) {
+            if (i > 0) {
+                sb.append('\n');
+            }
+            sb.append(PlayerSnapshot.applyLegacy(plugin, player, lines.get(i)));
+        }
         List<BedrockBridge.FormButtonSpec> buttons = List.of(
                 new BedrockBridge.FormButtonSpec("« Kembali ke /menu", "")
         );
-        return bridge.sendSimpleForm(player, cfg.bedrockInfoTag() + heading, sb.toString(), buttons, idx -> {
+        return bridge.sendSimpleForm(player, cfg.bedrockInfoTag() + "ATURAN & PERINTAH", sb.toString(), buttons, idx -> {
             if (idx == 0) {
                 openMain(player);
             }

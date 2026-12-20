@@ -24,16 +24,37 @@ public final class AnarchyUiService {
                 return;
             }
         }
-        boolean usePack = plugin.hasLoadedPack(player.getUniqueId());
-        javaRenderer.openMain(player, usePack);
+        javaRenderer.openMain(player, plugin.hasLoadedPack(player.getUniqueId()));
     }
 
-    public void openInfo(Player player, boolean showRules) {
+    public void openUtil(Player player) {
         if (bedrock.isAvailable() && bedrock.isBedrockPlayer(player)) {
-            if (bedrockRenderer.openInfo(player, showRules)) {
+            if (bedrockRenderer.openUtil(player)) {
                 return;
             }
         }
-        javaRenderer.openInfo(player, showRules);
+        javaRenderer.openUtil(player, plugin.hasLoadedPack(player.getUniqueId()));
+    }
+
+    public void openProfile(Player player) {
+        if (bedrock.isAvailable() && bedrock.isBedrockPlayer(player)) {
+            if (bedrockRenderer.openProfile(player)) {
+                return;
+            }
+        }
+        javaRenderer.openProfile(player);
+    }
+
+    public void openInfo(Player player, boolean showRules) {
+        if (!showRules) {
+            openProfile(player);
+            return;
+        }
+        if (bedrock.isAvailable() && bedrock.isBedrockPlayer(player)) {
+            if (bedrockRenderer.openRules(player)) {
+                return;
+            }
+        }
+        javaRenderer.openRules(player);
     }
 }

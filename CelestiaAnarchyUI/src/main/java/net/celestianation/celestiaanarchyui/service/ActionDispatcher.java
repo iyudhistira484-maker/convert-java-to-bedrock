@@ -9,6 +9,7 @@ import org.bukkit.entity.Player;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.util.Locale;
 
 public final class ActionDispatcher {
     private static final MiniMessage MM = MiniMessage.miniMessage();
@@ -20,8 +21,26 @@ public final class ActionDispatcher {
         this.plugin = plugin;
     }
 
+    private boolean checkCombatGuard(Player player, String featureId) {
+        if (!plugin.anarchyConfig().isCombatBlocked(featureId)) {
+            return false;
+        }
+        int rem = plugin.combatTracker().remainingSeconds(player.getUniqueId());
+        if (rem > 0) {
+            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.55f, 1.0f);
+            player.sendMessage(MM.deserialize(plugin.anarchyConfig().prefix()
+                    + "<#DC5CEB>Tidak bisa memakai <white>" + featureId.toUpperCase(Locale.ROOT)
+                    + "<#DC5CEB> saat sedang combat! <dark_gray>(<#C6DEFF>Sisa " + rem + "s<dark_gray>)"));
+            return true;
+        }
+        return false;
+    }
+
     public void runCommand(Player player, String featureId) {
         if (player == null || !player.isOnline()) {
+            return;
+        }
+        if (checkCombatGuard(player, featureId)) {
             return;
         }
         String cmd = plugin.anarchyConfig().commandFor(featureId);
@@ -41,6 +60,9 @@ public final class ActionDispatcher {
         if (player == null || !player.isOnline()) {
             return;
         }
+        if (checkCombatGuard(player, "hub")) {
+            return;
+        }
         String target = plugin.anarchyConfig().hubServer();
         if (target == null || target.isBlank()) {
             player.sendMessage(MM.deserialize(plugin.anarchyConfig().prefix() + "<red>Server Hub belum dikonfigurasi."));
@@ -48,7 +70,7 @@ public final class ActionDispatcher {
         }
         player.playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 0.45f, 1.25f);
         player.sendMessage(MM.deserialize(plugin.anarchyConfig().prefix()
-                + "<white>Menghubungkan ke <#F5C542>" + MM.escapeTags(target) + "<white>..."));
+                + "<white>Menghubungkan ke <#94BCFC>" + MM.escapeTags(target) + "<white>..."));
         try {
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
             DataOutputStream out = new DataOutputStream(bytes);

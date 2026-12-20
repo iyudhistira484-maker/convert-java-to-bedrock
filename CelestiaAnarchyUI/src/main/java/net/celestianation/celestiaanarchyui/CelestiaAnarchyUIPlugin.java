@@ -2,6 +2,7 @@ package net.celestianation.celestiaanarchyui;
 
 import net.celestianation.celestiaanarchyui.command.AdminCommand;
 import net.celestianation.celestiaanarchyui.command.MenuCommand;
+import net.celestianation.celestiaanarchyui.command.ProfilCommand;
 import net.celestianation.celestiaanarchyui.config.AnarchyConfig;
 import net.celestianation.celestiaanarchyui.hook.BedrockBridge;
 import net.celestianation.celestiaanarchyui.hook.FloodgateBedrockBridge;
@@ -12,6 +13,7 @@ import net.celestianation.celestiaanarchyui.listener.PlayerSessionListener;
 import net.celestianation.celestiaanarchyui.service.ActionDispatcher;
 import net.celestianation.celestiaanarchyui.service.AnarchyUiService;
 import net.celestianation.celestiaanarchyui.service.BedrockFormRenderer;
+import net.celestianation.celestiaanarchyui.service.CombatTagTracker;
 import net.celestianation.celestiaanarchyui.service.JavaCanvasRenderer;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
@@ -25,6 +27,7 @@ public final class CelestiaAnarchyUIPlugin extends JavaPlugin {
     private AnarchyConfig anarchyConfig;
     private BedrockBridge bedrock;
     private PlaceholderBridge placeholders;
+    private CombatTagTracker combatTracker;
     private AnarchyUiService uiService;
     private final Set<UUID> packLoaded = ConcurrentHashMap.newKeySet();
 
@@ -35,18 +38,19 @@ public final class CelestiaAnarchyUIPlugin extends JavaPlugin {
 
         if (Bukkit.getPluginManager().isPluginEnabled("floodgate")) {
             this.bedrock = new FloodgateBedrockBridge(this);
-            getLogger().info("Floodgate terdeteksi: mode Bedrock Cumulus Form aktif (§c§a§u§m / §c§a§u§i).");
+            getLogger().info("Floodgate terdeteksi: Bedrock Cumulus UI v20 aktif (§c§a§u§m/u/p/i).");
         } else {
             this.bedrock = new NoOpBedrockBridge();
         }
 
         if (Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             this.placeholders = new PlaceholderImpl();
-            getLogger().info("PlaceholderAPI terdeteksi: placeholder /menu stats aktif.");
+            getLogger().info("PlaceholderAPI terdeteksi: live status & /profil aktif.");
         } else {
             this.placeholders = (p, s) -> s == null ? "" : s;
         }
 
+        this.combatTracker = new CombatTagTracker(this);
         getServer().getMessenger().registerOutgoingPluginChannel(this, ActionDispatcher.BUNGEE_CHANNEL);
 
         ActionDispatcher actions = new ActionDispatcher(this);
@@ -58,6 +62,10 @@ public final class CelestiaAnarchyUIPlugin extends JavaPlugin {
         if (menuCmd != null) {
             menuCmd.setExecutor(new MenuCommand(this));
         }
+        PluginCommand profilCmd = getCommand("profil");
+        if (profilCmd != null) {
+            profilCmd.setExecutor(new ProfilCommand(this));
+        }
         PluginCommand adminCmd = getCommand("anarchyui");
         if (adminCmd != null) {
             AdminCommand exec = new AdminCommand(this);
@@ -66,7 +74,8 @@ public final class CelestiaAnarchyUIPlugin extends JavaPlugin {
         }
 
         Bukkit.getPluginManager().registerEvents(new PlayerSessionListener(this), this);
-        getLogger().info("CelestiaAnarchyUI v" + getPluginMeta().getVersion() + " aktif! (/menu, tanpa item hotbar)");
+        Bukkit.getPluginManager().registerEvents(combatTracker, this);
+        getLogger().info("CelestiaAnarchyUI v" + getPluginMeta().getVersion() + " aktif! (/menu, /profil, Utilitas, Combat-Guard)");
     }
 
     @Override
@@ -83,6 +92,7 @@ public final class CelestiaAnarchyUIPlugin extends JavaPlugin {
     public AnarchyConfig anarchyConfig() { return anarchyConfig; }
     public BedrockBridge bedrock() { return bedrock; }
     public PlaceholderBridge placeholders() { return placeholders; }
+    public CombatTagTracker combatTracker() { return combatTracker; }
     public AnarchyUiService uiService() { return uiService; }
 
     public void markPackLoaded(UUID uuid, boolean loaded) {
@@ -94,10 +104,6 @@ public final class CelestiaAnarchyUIPlugin extends JavaPlugin {
     }
 
     public boolean hasLoadedPack(UUID uuid) {
-        // When RP pushing is managed externally (proxy/client), allow canvas via fallback?
-        // Only treat explicitly loaded packs as canvas-ready; if rpEnabled=false we still
-        // check whether user wants canvas or fallback — safest default is: fallback ONLY if
-        // rpEnabled=true and declined; if rpEnabled=false, assume server/proxy handles RP.
         if (!anarchyConfig.rpEnabled()) {
             return true;
         }

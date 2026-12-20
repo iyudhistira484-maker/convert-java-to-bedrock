@@ -7,6 +7,8 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.util.Locale;
+
 public final class MenuCommand implements CommandExecutor {
     private static final MiniMessage MM = MiniMessage.miniMessage();
     private final CelestiaAnarchyUIPlugin plugin;
@@ -26,8 +28,9 @@ public final class MenuCommand implements CommandExecutor {
             return true;
         }
         if (args.length >= 1) {
-            switch (args[0].toLowerCase()) {
-                case "stats" -> plugin.uiService().openInfo(player, false);
+            switch (args[0].toLowerCase(Locale.ROOT)) {
+                case "profil", "profile", "stats", "pstats" -> plugin.uiService().openProfile(player);
+                case "util", "utilitas", "utility", "lain", "lainnya", "more" -> plugin.uiService().openUtil(player);
                 case "rules", "aturan", "info" -> plugin.uiService().openInfo(player, true);
                 default -> plugin.uiService().openMain(player);
             }

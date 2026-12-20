@@ -1,8 +1,10 @@
-# CelestiaAnarchyUI v1.2.0 — Config Ringkas & Siap Pakai (Brand-Matched Indigo/Orchid)
-# Desain khusus Anarchy:
-#   - TANPA item kompas/menu di hotbar (slot 0-8 aman untuk PvP!)
-#   - TANPA auto-popup saat join (tidak mengganggu pemain yang sedang raid/combat!)
-#   - Buka kapan saja dengan /menu (alias: /amenu, /anarchymenu, /canarchy, /panel)
+# CelestiaAnarchyUI v1.3.0 — Config Ringkas & Siap Pakai (Brand-Matched Indigo/Orchid)
+# Fitur v1.3.0:
+#   - /menu utama (Left-Rail logo asli + Split Board) + live status footer
+#   - /profil (alias: /profile, /pstats) dengan kartu statistik, rank, KDR, ping & tombol cepat
+#   - Sub-halaman UTILITAS (8 modul aktif DonutCore: Shop, Sell, Crates, Homes, Warps, EC, Leaderboard, Settings)
+#   - Combat-Tag Guard 15s (cegah gagal diam-diam saat klik teleport ketika PvP!)
+#   - TANPA item hotbar (slot 0-8 aman) & TANPA auto-popup saat join!
 
 title: "Celestia Anarchy"
 prefix: "<#94BCFC><bold>ᴄᴇʟᴇꜱᴛɪᴀ</bold> <#DC5CEB><bold>ᴀɴᴀʀᴄʜʏ</bold> <dark_gray>→</dark_gray> "
@@ -10,22 +12,39 @@ prefix: "<#94BCFC><bold>ᴄᴇʟᴇꜱᴛɪᴀ</bold> <#DC5CEB><bold>ᴀɴᴀʀ�
 # Server Velocity tujuan untuk tombol [KE HUB]
 hub-server: "Hub"
 
-# Bedrock Cumulus title tags (JANGAN diubah — wajib cocok dengan ui/server_form.json v19)
+# Bedrock Cumulus title tags (JANGAN diubah — wajib cocok dengan ui/server_form.json v20)
 bedrock-tags:
   main: "§c§a§u§m"
+  util: "§c§a§u§u"
+  profil: "§c§a§u§p"
   info: "§c§a§u§i"
 
 # Push Resource Pack Java (opsional; kosongkan url jika dikirim dari proxy atau pack lain).
-# Pack ini SUDAH berisi Logo + 12 Rank SULTAN-FINAL + Canvas /menu (U+EA00..EB1A)!
+# Pack ini SUDAH berisi Logo + 12 Rank SULTAN-FINAL + Canvas /menu & Utilitas (U+EA00..EB1A)!
 resource-pack:
   enabled: false
   url: ""
   sha1: ""
   required: false
-  prompt: "<#94BCFC>Memuat tampilan <bold>Celestia</bold> <#DC5CEB><bold>Anarchy</bold> <#9A9CBA>(logo, rank & /menu)..."
+  prompt: "<#94BCFC>Memuat tampilan <bold>Celestia</bold> <#DC5CEB><bold>Anarchy</bold> <#9A9CBA>(logo, rank, /menu & utilitas)..."
 
-# Perintah untuk setiap kartu & tombol bawah.
-# Sesuaikan jika alias di pluginmu berbeda (contoh: /order vs /orders).
+# Penjaga teleport saat pemain sedang dalam combat PvP (cocok dengan DonutCore/Combat duration: 15)
+combat-guard:
+  enabled: true
+  duration-seconds: 15
+  blocked-features:
+    - spawn
+    - rtp
+    - home
+    - warp
+    - crates
+    - hub
+
+# Format baris live status di bawah /menu (Java) dan footer Bedrock
+live-status-format: "<#9A9CBA>{online} Online <dark_gray>• <#94BCFC>{ping}ms <dark_gray>• <#C6DEFF>${balance} <dark_gray>• <#DC5CEB>{shards} Shards <dark_gray>• {combat}"
+
+# Perintah untuk setiap kartu & tombol (main + utilitas + profil).
+# Sesuaikan jika alias di pluginmu berbeda.
 commands:
   auction: "ah"
   orders: "order"
@@ -35,19 +54,28 @@ commands:
   rtp: "rtp"
   spawn: "spawn"
   team: "team"
+  shop: "shop"
+  sell: "sell"
+  crates: "warp crates"
+  home: "home"
+  warp: "warp"
+  ec: "ec"
+  lb: "leaderboard"
+  settings: "settings"
+  stats: "stats"
 
-# Isi halaman Info / Stats (PlaceholderAPI otomatis di-parse jika terpasang)
-stats-lines:
-  - "<#94BCFC><bold>Statistik Kamu</bold>"
-  - "<#9A9CBA>Nama: <white>%player_name%"
-  - "<#8FB8FA>Saldo: <white>$%vault_eco_balance_formatted%"
-  - "<#DC5CEB>Shards: <white>%shards_value%"
-  - "<#F488FF>Kills: <white>%statistic_player_kills%"
-  - "<#B5B8D8>Deaths: <white>%statistic_deaths%"
-  - "<#94BCFC>Team: <white>%donutcore_team_name%"
-  - "<#C6DEFF>Playtime: <white>%statistic_time_played:hours% jam"
+# Baris halaman PROFIL (mendukung placeholder internal {name}, {rank}, {team}, {balance},
+# {shards}, {kills}, {deaths}, {kdr}, {playtime}, {ping}, {online}, {combat} + PlaceholderAPI)
+profile-lines:
+  - "<#94BCFC><bold>Profil Pemain</bold>"
+  - "<#9A9CBA>Pemain: <white>{name}  {rank}"
+  - "<#9A9CBA>Team: <#C6DEFF>{team}"
+  - "<#9A9CBA>Saldo: <#8FB8FA>${balance}   <dark_gray>•   <#9A9CBA>Shards: <#DC5CEB>{shards}"
+  - "<#9A9CBA>PvP: <white>{kills} Kills <dark_gray>/ <white>{deaths} Deaths <dark_gray>(<#F4B8FF>KDR {kdr}<dark_gray>)"
+  - "<#9A9CBA>Koneksi: <#94BCFC>{ping}ms <dark_gray>• <#9A9CBA>{online} Online <dark_gray>• <#C6DEFF>{playtime} jam"
+  - "<#9A9CBA>Status: {combat}"
 
-# Isi halaman Aturan & Panduan Singkat
+# Baris halaman Aturan & Panduan Singkat
 rules-lines:
   - "<#DC5CEB><bold>Aturan Celestia Anarchy</bold>"
   - "<white>1. <#B5B8D8>PvP, raid & grief diperbolehkan di dunia Anarchy."
@@ -56,5 +84,6 @@ rules-lines:
   - "<white>4. <#B5B8D8>Jaga etika chat: tanpa SARA, doxxing, atau iklan server."
   - ""
   - "<#94BCFC><bold>Perintah Cepat:</bold>"
-  - "<#C6DEFF>/ah <dark_gray>• <#C6DEFF>/order <dark_gray>• <#DC5CEB>/bounty <dark_gray>• <#DC5CEB>/duel"
-  - "<#DC5CEB>/shard shop <dark_gray>• <#C6DEFF>/rtp <dark_gray>• <#C6DEFF>/spawn <dark_gray>• <#C6DEFF>/team"
+  - "<#C6DEFF>/menu <dark_gray>• <#C6DEFF>/profil <dark_gray>• <#C6DEFF>/ah <dark_gray>• <#C6DEFF>/order"
+  - "<#DC5CEB>/bounty <dark_gray>• <#DC5CEB>/duel <dark_gray>• <#DC5CEB>/shard shop <dark_gray>• <#C6DEFF>/rtp"
+  - "<#C6DEFF>/shop <dark_gray>• <#C6DEFF>/sell <dark_gray>• <#C6DEFF>/home <dark_gray>• <#C6DEFF>/warp <dark_gray>• <#DC5CEB>/ec"
