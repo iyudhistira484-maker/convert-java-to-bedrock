@@ -838,21 +838,15 @@ public final class BedrockFormRenderer {
     }
 
     public void showSettingsForm(Player viewer, PlayerDataStore.PlayerSettings settings) {
-        String title = config.bedrockFormTag() + config.string("settings.bedrock_title", "\u00A7r\u00A7lPENGATURAN");
-        String info = "\u00A77Atur preferensi tampilan dan privasi CelestiaUI.";
-        String[] labels = {
-                "Tampilkan bar koordinat",
-                "Suara antarmuka UI",
-                "Izinkan pemain melihat profil",
-                "Izinkan pintasan TPA dari profil"
-        };
-        boolean[] defaults = {
-                settings.coordsEnabled(),
-                settings.soundEnabled(),
-                settings.allowInspect(),
-                settings.allowTpaShortcut()
-        };
-        bridge.sendToggleForm(viewer, title, info, labels, defaults, values -> {
+        String title = config.bedrockFormTag() + config.string("settings.bedrock_title", "\u00A7r\u00A7lPENGATURAN UI");
+        String info = "\u00A77Sesuaikan preferensi tampilan, suara, dan privasi \u00A7fCelestiaUI\u00A77:";
+        List<BedrockBridge.ToggleSpec> toggles = List.of(
+                new BedrockBridge.ToggleSpec("Bilah Koordinat (/coords)", settings.coords()),
+                new BedrockBridge.ToggleSpec("Efek Suara UI", settings.sound()),
+                new BedrockBridge.ToggleSpec("Izinkan Pemain Lain Inspect Profil", settings.allowInspect()),
+                new BedrockBridge.ToggleSpec("Izinkan Pintasan TPA dari Profil", settings.allowTpaShortcut())
+        );
+        bridge.sendToggleForm(viewer, title, info, toggles, values -> {
             if (values.length == 4) {
                 router.applySettings(viewer, values[0], values[1], values[2], values[3]);
             }
