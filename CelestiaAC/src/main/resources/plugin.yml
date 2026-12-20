@@ -1,0 +1,50 @@
+name: CelestiaAC
+version: '${version}'
+main: net.celestianation.celestiaac.CelestiaACPlugin
+api-version: '1.21.7'
+description: Anti-Cheat pribadi Celestia Nation untuk Anarchy & Earth (Java + Bedrock Floodgate, ProtocolLib, Anti-Freecam, Anti-ESP, AutoTotem, Discord Webhook & GUI Monitor)
+author: Celestia Nation
+softdepend:
+  - ProtocolLib
+  - floodgate
+  - Geyser-Spigot
+  - AdvancedBan
+  - LuckPerms
+  - AuraSkills
+  - ExcellentEnchants
+  - CombatLogX
+  - BetterRTP
+  - GriefPrevention
+  - WorldGuard
+  - Essentials
+  - UltraCosmetics
+  - DonutCore
+  - ZelDuels
+  - Themis
+  - Pl-Hide-Free
+  - EasyCommandBlocker
+  - PlaceholderAPI
+
+commands:
+  celestiaac:
+    description: Panel & perintah utama CelestiaAC Anti-Cheat
+    usage: /ac [gui|alerts|inspect|top|checks|toggle|autopunish|freeze|history|warn|kick|tempban|ban|unban|resetvl|testwebhook|status|reload]
+    permission: celestiaac.staff
+    aliases: [ac, cac]
+
+permissions:
+  celestiaac.admin:
+    description: Akses penuh konfigurasi, toggle check, reload, dan test webhook CelestiaAC
+    default: op
+  celestiaac.staff:
+    description: Akses GUI monitor, inspect, alerts, freeze, warn, dan kick CelestiaAC
+    default: op
+  celestiaac.alerts:
+    description: Menerima notifikasi pelanggaran anti-cheat secara langsung
+    default: op
+  celestiaac.punish:
+    description: Menggunakan /ac tempban, /ac ban, dan /ac unban
+    default: op
+  celestiaac.bypass:
+    description: Melewati seluruh pemeriksaan CelestiaAC (default false agar admin bisa mengetes)
+    default: false

@@ -1,0 +1,45 @@
+# ==============================================================================
+# CelestiaAC v1.0.0 — Rekomendasi Paper Anti-Xray & Chunk Ore/Chest ESP Protection
+# Tempel bagian ini ke: config/paper-world-defaults.yml (di server Earth & Anarchy!)
+# Catatan: Bekerja bersama CelestiaAC Anti-ESP (entity occlusion + equipment/health spoof + container hiding).
+# ==============================================================================
+
+anticheat:
+  anti-xray:
+    enabled: true
+    # engine-mode: 2 = menyamar ore palsu di bawah tanah (terbaik melawan X-Ray & Ore ESP)
+    # engine-mode: 3 = obfuscation per layer Y (paling hemat CPU/bandwith di Anarchy padat)
+    engine-mode: 2
+    max-block-height: 64
+    update-radius: 2
+    lava-obscures: false
+    use-permission: false
+    hidden-blocks:
+      - copper_ore
+      - deepslate_copper_ore
+      - raw_copper_block
+      - gold_ore
+      - deepslate_gold_ore
+      - iron_ore
+      - deepslate_iron_ore
+      - raw_iron_block
+      - coal_ore
+      - deepslate_coal_ore
+      - lapis_ore
+      - deepslate_lapis_ore
+      - mossy_cobblestone
+      - obsidian
+      - chest
+      - diamond_ore
+      - deepslate_diamond_ore
+      - redstone_ore
+      - deepslate_redstone_ore
+      - clay
+      - emerald_ore
+      - deepslate_emerald_ore
+      - ender_chest
+      - ancient_debris
+    replacement-blocks:
+      - stone
+      - oak_planks
+      - deepslate

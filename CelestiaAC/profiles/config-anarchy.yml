@@ -1,0 +1,330 @@
+# ==============================================================================
+# CelestiaAC v1.0.0 — Konfigurasi Profil: ANARCHY (Celestia Anarchy)
+# Paper 1.21.11 + ProtocolLib + Floodgate (Java & Bedrock Cross-Platform)
+# Fokus: AutoTotem KETAT, Anti-Freecam, Anti-ESP, Anti-Packet/BookBan Exploit
+# ==============================================================================
+
+server-profile: "anarchy"
+server-name: "Celestia Anarchy"
+prefix: "<#94BCFC><bold>CelestiaAC</bold></#94BCFC> <#635C52>»</#635C52> "
+
+general:
+  # Jaga agar /ac tetap muncul di tab-complete staf walau memakai Pl-Hide-Free / CommandWhitelist
+  ensure-command-suggestions: true
+
+bedrock:
+  # Fallback jika player Floodgate menggunakan prefix titik
+  prefix-fallback: "."
+  # Toleransi tambahan khusus pemain Bedrock (sentuh/controller/Geyser latency)
+  reach-bonus: 0.65
+  speed-multiplier: 1.24
+  extra-air-ticks: 10
+  relax-rotation-checks: true
+  alert-only-rotation-and-kb: true
+
+exemptions:
+  # Matikan check otomatis saat TPS turun (anti false-positive lag spike)
+  min-tps: 17.0
+  max-ping-java: 380
+  max-ping-bedrock: 520
+
+alerts:
+  sound: true
+  cooldown-ms: 1200
+
+# ==============================================================================
+# Discord Webhook (WAJIB isi webhook-url dari Channel Staf Discord kamu!)
+# ==============================================================================
+discord:
+  enabled: true
+  webhook-url: ""
+  username: "CelestiaAC • Anarchy"
+  send-alerts: true
+  send-punishments: true
+  min-vl-for-alert: 3
+  alert-cooldown-seconds: 8
+
+# ==============================================================================
+# Sistem Hukuman (Bawaan plugin — TANPA perlu install plugin tambahan!)
+# Ubah provider ke "advancedban" jika ingin hukuman masuk ke riwayat AdvancedBan
+# ==============================================================================
+punishments:
+  auto-punish: true
+  # Opsi: "builtin" | "advancedban" | "command"
+  provider: "builtin"
+  escalation:
+    1:
+      action: "warn"
+      duration: ""
+      reason: "Peringatan CelestiaAC: terdeteksi {check}"
+    2:
+      action: "kick"
+      duration: ""
+      reason: "Dikeluarkan oleh CelestiaAC ({check})"
+    3:
+      action: "tempban"
+      duration: "1h"
+      reason: "Terdeteksi cheat di Anarchy ({check})"
+    4:
+      action: "tempban"
+      duration: "24h"
+      reason: "Pelanggaran berulang ({check})"
+    5:
+      action: "tempban"
+      duration: "7d"
+      reason: "Pelanggaran berat berulang ({check})"
+  commands:
+    warn: "warn {player} {reason}"
+    kick: "kick {player} {reason}"
+    tempban: "tempban {player} {duration} {reason}"
+    ban: "ban {player} {reason}"
+    unban: "unban {player}"
+
+# ==============================================================================
+# Anti-ESP (ProtocolLib + BlockChange)
+# Catatan: Untuk menyembunyikan ORE / CAVE X-Ray, pasang juga paper-world-defaults-anti-xray.yml
+# ==============================================================================
+anti-esp:
+  player-occlusion:
+    enabled: true
+    # Pemain dalam jarak < 14 blok atau sedang PvP langsung TIDAK pernah disembunyikan
+    min-distance: 14.0
+    max-distance: 72.0
+    hide-after-cycles: 2
+    interval-ticks: 8
+    # Default false agar tracking entitas Geyser/Bedrock selalu mulus
+    apply-to-bedrock-viewers: false
+  equipment-spoof:
+    # Sembunyikan level enchant asli, durability & stack item pemain lain (glint ungu tetap terlihat!)
+    enabled: true
+  health-spoof:
+    # Samarkan float darah asli pemain lain dari HealthTag/ESP hack
+    enabled: true
+    metadata-index: 9
+  container-hiding:
+    # Sembunyikan Chest/Barrel/Shulker/Hopper/Furnace/Spawner bawah tanah di balik dinding padat
+    enabled: true
+    max-y: 55
+    reveal-distance: 10.0
+    scan-radius: 28.0
+
+# ==============================================================================
+# 24 Modul Check (Preset Anarchy — AutoTotem & Freecam Extra Ketat)
+# ==============================================================================
+checks:
+  # --- COMBAT ---
+  killaura_angle:
+    enabled: true
+    max-vl: 10
+    buffer: 3.0
+    cancel: true
+    setback: false
+    decay-per-minute: 1.5
+    alert-only: false
+  killaura_multi:
+    enabled: true
+    max-vl: 6
+    buffer: 2.0
+    cancel: true
+    setback: true
+    decay-per-minute: 1.0
+    alert-only: false
+  killaura_rotation:
+    enabled: true
+    max-vl: 14
+    buffer: 3.5
+    cancel: false
+    setback: false
+    decay-per-minute: 2.0
+    alert-only: true
+  reach:
+    enabled: true
+    max-vl: 10
+    buffer: 3.0
+    cancel: true
+    setback: false
+    decay-per-minute: 1.5
+    alert-only: false
+  autoclicker:
+    enabled: true
+    max-vl: 14
+    buffer: 4.0
+    max-cps-java: 22
+    max-cps-bedrock: 24
+    cancel: false
+    setback: false
+    decay-per-minute: 2.0
+    alert-only: true
+  criticals:
+    enabled: true
+    max-vl: 10
+    buffer: 3.0
+    cancel: true
+    setback: false
+    decay-per-minute: 1.5
+    alert-only: false
+  velocity:
+    enabled: true
+    max-vl: 16
+    buffer: 4.0
+    cancel: false
+    setback: false
+    decay-per-minute: 2.0
+    alert-only: true
+
+  # --- MOVEMENT ---
+  flight:
+    enabled: true
+    max-vl: 10
+    buffer: 3.0
+    cancel: true
+    setback: true
+    decay-per-minute: 1.5
+    alert-only: false
+  speed:
+    enabled: true
+    max-vl: 12
+    buffer: 3.5
+    extra-allowance: 0.10
+    cancel: true
+    setback: true
+    decay-per-minute: 1.5
+    alert-only: false
+  jesus:
+    enabled: true
+    max-vl: 10
+    buffer: 3.0
+    cancel: true
+    setback: true
+    decay-per-minute: 1.5
+    alert-only: false
+  nofall:
+    enabled: true
+    max-vl: 10
+    buffer: 3.0
+    cancel: true
+    setback: false
+    decay-per-minute: 1.5
+    alert-only: false
+  step:
+    enabled: true
+    max-vl: 9
+    buffer: 3.0
+    cancel: true
+    setback: true
+    decay-per-minute: 1.5
+    alert-only: false
+  spider:
+    enabled: true
+    max-vl: 10
+    buffer: 3.0
+    cancel: true
+    setback: true
+    decay-per-minute: 1.5
+    alert-only: false
+  elytra_flight:
+    enabled: true
+    max-vl: 12
+    buffer: 3.5
+    max-horizontal: 2.85
+    cancel: true
+    setback: true
+    decay-per-minute: 1.5
+    alert-only: false
+  boat_fly:
+    enabled: true
+    max-vl: 8
+    buffer: 2.5
+    cancel: true
+    setback: true
+    decay-per-minute: 1.5
+    alert-only: false
+
+  # --- WORLD ---
+  fastbreak:
+    enabled: true
+    max-vl: 12
+    buffer: 3.0
+    obsidian-min-ms: 1150
+    cancel: true
+    setback: false
+    decay-per-minute: 1.5
+    alert-only: false
+  nuker:
+    enabled: true
+    max-vl: 10
+    buffer: 3.0
+    max-breaks-per-500ms: 10
+    cancel: true
+    setback: false
+    decay-per-minute: 1.5
+    alert-only: false
+  scaffold:
+    enabled: true
+    max-vl: 12
+    buffer: 3.5
+    cancel: true
+    setback: false
+    decay-per-minute: 1.5
+    alert-only: false
+  phase:
+    enabled: true
+    max-vl: 8
+    buffer: 2.5
+    cancel: true
+    setback: true
+    decay-per-minute: 1.2
+    alert-only: false
+
+  # --- INVENTORY (ANARCHY: AUTOTOTEM KETAT!) ---
+  autototem:
+    enabled: true
+    max-vl: 6
+    buffer: 2.0
+    min-equip-ms-java: 185
+    min-equip-ms-bedrock: 145
+    cancel: true
+    setback: false
+    decay-per-minute: 0.8
+    alert-only: false
+  inventory_move:
+    enabled: true
+    max-vl: 12
+    buffer: 3.5
+    cancel: false
+    setback: false
+    decay-per-minute: 2.0
+    alert-only: true
+
+  # --- EXPLOIT & PACKET ---
+  timer:
+    enabled: true
+    max-vl: 12
+    buffer: 3.5
+    max-packets-per-second: 27
+    cancel: false
+    setback: true
+    decay-per-minute: 1.5
+    alert-only: false
+  bad_packets:
+    enabled: true
+    max-vl: 6
+    buffer: 2.0
+    max-packets-per-second: 140
+    max-book-pages: 50
+    max-book-page-chars: 1024
+    cancel: true
+    setback: true
+    decay-per-minute: 1.0
+    alert-only: false
+
+  # --- ANTI-FREECAM / GHOSTHAND ---
+  freecam:
+    enabled: true
+    max-vl: 6
+    buffer: 2.0
+    reach-bonus: 1.15
+    cancel: true
+    setback: false
+    decay-per-minute: 1.0
+    alert-only: false
