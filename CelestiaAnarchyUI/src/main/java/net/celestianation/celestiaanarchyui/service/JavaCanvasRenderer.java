@@ -23,6 +23,9 @@ import net.kyori.adventure.text.object.ObjectContents;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.Statistic;
+import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Player;
 
 import java.time.Duration;
@@ -423,6 +426,15 @@ public final class JavaCanvasRenderer {
                 seg("   •   Online: ", COL_MUTED, false),
                 seg(String.valueOf(online), NamedTextColor.WHITE, false),
                 seg("   •   " + playHours + " jam", COL_ICE_HI, false));
+        // Subtle 80px horizontal hairline on left portrait card (placed strictly before row 16 right Status text!)
+        Component leftHairline = Component.text("                    ")
+                .font(FONT_DEFAULT)
+                .color(TextColor.color(0x3A426B))
+                .shadowColor(ShadowColor.none())
+                .decoration(TextDecoration.STRIKETHROUGH, true)
+                .decoration(TextDecoration.BOLD, false)
+                .decoration(TextDecoration.ITALIC, false);
+        b.inlineAt(16, pCenterX - 40, leftHairline, 80);
         b.textSegments(16, sx,
                 seg("Status: ", COL_MUTED, false),
                 seg(combatStr, combatCol, false));
@@ -438,6 +450,51 @@ public final class JavaCanvasRenderer {
         }
         b.textSegments(15, pCenterX - mcTextWidth(combatStr, false) / 2,
                 seg(combatStr, combatCol, false));
+
+        // Live survival & dimension mini-stats filling the lower portrait card cleanly (rows 17, 19, 21; all x <= 130 << button x=154)
+        int hp = (int) Math.round(Math.max(0.0, player.getHealth()));
+        AttributeInstance maxHpAttr = player.getAttribute(Attribute.MAX_HEALTH);
+        int maxHp = maxHpAttr != null ? (int) Math.round(Math.max(1.0, maxHpAttr.getValue())) : 20;
+        String hpStr = hp + "/" + maxHp;
+        String lvlStr = compactInt(Math.max(0, player.getLevel()));
+        String foodStr = String.valueOf(Math.max(0, player.getFoodLevel()));
+        String mobStr = compactInt(Math.max(0, player.getStatistic(Statistic.MOB_KILLS)));
+        World world = player.getWorld();
+        String worldName = switch (world.getEnvironment()) {
+            case NORMAL -> "Overworld";
+            case NETHER -> "Nether";
+            case THE_END -> "The End";
+            default -> truncate(world.getName(), 10);
+        };
+        TextColor worldCol = switch (world.getEnvironment()) {
+            case NORMAL -> TextColor.color(0x7EE8BA);
+            case NETHER -> TextColor.color(0xFF80A0);
+            case THE_END -> COL_ORCHID_HI;
+            default -> COL_ICE_HI;
+        };
+        TextColor sepCol = TextColor.color(0x586080);
+
+        String r17Plain = "HP " + hpStr + " • LVL " + lvlStr;
+        b.textSegments(17, pCenterX - mcTextWidth(r17Plain, false) / 2,
+                seg("HP ", COL_MUTED, false),
+                seg(hpStr, TextColor.color(0xFF80A0), false),
+                seg(" • ", sepCol, false),
+                seg("LVL ", COL_MUTED, false),
+                seg(lvlStr, TextColor.color(0xFFE082), false));
+
+        String r19Plain = "Food " + foodStr + " • Mob " + mobStr;
+        b.textSegments(19, pCenterX - mcTextWidth(r19Plain, false) / 2,
+                seg("Food ", COL_MUTED, false),
+                seg(foodStr, TextColor.color(0xF5BE78), false),
+                seg(" • ", sepCol, false),
+                seg("Mob ", COL_MUTED, false),
+                seg(mobStr, COL_ICE_HI, false));
+
+        String r21Plain = "Dunia: " + worldName;
+        b.textSegments(21, pCenterX - mcTextWidth(r21Plain, false) / 2,
+                seg("Dunia: ", COL_MUTED, false),
+                seg(worldName, worldCol, false));
+
         // Emit crisp native "SKIN ASLI" label on row 23 (left x~55 << right button hitbox x=154)
         String skinLbl = "SKIN ASLI";
         b.textSegments(23, pCenterX - mcTextWidth(skinLbl, false) / 2,
@@ -486,6 +543,13 @@ public final class JavaCanvasRenderer {
             return "";
         }
         return s.length() <= max ? s : s.substring(0, max - 1) + "…";
+    }
+
+    private static String compactInt(int v) {
+        if (v >= 10000) {
+            return String.format(Locale.US, "%.1fk", v / 1000.0);
+        }
+        return String.valueOf(v);
     }
 
     private static int mcCharWidth(char c) {

@@ -1,12 +1,10 @@
-# CelestiaAnarchyUI v1.9.6 — Clean Java /profil Head + SULTAN-FINAL Rank Badges + Tight BODY_W=468 + Bedrock v32
-# Fitur v1.9.6 (kompatibel langsung dengan Java RP v1.9.0: CelestiaAnarchyUI-Java-RP-v1.9.0.zip!):
-#   - Java /profil left pedestal: kembali ke layout v1.9.4 yang bersih dengan muka skin player asli
-#     (1.21.11 ObjectContents.playerHead di dalam socket 20x20, tanpa glyph piksel px3_* sehingga tidak ada tofu box!).
-#   - Java /profil rank badge: tetap menampilkan TEXTURE RANK SULTAN-FINAL (U+E770..U+E77B) di panel kiri & kanan
-#     (mendukung deteksi langsung glyph %vault_prefix%, %luckperms_primary_group_name%, atau fallback [MEMBER])!
-#   - Tight BODY_W: 468 (468 - 8 padding = 460 >= CANVAS_W=457) agar tidak wrap/scrollbar &
-#     garis fokus putih bawaan DialogScreen MC 1.21.11 rapat di frame!
-#   - Bedrock v32 ([1,0,36]): nineslice_size=0, sembunyikan scrollbar vanilla, footer rapi, skin pedestal presisi
+# CelestiaAnarchyUI v1.9.7 — Rich Java /profil Left Identity Card + SULTAN-FINAL Rank Badges + Bedrock v33
+# Fitur v1.9.7 (kompatibel langsung dengan Java RP v1.9.0: CelestiaAnarchyUI-Java-RP-v1.9.0.zip!):
+#   - Java /profil left portrait card: kini dilengkapi garis pemisah tipis + info survival live
+#     (HP/LVL, Food/Mob kills, Dunia: Overworld/Nether/The End) di bawah AMAN sehingga panel kiri seimbang & padat!
+#   - Muka skin player asli (1.21.11 ObjectContents.playerHead) & texture rank SULTAN-FINAL (U+E770..U+E77B) tetap rapi!
+#   - Tight BODY_W: 468 (468 - 8 padding = 460 >= CANVAS_W=457) tanpa wrap/scrollbar & focus outline rapat di frame!
+#   - Bedrock v33 ([1,0,37]): kalibrasi live_player_renderer ([60,95]@[0,10]) pas di pedestal oval + stats_label 0.90
 #   - /menu utama (Left-Rail logo bersih + AUCTION/ORDERS/BOUNTY/DUELS/SHARDS/RTP) + live status footer
 #   - SEMUA 5 tombol left-rail membuka halaman menu baru sendiri:
 #       SPAWN    -> §c§a§u§s (SPAWN UTAMA, AFK ZONE, DAFTAR WARPS, RTP ACAK)
@@ -25,7 +23,7 @@ prefix: "<#94BCFC><bold>ᴄᴇʟᴇꜱᴛɪᴀ</bold> <#DC5CEB><bold>ᴀɴᴀʀ�
 # Server Velocity tujuan untuk tombol [KE HUB]
 hub-server: "Hub"
 
-# Bedrock Cumulus title tags (JANGAN diubah — wajib cocok dengan ui/server_form.json v32)
+# Bedrock Cumulus title tags (JANGAN diubah — wajib cocok dengan ui/server_form.json v33)
 bedrock-tags:
   main: "§c§a§u§m"
   util: "§c§a§u§u"
