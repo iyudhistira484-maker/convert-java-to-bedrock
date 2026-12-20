@@ -21,24 +21,26 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Renders Bedrock Edition forms with 1:1 pixel parity to Java CelestiaUI's
+ * Renders Bedrock Edition forms with full 1:1 parity to Java CelestiaUI's
  * 576x296 Ore UI Dark canvas (scaled uniformly to 432x222 in ui/server_form.json).
  *
- * Fixed-index button contracts (never relies on factory wrapping):
- *   - §b§c§e§m§1 / §2 (Quick Hub p1/p2):   [0] Hero CTA, [1..8] 2x4 tiles, [9] <, [10] >, [11..14] 4 tabs  (15)
- *   - §b§c§e§m§3 / §4 (Earth RTP p1/p2):   [0] Hero CTA, [1..8] 2x4 tiles, [9] <, [10] >, [11..14] 4 tabs  (15)
- *   - §b§c§e§m / §b§c§e§w (2x4 Wide Grid): [0..7] 2x4 wide tiles, [8] <, [9] >, [10..13] 4 tabs            (14)
- *   - §b§c§e§p§1 (Profile Passport):       [0..5] 6 actions, [6..13] 8 KPI labels, [14..17] 4 tabs         (18)
- *   - §b§c§e§p (Split View):               [0..7] 8 right rows, [8..11] 4 tabs                             (12)
- *   - §b§c§e§k (Confirm Modal):            [0] Confirm, [1] Cancel                                         (2)
- *   - §b§c§e§f (Custom Form):              Ore UI Dark themed CustomForm
+ * Fixed-index button contracts (v3.2.0 — zero static hardcodes, zero factory wrapping):
+ *   - §b§c§e§m§1 / §2 (Quick Hub p1/p2):     [0] Hero CTA, [1..8] 2x4 tiles, [9] <, [10] >,
+ *                                            [11..14] 4 tabs, [15] hero status+dot, [16] page label      (17)
+ *   - §b§c§e§m§3 / §4 (Earth RTP p1/p2):     Same 17-slot contract w/ live cooldown dot & text           (17)
+ *   - §b§c§e§m / §b§c§e§w (2x4 Wide Grid):   [0..7] 2x4 wide tiles, [8] <, [9] >, [10..13] 4 tabs,
+ *                                            [14] page label                                             (15)
+ *   - §b§c§e§p§1 / §2 (Profile self/other):  [0..5] 6 actions, [6..13] 8 KPI labels, [14..17] 4 tabs,
+ *                                            [18] status strip + online/offline avatar dot               (19)
+ *   - §b§c§e§p (Split View):                 [0..7] 8 right rows, [8..11] 4 tabs                         (12)
+ *   - §b§c§e§k (Confirm Modal):              [0] Confirm, [1] Cancel                                     (2)
+ *   - §b§c§e§f (Custom Form):                Ore UI Dark themed CustomForm
  */
 public final class BedrockFormRenderer {
     private static final String ICON_PREFIX = "textures/celestiaui/icons/";
 
     // Strictly valid Minecraft color-code pairs (matched in ui/server_form.json, invisible before §r)
     private static final String ACC_GREEN = "\u00A71\u00A7a";
-    private static final String ACC_BLUE  = "\u00A71\u00A7b";
     private static final String ACC_AMBER = "\u00A71\u00A76";
     private static final String ACC_DIS   = "\u00A71\u00A78";
     private static final String ACC_SLATE = "";
@@ -58,7 +60,7 @@ public final class BedrockFormRenderer {
     }
 
     // -------------------------------------------------------------------------
-    // Asymmetric Hub: Quick Hub (/cmenu) & Earth RTP (/cearthrtp)
+    // Asymmetric Hub: Quick Hub (/cmenu) & Earth RTP (/cearthrtp) — 17 slots
     // -------------------------------------------------------------------------
 
     public void showQuickHub(Player viewer) {
@@ -94,10 +96,11 @@ public final class BedrockFormRenderer {
         String title = tag + config.string("quick_hub.bedrock_title", "\u00A7r\u00A7lMENU CEPAT");
         String footer = "\u00A7f\u00A7l" + viewer.getName() + "\u00A7r   \u00A77/kits   /tags   /levels   /crules";
 
-        List<BedrockBridge.FormButtonSpec> specs = new ArrayList<>(15);
-        List<Runnable> actions = new ArrayList<>(15);
+        List<BedrockBridge.FormButtonSpec> specs = new ArrayList<>(17);
+        List<Runnable> actions = new ArrayList<>(17);
 
         // [0] Hero CTA
+        String heroStatus;
         if (curPage == 0) {
             final MenuButtonConfig finalRtp = heroRtp;
             specs.add(new BedrockBridge.FormButtonSpec("\u00A7r\u00A7f\u00A7lPILIH LOKASI", ""));
@@ -108,6 +111,7 @@ public final class BedrockFormRenderer {
                     router.openEarthRtp(viewer, 0);
                 }
             });
+            heroStatus = ACC_GREEN + "\u00A7r\u00A7a6 benua siap";
         } else {
             final MenuButtonConfig finalRank = heroRank;
             specs.add(new BedrockBridge.FormButtonSpec("\u00A7r\u00A7f\u00A7lLIHAT RANK", ""));
@@ -118,6 +122,8 @@ public final class BedrockFormRenderer {
                     router.openRanks(viewer);
                 }
             });
+            int rankCount = config.rankTiers().size();
+            heroStatus = ACC_GREEN + "\u00A7r\u00A7a" + (rankCount > 0 ? rankCount : 6) + " rank tersedia";
         }
 
         // [1..8] Right 2x4 tile buttons (quiet uniform Ore UI dark charcoal, matching Java image-29.png)
@@ -145,6 +151,13 @@ public final class BedrockFormRenderer {
 
         // [11..14] Top-right 4 nav tabs
         appendNavTabs(viewer, specs, actions, "menu");
+
+        // [15] Dynamic hero status + dot, [16] Dynamic page label
+        specs.add(new BedrockBridge.FormButtonSpec(heroStatus, ""));
+        actions.add(() -> showQuickHub(viewer, curPage));
+        specs.add(new BedrockBridge.FormButtonSpec((curPage + 1) + " / " + totalPages, ""));
+        actions.add(() -> showQuickHub(viewer, curPage));
+
         send(viewer, title, footer, specs, actions);
     }
 
@@ -181,15 +194,14 @@ public final class BedrockFormRenderer {
         String tag = config.bedrockMenuTag() + (curPage == 0 ? "\u00A73" : "\u00A74");
         String title = tag + config.string("earth_rtp.bedrock_title", "\u00A7r\u00A7lEARTH RTP");
         String footer = curPage == 0
-                ? (anyCd == 0
-                    ? "\u00A77Pilih benua di kanan untuk teleport acak"
-                    : "\u00A7c" + anyCd + " lokasi sedang cooldown \u00A78• \u00A77Cooldown 1m")
+                ? "\u00A77Pilih benua di kanan untuk teleport acak"
                 : "\u00A77Mining, Nether, dan The End memakai BetterRTP";
 
-        List<BedrockBridge.FormButtonSpec> specs = new ArrayList<>(15);
-        List<Runnable> actions = new ArrayList<>(15);
+        List<BedrockBridge.FormButtonSpec> specs = new ArrayList<>(17);
+        List<Runnable> actions = new ArrayList<>(17);
 
         // [0] Hero CTA
+        String heroStatus;
         if (curPage == 0) {
             final EarthRtpDestination finalEarthGui = earthGui;
             specs.add(new BedrockBridge.FormButtonSpec("\u00A7r\u00A7f\u00A7lGUI /EARTHRTP", ""));
@@ -200,9 +212,13 @@ public final class BedrockFormRenderer {
                     router.executePlayerCommand(viewer, "earthrtp");
                 }
             });
+            heroStatus = anyCd == 0
+                    ? ACC_GREEN + "\u00A7r\u00A7aSemua benua siap"
+                    : ACC_DIS + "\u00A7r\u00A7c" + anyCd + " lokasi cooldown";
         } else {
             specs.add(new BedrockBridge.FormButtonSpec("\u00A7r\u00A7f\u00A7lKE 6 BENUA", ""));
             actions.add(() -> showEarthRtp(viewer, dests, 0));
+            heroStatus = ACC_GREEN + "\u00A7r\u00A7a" + dims.size() + " dimensi aktif";
         }
 
         // [1..8] Tiles
@@ -249,6 +265,13 @@ public final class BedrockFormRenderer {
 
         // [11..14] Tabs
         appendNavTabs(viewer, specs, actions, "");
+
+        // [15] Dynamic hero status + dot (green ready / rose cooldown), [16] Dynamic page label
+        specs.add(new BedrockBridge.FormButtonSpec(heroStatus, ""));
+        actions.add(() -> showEarthRtp(viewer, dests, curPage));
+        specs.add(new BedrockBridge.FormButtonSpec((curPage + 1) + " / " + totalPages, ""));
+        actions.add(() -> showEarthRtp(viewer, dests, curPage));
+
         send(viewer, title, footer, specs, actions);
     }
 
@@ -300,26 +323,32 @@ public final class BedrockFormRenderer {
     }
 
     // -------------------------------------------------------------------------
-    // Dedicated /profile Passport (§b§c§e§p§1)
+    // Dedicated /profile Passport (§b§c§e§p§1 self live_player_renderer / §2 other) — 19 slots
     // -------------------------------------------------------------------------
 
     public void showProfile(Player viewer, ProfileSnapshot snap) {
-        String title = config.bedrockProfileTag() + "\u00A71" + config.string("profile.bedrock_title", "\u00A7r\u00A7lPROFIL PEMAIN");
-        String status = snap.online() ? "\u00A7a● Online" : "\u00A77○ Offline";
+        String subTag = snap.self() ? "\u00A71" : "\u00A72";
+        String title = config.bedrockProfileTag() + subTag + config.string("profile.bedrock_title", "\u00A7r\u00A7lPROFIL PEMAIN");
         String rankClean = shortHint(TextUtil.externalToBedrock(snap.rank()), 18);
         String tagClean = snap.tag() == null || snap.tag().isBlank()
                 ? ""
                 : "  " + shortHint(TextUtil.externalToBedrock(snap.tag()), 14);
         String lvlClean = snap.levelBadge() == null || snap.levelBadge().isBlank()
                 ? ""
-                : "  \u00A78|  \u00A7b" + shortHint(TextUtil.externalToBedrock(snap.levelBadge()), 12);
+                : "   " + shortHint(TextUtil.externalToBedrock(snap.levelBadge()), 12);
 
+        // Top card: 2 lines (Name + Rank/Tag) — right of live_player_renderer pedestal
         String content = "\u00A7f\u00A7l" + shortHint(snap.name(), 22) + "\u00A7r\n"
-                + "\u00A7f" + rankClean + tagClean + "\u00A7r\n"
-                + status + "  \u00A78|  \u00A77Main: \u00A7f" + shortHint(snap.playtime(), 12) + lvlClean;
+                + "\u00A7f" + rankClean + tagClean;
 
-        List<BedrockBridge.FormButtonSpec> specs = new ArrayList<>(18);
-        List<Runnable> actions = new ArrayList<>(18);
+        // Lower recessed status strip + avatar corner dot (button[18])
+        String statusDotTag = snap.online() ? ACC_GREEN : ACC_DIS;
+        String statusText = statusDotTag + "\u00A7r"
+                + (snap.online() ? "\u00A7a\u00A7lOnline" : "\u00A77Offline")
+                + "\u00A7r   \u00A77Main: \u00A7f" + shortHint(snap.playtime(), 14) + lvlClean;
+
+        List<BedrockBridge.FormButtonSpec> specs = new ArrayList<>(19);
+        List<Runnable> actions = new ArrayList<>(19);
 
         // [0..5] Up to 6 right horizontal action buttons
         List<MenuButtonConfig> visibleBtns = new ArrayList<>();
@@ -341,7 +370,7 @@ public final class BedrockFormRenderer {
             }
         }
 
-        // [6..13] 8 KPI stat labels (mapped to baked Nautical 7x7 icons in sheet_profile.png)
+        // [6..13] 8 KPI stat labels (mapped to baked Nautical 7x7 icons)
         String[] kpis = {
                 "\u00A77SALDO\n\u00A7a\u00A7l" + shortHint(TextUtil.externalToBedrock(snap.money()), 14),
                 "\u00A77KOIN\n\u00A76\u00A7l" + shortHint(TextUtil.externalToBedrock(snap.coins()), 14),
@@ -359,11 +388,16 @@ public final class BedrockFormRenderer {
 
         // [14..17] 4 nav tabs
         appendNavTabs(viewer, specs, actions, snap.self() ? "profile" : "");
+
+        // [18] Status strip + online/offline avatar dot flag
+        specs.add(new BedrockBridge.FormButtonSpec(statusText, ""));
+        actions.add(() -> showProfile(viewer, snap));
+
         send(viewer, title, content, specs, actions);
     }
 
     // -------------------------------------------------------------------------
-    // Standalone 2x4 Wide Card Grid (§b§c§e§m / §b§c§e§w)
+    // Standalone 2x4 Wide Card Grid (§b§c§e§m / §b§c§e§w) — 15 slots
     // -------------------------------------------------------------------------
 
     private record TileEntry(String label, String icon, Runnable action) {}
@@ -383,12 +417,8 @@ public final class BedrockFormRenderer {
         int start = curPage * pageSize;
         int end = Math.min(allTiles.size(), start + pageSize);
 
-        String footerWithPage = totalPages > 1
-                ? footer + "   \u00A78(" + (curPage + 1) + "/" + totalPages + ")"
-                : footer;
-
-        List<BedrockBridge.FormButtonSpec> specs = new ArrayList<>(14);
-        List<Runnable> actions = new ArrayList<>(14);
+        List<BedrockBridge.FormButtonSpec> specs = new ArrayList<>(15);
+        List<Runnable> actions = new ArrayList<>(15);
 
         // [0..7] 8 wide tiles
         for (int i = 0; i < 8; i++) {
@@ -412,24 +442,31 @@ public final class BedrockFormRenderer {
 
         // [10..13] 4 nav tabs
         appendNavTabs(viewer, specs, actions, activeTab);
-        send(viewer, title, footerWithPage, specs, actions);
+
+        // [14] Dynamic page label centered between < and >
+        specs.add(new BedrockBridge.FormButtonSpec((curPage + 1) + " / " + totalPages, ""));
+        actions.add(() -> onPage.accept(curPage));
+
+        send(viewer, title, footer, specs, actions);
     }
 
     public void showWelcome(Player viewer) {
         String title = config.bedrockMenuTag() + config.string("welcome.bedrock_title", "\u00A7r\u00A7lSELAMAT DATANG");
-        String footer = "\u00A7f\u00A7l" + config.serverName() + "\u00A7r \u00A78| \u00A77Halo, " + viewer.getName() + "! Buka \u00A7f/cmenu\u00A77 kapan saja.";
+        String footer = "\u00A76\u00A7l" + config.serverName().toUpperCase(Locale.ROOT)
+                + "\u00A7r   \u00A77Halo, \u00A7f\u00A7l" + viewer.getName() + "!\n"
+                + "\u00A7r\u00A77Jelajahi peta bumi, bangun tim, & buka /cmenu kapan saja.";
 
         List<TileEntry> tiles = new ArrayList<>();
         for (MenuButtonConfig btn : config.welcomeButtons()) {
             tiles.add(new TileEntry(
-                    wideTileLabel(accentFor(btn.id()), btn.label(), btn.displaySubtitle()),
+                    wideTileLabel(ACC_SLATE, btn.label(), btn.displaySubtitle()),
                     iconPathFor(btn.id(), btn.bedrockIcon()),
                     () -> router.handleButton(viewer, btn, null)
             ));
         }
         tiles.add(new TileEntry(
-                wideTileLabel(ACC_GREEN, config.string("welcome.exit_label", "Mulai Main"), "Tutup & mulai bermain"),
-                ICON_PREFIX + "levels",
+                wideTileLabel(ACC_GREEN, config.string("welcome.exit_label", "Mulai Main"), "Tutup & mulai main"),
+                ICON_PREFIX + "farming",
                 () -> {}
         ));
         sendWideGrid(viewer, title, footer, tiles, 0, "", p -> showWelcome(viewer));
@@ -437,14 +474,15 @@ public final class BedrockFormRenderer {
 
     public void showVote(Player viewer, String totalVotes) {
         String title = config.bedrockMenuTag() + config.string("vote.bedrock_title", "\u00A7r\u00A7lVOTE SERVER");
-        String footer = "\u00A7aTotal Vote Kamu: \u00A7f\u00A7l" + totalVotes + "\u00A7r \u00A78| \u00A77Pilih situs vote untuk tautan di chat";
+        String footer = "\u00A7a\u00A7lVOTE HARIAN\u00A7r   \u00A77Total Vote Kamu: \u00A7a\u00A7l" + totalVotes + "\n"
+                + "\u00A7r\u00A77Klik kartu situs di atas untuk membuka tautan vote di browser.";
 
         List<VoteLinkConfig> links = config.voteLinks();
         List<TileEntry> tiles = new ArrayList<>();
         for (VoteLinkConfig link : links) {
             tiles.add(new TileEntry(
-                    wideTileLabel(ACC_SLATE, link.label(), link.tooltip().isBlank() ? "Dapatkan tautan vote" : link.tooltip()),
-                    ICON_PREFIX + "weekendgrinder",
+                    wideTileLabel(ACC_SLATE, link.label(), link.tooltip().isBlank() ? "Buka situs vote" : link.tooltip()),
+                    ICON_PREFIX + "dailyrewards",
                     () -> router.sendBedrockLink(viewer, link.url())
             ));
         }
@@ -461,21 +499,44 @@ public final class BedrockFormRenderer {
         String mapUrl = DirectionUtil.buildSquaremapUrl(config, loc);
 
         String title = config.bedrockMapTag() + config.string("map.bedrock_title", "\u00A7r\u00A7lPETA DUNIA");
-        String footer = "\u00A7aX " + loc.getBlockX() + " Y " + loc.getBlockY() + " Z " + loc.getBlockZ()
-                + " \u00A78| \u00A7f" + DirectionUtil.formatWorld(worldName)
-                + " \u00A78| \u00A77Titik " + personalWaypoints.size() + "/" + config.maxPersonalWaypoints();
+
+        // Exact 2-line Java showMap footer (coords + world + facing + biome + personal waypoints)
+        StringBuilder line1 = new StringBuilder();
+        line1.append("\u00A7a\u00A7lX ").append(loc.getBlockX())
+                .append("  Y ").append(loc.getBlockY())
+                .append("  Z ").append(loc.getBlockZ())
+                .append("\u00A7r   \u00A7f").append(DirectionUtil.formatWorld(worldName))
+                .append("   \u00A7b").append(DirectionUtil.shortFacing(loc.getYaw()))
+                .append("   \u00A77").append(DirectionUtil.formatBiome(loc));
+
+        StringBuilder line2 = new StringBuilder();
+        if (!personalWaypoints.isEmpty()) {
+            line2.append("\u00A76\u00A7lTitik (").append(personalWaypoints.size())
+                    .append("/").append(config.maxPersonalWaypoints()).append("): \u00A7r\u00A77");
+            for (int i = 0; i < personalWaypoints.size(); i++) {
+                PersonalWaypoint wp = personalWaypoints.get(i);
+                if (i > 0) line2.append("   ");
+                String dist = wp.world().equals(worldName)
+                        ? DirectionUtil.horizontalDistance(loc, wp.x(), wp.z()) + "m"
+                        : DirectionUtil.formatWorld(wp.world());
+                line2.append(wp.name()).append(" (").append(dist).append(")");
+            }
+        } else {
+            line2.append("\u00A77Belum ada titik pribadi. Pilih Simpan Lokasi untuk mencatat.");
+        }
+        String footer = line1 + "\n" + line2;
 
         List<TileEntry> tiles = new ArrayList<>();
         tiles.add(new TileEntry(
-                wideTileLabel(ACC_GREEN, "Buka Peta Web", "Tautan Squaremap"),
+                wideTileLabel(ACC_GREEN, "Buka Peta Web", "Squaremap interaktif"),
                 ICON_PREFIX + "rtp",
                 () -> router.sendBedrockLink(viewer, mapUrl)
         ));
         tiles.add(new TileEntry(
-                wideTileLabel(ACC_SLATE, "Bagikan Lokasi", "Salin koordinat ke chat"),
-                ICON_PREFIX + "npc",
+                wideTileLabel(ACC_SLATE, "Bagikan Lokasi", "Tampilkan di chat"),
+                ICON_PREFIX + "warps",
                 () -> router.sendPrefixed(viewer,
-                        "<#94A3B8>Salin & kirim jika ingin berbagi:</#94A3B8> <#F1F5F9>" + router.formatShareCoords(viewer) + "</#F1F5F9>")
+                        "<#94A3B8>Salin koordinatmu:</#94A3B8> <#F1F5F9>" + router.formatShareCoords(viewer) + "</#F1F5F9>")
         ));
 
         for (WaypointConfig wp : config.serverWaypoints()) {
@@ -493,7 +554,7 @@ public final class BedrockFormRenderer {
         if (config.maxPersonalWaypoints() > 0) {
             tiles.add(new TileEntry(
                     wideTileLabel(ACC_GREEN, "Simpan Lokasi", "Catat titik pribadi"),
-                    ICON_PREFIX + "quests",
+                    ICON_PREFIX + "dungeon",
                     () -> router.openAddWaypoint(viewer)
             ));
             if (!personalWaypoints.isEmpty()) {
@@ -514,7 +575,9 @@ public final class BedrockFormRenderer {
 
     public void showGuideMenu(Player viewer, List<GuideTopicConfig> topics, int page) {
         String title = config.bedrockMenuTag() + config.string("guide.bedrock_title", "\u00A7r\u00A7lPANDUAN SERVER");
-        String footer = "\u00A77" + topics.size() + " topik panduan " + config.serverName();
+        String footer = "\u00A76\u00A7lPANDUAN " + config.serverName().toUpperCase(Locale.ROOT)
+                + "\u00A7r   \u00A77" + topics.size() + " topik tersedia\n"
+                + "\u00A7r\u00A77Pilih kartu topik di atas untuk membaca ringkasan cara bermain.";
 
         List<TileEntry> tiles = new ArrayList<>();
         for (int i = 0; i < topics.size(); i++) {
@@ -535,7 +598,8 @@ public final class BedrockFormRenderer {
 
     public void showTeleportHub(Player viewer, int page) {
         String title = config.bedrockMenuTag() + config.string("teleport.bedrock_title", "\u00A7r\u00A7lHUB TELEPORT");
-        String footer = "\u00A77Pilih tujuan cepat atau ketik \u00A7f/ctpa <nama>";
+        String footer = "\u00A76\u00A7lNAVIGASI & TPA\u00A7r   \u00A77Ketik /ctpa <nama> untuk TPA langsung\n"
+                + "\u00A7r\u00A77Pilih tujuan cepat atau kelola permintaan teleport di atas.";
 
         List<TileEntry> tiles = new ArrayList<>();
         tiles.add(new TileEntry(
@@ -545,12 +609,12 @@ public final class BedrockFormRenderer {
         ));
         tiles.add(new TileEntry(
                 wideTileLabel(ACC_GREEN, "Terima TPA", "Setujui permintaan"),
-                ICON_PREFIX + "dailyrewards",
+                ICON_PREFIX + "farming",
                 () -> router.executePlayerCommand(viewer, config.string("teleport.accept_command", "tpaccept"))
         ));
         tiles.add(new TileEntry(
                 wideTileLabel(ACC_SLATE, "Tolak TPA", "Tolak permintaan"),
-                ICON_PREFIX + "dungeon",
+                ICON_PREFIX + "weaponskins",
                 () -> router.executePlayerCommand(viewer, config.string("teleport.deny_command", "tpdeny"))
         ));
         for (MenuButtonConfig btn : config.teleportShortcuts()) {
@@ -569,7 +633,8 @@ public final class BedrockFormRenderer {
 
     public void showRanks(Player viewer, String currentRank, List<RankTierConfig> tiers, int page) {
         String title = config.bedrockMenuTag() + config.string("rank.bedrock_title", "\u00A7r\u00A7lDAFTAR RANK");
-        String footer = "\u00A77Rank Aktif: \u00A76\u00A7l" + TextUtil.externalToBedrock(currentRank) + "\u00A7r \u00A78| \u00A7f/coinshopranks - /store";
+        String footer = "\u00A77Rank Aktif: \u00A76\u00A7l" + TextUtil.externalToBedrock(currentRank)
+                + "\u00A7r   \u00A78Beli: \u00A7f/coinshopranks - /store";
 
         List<TileEntry> tiles = new ArrayList<>();
         for (int i = 0; i < tiers.size(); i++) {
@@ -587,7 +652,7 @@ public final class BedrockFormRenderer {
         String store = config.storeUrl();
         if (config.bool("rank.show_store_button", false) && !store.isBlank()) {
             tiles.add(new TileEntry(
-                    wideTileLabel(ACC_GREEN, "Buka Toko Web", "Dapatkan tautan toko"),
+                    wideTileLabel(ACC_GREEN, "Buka Toko Web", "Buka toko di browser"),
                     ICON_PREFIX + "store",
                     () -> router.sendBedrockLink(viewer, store)
             ));
@@ -906,14 +971,6 @@ public final class BedrockFormRenderer {
         });
     }
 
-    private static String accentFor(String id) {
-        if (id == null) return ACC_SLATE;
-        return switch (id.toLowerCase(Locale.ROOT)) {
-            case "rtp", "earthrtp", "earth_rtp" -> ACC_AMBER;
-            default -> ACC_SLATE;
-        };
-    }
-
     private static String iconPathFor(String id, String bedrockIcon) {
         if (id != null) {
             String mapped = switch (id.toLowerCase(Locale.ROOT)) {
@@ -1003,7 +1060,7 @@ public final class BedrockFormRenderer {
         String titleCol = disabled ? "\u00A78\u00A7l" : (ACC_AMBER.equals(accent) ? "\u00A76\u00A7l" : "\u00A7f\u00A7l");
         String subCol = disabled ? "\u00A7c" : "\u00A77";
         String cleanTitle = shortHint(TextUtil.plain(title == null ? "" : title).trim(), 16);
-        String cleanSub = shortHint(subtitle, 19);
+        String cleanSub = shortHint(subtitle, 22);
         if (cleanSub.isEmpty()) {
             return accent + "\u00A7r" + titleCol + cleanTitle;
         }
