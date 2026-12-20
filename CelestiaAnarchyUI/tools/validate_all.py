@@ -13,7 +13,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO_ROOT = ROOT.parent
-JAVA_ZIP = REPO_ROOT / "deliverables" / "CelestiaAnarchyUI-Java-RP-v1.9.2.zip"
+JAVA_ZIP = REPO_ROOT / "deliverables" / "CelestiaAnarchyUI-Java-RP-v1.9.3.zip"
 BEDROCK_MCPACK = REPO_ROOT / "deliverables" / "CelestiaNation-Hub-ALL-v34-ANARCHY-UI-Bedrock-RP.mcpack"
 PLUGIN_YML = ROOT / "src" / "main" / "resources" / "plugin.yml"
 CONFIG_YML = ROOT / "src" / "main" / "resources" / "config.yml"
@@ -45,6 +45,13 @@ def main() -> int:
             ):
                 if req not in names:
                     errors.append(f"Java RP missing {req}")
+
+            mcmeta = json.loads(z.read("pack.mcmeta").decode("utf-8")).get("pack", {})
+            if (mcmeta.get("pack_format") != 34
+                    or mcmeta.get("supported_formats") != [34, 104]
+                    or mcmeta.get("min_format") != [34, 0]
+                    or mcmeta.get("max_format") != 104):
+                errors.append(f"Java RP pack.mcmeta not configured for 1.21-26.4.1: {mcmeta}")
 
             rank_pngs = [n for n in names if n.startswith("assets/minecraft/textures/celestiaanarchy/ranks/rank_")]
             if len(rank_pngs) != 12:

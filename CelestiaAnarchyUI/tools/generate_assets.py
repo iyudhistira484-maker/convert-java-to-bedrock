@@ -43,7 +43,7 @@ DIST_DIR = ANARCHY_ROOT / "dist"
 ANARCHY_LOGO_ZIP = DELIV_DIR / "CelestiaAnarchy-Logo-SULTAN-FINAL-ONLY-Java-RP.zip"
 HUB_BEDROCK_V16 = DELIV_DIR / "CelestiaNation-Hub-ALL-v16-DYN-BADGE-Bedrock-RP.mcpack"
 
-JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.9.2.zip"
+JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.9.3.zip"
 BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v34-ANARCHY-UI-Bedrock-RP.mcpack"
 
 TAG_MAIN = "§c§a§u§m"
@@ -825,7 +825,11 @@ def build_java_rp(sprites: Dict[str, Image.Image]) -> Path:
 
     mcmeta_path = java_root / "pack.mcmeta"
     mcmeta = json.loads(mcmeta_path.read_text(encoding="utf-8"))
-    mcmeta["pack"]["description"] = "Celestia Anarchy UI v1.9.2 (Big 32x32 /profil Face + Rank Badges + v33)"
+    mcmeta["pack"]["description"] = "Celestia Anarchy UI v1.9.3 (1.21-26.4.1 + Big 32x32 /profil Face + Rank Badges)"
+    mcmeta["pack"]["pack_format"] = 34
+    mcmeta["pack"]["supported_formats"] = [34, 104]
+    mcmeta["pack"]["min_format"] = [34, 0]
+    mcmeta["pack"]["max_format"] = 104
     write_json(mcmeta_path, mcmeta)
 
     out_zip = DELIV_DIR / JAVA_PACK_NAME
