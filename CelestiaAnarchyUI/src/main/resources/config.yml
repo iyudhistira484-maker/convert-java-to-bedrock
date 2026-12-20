@@ -1,5 +1,6 @@
-# CelestiaAnarchyUI v1.9.1 — Config Ringkas & Siap Pakai (Bedrock v29 Fixed Overlay + Clean Colors)
-# Fitur v1.9.1:
+# CelestiaAnarchyUI v1.9.2 — Config Ringkas & Siap Pakai (Bedrock v29 + Java /profil Dead-Center Head & Skin Fallback)
+# Fitur v1.9.2:
+#   - Java /profil: head dead-center (maxW 458 = 0px offset di socket) + smart playerHead (name-only saat offline/no-textures)
 #   - Bedrock v29: vanilla long_form/scrollbar 100% tersembunyi, collection_details klik tombol, warna palette akurat
 #   - /menu utama (Left-Rail logo bersih + AUCTION/ORDERS/BOUNTY/DUELS/SHARDS/RTP) + live status footer
 #   - SEMUA 5 tombol left-rail membuka halaman menu baru sendiri:

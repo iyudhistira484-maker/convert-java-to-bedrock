@@ -373,8 +373,13 @@ public final class JavaCanvasRenderer {
 
         // Left portrait pedestal (x = OFF_X+16..132, center = OFF_X+74)
         final int pCenterX = OFF_X + 74;
-        // Row 8: live player skin head (1.21.11 PlayerProfile ObjectContents) inside framed glowing 20x20 socket!
-        Component headObj = Component.object(ObjectContents.playerHead(player))
+        // Row 8: live player skin head (1.21.11 ObjectContents) dead-center inside glowing 20x20 socket!
+        // When profile has real textures (premium / SkinsRestorer), pass full Player SkinSource (instant, zero HTTP).
+        // When offline-mode has empty properties, send ONLY name so client can fetch Mojang skin & avoid Paper #13727 429 spam.
+        Component headObj = Component.object(
+                        player.getPlayerProfile().hasTextures()
+                                ? ObjectContents.playerHead(player)
+                                : ObjectContents.playerHead().name(player.getName()).hat(true).build())
                 .color(NamedTextColor.WHITE)
                 .shadowColor(ShadowColor.none());
         b.inlineAt(8, pCenterX - 4, headObj, 9);
@@ -435,7 +440,8 @@ public final class JavaCanvasRenderer {
                 switchClick(() -> plugin.uiService().openTeam(player)),
                 tooltip("TEAM", "Buka Menu Team & markas"));
 
-        Component canvas = b.build(BODY_W - 8, LAST_ROW, CP_PROF_MASK);
+        // Match BODY_W (458) to prof_frame_460x270 (460px) so head/text/buttons align 0px inside socket & stat_box!
+        Component canvas = b.build(BODY_W, LAST_ROW, CP_PROF_MASK);
         Component liveFooter = MM.deserialize(PlayerSnapshot.apply(plugin, player, cfg.liveStatusFormat()));
         showDialog(player, "", List.of(
                 DialogBody.plainMessage(canvas, BODY_W),
