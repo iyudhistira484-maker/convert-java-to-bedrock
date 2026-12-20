@@ -14,7 +14,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 REPO_ROOT = ROOT.parent
 JAVA_ZIP = REPO_ROOT / "deliverables" / "CelestiaAnarchyUI-Java-RP-v1.9.0.zip"
-BEDROCK_MCPACK = REPO_ROOT / "deliverables" / "CelestiaNation-Hub-ALL-v28-ANARCHY-UI-Bedrock-RP.mcpack"
+BEDROCK_MCPACK = REPO_ROOT / "deliverables" / "CelestiaNation-Hub-ALL-v29-ANARCHY-UI-Bedrock-RP.mcpack"
 PLUGIN_YML = ROOT / "src" / "main" / "resources" / "plugin.yml"
 CONFIG_YML = ROOT / "src" / "main" / "resources" / "config.yml"
 
@@ -95,10 +95,48 @@ def main() -> int:
         with zipfile.ZipFile(BEDROCK_MCPACK) as z:
             names = set(z.namelist())
             man = json.loads(z.read("manifest.json").decode("utf-8"))
-            if man["header"]["version"] != [1, 0, 32]:
+            if man["header"]["version"] != [1, 0, 33]:
                 errors.append(f"Unexpected Bedrock version: {man['header']['version']}")
             sf = json.loads(z.read("ui/server_form.json").decode("utf-8"))
-            # Verify v1.8.0 / v27 1:1 parity fixes
+            # Verify v1.9.1 / v29 Bedrock fixes (clean single factory + direct long_form wrapper + collection_details)
+            msc = sf.get("main_screen_content", {})
+            if "celestiahub_server_form_factory" in json.dumps(msc):
+                errors.append("Duplicate celestiahub_server_form_factory still present in main_screen_content!")
+            lf_ctrls = {next(iter(c.keys())): next(iter(c.values())) for c in sf.get("long_form", {}).get("controls", [])}
+            vlf_key = "vanilla_long_form@common_dialogs.main_panel_no_buttons"
+            if vlf_key not in lf_ctrls:
+                errors.append("long_form missing direct vanilla_long_form@common_dialogs.main_panel_no_buttons!")
+            else:
+                vlf = lf_ctrls[vlf_key]
+                if vlf.get("visible") is not False or vlf.get("enabled") is not False:
+                    errors.append("vanilla_long_form must default visible=false and enabled=false")
+                lf_exprs = [b.get("source_property_name", "") for b in vlf.get("bindings", []) if b.get("binding_type") == "view"]
+                for req_pfx in ("§c§a§u", "§c§h§u", "§b§c§e"):
+                    if not any(req_pfx in e for e in lf_exprs):
+                        errors.append(f"vanilla_long_form hide expression missing prefix {req_pfx}")
+                targets = {b.get("target_property_name") for b in vlf.get("bindings", [])}
+                if not {"#visible", "#enabled"}.issubset(targets):
+                    errors.append("vanilla_long_form must bind both #visible and #enabled")
+            # Verify every Anarchy form button carries collection_details binding for reliable clicks
+            def _check_btns(node: object, path: str) -> None:
+                if isinstance(node, dict):
+                    if node.get("type") == "button" and "collection_index" in node:
+                        has_cd = any(
+                            b.get("binding_type") == "collection_details" and b.get("binding_collection_name") == "form_buttons"
+                            for b in node.get("bindings", [])
+                        )
+                        if not has_cd:
+                            errors.append(f"Button missing collection_details binding: {path}")
+                    for k, v in node.items():
+                        _check_btns(v, f"{path}/{k}")
+                elif isinstance(node, list):
+                    for i, item in enumerate(node):
+                        _check_btns(item, f"{path}[{i}]")
+            for k, v in sf.items():
+                if k.startswith("celestiaanarchy_") and k.endswith("_screen"):
+                    _check_btns(v, k)
+                    if v.get("visible") is not False or v.get("enabled") is not False:
+                        errors.append(f"{k} must default visible=false and enabled=false")
             if "btn_info" not in json.dumps(sf["celestiaanarchy_menu_screen"]):
                 errors.append("celestiaanarchy_menu_screen missing header btn_info (index 11)!")
             if "info_strip" not in json.dumps(sf["celestiaanarchy_info_screen"]):
@@ -107,11 +145,6 @@ def main() -> int:
                 errors.append("celestiaanarchy_hub_screen not using baked hub_banner!")
             if "team_strip" not in json.dumps(sf["celestiaanarchy_team_screen"]):
                 errors.append("celestiaanarchy_team_screen not using baked team_strip!")
-            lf_expr = sf["long_form"]["modifications"][0]["value"][1]["source_property_name"]
-            for req_tag in ("§c§a§u§m", "§c§a§u§u", "§c§a§u§p", "§c§a§u§s", "§c§a§u§t", "§c§a§u§h", "§c§a§u§w", "§c§a§u§i",
-                            "§c§h§u§b", "§c§h§u§i", "§c§h§u§w", "§b§c§e§m"):
-                if req_tag not in lf_expr:
-                    errors.append(f"long_form AND-chain missing tag {req_tag}")
             for req_ctrl in ("celestiaanarchy_menu_screen", "celestiaanarchy_util_screen",
                              "celestiaanarchy_prof_screen", "celestiaanarchy_spawn_screen",
                              "celestiaanarchy_team_screen", "celestiaanarchy_hub_screen",

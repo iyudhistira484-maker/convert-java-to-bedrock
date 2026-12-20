@@ -65,7 +65,16 @@ public final class PlayerSnapshot {
     }
 
     public static String applyLegacy(CelestiaAnarchyUIPlugin plugin, Player player, String template) {
-        return LEGACY.serialize(MM.deserialize(apply(plugin, player, template)));
+        // Map Celestia hex palette explicitly to matching legacy codes so Bedrock never gets nearest-color surprises
+        String resolved = apply(plugin, player, template)
+                .replaceAll("(?i)<#94BCFC>", "<aqua>")
+                .replaceAll("(?i)<#8FB8FA>", "<aqua>")
+                .replaceAll("(?i)<#9A9CBA>", "<gray>")
+                .replaceAll("(?i)<#B5B8D8>", "<gray>")
+                .replaceAll("(?i)<#C6DEFF>", "<white>")
+                .replaceAll("(?i)<#DC5CEB>", "<light_purple>")
+                .replaceAll("(?i)<#F4B8FF>", "<light_purple>");
+        return LEGACY.serialize(MM.deserialize(resolved));
     }
 
     public static String resolveTeam(CelestiaAnarchyUIPlugin plugin, Player player) {

@@ -44,7 +44,7 @@ ANARCHY_LOGO_ZIP = DELIV_DIR / "CelestiaAnarchy-Logo-SULTAN-FINAL-ONLY-Java-RP.z
 HUB_BEDROCK_V16 = DELIV_DIR / "CelestiaNation-Hub-ALL-v16-DYN-BADGE-Bedrock-RP.mcpack"
 
 JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.9.0.zip"
-BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v28-ANARCHY-UI-Bedrock-RP.mcpack"
+BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v29-ANARCHY-UI-Bedrock-RP.mcpack"
 
 TAG_MAIN = "§c§a§u§m"
 TAG_UTIL = "§c§a§u§u"
@@ -824,8 +824,10 @@ def _build_anarchy_bedrock_screens() -> dict:
                         "type": "button",
                         "collection_index": idx,
                         "size": [w, h],
-                        "layer": 6,
+                        "layer": 16,
                         "focus_enabled": True,
+                        "focus_magnet_enabled": True,
+                        "focus_wrap_enabled": True,
                         "default_control": "default",
                         "hover_control": "hover",
                         "pressed_control": "pressed",
@@ -833,6 +835,7 @@ def _build_anarchy_bedrock_screens() -> dict:
                             {"from_button_id": "button.menu_select", "to_button_id": "button.form_button_click", "mapping_type": "pressed"},
                             {"from_button_id": "button.menu_ok", "to_button_id": "button.form_button_click", "mapping_type": "focused"},
                         ],
+                        "bindings": [{"binding_type": "collection_details", "binding_collection_name": "form_buttons"}],
                         "controls": [
                             {"default": {"type": "image", "texture": f"textures/ui/celestiaanarchy/{tex}", "size": ["100%", "100%"]}},
                             {"hover": {"type": "image", "texture": f"textures/ui/celestiaanarchy/{tex}_hover", "size": ["100%", "100%"]}},
@@ -847,7 +850,7 @@ def _build_anarchy_bedrock_screens() -> dict:
         return {
             "type": "button",
             "size": [19, 19],
-            "layer": 6,
+            "layer": 16,
             "focus_enabled": True,
             "default_control": "default",
             "hover_control": "hover",
@@ -870,9 +873,11 @@ def _build_anarchy_bedrock_screens() -> dict:
         return {f"gy_{px}": {"type": "panel", "size": ["100%", px]}}
 
     def tag_visible(tag: str) -> list:
+        expr = f"(not ((#title_text - '{tag}') = #title_text))"
         return [
-            {"binding_name": "#title_text"},
-            {"binding_type": "view", "source_property_name": f"(not ((#title_text - '{tag}') = #title_text))", "target_property_name": "#visible"},
+            {"binding_type": "global", "binding_name": "#title_text"},
+            {"binding_type": "view", "source_property_name": expr, "target_property_name": "#visible"},
+            {"binding_type": "view", "source_property_name": expr, "target_property_name": "#enabled"},
         ]
 
     util_rows = []
@@ -1020,12 +1025,12 @@ def _build_anarchy_bedrock_screens() -> dict:
                                     "type": "label",
                                     "text": "#form_text",
                                     "font_scale_factor": 0.70,
-                                    "color": [0.60, 0.61, 0.73],
+                                    "color": [0.90, 0.92, 0.98],
                                     "shadow": True,
                                     "anchor_from": "bottom_middle",
                                     "anchor_to": "bottom_middle",
-                                    "offset": [56, -4],
-                                    "layer": 5,
+                                    "offset": [56, -5],
+                                    "layer": 15,
                                     "bindings": [{"binding_name": "#form_text"}],
                                 }
                             },
@@ -1162,7 +1167,7 @@ def _build_anarchy_bedrock_screens() -> dict:
                                                                     "anchor_from": "top_middle",
                                                                     "anchor_to": "top_middle",
                                                                     "offset": [0, 10],
-                                                                    "layer": 6,
+                                                                    "layer": 16,
                                                                 }
                                                             }
                                                         ],
@@ -1185,13 +1190,15 @@ def _build_anarchy_bedrock_screens() -> dict:
                                                                         "stats_label": {
                                                                             "type": "label",
                                                                             "text": "#form_text",
-                                                                            "font_scale_factor": 0.80,
+                                                                            "font_scale_factor": 0.78,
+                                                                            "line_padding": 4,
+                                                                            "text_alignment": "left",
                                                                             "size": ["100% - 24px", "100% - 16px"],
                                                                             "anchor_from": "center",
                                                                             "anchor_to": "center",
                                                                             "color": [0.94, 0.95, 0.99],
                                                                             "shadow": True,
-                                                                            "layer": 5,
+                                                                            "layer": 15,
                                                                             "bindings": [{"binding_name": "#form_text"}],
                                                                         }
                                                                     }],
@@ -1568,12 +1575,54 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
     sf_path = b_root / "ui" / "server_form.json"
     sf = json.loads(sf_path.read_text(encoding="utf-8"))
 
-    lf_bind = sf["long_form"]["modifications"][0]["value"][1]
-    expr = lf_bind["source_property_name"]
-    for t in (TAG_MAIN, TAG_UTIL, TAG_PROF, TAG_SPAWN, TAG_TEAM, TAG_HUB, TAG_WARPS, TAG_INFO):
-        assert t not in expr, f"Tag {t} already in long_form!"
-        expr = expr.replace("(#title_text - ", f"(#title_text - '{t}' - ", 1)
-    lf_bind["source_property_name"] = expr
+    # Replace main_screen_content cleanly (single server_form_factory, full-screen bounds, custom_form preserved!)
+    sf["main_screen_content"] = {
+        "type": "panel",
+        "size": ["100%", "100%"],
+        "controls": [{
+            "server_form_factory": {
+                "type": "factory",
+                "control_ids": {
+                    "long_form": "@server_form.long_form",
+                    "custom_form": "@server_form.custom_form",
+                },
+            }
+        }],
+    }
+
+    # Replace long_form directly (no fragile modifications insert_back on absent bindings array!)
+    # Short 3-prefix guard matches ALL Anarchy (§c§a§u*), Hub (§c§h§u*), and legacy Earth (§b§c§e*) tags.
+    hide_vanilla_expr = "((#title_text - '§c§a§u' - '§c§h§u' - '§b§c§e') = #title_text)"
+    sf["long_form"] = {
+        "type": "panel",
+        "size": ["100%", "100%"],
+        "controls": [
+            {
+                "vanilla_long_form@common_dialogs.main_panel_no_buttons": {
+                    "$title_panel": "common_dialogs.standard_title_label",
+                    "$title_size": ["100% - 15px", 10],
+                    "$title_max_size": ["100% - 15px", 10],
+                    "size": [225, 200],
+                    "$text_name": "#title_text",
+                    "$title_text_binding_type": "none",
+                    "$child_control": "server_form.long_form_panel",
+                    "layer": 2,
+                    "visible": False,
+                    "enabled": False,
+                    "bindings": [
+                        {"binding_type": "global", "binding_name": "#title_text"},
+                        {"binding_type": "view", "source_property_name": hide_vanilla_expr, "target_property_name": "#visible"},
+                        {"binding_type": "view", "source_property_name": hide_vanilla_expr, "target_property_name": "#enabled"},
+                    ],
+                }
+            },
+            {
+                "celestiahub_long_form_router@server_form.celestiahub_long_form_router": {
+                    "layer": 10,
+                }
+            },
+        ],
+    }
 
     router_ctrls = sf["celestiahub_long_form_router"]["controls"]
     router_ctrls.extend([
@@ -1587,15 +1636,59 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
         {"anarchy_info_screen@server_form.celestiaanarchy_info_screen": {}},
     ])
 
-    sf.update(_build_anarchy_bedrock_screens())
+    anarchy_screens = _build_anarchy_bedrock_screens()
+
+    def _bump_layers(node: object, delta: int = 10) -> None:
+        if isinstance(node, dict):
+            if isinstance(node.get("layer"), int):
+                node["layer"] += delta
+            for v in node.values():
+                _bump_layers(v, delta)
+        elif isinstance(node, list):
+            for item in node:
+                _bump_layers(item, delta)
+
+    # Harden ALL Anarchy & Hub screens: default hidden/disabled, global #title_text, #visible+#enabled, layers > vanilla!
+    for scr_name, scr in anarchy_screens.items():
+        if scr_name.endswith("_screen"):
+            scr["visible"] = False
+            scr["enabled"] = False
+            _bump_layers(scr, 10)
+            # Keep btn_ctrl / close_btn / skin_viewer at clean layer 16 (avoid double-bump on 15/16)
+            def _clamp_high(n: object) -> None:
+                if isinstance(n, dict):
+                    if isinstance(n.get("layer"), int) and n["layer"] >= 25:
+                        n["layer"] -= 10
+                    for v in n.values():
+                        _clamp_high(v)
+                elif isinstance(n, list):
+                    for item in n:
+                        _clamp_high(item)
+            _clamp_high(scr)
+    sf.update(anarchy_screens)
+
+    for hub_scr_name in ("celestiahub_welcome_screen", "celestiahub_games_screen", "celestiahub_sub_screen"):
+        hscr = sf[hub_scr_name]
+        hscr["visible"] = False
+        hscr["enabled"] = False
+        hb = hscr.get("bindings", [])
+        if len(hb) == 2 and "source_property_name" in hb[1]:
+            h_expr = hb[1]["source_property_name"]
+            hscr["bindings"] = [
+                {"binding_type": "global", "binding_name": "#title_text"},
+                {"binding_type": "view", "source_property_name": h_expr, "target_property_name": "#visible"},
+                {"binding_type": "view", "source_property_name": h_expr, "target_property_name": "#enabled"},
+            ]
+        _bump_layers(hscr, 10)
+
     write_json(sf_path, sf)
 
     man_path = b_root / "manifest.json"
     man = json.loads(man_path.read_text(encoding="utf-8"))
-    man["header"]["name"] = "Celestia Nation Hub ALL v28"
-    man["header"]["description"] = "Celestia Anarchy v1.9.0 (Fixed Header Seam + Seamless Java /profil + Clean Team/Rank)"
-    man["header"]["version"] = [1, 0, 32]
-    man["modules"][0]["version"] = [1, 0, 32]
+    man["header"]["name"] = "Celestia Nation Hub ALL v29"
+    man["header"]["description"] = "Celestia Anarchy v1.9.1 (Fixed Bedrock long_form Hide + collection_details Clicks + Layers + Colors)"
+    man["header"]["version"] = [1, 0, 33]
+    man["modules"][0]["version"] = [1, 0, 33]
     write_json(man_path, man)
 
     out_mcpack = DELIV_DIR / BEDROCK_PACK_NAME
@@ -1641,7 +1734,7 @@ def build_preview(sprites: Dict[str, Image.Image]) -> Path:
     canvas = Image.new("RGBA", (pw, ph), (9, 7, 17, 255))
 
     # 1) Main /menu
-    draw_mc_text(canvas, 40, 24, "1. /MENU UTAMA V1.9.0  ·  SEAM FIXED + SEAMLESS /PROFIL + V28",
+    draw_mc_text(canvas, 40, 24, "1. /MENU UTAMA V1.9.1  ·  BEDROCK V29 FIXED OVERLAY + SEAMLESS /PROFIL",
                  PAL["ice_hi"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2))
     ox, oy = 40, 52
     canvas.alpha_composite(sprites["panel_bg"], (ox, oy))
@@ -1791,7 +1884,7 @@ def build_preview(sprites: Dict[str, Image.Image]) -> Path:
         key = f"info_{c['id']}_hover" if c["id"] == "discord" else f"info_{c['id']}"
         canvas.alpha_composite(sprites[key], (ox + 32 + col * 420, oy + 196 + row * 96))
 
-    draw_mc_text(canvas, 40, 2248, "V1.9.0: SEAMLESS 440X248 JAVA /PROFIL + TEAM &7N/A FIXED + HEADER SEAM FIXED + BEDROCK V28 ([1,0,32])",
+    draw_mc_text(canvas, 40, 2248, "V1.9.1: BEDROCK V29 ([1,0,33]) FIXED LONG_FORM + COLLECTION_DETAILS + COLORS  ·  JAVA 1.21.11 SEAMLESS /PROFIL",
                  PAL["subtle"], scale=1, tracking=1)
 
     PREVIEW_OUT.parent.mkdir(parents=True, exist_ok=True)
