@@ -51,6 +51,9 @@ public final class JavaCanvasRenderer {
     private static final MiniMessage MM = MiniMessage.miniMessage();
 
     private static final int BODY_W = 458;
+    // Exact MC BitmapProvider advance of panel/util/prof_frame_460x270.png (230x135, last_x=228 -> 457).
+    // Matching every body line to 457 yields 0.00px horizontal drift on all 8 screens (was 450 -> +3.5px right!).
+    private static final int CANVAS_W = 457;
     private static final int OFF_X = 10;
     private static final int LAST_ROW = 27;
     private static final int EXIT_WIDTH = 56;
@@ -274,7 +277,7 @@ public final class JavaCanvasRenderer {
             }
         }
 
-        Component canvas = b.build(BODY_W - 8, LAST_ROW, CP_MASK);
+        Component canvas = b.build(CANVAS_W, LAST_ROW, CP_MASK);
         Component liveFooter = MM.deserialize(PlayerSnapshot.apply(plugin, player, cfg.liveStatusFormat()));
         showDialog(player, "", List.of(
                 DialogBody.plainMessage(canvas, BODY_W),
@@ -313,7 +316,7 @@ public final class JavaCanvasRenderer {
             }
         }
 
-        Component canvas = b.build(BODY_W - 8, LAST_ROW, CP_UTIL_MASK);
+        Component canvas = b.build(CANVAS_W, LAST_ROW, CP_UTIL_MASK);
         Component liveFooter = MM.deserialize(PlayerSnapshot.apply(plugin, player, cfg.liveStatusFormat()));
         showDialog(player, "", List.of(
                 DialogBody.plainMessage(canvas, BODY_W),
@@ -440,8 +443,8 @@ public final class JavaCanvasRenderer {
                 switchClick(() -> plugin.uiService().openTeam(player)),
                 tooltip("TEAM", "Buka Menu Team & markas"));
 
-        // Match BODY_W (458) to prof_frame_460x270 (460px) so head/text/buttons align 0px inside socket & stat_box!
-        Component canvas = b.build(BODY_W, LAST_ROW, CP_PROF_MASK);
+        // Match CANVAS_W (457) to prof_frame_460x270 advance (457) so head/text/buttons align 0px inside socket & stat_box!
+        Component canvas = b.build(CANVAS_W, LAST_ROW, CP_PROF_MASK);
         Component liveFooter = MM.deserialize(PlayerSnapshot.apply(plugin, player, cfg.liveStatusFormat()));
         showDialog(player, "", List.of(
                 DialogBody.plainMessage(canvas, BODY_W),
@@ -521,7 +524,7 @@ public final class JavaCanvasRenderer {
             }
         }
 
-        Component canvas = b.build(BODY_W - 8, LAST_ROW, CP_UTIL_MASK);
+        Component canvas = b.build(CANVAS_W, LAST_ROW, CP_UTIL_MASK);
         Component liveFooter = MM.deserialize(PlayerSnapshot.apply(plugin, player, cfg.liveStatusFormat()));
         showDialog(player, "", List.of(
                 DialogBody.plainMessage(canvas, BODY_W),
@@ -582,7 +585,7 @@ public final class JavaCanvasRenderer {
             b.hitRow(r, OFF_X + 220, CP_HIT_204, 205, owClick, owTip);
         }
 
-        Component canvas = b.build(BODY_W - 8, LAST_ROW, CP_UTIL_MASK);
+        Component canvas = b.build(CANVAS_W, LAST_ROW, CP_UTIL_MASK);
         Component liveFooter = MM.deserialize(PlayerSnapshot.apply(plugin, player, cfg.liveStatusFormat()));
         showDialog(player, "", List.of(
                 DialogBody.plainMessage(canvas, BODY_W),
@@ -621,7 +624,7 @@ public final class JavaCanvasRenderer {
             }
         }
 
-        Component canvas = b.build(BODY_W - 8, LAST_ROW, CP_UTIL_MASK);
+        Component canvas = b.build(CANVAS_W, LAST_ROW, CP_UTIL_MASK);
         Component liveFooter = MM.deserialize(PlayerSnapshot.apply(plugin, player,
                 "<#94BCFC>Team: <#C6DEFF>{team}   <dark_gray>•   <#9A9CBA>{online} Online   <dark_gray>•   {combat}"));
         showDialog(player, "", List.of(
@@ -671,7 +674,7 @@ public final class JavaCanvasRenderer {
             b.hitRow(r, OFF_X + 226, CP_HIT_198, 199, cancelClick, cancelTip);
         }
 
-        Component canvas = b.build(BODY_W - 8, LAST_ROW, CP_UTIL_MASK);
+        Component canvas = b.build(CANVAS_W, LAST_ROW, CP_UTIL_MASK);
         Component liveFooter = MM.deserialize(PlayerSnapshot.apply(plugin, player,
                 "<#9A9CBA>Tujuan: <#DC5CEB>" + cfg.hubServer() + "   <dark_gray>•   <#94BCFC>{ping}ms   <dark_gray>•   {combat}"));
         showDialog(player, "", List.of(
@@ -727,7 +730,7 @@ public final class JavaCanvasRenderer {
             }
         }
 
-        Component canvas = b.build(BODY_W - 8, LAST_ROW, CP_UTIL_MASK);
+        Component canvas = b.build(CANVAS_W, LAST_ROW, CP_UTIL_MASK);
         Component liveFooter = MM.deserialize(PlayerSnapshot.apply(plugin, player, cfg.liveStatusFormat()));
         showDialog(player, "", List.of(
                 DialogBody.plainMessage(canvas, BODY_W),

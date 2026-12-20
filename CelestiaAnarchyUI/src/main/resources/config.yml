@@ -1,6 +1,8 @@
-# CelestiaAnarchyUI v1.9.2 — Config Ringkas & Siap Pakai (Bedrock v29 + Java /profil Dead-Center Head & Skin Fallback)
-# Fitur v1.9.2:
-#   - Java /profil: head dead-center (maxW 458 = 0px offset di socket) + smart playerHead (name-only saat offline/no-textures)
+# CelestiaAnarchyUI v1.9.3 — Exact 0.00px Alignment across ALL 8 Java Screens (CANVAS_W=457) + Bedrock v29
+# Fitur v1.9.3:
+#   - Semua 8 layar Java (/menu, UTILITAS, SPAWN, TEAM, PROFIL, WARPS, INFO, KE HUB) pakai CANVAS_W=457
+#     sesuai MC BitmapProvider advance aktual ketiga frame PNG (last_x=228 -> 457, sebelumnya 450 geser +3.5px kanan!)
+#   - Java /profil: smart playerHead (full SkinSource saat hasTextures(), name-only saat offline/no-textures)
 #   - Bedrock v29: vanilla long_form/scrollbar 100% tersembunyi, collection_details klik tombol, warna palette akurat
 #   - /menu utama (Left-Rail logo bersih + AUCTION/ORDERS/BOUNTY/DUELS/SHARDS/RTP) + live status footer
 #   - SEMUA 5 tombol left-rail membuka halaman menu baru sendiri:
