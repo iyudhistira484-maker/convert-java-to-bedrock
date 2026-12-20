@@ -14,7 +14,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 REPO_ROOT = ROOT.parent
 JAVA_ZIP = REPO_ROOT / "deliverables" / "CelestiaAnarchyUI-Java-RP-v1.9.2.zip"
-BEDROCK_MCPACK = REPO_ROOT / "deliverables" / "CelestiaNation-Hub-ALL-v33-ANARCHY-UI-Bedrock-RP.mcpack"
+BEDROCK_MCPACK = REPO_ROOT / "deliverables" / "CelestiaNation-Hub-ALL-v34-ANARCHY-UI-Bedrock-RP.mcpack"
 PLUGIN_YML = ROOT / "src" / "main" / "resources" / "plugin.yml"
 CONFIG_YML = ROOT / "src" / "main" / "resources" / "config.yml"
 
@@ -100,7 +100,7 @@ def main() -> int:
         with zipfile.ZipFile(BEDROCK_MCPACK) as z:
             names = set(z.namelist())
             man = json.loads(z.read("manifest.json").decode("utf-8"))
-            if man["header"]["version"] != [1, 0, 37]:
+            if man["header"]["version"] != [1, 0, 38]:
                 errors.append(f"Unexpected Bedrock version: {man['header']['version']}")
             # Verify v32 nineslice_size=0 on all Anarchy full-panel / fixed-size artwork
             for jname in ("panel_bg.json", "sub_bg.json", "stat_box.json", "hub_box.json", "team_box.json"):
@@ -165,6 +165,10 @@ def main() -> int:
                 errors.append("celestiaanarchy_menu_screen missing header btn_info (index 11)!")
             if "info_strip" not in json.dumps(sf["celestiaanarchy_info_screen"]):
                 errors.append("celestiaanarchy_info_screen not using baked info_strip!")
+            prof_txt = json.dumps(sf["celestiaanarchy_prof_screen"])
+            for tok in ("portrait_stats_slot", "portrait_stats_label", "#form_button_text", '"collection_index": 5'):
+                if tok not in prof_txt:
+                    errors.append(f"celestiaanarchy_prof_screen missing {tok} for Opsi B left-card live stats!")
             if "hub_banner" not in json.dumps(sf["celestiaanarchy_hub_screen"]):
                 errors.append("celestiaanarchy_hub_screen not using baked hub_banner!")
             if "team_strip" not in json.dumps(sf["celestiaanarchy_team_screen"]):

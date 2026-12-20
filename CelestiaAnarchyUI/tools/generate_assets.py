@@ -44,7 +44,7 @@ ANARCHY_LOGO_ZIP = DELIV_DIR / "CelestiaAnarchy-Logo-SULTAN-FINAL-ONLY-Java-RP.z
 HUB_BEDROCK_V16 = DELIV_DIR / "CelestiaNation-Hub-ALL-v16-DYN-BADGE-Bedrock-RP.mcpack"
 
 JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.9.2.zip"
-BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v33-ANARCHY-UI-Bedrock-RP.mcpack"
+BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v34-ANARCHY-UI-Bedrock-RP.mcpack"
 
 TAG_MAIN = "§c§a§u§m"
 TAG_UTIL = "§c§a§u§u"
@@ -208,12 +208,14 @@ def build_sub_bg(w: int = 880, h: int = 496) -> Image.Image:
 
 
 def build_portrait_box() -> Image.Image:
-    """232x364 @ 2x (116x182 logical) recessed skin pedestal with subtle brand pedestal bar."""
+    """232x364 @ 2x (116x182 logical) recessed 3D skin pedestal + hairline + lower live survival stats zone."""
     w, h = 232, 364
     im = rounded_rect((w, h), 14, PAL["rail_bg"], outline=PAL["rail_rim"], border=2, ss=2)
-    # Subtle floor platform under live 3D player skin
-    stage = rounded_rect((164, 16), 8, (28, 25, 48, 255), outline=(66, 78, 128, 180), border=2, ss=2)
-    im.alpha_composite(stage, ((w - 164) // 2, 286))
+    # Raised oval stage calibrated for v34 live_player_renderer ([40,63]@[0,4] -> feet at y~94.2, center=95)
+    stage = rounded_rect((148, 16), 8, (28, 25, 48, 255), outline=(66, 78, 128, 180), border=2, ss=2)
+    im.alpha_composite(stage, ((w - 148) // 2, 182))
+    # Subtle horizontal hairline dividing 3D skin pedestal from live HP/LVL, Food/Mob, Dunia, Status lines
+    ImageDraw.Draw(im).rectangle([28, 212, w - 28, 214], fill=(58, 66, 107, 255))
     # Dual-brand subtle accent bar above label
     ImageDraw.Draw(im).rectangle([28, 318, 116, 320], fill=PAL["ice"])
     ImageDraw.Draw(im).rectangle([118, 318, 204, 320], fill=PAL["orchid"])
@@ -224,11 +226,14 @@ def build_portrait_box() -> Image.Image:
 
 
 def build_stat_box() -> Image.Image:
-    """560x224 @ 2x (280x112 logical) card with left brand bar (no horizontal line that could clip mobile #form_text)."""
+    """560x224 @ 2x (280x112 logical) card with left brand bar + calibrated baked horizontal seam line."""
     w, h = 560, 224
     im = rounded_rect((w, h), 12, PAL["rail_bg"], outline=PAL["rail_rim"], border=2, ss=2)
     ImageDraw.Draw(im).rectangle([2, 24, 6, h - 24], fill=PAL["ice"])
     ImageDraw.Draw(im).rectangle([2, h // 2, 6, h - 24], fill=PAL["orchid"])
+    # Calibrated from in-game Bedrock v33 image-28.png (4.000x exact):
+    # row 0 bottom = 18.0, row 2 top = 41.8 -> midpoint = 29.9 logical px => y=58..61 @ 2x!
+    ImageDraw.Draw(im).rectangle([26, 58, w - 26, 60], fill=PAL["seam"])
     return im
 
 
@@ -1168,7 +1173,7 @@ def _build_anarchy_bedrock_screens() -> dict:
                                             "orientation": "horizontal",
                                             "size": [408, 182],
                                             "controls": [
-                                                # Left: live 3D Bedrock player skin pedestal!
+                                                # Left: live 3D Bedrock player skin pedestal + live HP/LVL/Food/Mob/Dunia/Status (Opsi B)
                                                 {
                                                     "portrait_card": {
                                                         "type": "image",
@@ -1180,17 +1185,51 @@ def _build_anarchy_bedrock_screens() -> dict:
                                                                 "skin_viewer": {
                                                                     "type": "custom",
                                                                     "renderer": "live_player_renderer",
-                                                                    # Calibrated from in-game Bedrock v32 image-26.png:
-                                                                    # [86,136]@[0,12] rendered 174px tall (head=34, boots=208, waist=148).
-                                                                    # Scaling uniformly by 60/86=0.698 yields ~121px tall, shoulders ~63px,
-                                                                    # head/ears top ~26, boots seated dead-center on pedestal oval (y=143..150.5, center=147).
-                                                                    "size": [60, 95],
+                                                                    # Calibrated from in-game Bedrock v33 image-28.png (4.000x exact):
+                                                                    # [60,95]@[0,10] rendered head=25.8, feet=145.2 (h=119.5).
+                                                                    # Scaling by 40/60=0.667 at [0,4] yields head~14.5, feet~94.2 (h~80)
+                                                                    # standing dead-center on raised pedestal oval (y=91..99, center=95).
+                                                                    "size": [40, 63],
                                                                     "anchor_from": "top_middle",
                                                                     "anchor_to": "top_middle",
-                                                                    "offset": [0, 10],
+                                                                    "offset": [0, 4],
                                                                     "layer": 12,
                                                                 }
-                                                            }
+                                                            },
+                                                            {
+                                                                "portrait_stats_slot": {
+                                                                    "type": "stack_panel",
+                                                                    "orientation": "vertical",
+                                                                    "size": [106, 46],
+                                                                    "anchor_from": "top_middle",
+                                                                    "anchor_to": "top_middle",
+                                                                    "offset": [0, 111],
+                                                                    "collection_name": "form_buttons",
+                                                                    "layer": 14,
+                                                                    "controls": [
+                                                                        {
+                                                                            "portrait_stats_label": {
+                                                                                "type": "label",
+                                                                                "collection_index": 5,
+                                                                                "text": "#form_button_text",
+                                                                                "text_alignment": "center",
+                                                                                "font_scale_factor": 0.72,
+                                                                                "line_padding": 3,
+                                                                                "color": [0.94, 0.95, 0.99],
+                                                                                "shadow": True,
+                                                                                "size": ["100%", "100%"],
+                                                                                "bindings": [
+                                                                                    {
+                                                                                        "binding_name": "#form_button_text",
+                                                                                        "binding_type": "collection",
+                                                                                        "binding_collection_name": "form_buttons",
+                                                                                    }
+                                                                                ],
+                                                                            }
+                                                                        }
+                                                                    ],
+                                                                }
+                                                            },
                                                         ],
                                                     }
                                                 },
@@ -1676,10 +1715,10 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
 
     man_path = b_root / "manifest.json"
     man = json.loads(man_path.read_text(encoding="utf-8"))
-    man["header"]["name"] = "Celestia Nation Hub ALL v33"
-    man["header"]["description"] = "Celestia Hub + Anarchy v1.9.6 (Calibrated /profil 3D skin on pedestal oval + larger crisp stats text)"
-    man["header"]["version"] = [1, 0, 37]
-    man["modules"][0]["version"] = [1, 0, 37]
+    man["header"]["name"] = "Celestia Nation Hub ALL v34"
+    man["header"]["description"] = "Celestia Hub + Anarchy v1.9.9 (Java-parity /profil: left HP/LVL/Food/Mob/Dunia + SULTAN-FINAL badge + solid seam)"
+    man["header"]["version"] = [1, 0, 38]
+    man["modules"][0]["version"] = [1, 0, 38]
     write_json(man_path, man)
 
     out_mcpack = DELIV_DIR / BEDROCK_PACK_NAME
@@ -1885,10 +1924,25 @@ def build_preview(sprites: Dict[str, Image.Image]) -> Path:
 
 def main() -> None:
     java_only = "--java-only" in sys.argv[1:]
+    bedrock_only = "--bedrock-only" in sys.argv[1:]
     sprites = build_all_sprites()
+    DIST_DIR.mkdir(parents=True, exist_ok=True)
+    if bedrock_only:
+        bedrock_mcpack = build_merged_bedrock_v21(sprites)
+        b_sha1 = sha1_hex(bedrock_mcpack)
+        j_path = DELIV_DIR / JAVA_PACK_NAME
+        j_line = f"{JAVA_PACK_NAME}  size={j_path.stat().st_size}  sha1={sha1_hex(j_path)}\n" if j_path.exists() else ""
+        (DIST_DIR / "CHECKSUMS.txt").write_text(
+            f"{j_line}{BEDROCK_PACK_NAME}  size={bedrock_mcpack.stat().st_size}  sha1={b_sha1}\n",
+            encoding="utf-8",
+        )
+        if j_path.exists():
+            print(f"JAVA RP:    untouched ({j_path}, sha1={sha1_hex(j_path)})")
+        print(f"BEDROCK RP: {bedrock_mcpack} ({bedrock_mcpack.stat().st_size} B, sha1={b_sha1})")
+        return
+
     java_zip = build_java_rp(sprites)
     j_sha1 = sha1_hex(java_zip)
-    DIST_DIR.mkdir(parents=True, exist_ok=True)
     if java_only:
         b_path = DELIV_DIR / BEDROCK_PACK_NAME
         b_line = f"{BEDROCK_PACK_NAME}  size={b_path.stat().st_size}  sha1={sha1_hex(b_path)}\n" if b_path.exists() else ""

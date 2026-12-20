@@ -3,18 +3,24 @@ package net.celestianation.celestiaanarchyui.service;
 import net.celestianation.celestiaanarchyui.CelestiaAnarchyUIPlugin;
 import net.celestianation.celestiaanarchyui.config.AnarchyConfig;
 import net.celestianation.celestiaanarchyui.hook.BedrockBridge;
+import org.bukkit.Bukkit;
+import org.bukkit.Statistic;
+import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * Bedrock Cumulus SimpleForm renderer matching ui/server_form.json v29 (1:1 parity with Java & Preview):
+ * Bedrock Cumulus SimpleForm renderer matching ui/server_form.json v34 (1:1 parity with Java /profil v1.9.8):
  *   §c§a§u§m (Main /menu)  : 0..3 primary, 4..5 compact, 6..9 rail, 10 hub, 11 header INFO button
  *   §c§a§u§s (Spawn)       : 0 spawn, 1 afk, 2 openWarps(SPAWN), 3 rtp, 4 back
  *   §c§a§u§w (Warps)       : 0..7 compact warps, 8 full-width OVERWORLD, 9 context-aware back
  *   §c§a§u§t (Team)        : baked team_strip + live right badge + 0..3 DonutCore Team actions, 4 back
- *   §c§a§u§p (Profil)      : live_player_renderer 3D skin + synced profile-lines + 0..3 actions, 4 back
+ *   §c§a§u§p (Profil)      : calibrated 3D skin + left HP/LVL/Food/Mob/Dunia/Status (slot 5) + SULTAN-FINAL badge + baked seam + 0..3 actions, 4 back
  *   §c§a§u§u (Utilitas)    : 0..7 DonutCore modules (WARPS -> UTIL), 8 back
  *   §c§a§u§h (Pindah Hub)  : baked hub_banner + 0 confirm hub, 1 batal, 2 back
  *   §c§a§u§i (Info/Fitur)  : baked info_strip + 0..5 quick actions (nv, discord, media, rules, worth, billford), 6 back
@@ -115,23 +121,58 @@ public final class BedrockFormRenderer {
 
     public boolean openProfile(Player player) {
         AnarchyConfig cfg = plugin.anarchyConfig();
-        List<String> lines = cfg.profileLines();
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < lines.size(); i++) {
-            if (i > 0) {
-                sb.append('\n');
-            }
-            sb.append(PlayerSnapshot.applyLegacy(plugin, player, lines.get(i)));
-        }
+        PlayerSnapshot.RankBadge badge = PlayerSnapshot.resolveRankBadge(plugin, player);
+        String pTeam = PlayerSnapshot.resolveTeam(plugin, player);
+        String pBal = PlayerSnapshot.resolveBalance(plugin, player);
+        String pShards = PlayerSnapshot.resolveShards(plugin, player);
+        int kills = player.getStatistic(Statistic.PLAYER_KILLS);
+        int deaths = player.getStatistic(Statistic.DEATHS);
+        String kdr = deaths <= 0 ? String.format(Locale.US, "%.2f", (double) kills)
+                : String.format(Locale.US, "%.2f", (double) kills / deaths);
+        int playHours = Math.max(0, player.getStatistic(Statistic.PLAY_ONE_MINUTE) / (20 * 3600));
+        int ping = Math.max(0, player.getPing());
+        int online = Bukkit.getOnlinePlayers().size();
+        int combatSecs = plugin.combatTracker().remainingSeconds(player.getUniqueId());
+        String combatStr = combatSecs > 0 ? "§dCOMBAT (" + combatSecs + "s)" : "§bAMAN";
+
+        // SULTAN-FINAL rank glyph (U+E770..E77B from Bedrock font/glyph_E7.png) with §r§f reset so colors stay authentic
+        String badgeTok = badge.glyph() != 0 ? "§r§f" + badge.glyph() : "§f" + badge.fallbackText();
+        // Right stat_box (#form_text, 6 lines; line 1 is single space matching baked solid seam line at y=60 @ 2x!)
+        String body = "§b§l" + player.getName() + "  " + badgeTok + "  §8•  §7Team: §f" + pTeam + "\n"
+                + " \n"
+                + "§7Saldo: §b$" + pBal + "   §8•   §7Shards: §d" + pShards + "\n"
+                + "§7Kills: §f" + kills + "   §8•   §7Deaths: §f" + deaths + "  §8(§dKDR " + kdr + "§8)\n"
+                + "§7Ping: §b" + ping + "ms   §8•   §7Online: §f" + online + "   §8•   §b" + playHours + " jam\n"
+                + "§7Status: " + combatStr;
+
+        // Left portrait_card live survival info (slot 5 — read-only label in Bedrock RP v34, never rendered as button)
+        int hp = (int) Math.round(Math.max(0.0, player.getHealth()));
+        AttributeInstance maxHpAttr = player.getAttribute(Attribute.MAX_HEALTH);
+        int maxHp = maxHpAttr != null ? (int) Math.round(Math.max(1.0, maxHpAttr.getValue())) : 20;
+        String lvlStr = compactInt(Math.max(0, player.getLevel()));
+        String foodStr = String.valueOf(Math.max(0, player.getFoodLevel()));
+        String mobStr = compactInt(Math.max(0, player.getStatistic(Statistic.MOB_KILLS)));
+        World world = player.getWorld();
+        String worldName = switch (world.getEnvironment()) {
+            case NORMAL -> "§aOverworld";
+            case NETHER -> "§cNether";
+            case THE_END -> "§dThe End";
+            default -> "§f" + (world.getName().length() > 10 ? world.getName().substring(0, 10) : world.getName());
+        };
+        String leftStats = "§7HP §c" + hp + "/" + maxHp + " §8• §7LVL §e" + lvlStr + "\n"
+                + "§7Food §6" + foodStr + " §8• §7Mob §b" + mobStr + "\n"
+                + "§7Dunia: " + worldName + "\n"
+                + combatStr;
 
         List<BedrockBridge.FormButtonSpec> buttons = List.of(
                 new BedrockBridge.FormButtonSpec("SETTINGS", "textures/ui/celestiaanarchy/prof_settings"),
                 new BedrockBridge.FormButtonSpec("STATS ASLI", "textures/ui/celestiaanarchy/prof_stats"),
                 new BedrockBridge.FormButtonSpec("LEADERBOARD", "textures/ui/celestiaanarchy/prof_lb"),
                 new BedrockBridge.FormButtonSpec("TEAM", "textures/ui/celestiaanarchy/prof_team"),
-                new BedrockBridge.FormButtonSpec("KEMBALI", "textures/ui/celestiaanarchy/btn_back")
+                new BedrockBridge.FormButtonSpec("KEMBALI", "textures/ui/celestiaanarchy/btn_back"),
+                new BedrockBridge.FormButtonSpec(leftStats, null)
         );
-        return bridge.sendSimpleForm(player, cfg.bedrockProfilTag() + "PROFIL PEMAIN", sb.toString(), buttons, idx -> {
+        return bridge.sendSimpleForm(player, cfg.bedrockProfilTag() + "PROFIL PEMAIN", body, buttons, idx -> {
             switch (idx) {
                 case 0 -> actions.runCommand(player, "settings");
                 case 1 -> actions.runCommand(player, "stats");
@@ -141,6 +182,16 @@ public final class BedrockFormRenderer {
                 default -> {}
             }
         });
+    }
+
+    private static String compactInt(int v) {
+        if (v >= 1_000_000) {
+            return String.format(Locale.US, "%.1fM", v / 1_000_000.0);
+        }
+        if (v >= 10_000) {
+            return String.format(Locale.US, "%.1fk", v / 1_000.0);
+        }
+        return String.valueOf(v);
     }
 
     public boolean openSpawn(Player player) {
