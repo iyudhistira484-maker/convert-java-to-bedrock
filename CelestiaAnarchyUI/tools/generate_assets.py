@@ -43,8 +43,8 @@ DIST_DIR = ANARCHY_ROOT / "dist"
 ANARCHY_LOGO_ZIP = DELIV_DIR / "CelestiaAnarchy-Logo-SULTAN-FINAL-ONLY-Java-RP.zip"
 HUB_BEDROCK_V16 = DELIV_DIR / "CelestiaNation-Hub-ALL-v16-DYN-BADGE-Bedrock-RP.mcpack"
 
-JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.4.0.zip"
-BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v21-ANARCHY-UI-Bedrock-RP.mcpack"
+JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.4.1.zip"
+BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v22-ANARCHY-UI-Bedrock-RP.mcpack"
 
 TAG_MAIN = "§c§a§u§m"
 TAG_UTIL = "§c§a§u§u"
@@ -200,15 +200,10 @@ def build_crest_block() -> Image.Image:
     bbox = raw_logo.getbbox()
     if bbox:
         raw_logo = raw_logo.crop(bbox)
-    max_w, max_h = 192, 62
+    max_w, max_h = 198, 102
     scale = min(max_w / raw_logo.width, max_h / raw_logo.height)
     nw, nh = max(1, round(raw_logo.width * scale)), max(1, round(raw_logo.height * scale))
-    im.alpha_composite(raw_logo.resize((nw, nh), Image.Resampling.LANCZOS), ((w - nw) // 2, 10 + (max_h - nh) // 2))
-
-    t1, t2 = "CELESTIA", "ANARCHY"
-    w1, w2 = measure_mc_text(t1, scale=2, tracking=1), measure_mc_text(t2, scale=2, tracking=1)
-    draw_mc_text(im, (w - w1) // 2, 84, t1, PAL["ice_hi"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
-    draw_mc_text(im, (w - w2) // 2, 104, t2, PAL["orchid"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
+    im.alpha_composite(raw_logo.resize((nw, nh), Image.Resampling.LANCZOS), ((w - nw) // 2, (h - nh) // 2 + 2))
     return im
 
 
@@ -529,7 +524,7 @@ def build_java_rp(sprites: Dict[str, Image.Image]) -> Path:
 
     mcmeta_path = java_root / "pack.mcmeta"
     mcmeta = json.loads(mcmeta_path.read_text(encoding="utf-8"))
-    mcmeta["pack"]["description"] = "Celestia Anarchy UI v1.4 (Vanilla 1.21.11 Icons) + SULTAN-FINAL"
+    mcmeta["pack"]["description"] = "Celestia Anarchy UI v1.4.1 (Clean Logo + Vanilla 1.21.11 Icons) + SULTAN-FINAL"
     write_json(mcmeta_path, mcmeta)
 
     out_zip = DELIV_DIR / JAVA_PACK_NAME
@@ -1003,10 +998,10 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
 
     man_path = b_root / "manifest.json"
     man = json.loads(man_path.read_text(encoding="utf-8"))
-    man["header"]["name"] = "Celestia Nation Hub ALL v21"
-    man["header"]["description"] = "Celestia Anarchy v1.4 (Vanilla 1.21.11 Icons + Skin /profil) + SULTAN-FINAL"
-    man["header"]["version"] = [1, 0, 25]
-    man["modules"][0]["version"] = [1, 0, 25]
+    man["header"]["name"] = "Celestia Nation Hub ALL v22"
+    man["header"]["description"] = "Celestia Anarchy v1.4.1 (Clean Logo + Vanilla 1.21.11 Icons + Skin /profil) + SULTAN-FINAL"
+    man["header"]["version"] = [1, 0, 26]
+    man["modules"][0]["version"] = [1, 0, 26]
     write_json(man_path, man)
 
     out_mcpack = DELIV_DIR / BEDROCK_PACK_NAME
@@ -1051,7 +1046,7 @@ def build_preview(sprites: Dict[str, Image.Image]) -> Path:
     canvas = Image.new("RGBA", (pw, ph), (9, 7, 17, 255))
 
     # 1) Main /menu
-    draw_mc_text(canvas, 40, 24, "1. /MENU UTAMA V1.4  ·  OFFICIAL MOJANG 1.21.11 ICONS",
+    draw_mc_text(canvas, 40, 24, "1. /MENU UTAMA V1.4.1  ·  OFFICIAL MOJANG 1.21.11 ICONS",
                  PAL["ice_hi"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2))
     ox, oy = 40, 52
     canvas.alpha_composite(sprites["panel_bg"], (ox, oy))
