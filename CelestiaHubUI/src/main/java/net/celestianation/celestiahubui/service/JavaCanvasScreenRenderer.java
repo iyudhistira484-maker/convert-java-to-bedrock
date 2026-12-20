@@ -255,7 +255,7 @@ public final class JavaCanvasScreenRenderer {
             }
             actions.executeGameAction(player, active, false);
         });
-        HoverEvent<Component> playTip = statusTooltip(active, showPlayCta ? "Click to enter realm" : (activeLive ? "Status: " + activeBadge.heroLabel() : "Not released yet"));
+        HoverEvent<Component> playTip = statusTooltip(active, actionHint(active, activeBadge, showPlayCta, activeLive, true));
         b.button(showPlayCta ? CP_BTN_CTA : CP_BTN_CTA_SOON, 113, OFF_X + 35, 12, 15, CP_HIT_112, launchActive, playTip);
 
         // 6. 3 wide mode cards (130x64 each, 7px gap at y=160..224 -> hit rows 17..24)
@@ -284,7 +284,7 @@ public final class JavaCanvasScreenRenderer {
                     });
             HoverEvent<Component> cardTip = statusTooltip(
                     card,
-                    isAct ? (cardPlayCta ? "Click to enter realm" : (cardLive ? "Status: " + cardBadge.heroLabel() : "Not released yet")) : "Click to preview"
+                    actionHint(card, cardBadge, cardPlayCta, cardLive, isAct)
             );
             b.sprite((char) base, 66, tx, cardClick, cardTip);
             b.sprite((char) (base + 1), 66, tx + 65, cardClick, cardTip);
@@ -409,20 +409,25 @@ public final class JavaCanvasScreenRenderer {
         Component header = Component.text(cfg.title(), COL_GOLD_HI, TextDecoration.BOLD)
                 .append(Component.text(" · " + online + " online (resource pack not loaded)", COL_SUBTLE));
         List<ActionButton> buttons = cards.stream()
-                .map(card -> ActionButton.builder(
-                                Component.text(card.name(), COL_TEXT)
-                                        .append(Component.text(" · " + plugin.statusTracker().formatStatusPlain(card),
-                                                plugin.statusTracker().isLiveRealm(card) ? COL_EM : COL_SUBTLE)))
-                        .tooltip(Component.text(card.description().replace("\n", " "), COL_MUTED))
-                        .width(160)
-                        .action(DialogAction.customClick((view, audience) -> {
-                            audience.closeDialog();
-                            if (audience instanceof Player p) {
-                                Bukkit.getScheduler().runTaskLater(plugin,
-                                        () -> actions.executeGameAction(p, card, false), 1L);
-                            }
-                        }, SINGLE_USE))
-                        .build())
+                .map(card -> {
+                    StatusBadge badge = plugin.statusTracker().resolveBadge(card);
+                    String statusPlain = plugin.statusTracker().formatStatusPlain(card);
+                    Component label = Component.text(card.name(), COL_TEXT);
+                    if (!statusPlain.isEmpty()) {
+                        label = label.append(Component.text(" · " + statusPlain, badge.color()));
+                    }
+                    return ActionButton.builder(label)
+                            .tooltip(Component.text(card.description().replace("\n", " "), COL_MUTED))
+                            .width(160)
+                            .action(DialogAction.customClick((view, audience) -> {
+                                audience.closeDialog();
+                                if (audience instanceof Player p) {
+                                    Bukkit.getScheduler().runTaskLater(plugin,
+                                            () -> actions.executeGameAction(p, card, false), 1L);
+                                }
+                            }, SINGLE_USE))
+                            .build();
+                })
                 .toList();
         ActionButton exit = ActionButton.builder(Component.text(cfg.closeButtonLabel(), COL_MUTED))
                 .width(EXIT_WIDTH)
@@ -536,6 +541,22 @@ public final class JavaCanvasScreenRenderer {
         return HoverEvent.showText(Component.text(title, COL_GOLD_HI, TextDecoration.BOLD)
                 .append(Component.newline())
                 .append(Component.text(sub, COL_MUTED)));
+    }
+
+    private static String actionHint(GameCard card, StatusBadge badge, boolean showPlayCta, boolean isLive, boolean isSelected) {
+        if (!isSelected) {
+            return "Click to preview";
+        }
+        if (badge == StatusBadge.MAINTENANCE) {
+            return "Under maintenance (admin can bypass)";
+        }
+        if (badge == StatusBadge.OFFLINE) {
+            return "Currently offline (admin can bypass)";
+        }
+        if (showPlayCta) {
+            return "Click to enter realm";
+        }
+        return isLive ? "Status: " + badge.heroLabel() : "Not released yet";
     }
 
     private HoverEvent<Component> statusTooltip(GameCard card, String actionHint) {

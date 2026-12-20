@@ -3,6 +3,7 @@ package net.celestianation.celestiahubui.service;
 import net.celestianation.celestiahubui.CelestiaHubUIPlugin;
 import net.celestianation.celestiahubui.config.GameCard;
 import net.celestianation.celestiahubui.config.HubConfig;
+import net.celestianation.celestiahubui.config.StatusBadge;
 import net.celestianation.celestiahubui.config.TabConfig;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -68,6 +69,20 @@ public final class ActionDispatcher {
         if (card == null || !card.enabled()) {
             player.sendMessage(parse(cfg.messages().actionDisabled()));
             return;
+        }
+
+        StatusBadge effectiveBadge = plugin.statusTracker().resolveBadge(card);
+        if (effectiveBadge == StatusBadge.MAINTENANCE || effectiveBadge == StatusBadge.OFFLINE) {
+            if (!player.hasPermission("celestiahub.admin")) {
+                String statusTag = effectiveBadge == StatusBadge.MAINTENANCE
+                        ? "<#FFA64D>MAINTENANCE</#FFA64D>"
+                        : "<#F26870>OFFLINE</#F26870>";
+                player.sendMessage(parse("<gray>[Hub]</gray> <gold>" + MM.escapeTags(card.name())
+                        + "</gold> <gray>sedang</gray> " + statusTag + "<gray>. Silakan coba lagi nanti.</gray>"));
+                return;
+            }
+            player.sendMessage(parse("<gray>[Hub]</gray> <yellow>Bypass admin aktif untuk</yellow> <white>"
+                    + MM.escapeTags(card.name()) + "</white> <gray>(" + effectiveBadge.heroLabel() + ").</gray>"));
         }
 
         if (!card.message().isBlank()) {
