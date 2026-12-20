@@ -15,14 +15,21 @@ repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
     maven("https://repo.opencollab.dev/main/")
-    maven("https://repo.helpch.at/releases/")
-    maven("https://repo.extendedclip.com/content/repositories/placeholderapi/")
+    exclusiveContent {
+        forRepository {
+            maven("https://api.modrinth.com/maven")
+        }
+        filter {
+            includeGroup("maven.modrinth")
+        }
+    }
 }
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:${property("paperApiVersion")}")
     compileOnly("org.geysermc.floodgate:api:${property("floodgateApiVersion")}")
-    compileOnly("me.clip:placeholderapi:${property("placeholderApiVersion")}")
+    // PlaceholderAPI 2.11.7 via Modrinth CDN (avoids repo.extendedclip.com / repo.helpch.at 522 outages)
+    compileOnly("maven.modrinth:lKEzGugV:sn9LYZkM")
 }
 
 tasks.withType<JavaCompile>().configureEach {
