@@ -38,7 +38,7 @@ PREVIEW_DIR = ROOT / "CelestiaUI" / "tools" / "previews"
 
 PACK_UUID = "9c4b2e81-6a1f-4d73-8b52-3e90a1f7c412"
 MODULE_UUID = "5f18d402-3c7b-49e5-a164-7d23b8e9053a"
-PACK_VERSION = [3, 2, 0]
+PACK_VERSION = [3, 2, 1]
 MIN_ENGINE = [1, 21, 0]
 
 # Canonical icon names matching BedrockFormRenderer.java (textures/celestiaui/icons/<key>)
@@ -376,7 +376,7 @@ def _title_vis(include: str | None = None, excludes: tuple[str, ...] = ()) -> li
         parts.append(_expr_excludes("#title_text", *excludes))
     expr = parts[0] if len(parts) == 1 else f"({' and '.join(parts)})"
     return [
-        {"binding_name": "#title_text"},
+        {"binding_type": "global", "binding_name": "#title_text"},
         {"binding_type": "view", "source_property_name": expr, "target_property_name": "#visible"},
     ]
 
@@ -414,9 +414,30 @@ def _backdrop() -> dict:
     return {
         "backdrop": {
             "type": "image",
-            "texture": "textures/celestiaui/backdrop",
+            "texture": "textures/ui/Black",
+            "alpha": 0.72,
             "size": ["100%", "100%"],
-            "layer": 1,
+            "layer": 30,
+        }
+    }
+
+
+def _server_banner_title(offset_y: int = -129) -> dict:
+    """Matches Java Paper Dialog API's centered 'CelestiaEarth' title above the window (image-29.png)."""
+    return {
+        "server_banner_title": {
+            "type": "label",
+            "font_type": "default",
+            "text": "CelestiaEarth",
+            "color": [0.85, 0.85, 0.87],
+            "font_scale_factor": 0.78,
+            "shadow": True,
+            "text_alignment": "center",
+            "size": [200, 12],
+            "offset": [0, offset_y],
+            "anchor_from": "center",
+            "anchor_to": "center",
+            "layer": 50,
         }
     }
 
@@ -477,7 +498,7 @@ def _tutup_btn(offset_y: int = 113, w: int = 92, h: int = 14) -> dict:
             "offset": [0, offset_y],
             "anchor_from": "center",
             "anchor_to": "center",
-            "layer": 20,
+            "layer": 50,
             "focus_enabled": True,
             "default_control": "default",
             "hover_control": "hover",
@@ -507,7 +528,7 @@ def _header_title(w: int = 230) -> dict:
             "anchor_from": "top_left",
             "anchor_to": "top_left",
             "layer": 18,
-            "bindings": [{"binding_name": "#title_text"}],
+            "bindings": [{"binding_type": "global", "binding_name": "#title_text"}],
         }
     }
 
@@ -515,7 +536,8 @@ def _header_title(w: int = 230) -> dict:
 def _meta_label(name: str, btn_idx: int, x: int, y: int, w: int, h: int, color: list[float], scale: float, align: str = "left", anchor: str = "top_left", prefix: str = "") -> dict:
     return {
         name: {
-            "type": "panel",
+            "type": "stack_panel",
+            "orientation": "vertical",
             "collection_name": "form_buttons",
             "size": [w, h],
             "offset": [x, y],
@@ -549,11 +571,14 @@ def _meta_label(name: str, btn_idx: int, x: int, y: int, w: int, h: int, color: 
 
 
 def _meta_dot(name: str, btn_idx: int, x: int, y: int, offline_tex: str = "dot_cooldown") -> dict:
-    """Dynamic 4x4 square status dot bound to ACC_GREEN (on) vs ACC_DIS (off/cooldown) on button[btn_idx]."""
+    """Dynamic 4x4 square status dot bound to ACC_GREEN (on) vs ACC_DIS (off/cooldown) on button[btn_idx].
+
+    Uses two overlapping 4x4 stack_panel collection containers (one per state) so each
+    stack_panel holds strictly one direct collection_index child (Mojang/Bedrock rule).
+    """
     return {
         name: {
             "type": "panel",
-            "collection_name": "form_buttons",
             "size": [4, 4],
             "offset": [x, y],
             "anchor_from": "top_left",
@@ -561,23 +586,43 @@ def _meta_dot(name: str, btn_idx: int, x: int, y: int, offline_tex: str = "dot_c
             "layer": 18,
             "controls": [
                 {
-                    f"dot_on_{name}": {
-                        "type": "image",
-                        "collection_index": btn_idx,
-                        "texture": "textures/celestiaui/dot_online",
+                    f"{name}_on_wrap": {
+                        "type": "stack_panel",
+                        "orientation": "vertical",
+                        "collection_name": "form_buttons",
                         "size": [4, 4],
-                        "bilinear": False,
-                        "bindings": _btn_text_bindings(_expr_excludes("#form_button_text", ACC_DIS)),
+                        "controls": [
+                            {
+                                f"dot_on_{name}": {
+                                    "type": "image",
+                                    "collection_index": btn_idx,
+                                    "texture": "textures/celestiaui/dot_online",
+                                    "size": [4, 4],
+                                    "bilinear": False,
+                                    "bindings": _btn_text_bindings(_expr_excludes("#form_button_text", ACC_DIS)),
+                                }
+                            }
+                        ],
                     }
                 },
                 {
-                    f"dot_off_{name}": {
-                        "type": "image",
-                        "collection_index": btn_idx,
-                        "texture": f"textures/celestiaui/{offline_tex}",
+                    f"{name}_off_wrap": {
+                        "type": "stack_panel",
+                        "orientation": "vertical",
+                        "collection_name": "form_buttons",
                         "size": [4, 4],
-                        "bilinear": False,
-                        "bindings": _btn_text_bindings(_expr_contains("#form_button_text", ACC_DIS)),
+                        "controls": [
+                            {
+                                f"dot_off_{name}": {
+                                    "type": "image",
+                                    "collection_index": btn_idx,
+                                    "texture": f"textures/celestiaui/{offline_tex}",
+                                    "size": [4, 4],
+                                    "bilinear": False,
+                                    "bindings": _btn_text_bindings(_expr_contains("#form_button_text", ACC_DIS)),
+                                }
+                            }
+                        ],
                     }
                 },
             ],
@@ -604,10 +649,10 @@ def _tab_slot(name: str, btn_idx: int, x: int, y: int = 4, w: int = 37, h: int =
                         "font_scale_factor": 0.56,
                         "shadow": True,
                         "text_alignment": "center",
-                        "size": ["100% - 4px", 10],
+                        "size": ["100% - 4px", "default"],
                         "anchor_from": "center",
                         "anchor_to": "center",
-                        "offset": [0, 0 if is_active else -0.5],
+                        "offset": [0, 0],
                         "layer": 2,
                         "bindings": [
                             {
@@ -623,7 +668,8 @@ def _tab_slot(name: str, btn_idx: int, x: int, y: int = 4, w: int = 37, h: int =
 
     return {
         name: {
-            "type": "panel",
+            "type": "stack_panel",
+            "orientation": "vertical",
             "collection_name": "form_buttons",
             "size": [w, h],
             "offset": [x, y],
@@ -702,7 +748,8 @@ def _pg_button(name: str, side: str, btn_idx: int, x: int, y: int) -> dict:
 
     return {
         name: {
-            "type": "panel",
+            "type": "stack_panel",
+            "orientation": "vertical",
             "collection_name": "form_buttons",
             "size": [15, 12],
             "offset": [x, y],
@@ -753,6 +800,7 @@ def _tile_button(name: str, btn_idx: int, x: int, y: int, w: int, h: int, prefix
         return {
             "type": "panel",
             "size": ["100%", "100%"],
+            "bindings": _btn_text_bindings(vis_not_empty),
             "controls": [
                 _variant_bg(f"std{suf}", _expr_excludes("#form_button_text", ACC_DIS, ACC_GREEN, ACC_AMBER)),
                 _variant_bg(f"ready{suf}", _expr_contains("#form_button_text", ACC_GREEN)),
@@ -762,7 +810,7 @@ def _tile_button(name: str, btn_idx: int, x: int, y: int, w: int, h: int, prefix
                     "tile_icon": {
                         "type": "image",
                         "size": [icon_sz, icon_sz],
-                        "offset": [icon_x, dy - 1],
+                        "offset": [icon_x, dy - 1.5],
                         "anchor_from": "left_middle",
                         "anchor_to": "left_middle",
                         "bilinear": False,
@@ -798,8 +846,8 @@ def _tile_button(name: str, btn_idx: int, x: int, y: int, w: int, h: int, prefix
                         "line_padding": 1.5,
                         "shadow": True,
                         "text_alignment": "left",
-                        "size": [text_w, h - 8],
-                        "offset": [text_x, dy - 0.5],
+                        "size": [text_w, "default"],
+                        "offset": [text_x, dy - 1.0],
                         "anchor_from": "left_middle",
                         "anchor_to": "left_middle",
                         "layer": 5,
@@ -817,7 +865,8 @@ def _tile_button(name: str, btn_idx: int, x: int, y: int, w: int, h: int, prefix
 
     return {
         name: {
-            "type": "panel",
+            "type": "stack_panel",
+            "orientation": "vertical",
             "collection_name": "form_buttons",
             "size": [w, h],
             "offset": [x, y],
@@ -835,10 +884,7 @@ def _tile_button(name: str, btn_idx: int, x: int, y: int, w: int, h: int, prefix
                         "hover_control": "hover",
                         "pressed_control": "pressed",
                         "button_mappings": _btn_mappings(),
-                        "bindings": [
-                            {"binding_type": "collection_details", "binding_collection_name": "form_buttons"},
-                            *_btn_text_bindings(vis_not_empty),
-                        ],
+                        "bindings": [{"binding_type": "collection_details", "binding_collection_name": "form_buttons"}],
                         "controls": [
                             {"default": _state("default", 0.0)},
                             {"hover": _state("hover", 0.0)},
@@ -870,7 +916,7 @@ def _cta_btn(name: str, btn_idx: int, x: int, y: int, w: int, h: int, green: boo
                         "font_scale_factor": 0.67,
                         "shadow": True,
                         "text_alignment": "center",
-                        "size": ["100% - 8px", 12],
+                        "size": ["100% - 8px", "default"],
                         "anchor_from": "center",
                         "anchor_to": "center",
                         "offset": [0, dy - 0.5],
@@ -889,7 +935,8 @@ def _cta_btn(name: str, btn_idx: int, x: int, y: int, w: int, h: int, green: boo
 
     return {
         name: {
-            "type": "panel",
+            "type": "stack_panel",
+            "orientation": "vertical",
             "collection_name": "form_buttons",
             "size": [w, h],
             "offset": [x, y],
@@ -985,7 +1032,7 @@ def _make_hub_screen(
                 x=tx, y=ty, w=131, h=36,
                 prefix="tile_hub",
                 icon_x=9, icon_sz=16,
-                text_x=32, text_w=93,
+                text_x=32, text_w=88,
                 font_scale=0.54,
             )
         )
@@ -1031,6 +1078,7 @@ def _make_hub_screen(
         "bindings": _title_vis(include=tag),
         "controls": [
             _backdrop(),
+            _server_banner_title(-129),
             {
                 "sheet": {
                     "type": "image",
@@ -1040,7 +1088,7 @@ def _make_hub_screen(
                     "anchor_to": "center",
                     "offset": [0, -7],
                     "bilinear": True,
-                    "layer": 2,
+                    "layer": 31,
                     "controls": controls,
                 }
             },
@@ -1073,7 +1121,7 @@ def _make_wide_grid_screen(include_tag: str, excludes: tuple[str, ...] = ()) -> 
                 x=tx, y=ty, w=192, h=36,
                 prefix="tile_wide",
                 icon_x=9, icon_sz=16,
-                text_x=34, text_w=144,
+                text_x=34, text_w=148,
                 font_scale=0.58,
             )
         )
@@ -1106,6 +1154,7 @@ def _make_wide_grid_screen(include_tag: str, excludes: tuple[str, ...] = ()) -> 
         "bindings": _title_vis(include=include_tag, excludes=excludes),
         "controls": [
             _backdrop(),
+            _server_banner_title(-129),
             {
                 "sheet": {
                     "type": "image",
@@ -1115,7 +1164,7 @@ def _make_wide_grid_screen(include_tag: str, excludes: tuple[str, ...] = ()) -> 
                     "anchor_to": "center",
                     "offset": [0, -7],
                     "bilinear": True,
-                    "layer": 2,
+                    "layer": 31,
                     "controls": controls,
                 }
             },
@@ -1133,12 +1182,13 @@ def _profile_action_btn(name: str, btn_idx: int, y: int) -> dict:
             "texture": f"textures/celestiaui/{tex}",
             "size": ["100%", "100%"],
             "bilinear": True,
+            "bindings": _btn_text_bindings(vis),
             "controls": [
                 {
                     "icon": {
                         "type": "image",
                         "size": [14, 14],
-                        "offset": [7, dy],
+                        "offset": [6, dy - 0.75],
                         "anchor_from": "left_middle",
                         "anchor_to": "left_middle",
                         "bilinear": False,
@@ -1174,8 +1224,8 @@ def _profile_action_btn(name: str, btn_idx: int, y: int) -> dict:
                         "line_padding": 0.8,
                         "shadow": True,
                         "text_alignment": "left",
-                        "size": [112, 20],
-                        "offset": [25, dy - 0.5],
+                        "size": [108, "default"],
+                        "offset": [25, dy - 0.75],
                         "anchor_from": "left_middle",
                         "anchor_to": "left_middle",
                         "layer": 3,
@@ -1193,7 +1243,8 @@ def _profile_action_btn(name: str, btn_idx: int, y: int) -> dict:
 
     return {
         name: {
-            "type": "panel",
+            "type": "stack_panel",
+            "orientation": "vertical",
             "collection_name": "form_buttons",
             "size": [144, 24],
             "offset": [279, y],
@@ -1211,10 +1262,7 @@ def _profile_action_btn(name: str, btn_idx: int, y: int) -> dict:
                         "hover_control": "hover",
                         "pressed_control": "pressed",
                         "button_mappings": _btn_mappings(),
-                        "bindings": [
-                            {"binding_type": "collection_details", "binding_collection_name": "form_buttons"},
-                            *_btn_text_bindings(vis),
-                        ],
+                        "bindings": [{"binding_type": "collection_details", "binding_collection_name": "form_buttons"}],
                         "controls": [
                             {"default": _state("pbtn_std", 0.0)},
                             {"hover": _state("pbtn_std_hover", 0.0)},
@@ -1290,7 +1338,8 @@ def _make_profile_screen(is_self: bool) -> dict:
         controls.append(
             {
                 f"kpi_{k}": {
-                    "type": "panel",
+                    "type": "stack_panel",
+                    "orientation": "vertical",
                     "collection_name": "form_buttons",
                     "size": [101, 17],
                     "offset": [kx, ky],
@@ -1332,6 +1381,7 @@ def _make_profile_screen(is_self: bool) -> dict:
         "bindings": _title_vis(include=tag),
         "controls": [
             _backdrop(),
+            _server_banner_title(-129),
             {
                 "sheet": {
                     "type": "image",
@@ -1341,7 +1391,7 @@ def _make_profile_screen(is_self: bool) -> dict:
                     "anchor_to": "center",
                     "offset": [0, -7],
                     "bilinear": True,
-                    "layer": 2,
+                    "layer": 31,
                     "controls": controls,
                 }
             },
@@ -1368,6 +1418,7 @@ def _split_row_btn(name: str, btn_idx: int, y: int) -> dict:
         return {
             "type": "panel",
             "size": ["100%", "100%"],
+            "bindings": _btn_text_bindings(vis),
             "controls": [
                 {"bg_std": _bg(f"row_std{suf}", _expr_excludes("#form_button_text", ACC_AMBER))},
                 {"bg_act": _bg(f"row_act{suf}", _expr_contains("#form_button_text", ACC_AMBER))},
@@ -1429,7 +1480,8 @@ def _split_row_btn(name: str, btn_idx: int, y: int) -> dict:
 
     return {
         name: {
-            "type": "panel",
+            "type": "stack_panel",
+            "orientation": "vertical",
             "collection_name": "form_buttons",
             "size": [144, 17],
             "offset": [279, y],
@@ -1447,10 +1499,7 @@ def _split_row_btn(name: str, btn_idx: int, y: int) -> dict:
                         "hover_control": "hover",
                         "pressed_control": "pressed",
                         "button_mappings": _btn_mappings(),
-                        "bindings": [
-                            {"binding_type": "collection_details", "binding_collection_name": "form_buttons"},
-                            *_btn_text_bindings(vis),
-                        ],
+                        "bindings": [{"binding_type": "collection_details", "binding_collection_name": "form_buttons"}],
                         "controls": [
                             {"default": _state("default", 0.0)},
                             {"hover": _state("hover", 0.0)},
@@ -1500,6 +1549,7 @@ def _make_split_screen() -> dict:
         "bindings": _title_vis(include=TAG_PROFILE_BASE, excludes=(TAG_PROFILE_SELF, TAG_PROFILE_OTHER)),
         "controls": [
             _backdrop(),
+            _server_banner_title(-129),
             {
                 "sheet": {
                     "type": "image",
@@ -1509,7 +1559,7 @@ def _make_split_screen() -> dict:
                     "anchor_to": "center",
                     "offset": [0, -7],
                     "bilinear": True,
-                    "layer": 2,
+                    "layer": 31,
                     "controls": controls,
                 }
             },
@@ -1525,6 +1575,7 @@ def _make_confirm_screen() -> dict:
         "bindings": _title_vis(include=TAG_CONFIRM),
         "controls": [
             _backdrop(),
+            _server_banner_title(-69),
             {
                 "sheet": {
                     "type": "image",
@@ -1533,7 +1584,7 @@ def _make_confirm_screen() -> dict:
                     "anchor_from": "center",
                     "anchor_to": "center",
                     "bilinear": True,
-                    "layer": 2,
+                    "layer": 31,
                     "controls": [
                         _header_title(260),
                         _close_btn(285, 4, 14),
@@ -1571,6 +1622,7 @@ def _make_custom_form_screen() -> dict:
         "bindings": _title_vis(include=TAG_FORM),
         "controls": [
             _backdrop(),
+            _server_banner_title(-129),
             {
                 "sheet": {
                     "type": "image",
@@ -1580,7 +1632,7 @@ def _make_custom_form_screen() -> dict:
                     "anchor_to": "center",
                     "offset": [0, -7],
                     "bilinear": True,
-                    "layer": 2,
+                    "layer": 31,
                     "controls": [
                         _header_title(330),
                         _close_btn(360, 4, 14),
@@ -1666,7 +1718,23 @@ def build_server_form_json() -> dict:
                     "array_name": "bindings",
                     "operation": "insert_back",
                     "value": [
-                        {"binding_name": "#title_text"},
+                        {"binding_type": "global", "binding_name": "#title_text"},
+                        {
+                            "binding_type": "view",
+                            "source_property_name": _expr_excludes("#title_text", *all_long_tags),
+                            "target_property_name": "#visible",
+                        },
+                    ],
+                }
+            ]
+        },
+        "long_form_panel": {
+            "modifications": [
+                {
+                    "array_name": "bindings",
+                    "operation": "insert_back",
+                    "value": [
+                        {"binding_type": "global", "binding_name": "#title_text"},
                         {
                             "binding_type": "view",
                             "source_property_name": _expr_excludes("#title_text", *all_long_tags),
@@ -1682,7 +1750,7 @@ def build_server_form_json() -> dict:
                     "array_name": "bindings",
                     "operation": "insert_back",
                     "value": [
-                        {"binding_name": "#title_text"},
+                        {"binding_type": "global", "binding_name": "#title_text"},
                         {
                             "binding_type": "view",
                             "source_property_name": _expr_excludes("#title_text", TAG_FORM),
@@ -1698,8 +1766,19 @@ def build_server_form_json() -> dict:
                     "array_name": "controls",
                     "operation": "insert_back",
                     "value": [
-                        {"celestia_long_form_root@server_form.celestia_long_form_root": {}},
-                        {"celestia_custom_form_root@server_form.celestia_custom_form_root": {}},
+                        {
+                            "celestia_server_form_factory": {
+                                "type": "panel",
+                                "size": ["100%", "100%"],
+                                "factory": {
+                                    "name": "server_form_factory",
+                                    "control_ids": {
+                                        "long_form": "@server_form.celestia_long_form_root",
+                                        "custom_form": "@server_form.celestia_custom_form_root",
+                                    },
+                                },
+                            }
+                        }
                     ],
                 }
             ]
@@ -1804,6 +1883,9 @@ def _preview_base(S: int = 2) -> Image.Image:
 
 def _draw_chrome(canvas: Image.Image, tex: dict[str, bytes], f: dict, sx: int, sy: int, S: int, title: str, active_tab: int, show_tutup: bool = True, w: int = 432) -> None:
     d = ImageDraw.Draw(canvas)
+    bw = d.textlength("CelestiaEarth", font=f["tab"])
+    by = sy - 11 * S
+    d.text((640 * S / 2 - bw / 2, by), "CelestiaEarth", fill=(217, 217, 222), font=f["tab"])
     d.text((sx + 11 * S, sy + 5 * S), title, fill=(247, 247, 249), font=f["title"])
     if w == 432:
         for i, nm in enumerate(("Menu", "Profil", "Peta", "Atur")):
@@ -2088,14 +2170,77 @@ def validate_pack(entries: dict[str, bytes]) -> None:
 
     check_exprs(sf)
 
+    # Strict Bedrock JSON UI wiring checks (prevent regression of image-31.png bugs):
+    # 1. main_screen_content MUST mount server_form_factory for long_form + custom_form
+    msc = sf["main_screen_content"]["modifications"][0]["value"]
+    factories = [
+        v["celestia_server_form_factory"]["factory"]
+        for v in msc
+        if isinstance(v, dict) and "celestia_server_form_factory" in v
+    ]
+    assert len(factories) == 1 and factories[0].get("name") == "server_form_factory", (
+        "main_screen_content must mount celestia_server_form_factory"
+    )
+    assert factories[0]["control_ids"] == {
+        "long_form": "@server_form.celestia_long_form_root",
+        "custom_form": "@server_form.celestia_custom_form_root",
+    }
+
+    # 2. long_form, long_form_panel, custom_form must use global #title_text bindings
+    for root_name in ("long_form", "long_form_panel", "custom_form"):
+        vals = sf[root_name]["modifications"][0]["value"]
+        assert vals[0].get("binding_type") == "global" and vals[0].get("binding_name") == "#title_text", (
+            f"{root_name} must bind global #title_text"
+        )
+
+    # 3. Every collection_name='form_buttons' container MUST be a stack_panel with strictly 1
+    #    direct child carrying collection_index; every button with collection_index MUST have
+    #    strictly collection_details in its own bindings array.
+    ci_count = 0
+
+    def check_collections(node, path="root", parent_is_coll=False):
+        nonlocal ci_count
+        if isinstance(node, dict):
+            is_coll = node.get("collection_name") == "form_buttons"
+            if is_coll:
+                assert node.get("type") == "stack_panel", f"{path} has collection_name=form_buttons with type={node.get('type')} (must be stack_panel)"
+                direct_ci = 0
+                for c in node.get("controls", []):
+                    for ck, cv in c.items():
+                        if isinstance(cv, dict) and "collection_index" in cv:
+                            direct_ci += 1
+                assert direct_ci == 1, f"{path} stack_panel must have strictly 1 direct collection_index child (got {direct_ci})"
+            if "collection_index" in node:
+                ci_count += 1
+                assert parent_is_coll, f"{path} has collection_index without direct form_buttons stack_panel parent"
+                if node.get("type") == "button":
+                    assert node.get("bindings") == [
+                        {"binding_type": "collection_details", "binding_collection_name": "form_buttons"}
+                    ], f"{path} button bindings must be strictly collection_details (got {node.get('bindings')})"
+            for k, v in node.items():
+                if k == "controls" and isinstance(v, list):
+                    for i, item in enumerate(v):
+                        if isinstance(item, dict):
+                            for ck, cv in item.items():
+                                check_collections(cv, f"{path}.{ck}", parent_is_coll=is_coll)
+                elif isinstance(v, dict):
+                    check_collections(v, f"{path}.{k}", parent_is_coll=False)
+                elif isinstance(v, list):
+                    for i, item in enumerate(v):
+                        check_collections(item, f"{path}.{k}[{i}]", parent_is_coll=False)
+
+    check_collections(sf)
+    assert ci_count >= 100, f"Expected >= 100 collection_index controls, got {ci_count}"
+    print(f"VALIDATION OK: server_form_factory + {ci_count} strict stack_panel collection_index slots")
+
 
 def main() -> None:
     tex, _icons, _art = build_textures()
     manifest = {
         "format_version": 2,
         "header": {
-            "name": "CelestiaUI v3.2.0 (Bedrock 1:1 Ore UI Dark)",
-            "description": "Full 1:1 parity with Java CelestiaUI 576x296 Ore UI Dark + live avatar + dynamic status + 38 Nautical icons",
+            "name": "CelestiaUI v3.2.1 (Bedrock 1:1 Ore UI Dark)",
+            "description": "Full 1:1 parity with Java CelestiaUI 576x296 Ore UI Dark (server_form_factory + strict stack_panel collection_index + live avatar + 38 Nautical icons)",
             "uuid": PACK_UUID,
             "version": PACK_VERSION,
             "min_engine_version": MIN_ENGINE,
