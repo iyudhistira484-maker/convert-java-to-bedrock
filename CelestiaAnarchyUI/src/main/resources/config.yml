@@ -1,13 +1,12 @@
-# CelestiaAnarchyUI v1.9.5 — Full-Body Java /profil Skin + SULTAN-FINAL Rank Badges + Tight BODY_W=468 + Bedrock v31
-# Fitur v1.9.5 (wajib pakai Java RP v1.9.1: CelestiaAnarchyUI-Java-RP-v1.9.1.zip!):
-#   - Java /profil left pedestal: FULL-BODY 48x96px front-view player skin (head+hat+torso+jacket+arms+legs,
-#     auto-detect slim/Alex, async cached via PlayerProfile / SkinsRestorer API / Mojang name lookup,
-#     with crisp full-body Steve/Alex fallback & honest label SKIN ASLI / SKIN DEFAULT)!
-#   - Java /profil rank badge: menampilkan TEXTURE RANK SULTAN-FINAL (U+E770..U+E77B) di panel kiri & kanan
+# CelestiaAnarchyUI v1.9.6 — Clean Java /profil Head + SULTAN-FINAL Rank Badges + Tight BODY_W=468 + Bedrock v32
+# Fitur v1.9.6 (kompatibel langsung dengan Java RP v1.9.0: CelestiaAnarchyUI-Java-RP-v1.9.0.zip!):
+#   - Java /profil left pedestal: kembali ke layout v1.9.4 yang bersih dengan muka skin player asli
+#     (1.21.11 ObjectContents.playerHead di dalam socket 20x20, tanpa glyph piksel px3_* sehingga tidak ada tofu box!).
+#   - Java /profil rank badge: tetap menampilkan TEXTURE RANK SULTAN-FINAL (U+E770..U+E77B) di panel kiri & kanan
 #     (mendukung deteksi langsung glyph %vault_prefix%, %luckperms_primary_group_name%, atau fallback [MEMBER])!
-#   - Tight BODY_W: 520 -> 468 (468 - 8 padding = 460 >= CANVAS_W=457) agar tidak wrap/scrollbar &
-#     garis fokus putih bawaan DialogScreen MC 1.21.11 tidak meluber jauh keluar panel!
-#   - Bedrock v31 ([1,0,35]): restore v16 modifications/insert_back merge pada server_form.json (RP terpisah v31)
+#   - Tight BODY_W: 468 (468 - 8 padding = 460 >= CANVAS_W=457) agar tidak wrap/scrollbar &
+#     garis fokus putih bawaan DialogScreen MC 1.21.11 rapat di frame!
+#   - Bedrock v32 ([1,0,36]): nineslice_size=0, sembunyikan scrollbar vanilla, footer rapi, skin pedestal presisi
 #   - /menu utama (Left-Rail logo bersih + AUCTION/ORDERS/BOUNTY/DUELS/SHARDS/RTP) + live status footer
 #   - SEMUA 5 tombol left-rail membuka halaman menu baru sendiri:
 #       SPAWN    -> §c§a§u§s (SPAWN UTAMA, AFK ZONE, DAFTAR WARPS, RTP ACAK)
@@ -26,7 +25,7 @@ prefix: "<#94BCFC><bold>ᴄᴇʟᴇꜱᴛɪᴀ</bold> <#DC5CEB><bold>ᴀɴᴀʀ�
 # Server Velocity tujuan untuk tombol [KE HUB]
 hub-server: "Hub"
 
-# Bedrock Cumulus title tags (JANGAN diubah — wajib cocok dengan ui/server_form.json v31)
+# Bedrock Cumulus title tags (JANGAN diubah — wajib cocok dengan ui/server_form.json v32)
 bedrock-tags:
   main: "§c§a§u§m"
   util: "§c§a§u§u"

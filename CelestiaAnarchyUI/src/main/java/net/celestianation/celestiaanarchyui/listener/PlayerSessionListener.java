@@ -35,12 +35,6 @@ public final class PlayerSessionListener implements Listener {
         if (plugin.bedrock().isBedrockPlayer(player)) {
             return;
         }
-        // Pre-warm full-body /profil skin cache async (20t delay so SkinsRestorer finishes applying on join)
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (player.isOnline()) {
-                plugin.skinCache().warmAsync(player);
-            }
-        }, 20L);
         AnarchyConfig cfg = plugin.anarchyConfig();
         if (!cfg.rpEnabled() || !AnarchyConfig.isSafeHttpUrl(cfg.rpUrl()) || !AnarchyConfig.isValidSha1(cfg.rpSha1())) {
             return;

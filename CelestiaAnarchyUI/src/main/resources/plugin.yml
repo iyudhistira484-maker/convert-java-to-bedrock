@@ -7,7 +7,6 @@ author: CelestiaNation
 softdepend:
   - floodgate
   - PlaceholderAPI
-  - SkinsRestorer
 
 commands:
   menu:

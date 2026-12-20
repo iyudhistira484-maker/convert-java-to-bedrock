@@ -19,6 +19,7 @@ import net.kyori.adventure.text.format.ShadowColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.object.ObjectContents;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.Statistic;
@@ -143,8 +144,6 @@ public final class JavaCanvasRenderer {
     private static final int CP_PROF_LB_BASE = 0xEC38;
     private static final int CP_PROF_TEAM_BASE = 0xEC3A;
     private static final char CP_HIT_136 = '\uEC3C';
-    // Pure-white 3x3 sub-band pixel-run glyphs (band*3 + wi for w=1,2,4 -> U+EC40..EC48, height=9, ascent=7)
-    private static final int CP_PX3_BASE = 0xEC40;
 
     private record Entry(String id, String label, String sub) {}
 
@@ -364,10 +363,9 @@ public final class JavaCanvasRenderer {
                 switchClick(() -> plugin.uiService().openMain(player)), tooltip("KEMBALI", "Kembali ke /menu utama"));
         b.button(CP_BTN_CLOSE, 20, OFF_X + 405, 1, 3, CP_HIT_19, closeClick(), tooltip("TUTUP", "Tekan ESC"));
 
-        // Gather clean sanitized live stats + real SULTAN-FINAL rank badge + cached full-body player skin
+        // Gather clean sanitized live stats + real SULTAN-FINAL rank badge
         String pName = truncate(player.getName(), 16);
         PlayerSnapshot.RankBadge badge = PlayerSnapshot.resolveRankBadge(plugin, player);
-        PlayerSkinCache.SkinSprite skin = plugin.skinCache().getOrWarm(player);
         String pTeam = truncate(PlayerSnapshot.resolveTeam(plugin, player), 22);
         String pBal = truncate(PlayerSnapshot.resolveBalance(plugin, player), 14);
         String pShards = truncate(PlayerSnapshot.resolveShards(plugin, player), 12);
@@ -382,16 +380,20 @@ public final class JavaCanvasRenderer {
         String combatStr = combatSecs > 0 ? "COMBAT (" + combatSecs + "s)" : "AMAN";
         TextColor combatCol = combatSecs > 0 ? COL_ORCHID : COL_ICE;
 
-        // Left portrait pedestal (sub_bg x=16..132, center=74 -> canvas x=OFF_X+74=84)
-        // Full-body 16x32 front-view skin rendered at 3x3 logical px = 48x96 px (x=60..108, rows 6..16!)
+        // Left portrait pedestal (x = OFF_X+16..132, center = OFF_X+74)
         final int pCenterX = OFF_X + 74;
-        final int skinX = pCenterX - (PlayerSkinCache.SKIN_W * 3) / 2;
-        int[][] skinPx = skin.pixels();
-        for (int r = 6; r <= 16; r++) {
-            b.skinRow(r, skinX, skinPx, (r - 6) * 3);
-        }
+        // Row 8: live player skin head (1.21.11 ObjectContents) dead-center inside glowing 20x20 socket!
+        // When profile has real textures (premium / SkinsRestorer), pass full Player SkinSource (instant, zero HTTP).
+        // When offline-mode has empty properties, send ONLY name so client can fetch Mojang skin & avoid Paper #13727 429 spam.
+        Component headObj = Component.object(
+                        player.getPlayerProfile().hasTextures()
+                                ? ObjectContents.playerHead(player)
+                                : ObjectContents.playerHead().name(player.getName()).hat(true).build())
+                .color(NamedTextColor.WHITE)
+                .shadowColor(ShadowColor.none());
+        b.inlineAt(8, pCenterX - 4, headObj, 9);
 
-        // Right stats box left margin (x = OFF_X+158=168, strictly left-aligned & 60px right of skin!)
+        // Right stats box left margin (x = OFF_X+158, strictly left-aligned!)
         final int sx = OFF_X + 158;
         int nameW = mcTextWidth(pName, true);
         b.textSegments(6, sx, seg(pName, COL_ICE, true));
@@ -425,19 +427,20 @@ public final class JavaCanvasRenderer {
                 seg("Status: ", COL_MUTED, false),
                 seg(combatStr, combatCol, false));
 
-        // Left portrait identity lines strictly under the boots (rows 18, 20, 22, 24; all x <= 118 << button x=154)
-        b.textSegments(18, pCenterX - mcTextWidth(pName, true) / 2,
+        // Left portrait identity lines (placed strictly on rows 11, 13, 15 where right stat_box is open space!)
+        b.textSegments(11, pCenterX - mcTextWidth(pName, true) / 2,
                 seg(pName, NamedTextColor.WHITE, true));
         if (badge.glyph() != 0) {
-            b.inlineAt(20, pCenterX - badge.advance() / 2, rankBadgeComp(badge), badge.advance());
+            b.inlineAt(13, pCenterX - badge.advance() / 2, rankBadgeComp(badge), badge.advance());
         } else {
-            b.textSegments(20, pCenterX - mcTextWidth(badge.fallbackText(), false) / 2,
+            b.textSegments(13, pCenterX - mcTextWidth(badge.fallbackText(), false) / 2,
                     seg(badge.fallbackText(), COL_ORCHID_HI, false));
         }
-        b.textSegments(22, pCenterX - mcTextWidth(combatStr, false) / 2,
+        b.textSegments(15, pCenterX - mcTextWidth(combatStr, false) / 2,
                 seg(combatStr, combatCol, false));
-        String skinLbl = skin.realSkin() ? "SKIN ASLI" : "SKIN DEFAULT";
-        b.textSegments(24, pCenterX - mcTextWidth(skinLbl, false) / 2,
+        // Emit crisp native "SKIN ASLI" label on row 23 (left x~55 << right button hitbox x=154)
+        String skinLbl = "SKIN ASLI";
+        b.textSegments(23, pCenterX - mcTextWidth(skinLbl, false) / 2,
                 seg(skinLbl, COL_MUTED, false));
 
         // Bottom-right 2x2 graphic tiles (exact Bedrock/Preview coords: x=144/288, y=170/204!)
@@ -910,54 +913,6 @@ public final class JavaCanvasRenderer {
             line(row).addComponent(comp, advance, x);
         }
 
-        void skinRow(int row, int skinX, int[][] skinPx, int yBase) {
-            Line ln = line(row);
-            for (int band = 0; band < 3; band++) {
-                int sy = yBase + band;
-                if (sy >= PlayerSkinCache.SKIN_H) {
-                    break;
-                }
-                int[] scan = skinPx[sy];
-                int c = 0;
-                while (c < PlayerSkinCache.SKIN_W) {
-                    int argb = scan[c];
-                    if ((argb >>> 24) == 0) {
-                        c++;
-                        continue;
-                    }
-                    int rgb = argb & 0x00FFFFFF;
-                    int run = 1;
-                    while (c + run < PlayerSkinCache.SKIN_W
-                            && (scan[c + run] >>> 24) != 0
-                            && (scan[c + run] & 0x00FFFFFF) == rgb) {
-                        run++;
-                    }
-                    int curX = skinX + c * 3;
-                    int rem = run;
-                    while (rem > 0) {
-                        int chunk;
-                        int wi;
-                        if (rem >= 4) {
-                            chunk = 4;
-                            wi = 2;
-                        } else if (rem >= 2) {
-                            chunk = 2;
-                            wi = 1;
-                        } else {
-                            chunk = 1;
-                            wi = 0;
-                        }
-                        int advance = chunk * 3;
-                        char cp = (char) (CP_PX3_BASE + band * 3 + wi);
-                        ln.addSkinRun(cp, advance, curX, TextColor.color(rgb));
-                        curX += advance;
-                        rem -= chunk;
-                    }
-                    c += run;
-                }
-            }
-        }
-
         void textSegments(int row, int x, TextSeg... segments) {
             Line ln = line(row);
             int curX = x;
@@ -1085,26 +1040,6 @@ public final class JavaCanvasRenderer {
             moveTo(x);
             buf.append(comp);
             cursor += advance;
-            if (cursor > maxCursor) {
-                maxCursor = cursor;
-            }
-        }
-
-        // Draws a pure-white 3x3*w sub-band glyph tinted to exact RGB, canceling MC's +1 glyph gap with \uEB10 (-1).
-        void addSkinRun(char cp, int logicalWidth, int x, TextColor color) {
-            used = true;
-            moveTo(x);
-            buf.append(Component.text(String.valueOf(cp))
-                    .font(FONT_CANVAS)
-                    .color(color)
-                    .shadowColor(ShadowColor.none())
-                    .decoration(TextDecoration.BOLD, false)
-                    .decoration(TextDecoration.ITALIC, false));
-            buf.append(Component.text("\uEB10")
-                    .font(FONT_SPACE)
-                    .decoration(TextDecoration.BOLD, false)
-                    .decoration(TextDecoration.ITALIC, false));
-            cursor += logicalWidth;
             if (cursor > maxCursor) {
                 maxCursor = cursor;
             }

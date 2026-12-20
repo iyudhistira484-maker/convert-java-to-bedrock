@@ -43,7 +43,7 @@ DIST_DIR = ANARCHY_ROOT / "dist"
 ANARCHY_LOGO_ZIP = DELIV_DIR / "CelestiaAnarchy-Logo-SULTAN-FINAL-ONLY-Java-RP.zip"
 HUB_BEDROCK_V16 = DELIV_DIR / "CelestiaNation-Hub-ALL-v16-DYN-BADGE-Bedrock-RP.mcpack"
 
-JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.9.1.zip"
+JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.9.0.zip"
 BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v32-ANARCHY-UI-Bedrock-RP.mcpack"
 
 TAG_MAIN = "§c§a§u§m"
@@ -771,23 +771,15 @@ def build_java_rp(sprites: Dict[str, Image.Image]) -> Path:
         add_tiled(0xEC10 + i * 2, f"info_{c['id']}", sprites[f"info_{c['id']}"], 2, 1, 42, 98 + (i // 2) * 48)
     add_tiled(0xEC20, "prof_banner", sprites["prof_banner"], 4, 1, 24, 0)
 
-    # Seamless unified Java /profil 460x270 frame (sub_bg + full-body portrait pedestal + stat_box_java, U+EC30..EC48)
+    # Seamless unified Java /profil 460x270 frame (sub_bg + portrait_box_java + stat_box_java, U+EC30..EC3C)
     prof_bg = sprites["sub_bg"].copy()
     pbox_j = rounded_rect((232, 364), 14, PAL["rail_bg"], outline=PAL["rail_rim"], border=2, ss=2)
-    # Recessed full-body 48x96 logical (96x192 @ 2x) skin pedestal bay (sub_bg x=44..104, y=53..155 -> pbox_j rel x=56..176, y=6..210)
-    bay_j = rounded_rect((120, 204), 10, (11, 8, 22, 255), outline=(40, 44, 74, 255), border=2, ss=2)
-    bd = ImageDraw.Draw(bay_j)
-    # Soft corner accent ticks framing the live player model
-    bd.rectangle([4, 4, 16, 6], fill=PAL["ice"])
-    bd.rectangle([4, 4, 6, 16], fill=PAL["ice"])
-    bd.rectangle([104, 4, 116, 6], fill=PAL["orchid"])
-    bd.rectangle([114, 4, 116, 16], fill=PAL["orchid"])
-    # Subtle glowing floor plinth oval directly under boots (sub_bg y=148..154 -> bay_j rel y=188..200)
-    bd.ellipse([14, 186, 106, 200], fill=(28, 36, 68, 255), outline=(88, 114, 178, 255), width=2)
-    pbox_j.alpha_composite(bay_j, (56, 6))
-    # Horizontal ice+orchid accent bar centered between row 22 AMAN (y=206) and row 24 SKIN ASLI/DEFAULT (y=217)
-    ImageDraw.Draw(pbox_j).rectangle([28, 322, 116, 324], fill=PAL["ice"])
-    ImageDraw.Draw(pbox_j).rectangle([118, 322, 204, 324], fill=PAL["orchid"])
+    # Compact glowing 20x20 logical (40x40 @ 2x) avatar socket framing live ObjectContents.playerHead on row 8 (y=72..80)!
+    sock_j = rounded_rect((40, 40), 8, PAL["socket"], outline=PAL["ice"], border=2, ss=2)
+    pbox_j.alpha_composite(sock_j, ((232 - 40) // 2, 32))
+    # Subtle corner accents framing identity lines (crisp "SKIN ASLI" label rendered via FONT_DEFAULT in Java, NOT blurred in 0.25x frame!)
+    ImageDraw.Draw(pbox_j).rectangle([28, 302, 116, 304], fill=PAL["ice"])
+    ImageDraw.Draw(pbox_j).rectangle([118, 302, 204, 304], fill=PAL["orchid"])
     prof_bg.alpha_composite(pbox_j, (32, 100))
 
     sbox_j = rounded_rect((560, 224), 12, PAL["rail_bg"], outline=PAL["rail_rim"], border=2, ss=2)
@@ -805,20 +797,11 @@ def build_java_rp(sprites: Dict[str, Image.Image]) -> Path:
     add_tiled(0xEC3A, "prof_team", sprites["prof_team"], 2, 1, 28, 204)
     add_glyph(0xEC3C, "hit_136", make_hit_rect(136, 9), 9, 0, pin=False)
 
-    # Pure-white 3x3 sub-band pixel-run glyphs (U+EC40..EC48, height=9, ascent=7) for full-body Java /profil skin.
-    # Each 3-px vertical band occupies rows 0..2, 3..5, or 6..8 of a 9px MC text row; tinted in Java with exact RGB + \uEB10 (-1).
-    for band in range(3):
-        for wi, w_units in enumerate((1, 2, 4)):
-            cp = 0xEC40 + band * 3 + wi
-            px_im = Image.new("RGBA", (3 * w_units, 9), (0, 0, 0, 0))
-            ImageDraw.Draw(px_im).rectangle([0, band * 3, 3 * w_units - 1, band * 3 + 2], fill=(255, 255, 255, 255))
-            add_glyph(cp, f"px3_b{band}_w{w_units}", px_im, 9, 0, pin=False)
-
     write_json(j_font / "canvas.json", {"providers": providers})
 
     mcmeta_path = java_root / "pack.mcmeta"
     mcmeta = json.loads(mcmeta_path.read_text(encoding="utf-8"))
-    mcmeta["pack"]["description"] = "Celestia Anarchy UI v1.9.1 (Full-Body /profil Skin + Rank Badges + v28)"
+    mcmeta["pack"]["description"] = "Celestia Anarchy UI v1.9.0 (Seamless /profil + Fixed Header Seam + Clean Team/Rank + v28)"
     write_json(mcmeta_path, mcmeta)
 
     out_zip = DELIV_DIR / JAVA_PACK_NAME
