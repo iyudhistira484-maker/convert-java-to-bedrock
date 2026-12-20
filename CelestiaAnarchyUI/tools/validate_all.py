@@ -13,8 +13,8 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO_ROOT = ROOT.parent
-JAVA_ZIP = REPO_ROOT / "deliverables" / "CelestiaAnarchyUI-Java-RP-v1.7.0.zip"
-BEDROCK_MCPACK = REPO_ROOT / "deliverables" / "CelestiaNation-Hub-ALL-v26-ANARCHY-UI-Bedrock-RP.mcpack"
+JAVA_ZIP = REPO_ROOT / "deliverables" / "CelestiaAnarchyUI-Java-RP-v1.8.0.zip"
+BEDROCK_MCPACK = REPO_ROOT / "deliverables" / "CelestiaNation-Hub-ALL-v27-ANARCHY-UI-Bedrock-RP.mcpack"
 PLUGIN_YML = ROOT / "src" / "main" / "resources" / "plugin.yml"
 CONFIG_YML = ROOT / "src" / "main" / "resources" / "config.yml"
 
@@ -95,9 +95,18 @@ def main() -> int:
         with zipfile.ZipFile(BEDROCK_MCPACK) as z:
             names = set(z.namelist())
             man = json.loads(z.read("manifest.json").decode("utf-8"))
-            if man["header"]["version"] != [1, 0, 30]:
+            if man["header"]["version"] != [1, 0, 31]:
                 errors.append(f"Unexpected Bedrock version: {man['header']['version']}")
             sf = json.loads(z.read("ui/server_form.json").decode("utf-8"))
+            # Verify v1.8.0 / v27 1:1 parity fixes
+            if "btn_info" not in json.dumps(sf["celestiaanarchy_menu_screen"]):
+                errors.append("celestiaanarchy_menu_screen missing header btn_info (index 11)!")
+            if "info_strip" not in json.dumps(sf["celestiaanarchy_info_screen"]):
+                errors.append("celestiaanarchy_info_screen not using baked info_strip!")
+            if "hub_banner" not in json.dumps(sf["celestiaanarchy_hub_screen"]):
+                errors.append("celestiaanarchy_hub_screen not using baked hub_banner!")
+            if "team_strip" not in json.dumps(sf["celestiaanarchy_team_screen"]):
+                errors.append("celestiaanarchy_team_screen not using baked team_strip!")
             lf_expr = sf["long_form"]["modifications"][0]["value"][1]["source_property_name"]
             for req_tag in ("§c§a§u§m", "§c§a§u§u", "§c§a§u§p", "§c§a§u§s", "§c§a§u§t", "§c§a§u§h", "§c§a§u§w", "§c§a§u§i",
                             "§c§h§u§b", "§c§h§u§i", "§c§h§u§w", "§b§c§e§m"):
@@ -116,9 +125,9 @@ def main() -> int:
                       "anarchy_warps_screen", "anarchy_info_screen"):
                 if r not in router_txt:
                     errors.append(f"Router missing {r}")
-            for ref in ("panel_bg", "sub_bg", "portrait_box", "stat_box", "hub_box", "team_box", "crest",
+            for ref in ("panel_bg", "sub_bg", "portrait_box", "stat_box", "hub_banner", "team_strip", "info_strip", "crest",
                         "right_title", "util_title", "prof_title", "spawn_title", "warps_title", "info_title", "team_title", "hub_title",
-                        "info_box",
+                        "btn_info", "btn_info_hover",
                         "btn_close", "btn_close_hover", "btn_back", "btn_back_hover",
                         "rail_spawn", "rail_team", "rail_profil", "rail_util", "rail_hub",
                         "card_auction", "card_orders", "card_bounty", "card_duels", "card_shards", "card_rtp",

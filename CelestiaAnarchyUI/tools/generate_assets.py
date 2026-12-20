@@ -43,8 +43,8 @@ DIST_DIR = ANARCHY_ROOT / "dist"
 ANARCHY_LOGO_ZIP = DELIV_DIR / "CelestiaAnarchy-Logo-SULTAN-FINAL-ONLY-Java-RP.zip"
 HUB_BEDROCK_V16 = DELIV_DIR / "CelestiaNation-Hub-ALL-v16-DYN-BADGE-Bedrock-RP.mcpack"
 
-JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.7.0.zip"
-BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v26-ANARCHY-UI-Bedrock-RP.mcpack"
+JAVA_PACK_NAME = "CelestiaAnarchyUI-Java-RP-v1.8.0.zip"
+BEDROCK_PACK_NAME = "CelestiaNation-Hub-ALL-v27-ANARCHY-UI-Bedrock-RP.mcpack"
 
 TAG_MAIN = "§c§a§u§m"
 TAG_UTIL = "§c§a§u§u"
@@ -223,7 +223,12 @@ def build_portrait_box() -> Image.Image:
 
 
 def build_stat_box() -> Image.Image:
-    return rounded_rect((284, 112), 10, PAL["rail_bg"], outline=PAL["rail_rim"], border=2, ss=2)
+    """560x224 @ 2x (280x112 logical) card with left brand bar (no horizontal line that could clip mobile #form_text)."""
+    w, h = 560, 224
+    im = rounded_rect((w, h), 12, PAL["rail_bg"], outline=PAL["rail_rim"], border=2, ss=2)
+    ImageDraw.Draw(im).rectangle([2, 24, 6, h - 24], fill=PAL["ice"])
+    ImageDraw.Draw(im).rectangle([2, h // 2, 6, h - 24], fill=PAL["orchid"])
+    return im
 
 
 def build_crest_block() -> Image.Image:
@@ -758,18 +763,59 @@ def build_java_rp(sprites: Dict[str, Image.Image]) -> Path:
     add_tiled(0xEAF0, "warp_overworld", sprites["warp_overworld"], 4, 1, 32, 202)
     add_glyph(0xEAF4, "hit_204", make_hit_rect(204, 9), 9, 0, pin=False)
 
-    # INFO & FITUR sub-screen (U+EC00..EC1B) + Java /profil header banner (U+EC20..EC23)
+    # INFO & FITUR sub-screen (U+EC00..EC1B)
     add_tiled(0xEC00, "info_title", sprites["info_title"], 2, 1, 20, 14)
     add_tiled(0xEC04, "info_strip", sprites["info_strip"], 4, 1, 44, 44)
     for i, c in enumerate(INFO_CARDS):
         add_tiled(0xEC10 + i * 2, f"info_{c['id']}", sprites[f"info_{c['id']}"], 2, 1, 42, 98 + (i // 2) * 48)
     add_tiled(0xEC20, "prof_banner", sprites["prof_banner"], 4, 1, 24, 0)
 
+    # Java /profil custom midnight-indigo header + 2x2 graphic buttons (U+EC30..EC3C)
+    hdr_padded = Image.new("RGBA", (920, 98), (0, 0, 0, 0))
+    hdr_bar = rounded_rect((880, 76), 16, PAL["bg"], outline=PAL["outer_rim"], border=3, ss=2)
+    ImageDraw.Draw(hdr_bar).rectangle([28, 3, 851, 5], fill=(143, 184, 250, 72))
+    ImageDraw.Draw(hdr_bar).rectangle([32, 70, 848, 72], fill=PAL["seam"])
+    ImageDraw.Draw(hdr_bar).rectangle([32, 70, 118, 73], fill=PAL["ice"])
+    ImageDraw.Draw(hdr_bar).rectangle([120, 70, 164, 73], fill=PAL["orchid"])
+    hdr_padded.alpha_composite(hdr_bar, (20, 22))
+    hdr_glyph = hdr_padded.resize((230, 25), Image.Resampling.LANCZOS)
+    used_cps.add(0xEC30)
+    hdr_glyph.save(j_tex / "prof_hdr_frame.png", optimize=True)
+    providers.append({
+        "type": "bitmap",
+        "file": "celestiaanarchy:font/canvas/prof_hdr_frame.png",
+        "ascent": 9,
+        "height": 49,
+        "chars": [chr(0xEC30)],
+    })
+
+    act_padded = Image.new("RGBA", (920, 188), (0, 0, 0, 0))
+    act_bar = rounded_rect((880, 160), 16, PAL["bg"], outline=PAL["outer_rim"], border=3, ss=2)
+    ImageDraw.Draw(act_bar).rectangle([28, 3, 851, 5], fill=(220, 92, 235, 62))
+    act_padded.alpha_composite(act_bar, (20, 22))
+    act_glyph = act_padded.resize((230, 47), Image.Resampling.LANCZOS)
+    used_cps.add(0xEC31)
+    act_glyph.save(j_tex / "prof_act_frame.png", optimize=True)
+    providers.append({
+        "type": "bitmap",
+        "file": "celestiaanarchy:font/canvas/prof_act_frame.png",
+        "ascent": 9,
+        "height": 94,
+        "chars": [chr(0xEC31)],
+    })
+
+    add_tiled(0xEC32, "prof_title", sprites["prof_title"], 2, 1, 20, 14)
+    add_tiled(0xEC34, "prof_settings", sprites["prof_settings"], 2, 1, 28, 10)
+    add_tiled(0xEC36, "prof_stats", sprites["prof_stats"], 2, 1, 28, 10)
+    add_tiled(0xEC38, "prof_lb", sprites["prof_lb"], 2, 1, 28, 44)
+    add_tiled(0xEC3A, "prof_team", sprites["prof_team"], 2, 1, 28, 44)
+    add_glyph(0xEC3C, "hit_136", make_hit_rect(136, 9), 9, 0, pin=False)
+
     write_json(j_font / "canvas.json", {"providers": providers})
 
     mcmeta_path = java_root / "pack.mcmeta"
     mcmeta = json.loads(mcmeta_path.read_text(encoding="utf-8"))
-    mcmeta["pack"]["description"] = "Celestia Anarchy UI v1.7.0 (9 Warps + Framed Info + 32 Official Mojang 1.21.11 Icons) + SULTAN-FINAL"
+    mcmeta["pack"]["description"] = "Celestia Anarchy UI v1.8.0 (1:1 Parity Java+Bedrock v27 + Custom /profil + 9 Warps + 32 Icons)"
     write_json(mcmeta_path, mcmeta)
 
     out_zip = DELIV_DIR / JAVA_PACK_NAME
@@ -957,7 +1003,20 @@ def _build_anarchy_bedrock_screens() -> dict:
                                                 "size": ["100%", 20],
                                                 "controls": [
                                                     {"title_img": {"type": "image", "texture": "textures/ui/celestiaanarchy/right_title", "size": [180, 20], "anchor_from": "left_middle", "anchor_to": "left_middle"}},
-                                                    {"close_btn@server_form.celestiaanarchy_close_button": {"anchor_from": "right_middle", "anchor_to": "right_middle"}},
+                                                    {
+                                                        "h_actions": {
+                                                            "type": "stack_panel",
+                                                            "orientation": "horizontal",
+                                                            "size": [68, 19],
+                                                            "anchor_from": "right_middle",
+                                                            "anchor_to": "right_middle",
+                                                            "controls": [
+                                                                btn_ctrl(11, "btn_info", 44, 19),
+                                                                gx(5),
+                                                                {"close_btn@server_form.celestiaanarchy_close_button": {}},
+                                                            ],
+                                                        }
+                                                    },
                                                 ],
                                             }
                                         },
@@ -974,12 +1033,12 @@ def _build_anarchy_bedrock_screens() -> dict:
                                 "live_footer": {
                                     "type": "label",
                                     "text": "#form_text",
-                                    "font_scale_factor": 0.72,
+                                    "font_scale_factor": 0.70,
                                     "color": [0.60, 0.61, 0.73],
                                     "shadow": True,
                                     "anchor_from": "bottom_middle",
                                     "anchor_to": "bottom_middle",
-                                    "offset": [56, -3],
+                                    "offset": [56, -4],
                                     "layer": 5,
                                     "bindings": [{"binding_name": "#form_text"}],
                                 }
@@ -1140,8 +1199,8 @@ def _build_anarchy_bedrock_screens() -> dict:
                                                                         "stats_label": {
                                                                             "type": "label",
                                                                             "text": "#form_text",
-                                                                            "font_scale_factor": 0.90,
-                                                                            "size": ["100% - 20px", "100% - 14px"],
+                                                                            "font_scale_factor": 0.80,
+                                                                            "size": ["100% - 24px", "100% - 16px"],
                                                                             "anchor_from": "center",
                                                                             "anchor_to": "center",
                                                                             "color": [0.94, 0.95, 0.99],
@@ -1280,17 +1339,19 @@ def _build_anarchy_bedrock_screens() -> dict:
                                     {
                                         "team_info_card": {
                                             "type": "image",
-                                            "texture": "textures/ui/celestiaanarchy/team_box",
+                                            "texture": "textures/ui/celestiaanarchy/team_strip",
                                             "size": [408, 34],
                                             "controls": [{
-                                                "team_info_label": {
+                                                "team_live_badge": {
                                                     "type": "label",
                                                     "text": "#form_text",
-                                                    "font_scale_factor": 0.85,
-                                                    "size": ["100% - 20px", "100% - 8px"],
-                                                    "anchor_from": "center",
-                                                    "anchor_to": "center",
-                                                    "color": [0.94, 0.95, 0.99],
+                                                    "font_scale_factor": 0.74,
+                                                    "size": [144, 18],
+                                                    "text_alignment": "right",
+                                                    "anchor_from": "right_middle",
+                                                    "anchor_to": "right_middle",
+                                                    "offset": [-12, 0],
+                                                    "color": [0.58, 0.74, 0.99],
                                                     "shadow": True,
                                                     "layer": 5,
                                                     "bindings": [{"binding_name": "#form_text"}],
@@ -1361,22 +1422,8 @@ def _build_anarchy_bedrock_screens() -> dict:
                                     {
                                         "hub_info_card": {
                                             "type": "image",
-                                            "texture": "textures/ui/celestiaanarchy/hub_box",
+                                            "texture": "textures/ui/celestiaanarchy/hub_banner",
                                             "size": [408, 92],
-                                            "controls": [{
-                                                "hub_info_label": {
-                                                    "type": "label",
-                                                    "text": "#form_text",
-                                                    "font_scale_factor": 0.92,
-                                                    "size": ["100% - 28px", "100% - 18px"],
-                                                    "anchor_from": "center",
-                                                    "anchor_to": "center",
-                                                    "color": [0.94, 0.95, 0.99],
-                                                    "shadow": True,
-                                                    "layer": 5,
-                                                    "bindings": [{"binding_name": "#form_text"}],
-                                                }
-                                            }],
                                         }
                                     },
                                     gy(20),
@@ -1497,24 +1544,8 @@ def _build_anarchy_bedrock_screens() -> dict:
                                     {
                                         "info_box": {
                                             "type": "image",
-                                            "texture": "textures/ui/celestiaanarchy/info_box",
+                                            "texture": "textures/ui/celestiaanarchy/info_strip",
                                             "size": [408, 44],
-                                            "controls": [
-                                                {
-                                                    "info_text": {
-                                                        "type": "label",
-                                                        "text": "#form_text",
-                                                        "color": [0.78, 0.87, 1.0],
-                                                        "font_scale_factor": 0.68,
-                                                        "size": [384, 34],
-                                                        "text_alignment": "left",
-                                                        "anchor_from": "center",
-                                                        "anchor_to": "center",
-                                                        "layer": 5,
-                                                        "bindings": [{"binding_name": "#form_text"}],
-                                                    }
-                                                }
-                                            ],
                                         }
                                     },
                                     gy(10),
@@ -1544,7 +1575,7 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
         im.save(tex_dir / f"{key}.png", optimize=True)
     write_json(tex_dir / "panel_bg.json", {"nineslice_size": 16, "base_size": [880, 496]})
     write_json(tex_dir / "sub_bg.json", {"nineslice_size": 16, "base_size": [880, 496]})
-    write_json(tex_dir / "stat_box.json", {"nineslice_size": 10, "base_size": [284, 112]})
+    write_json(tex_dir / "stat_box.json", {"nineslice_size": 0, "base_size": [560, 224]})
     write_json(tex_dir / "hub_box.json", {"nineslice_size": 10, "base_size": [408, 92]})
     write_json(tex_dir / "team_box.json", {"nineslice_size": 10, "base_size": [408, 34]})
 
@@ -1575,10 +1606,10 @@ def build_merged_bedrock_v21(sprites: Dict[str, Image.Image]) -> Path:
 
     man_path = b_root / "manifest.json"
     man = json.loads(man_path.read_text(encoding="utf-8"))
-    man["header"]["name"] = "Celestia Nation Hub ALL v26"
-    man["header"]["description"] = "Celestia Anarchy v1.7.0 (9 Warps + Framed Info + 32 Official Mojang 1.21.11 Icons) + SULTAN-FINAL"
-    man["header"]["version"] = [1, 0, 30]
-    man["modules"][0]["version"] = [1, 0, 30]
+    man["header"]["name"] = "Celestia Nation Hub ALL v27"
+    man["header"]["description"] = "Celestia Anarchy v1.8.0 (1:1 Parity Java+Bedrock v27 + INFO btn + Baked Banners + 9 Warps)"
+    man["header"]["version"] = [1, 0, 31]
+    man["modules"][0]["version"] = [1, 0, 31]
     write_json(man_path, man)
 
     out_mcpack = DELIV_DIR / BEDROCK_PACK_NAME
@@ -1624,7 +1655,7 @@ def build_preview(sprites: Dict[str, Image.Image]) -> Path:
     canvas = Image.new("RGBA", (pw, ph), (9, 7, 17, 255))
 
     # 1) Main /menu
-    draw_mc_text(canvas, 40, 24, "1. /MENU UTAMA V1.7.0  ·  8 HALAMAN LENGKAP + 9 WARPS + INFO",
+    draw_mc_text(canvas, 40, 24, "1. /MENU UTAMA V1.8.0  ·  1:1 PARITY JAVA + BEDROCK V27 (+ INFO BTN)",
                  PAL["ice_hi"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2))
     ox, oy = 40, 52
     canvas.alpha_composite(sprites["panel_bg"], (ox, oy))
@@ -1642,7 +1673,10 @@ def build_preview(sprites: Dict[str, Image.Image]) -> Path:
         canvas.alpha_composite(sprites[key], (ox + 260 + col * 304, oy + 84 + row * 148))
     for i, c in enumerate(COMPACT_CARDS):
         canvas.alpha_composite(sprites[f"card_{c['id']}"], (ox + 260 + i * 304, oy + 380))
-    draw_mc_text(canvas, 40, 558, "42 ONLINE  ·  24MS  ·  USD 125.4K  ·  1,850 SHARDS  ·  AMAN",
+    # Exact match with Bedrock live_footer (offset [56, -4] inside 14px bottom band of panel_bg!)
+    foot_txt = "42 ONLINE · 24MS · USD 125.4K · 1,850 SHARDS · AMAN"
+    fw = measure_mc_text(foot_txt, scale=1, tracking=1)
+    draw_mc_text(canvas, ox + 556 - fw // 2, oy + 477, foot_txt,
                  PAL["muted"], scale=1, shadow=PAL["shadow"], shadow_offset=(0, 1), tracking=1)
 
     # 2) UTILITAS 2x4 sub-screen
@@ -1677,26 +1711,22 @@ def build_preview(sprites: Dict[str, Image.Image]) -> Path:
         head = load_mc_icon("profil", 96)
         canvas.alpha_composite(head, (ox + 32 + 68, oy + 190))
 
-    # Right stats card (560x224) + 2x2 actions
-    stat_box = rounded_rect((560, 224), 12, PAL["rail_bg"], outline=PAL["rail_rim"], border=2, ss=2)
-    canvas.alpha_composite(stat_box, (ox + 288, oy + 100))
-    ImageDraw.Draw(canvas).rectangle([ox + 312, oy + 152, ox + 824, oy + 153], fill=PAL["seam"])
-    draw_mc_text(canvas, ox + 314, oy + 120, "IYUDHISTIRA", PAL["text"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
-    draw_mc_text(canvas, ox + 516, oy + 120, "OWNER", PAL["orchid_hi"], scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
-    draw_mc_text(canvas, ox + 668, oy + 122, "TEAM: CELESTIA", PAL["ice"], scale=1, tracking=1)
-
-    rows = [
-        ("SALDO",   "USD 125.4K",    PAL["ice_hi"],    "SHARDS",  "1,850",      PAL["orchid_hi"]),
-        ("KILLS",   "34",            PAL["text"],      "DEATHS",  "7",          PAL["text"]),
-        ("KDR",     "4.86",          PAL["ice_hi"],    "PLAYTIME","48 JAM",     PAL["muted"]),
-        ("PING",    "24MS",          PAL["ice"],       "ONLINE",  "42 PEMAIN",  PAL["muted"]),
+    # Right stats card (560x224 = EXACT shared stat_box sprite + EXACT synced profile-lines!)
+    canvas.alpha_composite(sprites["stat_box"], (ox + 288, oy + 100))
+    p_lines = [
+        ("IYUDHISTIRA  OWNER  ·  TEAM: CELESTIA", PAL["ice_hi"]),
+        (None, PAL["seam"]),
+        ("SALDO: USD 125.4K   ·   SHARDS: 1,850", PAL["text"]),
+        ("KILLS: 34  ·  DEATHS: 7  (KDR 4.86)", PAL["text"]),
+        ("PING: 24MS  ·  ONLINE: 42  ·  48 JAM", PAL["muted"]),
+        ("STATUS: AMAN", PAL["ice"]),
     ]
-    for r_idx, (k1, v1, c1, k2, v2, c2) in enumerate(rows):
-        ry = oy + 170 + r_idx * 36
-        draw_mc_text(canvas, ox + 314, ry, f"{k1}:", PAL["subtle"], scale=1, tracking=1)
-        draw_mc_text(canvas, ox + 392, ry - 4, v1, c1, scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
-        draw_mc_text(canvas, ox + 586, ry, f"{k2}:", PAL["subtle"], scale=1, tracking=1)
-        draw_mc_text(canvas, ox + 676, ry - 4, v2, c2, scale=2, shadow=PAL["shadow"], shadow_offset=(0, 2), tracking=1)
+    for r_idx, (line_txt, col) in enumerate(p_lines):
+        if line_txt is None:
+            ImageDraw.Draw(canvas).rectangle([ox + 318, oy + 122 + r_idx * 30 + 6, ox + 818, oy + 122 + r_idx * 30 + 7], fill=col)
+        else:
+            draw_mc_text(canvas, ox + 318, oy + 122 + r_idx * 30, line_txt, col, scale=1,
+                         shadow=PAL["shadow"], shadow_offset=(0, 1), tracking=1)
 
     canvas.alpha_composite(sprites["prof_settings"], (ox + 288, oy + 340))
     canvas.alpha_composite(sprites["prof_stats_hover"], (ox + 576, oy + 340))
@@ -1726,6 +1756,10 @@ def build_preview(sprites: Dict[str, Image.Image]) -> Path:
     canvas.alpha_composite(sprites["btn_back"], (ox + 656, oy + 28))
     canvas.alpha_composite(sprites["btn_close"], (ox + 810, oy + 28))
     canvas.alpha_composite(sprites["team_strip"], (ox + 32, oy + 88))
+    tbadge = "TEAM: CELESTIA"
+    tbw = measure_mc_text(tbadge, scale=1, tracking=1)
+    draw_mc_text(canvas, ox + 32 + 816 - 24 - tbw, oy + 88 + 24, tbadge, PAL["ice_hi"], scale=1,
+                 shadow=PAL["shadow"], shadow_offset=(0, 1), tracking=1)
     for i, c in enumerate(TEAM_CARDS):
         col, row = i % 2, i // 2
         key = f"{c['id']}_hover" if i == 0 else c["id"]
@@ -1771,7 +1805,7 @@ def build_preview(sprites: Dict[str, Image.Image]) -> Path:
         key = f"info_{c['id']}_hover" if c["id"] == "discord" else f"info_{c['id']}"
         canvas.alpha_composite(sprites[key], (ox + 32 + col * 420, oy + 196 + row * 96))
 
-    draw_mc_text(canvas, 40, 2248, "V1.7.0: 8 HALAMAN CUSTOM  ·  9/9 WARPS  ·  32 IKON RESMI MOJANG 1.21.11  ·  PL-HIDE & DONUTCORE CONFIG FIXED",
+    draw_mc_text(canvas, 40, 2248, "V1.8.0 (1:1 PARITY): INFO BTN + BAKED BANNERS + CUSTOM JAVA /PROFIL  ·  ENGINE DIFF: JAVA TOOLTIP/64PX HEAD/TUTUP VS BEDROCK HOVER/FULL-BODY SKIN",
                  PAL["subtle"], scale=1, tracking=1)
 
     PREVIEW_OUT.parent.mkdir(parents=True, exist_ok=True)

@@ -1,5 +1,5 @@
-# CelestiaAnarchyUI v1.7.0 — Config Ringkas & Siap Pakai (8 Custom Pages + 9/9 Warps + Framed Info)
-# Fitur v1.7.0:
+# CelestiaAnarchyUI v1.8.0 — Config Ringkas & Siap Pakai (1:1 Parity Java + Bedrock v27)
+# Fitur v1.8.0:
 #   - /menu utama (Left-Rail logo bersih + AUCTION/ORDERS/BOUNTY/DUELS/SHARDS/RTP) + live status footer
 #   - SEMUA 5 tombol left-rail membuka halaman menu baru sendiri:
 #       SPAWN    -> §c§a§u§s (SPAWN UTAMA, AFK ZONE, DAFTAR WARPS, RTP ACAK)
@@ -18,7 +18,7 @@ prefix: "<#94BCFC><bold>ᴄᴇʟᴇꜱᴛɪᴀ</bold> <#DC5CEB><bold>ᴀɴᴀʀ�
 # Server Velocity tujuan untuk tombol [KE HUB]
 hub-server: "Hub"
 
-# Bedrock Cumulus title tags (JANGAN diubah — wajib cocok dengan ui/server_form.json v26)
+# Bedrock Cumulus title tags (JANGAN diubah — wajib cocok dengan ui/server_form.json v27)
 bedrock-tags:
   main: "§c§a§u§m"
   util: "§c§a§u§u"
@@ -101,12 +101,11 @@ commands:
 # Baris halaman PROFIL (mendukung placeholder internal {name}, {rank}, {team}, {balance},
 # {shards}, {kills}, {deaths}, {kdr}, {playtime}, {ping}, {online}, {combat} + PlaceholderAPI)
 profile-lines:
-  - "<#94BCFC><bold>{name}</bold>  {rank}"
-  - "<#9A9CBA>Team: <#C6DEFF>{team}"
-  - "<dark_gray>────────────────────"
-  - "<#9A9CBA>Saldo: <#8FB8FA>${balance}  <dark_gray>•  <#9A9CBA>Shards: <#DC5CEB>{shards}"
-  - "<#9A9CBA>PvP: <white>{kills} Kills <dark_gray>/ <white>{deaths} Deaths <dark_gray>(<#F4B8FF>KDR {kdr}<dark_gray>)"
-  - "<#9A9CBA>Koneksi: <#94BCFC>{ping}ms <dark_gray>• <#9A9CBA>{online} Online <dark_gray>• <#C6DEFF>{playtime} jam"
+  - "<#94BCFC><bold>{name}</bold>  <#DC5CEB>{rank}  <dark_gray>•  <#9A9CBA>Team: <#C6DEFF>{team}"
+  - "<dark_gray>────────────────────────"
+  - "<#9A9CBA>Saldo: <#8FB8FA>${balance}   <dark_gray>•   <#9A9CBA>Shards: <#DC5CEB>{shards}"
+  - "<#9A9CBA>Kills: <white>{kills}   <dark_gray>•   <#9A9CBA>Deaths: <white>{deaths}   <dark_gray>(<#F4B8FF>KDR {kdr}<dark_gray>)"
+  - "<#9A9CBA>Ping: <#94BCFC>{ping}ms   <dark_gray>•   <#9A9CBA>Online: <white>{online}   <dark_gray>•   <#C6DEFF>{playtime} jam"
   - "<#9A9CBA>Status: {combat}"
 
 # Baris halaman Aturan & Panduan Singkat

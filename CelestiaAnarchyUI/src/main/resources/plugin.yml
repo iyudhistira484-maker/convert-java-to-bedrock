@@ -2,7 +2,7 @@ name: CelestiaAnarchyUI
 version: '${version}'
 main: net.celestianation.celestiaanarchyui.CelestiaAnarchyUIPlugin
 api-version: '1.21'
-description: Signature midnight-indigo /menu with 8 custom pages (5/5 rail sub-pages + 9/9 warps + framed Info & Fitur), live 3D skin /profil, and 32 official Mojang 1.21.11 icons (Java 1.21.11 + Bedrock v26).
+description: Signature midnight-indigo /menu with 8 custom pages (1:1 parity across Java 1.21.11 + Bedrock v27), live 3D skin /profil with custom 2x2 buttons, 9/9 warps, and 32 official Mojang 1.21.11 icons.
 author: CelestiaNation
 softdepend:
   - floodgate

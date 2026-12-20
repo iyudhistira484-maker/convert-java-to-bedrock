@@ -33,15 +33,15 @@ import java.util.List;
 import java.util.TreeMap;
 
 /**
- * CelestiaAnarchyUI v1.7.0 Java 1.21.11 Canvas Renderer:
- *   - Main /menu (U+EA00..EA63) : Left-Rail real logo + 2-column Split Board + live status footer
+ * CelestiaAnarchyUI v1.8.0 Java 1.21.11 Canvas Renderer (1:1 parity with Bedrock v27 & Preview):
+ *   - Main /menu (U+EA00..EA63) : Left-Rail real logo + 2-column Split Board + [INFO] + [x] + live status footer
  *   - UTILITAS   (U+EA70..EA91) : 2x4 DonutCore utility grid (WARPS -> openWarps(UTIL)) + [KEMBALI] + [x]
  *   - SPAWN      (U+EAA0..EAAB) : 2x2 fast destinations (Spawn, AFK Zone, Daftar Warps -> openWarps(SPAWN), RTP) + [KEMBALI] + [x]
- *   - TEAM       (U+EAB0..EABF) : Info strip + 2x2 DonutCore Team actions + [KEMBALI] + [x]
- *   - KE HUB     (U+EAC0..EACB) : Confirmation banner + [PINDAH KE HUB] / [BATAL] + [KEMBALI] + [x]
+ *   - TEAM       (U+EAB0..EABF) : Baked team_strip + live badge + 2x2 DonutCore Team actions + [KEMBALI] + [x]
+ *   - KE HUB     (U+EAC0..EACB) : Baked hub_banner + [PINDAH KE HUB] / [BATAL] + [KEMBALI] + [x]
  *   - WARPS      (U+EAD0..EAF4) : 4x2 warps + full-width OVERWORLD (9/9) + context-aware [KEMBALI] + [x]
- *   - INFO/FITUR (U+EC00..EC1B) : Framed summary strip + 2x3 quick actions (nv, discord, media, rules, worth, billford) + [KEMBALI] + [x]
- *   - PROFIL     (U+EC20..EC23) : Custom banner header + native 3D player skin head (DialogBody.item) + stats + 2x2 buttons
+ *   - INFO/FITUR (U+EC00..EC1B) : Baked info_strip + 2x3 quick actions (nv, discord, media, rules, worth, billford) + [KEMBALI] + [x]
+ *   - PROFIL     (U+EC30..EC3C) : Custom prof_header ([KEMBALI]+[x]) + 64x64 live 3D PLAYER_HEAD + synced profile-lines + custom 2x2 graphic buttons
  *
  * Frame origin alignment (0.00px exact):
  *   - Line 0 alone: mask (460x270, ascent=9, height=270), frame placed at (+10, +11).
@@ -54,7 +54,7 @@ public final class JavaCanvasRenderer {
     private static final int BODY_W = 458;
     private static final int OFF_X = 10;
     private static final int LAST_ROW = 27;
-    private static final int EXIT_WIDTH = 104;
+    private static final int EXIT_WIDTH = 56;
 
     private static final Key FONT_SPACE = Key.key("celestiaanarchy", "space");
     private static final Key FONT_CANVAS = Key.key("celestiaanarchy", "canvas");
@@ -120,12 +120,20 @@ public final class JavaCanvasRenderer {
     private static final int CP_WARP_OVERWORLD_BASE = 0xEAF0;
     private static final char CP_HIT_204 = '\uEAF4';
 
-    // INFO & FITUR sub-screen codepoints (U+EC00..EC1B) + Java /profil header banner (U+EC20..EC23)
+    // INFO & FITUR sub-screen codepoints (U+EC00..EC1B) + Java /profil custom frame parts (U+EC20..EC3C)
     private static final char CP_INFO_TITLE_L = '\uEC00';
     private static final char CP_INFO_TITLE_R = '\uEC01';
     private static final int CP_INFO_STRIP_BASE = 0xEC04;
     private static final int CP_INFO_BASE = 0xEC10;
-    private static final int CP_PROF_BANNER_BASE = 0xEC20;
+    private static final char CP_PROF_HDR_MASK = '\uEC30';
+    private static final char CP_PROF_ACT_MASK = '\uEC31';
+    private static final char CP_PROF_TITLE_L = '\uEC32';
+    private static final char CP_PROF_TITLE_R = '\uEC33';
+    private static final int CP_PROF_SETTINGS_BASE = 0xEC34;
+    private static final int CP_PROF_STATS_BASE = 0xEC36;
+    private static final int CP_PROF_LB_BASE = 0xEC38;
+    private static final int CP_PROF_TEAM_BASE = 0xEC3A;
+    private static final char CP_HIT_136 = '\uEC3C';
 
     private record Entry(String id, String label, String sub) {}
 
@@ -266,7 +274,7 @@ public final class JavaCanvasRenderer {
 
         Component canvas = b.build(BODY_W - 8, LAST_ROW, CP_MASK);
         Component liveFooter = MM.deserialize(PlayerSnapshot.apply(plugin, player, cfg.liveStatusFormat()));
-        showDialog(player, cfg.title(), List.of(
+        showDialog(player, "", List.of(
                 DialogBody.plainMessage(canvas, BODY_W),
                 DialogBody.plainMessage(liveFooter, BODY_W)
         ), null);
@@ -305,25 +313,15 @@ public final class JavaCanvasRenderer {
 
         Component canvas = b.build(BODY_W - 8, LAST_ROW, CP_UTIL_MASK);
         Component liveFooter = MM.deserialize(PlayerSnapshot.apply(plugin, player, cfg.liveStatusFormat()));
-        showDialog(player, "Utilitas — " + cfg.title(), List.of(
+        showDialog(player, "", List.of(
                 DialogBody.plainMessage(canvas, BODY_W),
                 DialogBody.plainMessage(liveFooter, BODY_W)
         ), null);
     }
 
     public void openProfile(Player player) {
-        // Optional cohesive midnight-indigo banner above native 3D player skin head (offline-safe!)
-        List<DialogBody> bodies = new ArrayList<>();
-        if (plugin.hasLoadedPack(player.getUniqueId())) {
-            TextComponent.Builder banner = Component.text();
-            for (int k = 0; k < 4; k++) {
-                banner.append(Component.text(String.valueOf((char) (CP_PROF_BANNER_BASE + k)))
-                        .font(FONT_CANVAS)
-                        .color(NamedTextColor.WHITE)
-                        .shadowColor(ShadowColor.none()));
-            }
-            bodies.add(DialogBody.plainMessage(banner.build(), 380));
-        }
+        AnarchyConfig cfg = plugin.anarchyConfig();
+        boolean useCustomPack = plugin.hasLoadedPack(player.getUniqueId());
 
         ItemStack head = new ItemStack(Material.PLAYER_HEAD);
         head.editMeta(SkullMeta.class, meta -> {
@@ -332,31 +330,69 @@ public final class JavaCanvasRenderer {
                     .decoration(TextDecoration.ITALIC, false));
         });
 
-        PlainMessageDialogBody identityHeader = DialogBody.plainMessage(
-                MM.deserialize(PlayerSnapshot.apply(plugin, player,
-                        "<#94BCFC><bold>{name}</bold>  {rank}\n<#9A9CBA>Team: <#C6DEFF>{team}   <dark_gray>•   <#9A9CBA>Status: {combat}")),
-                260
-        );
-
+        // Synced exact profile-lines from config.yml (identical text & order across Java, Bedrock & Preview!)
+        List<String> lines = cfg.profileLines();
         TextComponent.Builder stats = Component.text();
-        stats.append(MM.deserialize(PlayerSnapshot.apply(plugin, player,
-                "<dark_gray>──────────────────────────────\n"
-                        + "<#9A9CBA>Saldo: <#8FB8FA>${balance}   <dark_gray>•   <#9A9CBA>Shards: <#DC5CEB>{shards}\n"
-                        + "<#9A9CBA>PvP: <white>{kills} Kills <dark_gray>/ <white>{deaths} Deaths <dark_gray>(<#F4B8FF>KDR {kdr}<dark_gray>)\n"
-                        + "<#9A9CBA>Koneksi: <#94BCFC>{ping}ms <dark_gray>• <#9A9CBA>{online} Online <dark_gray>• <#C6DEFF>{playtime} jam\n"
-                        + "<dark_gray>──────────────────────────────")));
+        for (int i = 0; i < lines.size(); i++) {
+            if (i > 0) {
+                stats.append(Component.newline());
+            }
+            stats.append(MM.deserialize(PlayerSnapshot.apply(plugin, player, lines.get(i))));
+        }
+        PlainMessageDialogBody statsBody = DialogBody.plainMessage(stats.build(), 320);
 
-        bodies.add(DialogBody.item(head, identityHeader, false, true, 48, 48));
-        bodies.add(DialogBody.plainMessage(stats.build(), 340));
+        if (!useCustomPack) {
+            List<ActionButton> buttons = List.of(
+                    actionBtn("SETTINGS", COL_ICE, () -> actions.runCommand(player, "settings")),
+                    actionBtn("STATS ASLI", COL_ICE, () -> actions.runCommand(player, "stats")),
+                    actionBtn("LEADERBOARD", COL_ORCHID, () -> actions.runCommand(player, "lb")),
+                    switchBtn("TEAM", COL_ICE, () -> plugin.uiService().openTeam(player)),
+                    switchBtn("« Kembali ke /menu", COL_ORCHID, () -> plugin.uiService().openMain(player))
+            );
+            showDialog(player, "Profil Pemain — " + player.getName(),
+                    List.of(DialogBody.item(head, statsBody, false, true, 64, 64)), buttons);
+            return;
+        }
 
-        List<ActionButton> buttons = List.of(
-                actionBtn("SETTINGS", COL_ICE, () -> actions.runCommand(player, "settings")),
-                actionBtn("STATS ASLI", COL_ICE, () -> actions.runCommand(player, "stats")),
-                actionBtn("LEADERBOARD", COL_ORCHID, () -> actions.runCommand(player, "lb")),
-                switchBtn("TEAM", COL_ICE, () -> plugin.uiService().openTeam(player)),
-                switchBtn("« Kembali ke /menu", COL_ORCHID, () -> plugin.uiService().openMain(player))
-        );
-        showDialog(player, "Profil Pemain — " + player.getName(), bodies, buttons);
+        // Custom midnight-indigo header bar matching sub_bg (prof_title + clickable [KEMBALI] + [x])
+        CanvasBuilder hdr = new CanvasBuilder();
+        hdr.sprite(CP_PROF_TITLE_L, 91, OFF_X + 16, null, null);
+        hdr.sprite(CP_PROF_TITLE_R, 91, OFF_X + 106, null, null);
+        hdr.button(CP_BTN_BACK, 71, OFF_X + 328, 1, 3, CP_HIT_70,
+                switchClick(() -> plugin.uiService().openMain(player)), tooltip("KEMBALI", "Kembali ke /menu utama"));
+        hdr.button(CP_BTN_CLOSE, 20, OFF_X + 405, 1, 3, CP_HIT_19, closeClick(), tooltip("TUTUP", "Tekan ESC"));
+
+        // Custom 2x2 graphic button panel (identical textures to Bedrock & Preview — zero grey vanilla buttons!)
+        CanvasBuilder act = new CanvasBuilder();
+        int leftX = OFF_X + 78;
+        int rightX = OFF_X + 226;
+        addProfTile(act, CP_PROF_SETTINGS_BASE, leftX, 10,
+                closeAndRunClick(() -> actions.runCommand(player, "settings")),
+                tooltip("SETTINGS", "Pengaturan akun & preferensi"));
+        addProfTile(act, CP_PROF_STATS_BASE, rightX, 10,
+                closeAndRunClick(() -> actions.runCommand(player, "stats")),
+                tooltip("STATS ASLI", "Lihat statistik detail server"));
+        addProfTile(act, CP_PROF_LB_BASE, leftX, 44,
+                closeAndRunClick(() -> actions.runCommand(player, "lb")),
+                tooltip("LEADERBOARD", "Peringkat pemain teratas"));
+        addProfTile(act, CP_PROF_TEAM_BASE, rightX, 44,
+                switchClick(() -> plugin.uiService().openTeam(player)),
+                tooltip("TEAM", "Buka Menu Team & markas"));
+
+        showDialog(player, "", List.of(
+                DialogBody.plainMessage(hdr.build(BODY_W - 8, 4, CP_PROF_HDR_MASK), BODY_W),
+                DialogBody.item(head, statsBody, false, true, 64, 64),
+                DialogBody.plainMessage(act.build(BODY_W - 8, 8, CP_PROF_ACT_MASK), BODY_W)
+        ), null);
+    }
+
+    private static void addProfTile(CanvasBuilder cb, int baseCp, int x, int y,
+                                    ClickEvent click, HoverEvent<Component> tip) {
+        cb.sprite((char) baseCp, 69, x, click, tip);
+        cb.sprite((char) (baseCp + 1), 69, x + 68, click, tip);
+        for (int r = Math.max(1, y / 9); r <= (y + 27) / 9; r++) {
+            cb.hitRow(r, x, CP_HIT_136, 137, click, tip);
+        }
     }
 
     public void openSpawn(Player player, boolean useCustomPack) {
@@ -390,7 +426,7 @@ public final class JavaCanvasRenderer {
 
         Component canvas = b.build(BODY_W - 8, LAST_ROW, CP_UTIL_MASK);
         Component liveFooter = MM.deserialize(PlayerSnapshot.apply(plugin, player, cfg.liveStatusFormat()));
-        showDialog(player, "Spawn & Lokasi — " + cfg.title(), List.of(
+        showDialog(player, "", List.of(
                 DialogBody.plainMessage(canvas, BODY_W),
                 DialogBody.plainMessage(liveFooter, BODY_W)
         ), null);
@@ -451,7 +487,7 @@ public final class JavaCanvasRenderer {
 
         Component canvas = b.build(BODY_W - 8, LAST_ROW, CP_UTIL_MASK);
         Component liveFooter = MM.deserialize(PlayerSnapshot.apply(plugin, player, cfg.liveStatusFormat()));
-        showDialog(player, "Daftar Warps — " + cfg.title(), List.of(
+        showDialog(player, "", List.of(
                 DialogBody.plainMessage(canvas, BODY_W),
                 DialogBody.plainMessage(liveFooter, BODY_W)
         ), null);
@@ -491,7 +527,7 @@ public final class JavaCanvasRenderer {
         Component canvas = b.build(BODY_W - 8, LAST_ROW, CP_UTIL_MASK);
         Component liveFooter = MM.deserialize(PlayerSnapshot.apply(plugin, player,
                 "<#94BCFC>Team: <#C6DEFF>{team}   <dark_gray>•   <#9A9CBA>{online} Online   <dark_gray>•   {combat}"));
-        showDialog(player, "Menu Team — " + cfg.title(), List.of(
+        showDialog(player, "", List.of(
                 DialogBody.plainMessage(canvas, BODY_W),
                 DialogBody.plainMessage(liveFooter, BODY_W)
         ), null);
@@ -541,7 +577,7 @@ public final class JavaCanvasRenderer {
         Component canvas = b.build(BODY_W - 8, LAST_ROW, CP_UTIL_MASK);
         Component liveFooter = MM.deserialize(PlayerSnapshot.apply(plugin, player,
                 "<#9A9CBA>Tujuan: <#DC5CEB>" + cfg.hubServer() + "   <dark_gray>•   <#94BCFC>{ping}ms   <dark_gray>•   {combat}"));
-        showDialog(player, "Pindah ke Hub — " + cfg.title(), List.of(
+        showDialog(player, "", List.of(
                 DialogBody.plainMessage(canvas, BODY_W),
                 DialogBody.plainMessage(liveFooter, BODY_W)
         ), null);
@@ -596,7 +632,7 @@ public final class JavaCanvasRenderer {
 
         Component canvas = b.build(BODY_W - 8, LAST_ROW, CP_UTIL_MASK);
         Component liveFooter = MM.deserialize(PlayerSnapshot.apply(plugin, player, cfg.liveStatusFormat()));
-        showDialog(player, "Info & Fitur — " + cfg.title(), List.of(
+        showDialog(player, "", List.of(
                 DialogBody.plainMessage(canvas, BODY_W),
                 DialogBody.plainMessage(liveFooter, BODY_W)
         ), null);
@@ -679,8 +715,11 @@ public final class JavaCanvasRenderer {
         DialogType type = (extraButtons != null && !extraButtons.isEmpty())
                 ? DialogType.multiAction(extraButtons).columns(2).exitAction(exit).build()
                 : DialogType.notice(exit);
+        Component headerTitle = (titleText == null || titleText.isEmpty())
+                ? Component.empty()
+                : Component.text(titleText, COL_SUBTLE);
         Dialog dialog = Dialog.create(factory -> factory.empty()
-                .base(DialogBase.builder(Component.text(titleText, COL_SUBTLE))
+                .base(DialogBase.builder(headerTitle)
                         .canCloseWithEscape(true)
                         .pause(false)
                         .afterAction(DialogBase.DialogAfterAction.NONE)

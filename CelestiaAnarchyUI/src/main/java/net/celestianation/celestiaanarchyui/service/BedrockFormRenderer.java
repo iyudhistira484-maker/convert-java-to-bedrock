@@ -9,15 +9,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Bedrock Cumulus SimpleForm renderer matching ui/server_form.json v26:
- *   §c§a§u§m (Main /menu)  : 0..3 primary, 4..5 compact, 6..9 rail (spawn, team, profil, util), 10 hub (ALL open sub-pages!)
+ * Bedrock Cumulus SimpleForm renderer matching ui/server_form.json v27 (1:1 parity with Java & Preview):
+ *   §c§a§u§m (Main /menu)  : 0..3 primary, 4..5 compact, 6..9 rail, 10 hub, 11 header INFO button
  *   §c§a§u§s (Spawn)       : 0 spawn, 1 afk, 2 openWarps(SPAWN), 3 rtp, 4 back
  *   §c§a§u§w (Warps)       : 0..7 compact warps, 8 full-width OVERWORLD, 9 context-aware back
- *   §c§a§u§t (Team)        : info strip + 0 team gui, 1 team home, 2 team sethome, 3 team chat, 4 back
- *   §c§a§u§p (Profil)      : live_player_renderer 3D skin + 0 settings, 1 stats, 2 lb, 3 openTeam, 4 back
- *   §c§a§u§u (Utilitas)    : 0..7 DonutCore modules (WARPS opens §c§a§u§w returning to UTIL!), 8 back
- *   §c§a§u§h (Pindah Hub)  : confirm banner + 0 confirm hub, 1 batal, 2 back
- *   §c§a§u§i (Info/Fitur)  : 3-line summary + 0..5 quick actions (nv, discord, media, rules, worth, billford), 6 back
+ *   §c§a§u§t (Team)        : baked team_strip + live right badge + 0..3 DonutCore Team actions, 4 back
+ *   §c§a§u§p (Profil)      : live_player_renderer 3D skin + synced profile-lines + 0..3 actions, 4 back
+ *   §c§a§u§u (Utilitas)    : 0..7 DonutCore modules (WARPS -> UTIL), 8 back
+ *   §c§a§u§h (Pindah Hub)  : baked hub_banner + 0 confirm hub, 1 batal, 2 back
+ *   §c§a§u§i (Info/Fitur)  : baked info_strip + 0..5 quick actions (nv, discord, media, rules, worth, billford), 6 back
  */
 public final class BedrockFormRenderer {
     private final CelestiaAnarchyUIPlugin plugin;
@@ -65,6 +65,10 @@ public final class BedrockFormRenderer {
         // 10 Hub exit confirmation page
         buttons.add(new BedrockBridge.FormButtonSpec("KE HUB", "textures/ui/celestiaanarchy/rail_hub"));
         handlers.add(() -> openHub(player));
+
+        // 11 Header INFO button (matches Java /menu & Preview 1:1!)
+        buttons.add(new BedrockBridge.FormButtonSpec("INFO", "textures/ui/celestiaanarchy/btn_info"));
+        handlers.add(() -> openRules(player));
 
         String footer = PlayerSnapshot.applyLegacy(plugin, player, cfg.liveStatusFormat());
         return bridge.sendSimpleForm(player, cfg.bedrockMainTag() + cfg.title(), footer, buttons, idx -> {
@@ -204,9 +208,8 @@ public final class BedrockFormRenderer {
 
     public boolean openTeam(Player player) {
         AnarchyConfig cfg = plugin.anarchyConfig();
-        String info = PlayerSnapshot.applyLegacy(plugin, player,
-                "<#94BCFC><bold>Team:</bold> <#C6DEFF>{team}   <dark_gray>•   <#9A9CBA>Max 50 Anggota   <dark_gray>•   {combat}\n"
-                        + "<#9A9CBA>Tip: <white>/team create (nama) <dark_gray>• <white>/team invite (pemain)");
+        // Concise live right-aligned badge overlaid cleanly inside baked team_strip (156px free space on right)
+        String liveBadge = PlayerSnapshot.applyLegacy(plugin, player, "<#94BCFC>TEAM: <#C6DEFF>{team}");
         List<BedrockBridge.FormButtonSpec> buttons = List.of(
                 new BedrockBridge.FormButtonSpec("TEAM GUI", "textures/ui/celestiaanarchy/team_gui"),
                 new BedrockBridge.FormButtonSpec("TEAM HOME", "textures/ui/celestiaanarchy/team_home"),
@@ -214,7 +217,7 @@ public final class BedrockFormRenderer {
                 new BedrockBridge.FormButtonSpec("TEAM CHAT", "textures/ui/celestiaanarchy/team_chat"),
                 new BedrockBridge.FormButtonSpec("KEMBALI", "textures/ui/celestiaanarchy/btn_back")
         );
-        return bridge.sendSimpleForm(player, cfg.bedrockTeamTag() + "MENU TEAM", info, buttons, idx -> {
+        return bridge.sendSimpleForm(player, cfg.bedrockTeamTag() + "MENU TEAM", liveBadge, buttons, idx -> {
             switch (idx) {
                 case 0 -> actions.runCommand(player, "team");
                 case 1 -> actions.runCommand(player, "teamhome");
@@ -228,16 +231,13 @@ public final class BedrockFormRenderer {
 
     public boolean openHub(Player player) {
         AnarchyConfig cfg = plugin.anarchyConfig();
-        String info = PlayerSnapshot.applyLegacy(plugin, player,
-                "<#DC5CEB><bold>Pindah ke Server " + cfg.hubServer() + "?</bold>\n\n"
-                        + "<#9A9CBA>Saldo, Shards, inventory & progres Anarchy tersimpan otomatis.\n"
-                        + "<#9A9CBA>Ping: <#94BCFC>{ping}ms   <dark_gray>•   <#9A9CBA>Status: {combat}");
+        // Banner artwork + warning copy is baked directly into hub_banner.png (100% pixel-identical to Java & Preview)
         List<BedrockBridge.FormButtonSpec> buttons = List.of(
                 new BedrockBridge.FormButtonSpec("PINDAH KE HUB", "textures/ui/celestiaanarchy/hub_confirm"),
                 new BedrockBridge.FormButtonSpec("BATAL", "textures/ui/celestiaanarchy/hub_cancel"),
                 new BedrockBridge.FormButtonSpec("KEMBALI", "textures/ui/celestiaanarchy/btn_back")
         );
-        return bridge.sendSimpleForm(player, cfg.bedrockHubTag() + "PINDAH KE HUB", info, buttons, idx -> {
+        return bridge.sendSimpleForm(player, cfg.bedrockHubTag() + "PINDAH KE HUB", "", buttons, idx -> {
             switch (idx) {
                 case 0 -> actions.connectHub(player);
                 case 1, 2 -> openMain(player);
@@ -248,10 +248,7 @@ public final class BedrockFormRenderer {
 
     public boolean openRules(Player player) {
         AnarchyConfig cfg = plugin.anarchyConfig();
-        String summary = PlayerSnapshot.applyLegacy(plugin, player,
-                "<#94BCFC><bold>Celestia Anarchy</bold> <dark_gray>• <#C6DEFF>Purpur 1.21.11 <dark_gray>• <#9A9CBA>Java & Bedrock\n"
-                        + "<white>PvP Aktif <dark_gray>• <white>Hard <dark_gray>• <white>keepInventory Nonaktif <dark_gray>• <#DC5CEB>No Cheat / Dupe\n"
-                        + "<#9A9CBA>RTP: <white>Overworld 175k <dark_gray>• <white>Nether 7.5k <dark_gray>• <white>End 225k");
+        // 3-line summary banner is baked directly into info_strip.png (100% pixel-identical to Java & Preview)
         List<BedrockBridge.FormButtonSpec> buttons = List.of(
                 new BedrockBridge.FormButtonSpec("NIGHT VISION", "textures/ui/celestiaanarchy/info_nv"),
                 new BedrockBridge.FormButtonSpec("DISCORD", "textures/ui/celestiaanarchy/info_discord"),
@@ -261,7 +258,7 @@ public final class BedrockFormRenderer {
                 new BedrockBridge.FormButtonSpec("BILLFORD", "textures/ui/celestiaanarchy/info_billford"),
                 new BedrockBridge.FormButtonSpec("KEMBALI", "textures/ui/celestiaanarchy/btn_back")
         );
-        return bridge.sendSimpleForm(player, cfg.bedrockInfoTag() + "INFO & FITUR", summary, buttons, idx -> {
+        return bridge.sendSimpleForm(player, cfg.bedrockInfoTag() + "INFO & FITUR", "", buttons, idx -> {
             switch (idx) {
                 case 0 -> actions.runCommand(player, "nv");
                 case 1 -> actions.runCommand(player, "discord");
