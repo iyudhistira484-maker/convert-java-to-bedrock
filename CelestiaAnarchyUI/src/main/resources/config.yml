@@ -113,6 +113,32 @@ profile-lines:
   - "<#9A9CBA>Ping: <#94BCFC>{ping}ms   <dark_gray>•   <#9A9CBA>Online: <white>{online}   <dark_gray>•   <#C6DEFF>{playtime} jam"
   - "<#9A9CBA>Status: {combat}"
 
+# Konfigurasi TPA Helper + Auto-Popup Bedrock (ModalForm TERIMA / TOLAK) & /tpamenu
+# Tidak perlu klik teks hijau di chat! Cocok untuk DonutCore / Essentials / plugin TPA lainnya.
+tpa:
+  enabled: true
+  # Munculkan jendela pop-up TERIMA / TOLAK otomatis untuk pemain Bedrock saat menerima /tpa atau /tpahere
+  bedrock-auto-popup: true
+  # Jeda tick sebelum pop-up muncul (10 tick = 0.5 detik, agar pesan chat plugin TPA masuk lebih dulu)
+  popup-delay-ticks: 10
+  # Lama permintaan TPA disimpan di tracker (detik)
+  expire-seconds: 60
+  # Template command TPA (gunakan {player} untuk nama pemain).
+  # Jika tpadeny tidak terdaftar, otomatis fallback ke tpdeny (tpdeny-alt).
+  # Jika tpaccept tidak terdaftar, otomatis fallback ke tpaccept-plain.
+  commands:
+    tpa: "tpa {player}"
+    tpahere: "tpahere {player}"
+    tpaccept: "tpaccept {player}"
+    tpaccept-plain: "tpaccept"
+    tpdeny: "tpadeny {player}"
+    tpdeny-alt: "tpdeny {player}"
+    tpacancel: "tpacancel"
+    tpatoggle: "tpatoggle"
+    tpaheretoggle: "tpaheretoggle"
+    tpaauto: "tpaauto"
+    tpaguitoggle: "tpaguitoggle"
+
 # Baris halaman Aturan & Panduan Singkat
 rules-lines:
   - "<#DC5CEB><bold>Aturan Celestia Anarchy</bold>"

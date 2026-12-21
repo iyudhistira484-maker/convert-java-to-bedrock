@@ -34,6 +34,7 @@ public final class MenuCommand implements CommandExecutor {
                 case "team", "teams", "clan" -> plugin.uiService().openTeam(player);
                 case "profil", "profile", "stats", "pstats" -> plugin.uiService().openProfile(player);
                 case "util", "utilitas", "utility", "lain", "lainnya", "more" -> plugin.uiService().openUtil(player);
+                case "tpa", "tpamenu", "tpaccept", "tpacancel", "teleport" -> plugin.uiService().openTpaMenu(player);
                 case "hub", "lobby" -> plugin.uiService().openHub(player);
                 case "rules", "aturan", "info", "fitur" -> plugin.uiService().openInfo(player, true);
                 default -> plugin.uiService().openMain(player);

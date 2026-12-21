@@ -3,6 +3,8 @@ package net.celestianation.celestiaanarchyui.service;
 import net.celestianation.celestiaanarchyui.CelestiaAnarchyUIPlugin;
 import net.celestianation.celestiaanarchyui.config.AnarchyConfig;
 import net.celestianation.celestiaanarchyui.hook.BedrockBridge;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Statistic;
 import org.bukkit.World;
@@ -85,6 +87,45 @@ public final class BedrockFormRenderer {
     }
 
     public boolean openUtil(Player player) {
+        TpaTracker.PendingRequest incoming = plugin.anarchyConfig().tpaEnabled()
+                ? plugin.tpaTracker().latestIncoming(player.getUniqueId())
+                : null;
+        if (incoming != null) {
+            // Quick untagged native SimpleForm when a TPA request is waiting so Bedrock players
+            // who dismissed the auto-popup can accept/deny in 1 tap straight from /menu -> UTILITAS!
+            return openUtilIncomingPrompt(player, incoming);
+        }
+        return openUtilNativeCustom(player);
+    }
+
+    private boolean openUtilIncomingPrompt(Player player, TpaTracker.PendingRequest req) {
+        TpaTracker tracker = plugin.tpaTracker();
+        int rem = tracker.remainingSeconds(req);
+        String actionText = req.type() == TpaTracker.RequestType.TPAHERE
+                ? "meminta kamu teleport §eke lokasinya"
+                : "ingin teleport §ake lokasi kamu";
+        String body = "§b" + req.senderName() + " §f" + actionText + "§f.\n"
+                + "§7Berlaku §e" + rem + " detik §7lagi:";
+        List<BedrockBridge.FormButtonSpec> buttons = List.of(
+                new BedrockBridge.FormButtonSpec("§a§lTERIMA TPA (" + req.senderName() + ")", null),
+                new BedrockBridge.FormButtonSpec("§c§lTOLAK TPA (" + req.senderName() + ")", null),
+                new BedrockBridge.FormButtonSpec("§bMENU TPA LENGKAP", null),
+                new BedrockBridge.FormButtonSpec("§fBUKA UTILITAS", null),
+                new BedrockBridge.FormButtonSpec("§7KEMBALI KE /MENU", null)
+        );
+        return bridge.sendSimpleForm(player, "Permintaan TPA Masuk", body, buttons, idx -> {
+            switch (idx) {
+                case 0 -> tracker.acceptSpecific(player, req);
+                case 1 -> tracker.denySpecific(player, req);
+                case 2 -> openTpaMenu(player);
+                case 3 -> openUtilNativeCustom(player);
+                case 4 -> openMain(player);
+                default -> {}
+            }
+        });
+    }
+
+    private boolean openUtilNativeCustom(Player player) {
         AnarchyConfig cfg = plugin.anarchyConfig();
         List<BedrockBridge.FormButtonSpec> buttons = new ArrayList<>();
         List<Runnable> handlers = new ArrayList<>();
@@ -111,6 +152,12 @@ public final class BedrockFormRenderer {
         // 8 back button
         buttons.add(new BedrockBridge.FormButtonSpec("KEMBALI", "textures/ui/celestiaanarchy/btn_back"));
         handlers.add(() -> openMain(player));
+
+        if (cfg.tpaEnabled()) {
+            player.sendActionBar(Component.text("Tip: Ketik ", NamedTextColor.GRAY)
+                    .append(Component.text("/tpamenu", NamedTextColor.AQUA))
+                    .append(Component.text(" untuk menu TPA / Accept / Cancel", NamedTextColor.GRAY)));
+        }
 
         return bridge.sendSimpleForm(player, cfg.bedrockUtilTag() + "UTILITAS & FITUR", "", buttons, idx -> {
             if (idx >= 0 && idx < handlers.size()) {
@@ -319,6 +366,115 @@ public final class BedrockFormRenderer {
                 case 5 -> actions.runCommand(player, "billford");
                 case 6 -> openMain(player);
                 default -> {}
+            }
+        });
+    }
+
+    /**
+     * Untagged native Bedrock ModalForm popup shown automatically when someone sends /tpa or /tpahere
+     * to a Bedrock/Floodgate player. Works immediately without any Resource Pack update!
+     */
+    public boolean openTpaPopup(Player target, TpaTracker.PendingRequest req) {
+        TpaTracker tracker = plugin.tpaTracker();
+        int rem = tracker.remainingSeconds(req);
+        String actionText = req.type() == TpaTracker.RequestType.TPAHERE
+                ? "meminta kamu teleport §eke lokasinya"
+                : "ingin teleport §ake lokasi kamu";
+        String body = "§b" + req.senderName() + " §f" + actionText + "§f.\n\n"
+                + "§7Pilih tombol di bawah (berlaku §e" + rem + " detik§7).\n"
+                + "§8Jika tertutup, ketik §b/tpamenu §8untuk menerima kembali.";
+        return bridge.sendModalForm(
+                target,
+                "Permintaan Teleport",
+                body,
+                "§a§lTERIMA",
+                "§c§lTOLAK",
+                accepted -> {
+                    if (accepted) {
+                        tracker.acceptSpecific(target, req);
+                    } else {
+                        tracker.denySpecific(target, req);
+                    }
+                }
+        );
+    }
+
+    /**
+     * Untagged native Bedrock SimpleForm for full TPA management (/tpamenu & /menu tpa).
+     */
+    public boolean openTpaMenu(Player player) {
+        TpaTracker tracker = plugin.tpaTracker();
+        TpaTracker.PendingRequest in = tracker.latestIncoming(player.getUniqueId());
+        TpaTracker.PendingRequest out = tracker.latestOutgoing(player.getUniqueId());
+
+        StringBuilder body = new StringBuilder();
+        if (in != null) {
+            body.append("§aMasuk: §f").append(in.senderName())
+                    .append(in.type() == TpaTracker.RequestType.TPAHERE ? " §7(TPAHERE)" : " §7(TPA)")
+                    .append(" §8• §e").append(tracker.remainingSeconds(in)).append("s\n");
+        } else {
+            body.append("§7Masuk: §8Tidak ada permintaan aktif\n");
+        }
+        if (out != null) {
+            body.append("§bTerkirim: §fke ").append(out.targetName())
+                    .append(" §8• §e").append(tracker.remainingSeconds(out)).append("s");
+        } else {
+            body.append("§7Terkirim: §8Tidak ada");
+        }
+
+        String acceptLabel = in != null ? "§aTERIMA TPA (" + in.senderName() + ")" : "§7TERIMA TPA (/tpaccept)";
+        String denyLabel = in != null ? "§cTOLAK TPA (" + in.senderName() + ")" : "§7TOLAK TPA (/tpadeny)";
+        String cancelLabel = out != null ? "§eBATALKAN TPA (ke " + out.targetName() + ")" : "§7BATALKAN TPA (/tpacancel)";
+
+        List<BedrockBridge.FormButtonSpec> buttons = List.of(
+                new BedrockBridge.FormButtonSpec(acceptLabel, null),
+                new BedrockBridge.FormButtonSpec(denyLabel, null),
+                new BedrockBridge.FormButtonSpec(cancelLabel, null),
+                new BedrockBridge.FormButtonSpec("§bKIRIM /TPA (Pilih Pemain)", null),
+                new BedrockBridge.FormButtonSpec("§dKIRIM /TPAHERE (Pilih Pemain)", null),
+                new BedrockBridge.FormButtonSpec("§fTOGGLE /TPA (/tpatoggle)", null),
+                new BedrockBridge.FormButtonSpec("§fTOGGLE /TPAHERE", null),
+                new BedrockBridge.FormButtonSpec("§fAUTO-ACCEPT (/tpaauto)", null),
+                new BedrockBridge.FormButtonSpec("§fGUI KONFIRMASI (/tpaguitoggle)", null),
+                new BedrockBridge.FormButtonSpec("§7« KEMBALI KE /MENU", null)
+        );
+        return bridge.sendSimpleForm(player, "MENU TPA & TELEPORT", body.toString(), buttons, idx -> {
+            switch (idx) {
+                case 0 -> tracker.acceptLatest(player);
+                case 1 -> tracker.denyLatest(player);
+                case 2 -> tracker.cancelOutgoing(player);
+                case 3 -> openTpaPlayerPicker(player, false);
+                case 4 -> openTpaPlayerPicker(player, true);
+                case 5 -> tracker.runToggle(player, "tpatoggle");
+                case 6 -> tracker.runToggle(player, "tpaheretoggle");
+                case 7 -> tracker.runToggle(player, "tpaauto");
+                case 8 -> tracker.runToggle(player, "tpaguitoggle");
+                case 9 -> openMain(player);
+                default -> {}
+            }
+        });
+    }
+
+    public boolean openTpaPlayerPicker(Player player, boolean here) {
+        TpaTracker tracker = plugin.tpaTracker();
+        List<String> names = new ArrayList<>();
+        List<BedrockBridge.FormButtonSpec> buttons = new ArrayList<>();
+        for (Player other : Bukkit.getOnlinePlayers()) {
+            if (!other.getUniqueId().equals(player.getUniqueId())) {
+                names.add(other.getName());
+                buttons.add(new BedrockBridge.FormButtonSpec("§f" + other.getName(), null));
+            }
+        }
+        buttons.add(new BedrockBridge.FormButtonSpec("§7« KEMBALI", null));
+        String title = here ? "KIRIM /TPAHERE" : "KIRIM /TPA";
+        String body = names.isEmpty()
+                ? "§7Belum ada pemain lain yang online."
+                : "§7Pilih pemain tujuan " + (here ? "§e/tpahere" : "§b/tpa") + "§7:";
+        return bridge.sendSimpleForm(player, title, body, buttons, idx -> {
+            if (idx >= 0 && idx < names.size()) {
+                tracker.sendTpa(player, names.get(idx), here);
+            } else if (idx == names.size()) {
+                openTpaMenu(player);
             }
         });
     }

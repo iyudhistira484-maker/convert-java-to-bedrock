@@ -337,10 +337,112 @@ public final class JavaCanvasRenderer {
 
         Component canvas = b.build(CANVAS_W, LAST_ROW, CP_UTIL_MASK);
         Component liveFooter = MM.deserialize(PlayerSnapshot.apply(plugin, player, cfg.liveStatusFormat()));
-        showDialog(player, "", List.of(
-                DialogBody.plainMessage(canvas, BODY_W),
-                DialogBody.plainMessage(liveFooter, BODY_W)
-        ), null);
+        List<DialogBody> bodies = new ArrayList<>();
+        bodies.add(DialogBody.plainMessage(canvas, BODY_W));
+        if (cfg.tpaEnabled()) {
+            bodies.add(DialogBody.plainMessage(buildTpaQuickBar(player), BODY_W));
+        }
+        bodies.add(DialogBody.plainMessage(liveFooter, BODY_W));
+        showDialog(player, "", bodies, null);
+    }
+
+    private Component buildTpaQuickBar(Player player) {
+        TpaTracker tracker = plugin.tpaTracker();
+        TpaTracker.PendingRequest in = tracker.latestIncoming(player.getUniqueId());
+        TpaTracker.PendingRequest out = tracker.latestOutgoing(player.getUniqueId());
+
+        Component menuBtn = Component.text("[⇄ MENU TPA]", COL_ICE_HI, TextDecoration.BOLD)
+                .clickEvent(switchClick(() -> plugin.uiService().openTpaMenu(player)))
+                .hoverEvent(tooltip("MENU TPA", "Kirim /tpa, /tpahere, accept, cancel & toggle"));
+
+        Component acceptBtn = Component.text(
+                        in != null ? "[✓ TERIMA " + in.senderName() + "]" : "[✓ TERIMA]",
+                        in != null ? NamedTextColor.GREEN : NamedTextColor.DARK_GRAY,
+                        in != null ? TextDecoration.BOLD : TextDecoration.ITALIC)
+                .clickEvent(closeAndRunClick(() -> tracker.acceptLatest(player)))
+                .hoverEvent(tooltip("TERIMA TPA", in != null
+                        ? "Terima permintaan dari " + in.senderName() + " (" + tracker.remainingSeconds(in) + "s)"
+                        : "Jalankan /tpaccept"));
+
+        Component denyBtn = Component.text(
+                        "[✗ TOLAK]",
+                        in != null ? NamedTextColor.RED : NamedTextColor.DARK_GRAY)
+                .clickEvent(closeAndRunClick(() -> tracker.denyLatest(player)))
+                .hoverEvent(tooltip("TOLAK TPA", in != null
+                        ? "Tolak permintaan dari " + in.senderName()
+                        : "Jalankan /tpadeny"));
+
+        Component cancelBtn = Component.text(
+                        "[⊘ BATAL]",
+                        out != null ? NamedTextColor.YELLOW : NamedTextColor.DARK_GRAY)
+                .clickEvent(closeAndRunClick(() -> tracker.cancelOutgoing(player)))
+                .hoverEvent(tooltip("BATALKAN TPA", out != null
+                        ? "Batalkan permintaan ke " + out.targetName()
+                        : "Jalankan /tpacancel"));
+
+        Component sep = Component.text("  •  ", NamedTextColor.DARK_GRAY);
+        return Component.text().append(menuBtn).append(sep).append(acceptBtn)
+                .append(sep).append(denyBtn).append(sep).append(cancelBtn).build();
+    }
+
+    public void openTpaMenu(Player player) {
+        TpaTracker tracker = plugin.tpaTracker();
+        TpaTracker.PendingRequest in = tracker.latestIncoming(player.getUniqueId());
+        TpaTracker.PendingRequest out = tracker.latestOutgoing(player.getUniqueId());
+
+        TextComponent.Builder body = Component.text();
+        body.append(Component.text("MENU TPA & TELEPORT", COL_ICE, TextDecoration.BOLD))
+                .append(Component.newline());
+        if (in != null) {
+            body.append(Component.text("Masuk: ", COL_MUTED))
+                    .append(Component.text(in.senderName(), NamedTextColor.GREEN, TextDecoration.BOLD))
+                    .append(Component.text(in.type() == TpaTracker.RequestType.TPAHERE ? " (TPAHERE) " : " (TPA) ", COL_SUBTLE))
+                    .append(Component.text("• " + tracker.remainingSeconds(in) + "s", NamedTextColor.YELLOW));
+        } else {
+            body.append(Component.text("Masuk: Tidak ada permintaan aktif", COL_MUTED));
+        }
+        body.append(Component.newline());
+        if (out != null) {
+            body.append(Component.text("Terkirim: ke ", COL_MUTED))
+                    .append(Component.text(out.targetName(), COL_ICE_HI, TextDecoration.BOLD))
+                    .append(Component.text(" • " + tracker.remainingSeconds(out) + "s", NamedTextColor.YELLOW));
+        } else {
+            body.append(Component.text("Terkirim: Tidak ada", COL_MUTED));
+        }
+
+        List<ActionButton> buttons = List.of(
+                actionBtn(in != null ? "✓ TERIMA (" + in.senderName() + ")" : "✓ TERIMA TPA",
+                        NamedTextColor.GREEN, () -> tracker.acceptLatest(player)),
+                actionBtn(in != null ? "✗ TOLAK (" + in.senderName() + ")" : "✗ TOLAK TPA",
+                        NamedTextColor.RED, () -> tracker.denyLatest(player)),
+                actionBtn(out != null ? "⊘ BATAL (ke " + out.targetName() + ")" : "⊘ BATALKAN TPA",
+                        NamedTextColor.YELLOW, () -> tracker.cancelOutgoing(player)),
+                switchBtn("⇄ KIRIM /TPA", COL_ICE, () -> plugin.uiService().openTpaPlayerPicker(player, false)),
+                switchBtn("⇄ KIRIM /TPAHERE", COL_ORCHID, () -> plugin.uiService().openTpaPlayerPicker(player, true)),
+                actionBtn("⚙ TOGGLE /TPA", NamedTextColor.WHITE, () -> tracker.runToggle(player, "tpatoggle")),
+                actionBtn("⚙ TOGGLE /TPAHERE", NamedTextColor.WHITE, () -> tracker.runToggle(player, "tpaheretoggle")),
+                actionBtn("⚙ AUTO-ACCEPT", NamedTextColor.WHITE, () -> tracker.runToggle(player, "tpaauto")),
+                actionBtn("⚙ GUI KONFIRMASI", NamedTextColor.WHITE, () -> tracker.runToggle(player, "tpaguitoggle")),
+                switchBtn("« Kembali ke /menu", COL_ORCHID, () -> plugin.uiService().openMain(player))
+        );
+        showDialog(player, "TPA & Teleport", List.of(DialogBody.plainMessage(body.build(), 340)), buttons);
+    }
+
+    public void openTpaPlayerPicker(Player player, boolean here) {
+        TpaTracker tracker = plugin.tpaTracker();
+        List<ActionButton> buttons = new ArrayList<>();
+        for (Player other : Bukkit.getOnlinePlayers()) {
+            if (!other.getUniqueId().equals(player.getUniqueId())) {
+                final String targetName = other.getName();
+                buttons.add(actionBtn(targetName, NamedTextColor.WHITE, () -> tracker.sendTpa(player, targetName, here)));
+            }
+        }
+        String desc = buttons.isEmpty()
+                ? "Belum ada pemain lain yang online."
+                : "Pilih pemain tujuan " + (here ? "/tpahere:" : "/tpa:");
+        buttons.add(switchBtn("« Kembali ke TPA", COL_ORCHID, () -> plugin.uiService().openTpaMenu(player)));
+        showDialog(player, here ? "Kirim /tpahere" : "Kirim /tpa",
+                List.of(DialogBody.plainMessage(Component.text(desc, COL_ICE), 320)), buttons);
     }
 
     public void openProfile(Player player) {
@@ -887,7 +989,17 @@ public final class JavaCanvasRenderer {
     }
 
     private void openUtilFallback(Player player) {
-        openEntriesFallback(player, "Utilitas", "Utilitas Celestia Anarchy", UTILS);
+        TextComponent.Builder body = Component.text();
+        body.append(Component.text("Utilitas Celestia Anarchy", COL_ICE, TextDecoration.BOLD));
+        List<ActionButton> buttons = new ArrayList<>();
+        for (Entry e : UTILS) {
+            buttons.add(actionBtn(e.label(), NamedTextColor.WHITE, () -> actions.runCommand(player, e.id())));
+        }
+        if (plugin.anarchyConfig().tpaEnabled()) {
+            buttons.add(switchBtn("⇄ TPA & REQUEST", COL_ICE_HI, () -> plugin.uiService().openTpaMenu(player)));
+        }
+        buttons.add(switchBtn("« Kembali ke /menu", COL_ORCHID, () -> plugin.uiService().openMain(player)));
+        showDialog(player, "Utilitas", List.of(DialogBody.plainMessage(body.build(), 320)), buttons);
     }
 
     private void openPlainFallback(Player player, AnarchyConfig cfg) {

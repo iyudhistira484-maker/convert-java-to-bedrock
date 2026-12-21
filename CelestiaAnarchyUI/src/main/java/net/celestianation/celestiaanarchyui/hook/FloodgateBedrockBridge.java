@@ -3,11 +3,13 @@ package net.celestianation.celestiaanarchyui.hook;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
+import org.geysermc.cumulus.form.ModalForm;
 import org.geysermc.cumulus.form.SimpleForm;
 import org.geysermc.cumulus.util.FormImage;
 import org.geysermc.floodgate.api.FloodgateApi;
 
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
 public final class FloodgateBedrockBridge implements BedrockBridge {
@@ -57,5 +59,28 @@ public final class FloodgateBedrockBridge implements BedrockBridge {
         });
 
         return FloodgateApi.getInstance().sendForm(player.getUniqueId(), builder.build());
+    }
+
+    @Override
+    public boolean sendModalForm(Player player, String title, String content,
+                                 String button1, String button2, Consumer<Boolean> onAnswer) {
+        if (!isBedrockPlayer(player)) {
+            return false;
+        }
+        ModalForm form = ModalForm.builder()
+                .title(title == null ? "" : title)
+                .content(content == null ? "" : content)
+                .button1(button1 == null ? "OK" : button1)
+                .button2(button2 == null ? "Batal" : button2)
+                .validResultHandler(response -> {
+                    boolean accepted = response.clickedButtonId() == 0;
+                    Bukkit.getScheduler().runTask(plugin, () -> {
+                        if (player.isOnline()) {
+                            onAnswer.accept(accepted);
+                        }
+                    });
+                })
+                .build();
+        return FloodgateApi.getInstance().sendForm(player.getUniqueId(), form);
     }
 }

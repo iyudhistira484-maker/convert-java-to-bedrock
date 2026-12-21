@@ -3,6 +3,7 @@ package net.celestianation.celestiaanarchyui;
 import net.celestianation.celestiaanarchyui.command.AdminCommand;
 import net.celestianation.celestiaanarchyui.command.MenuCommand;
 import net.celestianation.celestiaanarchyui.command.ProfilCommand;
+import net.celestianation.celestiaanarchyui.command.TpaMenuCommand;
 import net.celestianation.celestiaanarchyui.config.AnarchyConfig;
 import net.celestianation.celestiaanarchyui.hook.BedrockBridge;
 import net.celestianation.celestiaanarchyui.hook.FloodgateBedrockBridge;
@@ -10,12 +11,14 @@ import net.celestianation.celestiaanarchyui.hook.NoOpBedrockBridge;
 import net.celestianation.celestiaanarchyui.hook.PlaceholderBridge;
 import net.celestianation.celestiaanarchyui.hook.PlaceholderImpl;
 import net.celestianation.celestiaanarchyui.listener.PlayerSessionListener;
+import net.celestianation.celestiaanarchyui.listener.TpaCommandListener;
 import net.celestianation.celestiaanarchyui.service.ActionDispatcher;
 import net.celestianation.celestiaanarchyui.service.AnarchyUiService;
 import net.celestianation.celestiaanarchyui.service.BedrockFormRenderer;
 import net.celestianation.celestiaanarchyui.service.CombatTagTracker;
 import net.celestianation.celestiaanarchyui.service.JavaCanvasRenderer;
 import net.celestianation.celestiaanarchyui.service.PlayerHeadCache;
+import net.celestianation.celestiaanarchyui.service.TpaTracker;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -29,6 +32,7 @@ public final class CelestiaAnarchyUIPlugin extends JavaPlugin {
     private BedrockBridge bedrock;
     private PlaceholderBridge placeholders;
     private CombatTagTracker combatTracker;
+    private TpaTracker tpaTracker;
     private PlayerHeadCache headCache;
     private AnarchyUiService uiService;
     private final Set<UUID> packLoaded = ConcurrentHashMap.newKeySet();
@@ -53,6 +57,7 @@ public final class CelestiaAnarchyUIPlugin extends JavaPlugin {
         }
 
         this.combatTracker = new CombatTagTracker(this);
+        this.tpaTracker = new TpaTracker(this);
         this.headCache = new PlayerHeadCache();
         getServer().getMessenger().registerOutgoingPluginChannel(this, ActionDispatcher.BUNGEE_CHANNEL);
 
@@ -69,6 +74,10 @@ public final class CelestiaAnarchyUIPlugin extends JavaPlugin {
         if (profilCmd != null) {
             profilCmd.setExecutor(new ProfilCommand(this));
         }
+        PluginCommand tpaMenuCmd = getCommand("tpamenu");
+        if (tpaMenuCmd != null) {
+            tpaMenuCmd.setExecutor(new TpaMenuCommand(this));
+        }
         PluginCommand adminCmd = getCommand("anarchyui");
         if (adminCmd != null) {
             AdminCommand exec = new AdminCommand(this);
@@ -77,13 +86,18 @@ public final class CelestiaAnarchyUIPlugin extends JavaPlugin {
         }
 
         Bukkit.getPluginManager().registerEvents(new PlayerSessionListener(this), this);
+        Bukkit.getPluginManager().registerEvents(new TpaCommandListener(this), this);
         Bukkit.getPluginManager().registerEvents(combatTracker, this);
-        getLogger().info("CelestiaAnarchyUI v" + getPluginMeta().getVersion() + " aktif! (/menu, /profil, Utilitas, Combat-Guard)");
+        Bukkit.getScheduler().runTaskLater(this, tpaTracker::logCommandOwners, 20L);
+        getLogger().info("CelestiaAnarchyUI v" + getPluginMeta().getVersion() + " aktif! (/menu, /profil, /tpamenu, Bedrock Auto-TPA Popup, Utilitas, Combat-Guard)");
     }
 
     @Override
     public void onDisable() {
         getServer().getMessenger().unregisterOutgoingPluginChannel(this, ActionDispatcher.BUNGEE_CHANNEL);
+        if (tpaTracker != null) {
+            tpaTracker.clearAll();
+        }
         if (headCache != null) {
             headCache.shutdown();
         }
@@ -99,6 +113,7 @@ public final class CelestiaAnarchyUIPlugin extends JavaPlugin {
     public BedrockBridge bedrock() { return bedrock; }
     public PlaceholderBridge placeholders() { return placeholders; }
     public CombatTagTracker combatTracker() { return combatTracker; }
+    public TpaTracker tpaTracker() { return tpaTracker; }
     public PlayerHeadCache headCache() { return headCache; }
     public AnarchyUiService uiService() { return uiService; }
 

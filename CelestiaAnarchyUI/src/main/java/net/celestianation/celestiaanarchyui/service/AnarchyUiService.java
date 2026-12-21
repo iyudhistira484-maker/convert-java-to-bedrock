@@ -100,4 +100,31 @@ public final class AnarchyUiService {
         }
         javaRenderer.openRules(player, plugin.hasLoadedPack(player.getUniqueId()));
     }
+
+    public void openTpaMenu(Player player) {
+        if (bedrock.isAvailable() && bedrock.isBedrockPlayer(player)) {
+            if (bedrockRenderer.openTpaMenu(player)) {
+                return;
+            }
+        }
+        javaRenderer.openTpaMenu(player);
+    }
+
+    public void openTpaPlayerPicker(Player player, boolean here) {
+        if (bedrock.isAvailable() && bedrock.isBedrockPlayer(player)) {
+            if (bedrockRenderer.openTpaPlayerPicker(player, here)) {
+                return;
+            }
+        }
+        javaRenderer.openTpaPlayerPicker(player, here);
+    }
+
+    public void openTpaPopup(Player target, TpaTracker.PendingRequest req) {
+        if (req == null || !target.isOnline()) {
+            return;
+        }
+        if (bedrock.isAvailable() && bedrock.isBedrockPlayer(target)) {
+            bedrockRenderer.openTpaPopup(target, req);
+        }
+    }
 }

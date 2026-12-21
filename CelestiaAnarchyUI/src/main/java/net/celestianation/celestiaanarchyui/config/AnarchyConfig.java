@@ -33,6 +33,11 @@ public final class AnarchyConfig {
     private final Set<String> combatBlockedFeatures;
     private final String liveStatusFormat;
     private final Map<String, String> commands;
+    private final boolean tpaEnabled;
+    private final boolean tpaBedrockAutoPopup;
+    private final int tpaPopupDelayTicks;
+    private final int tpaExpireSeconds;
+    private final Map<String, String> tpaCommands;
     private final List<String> profileLines;
     private final List<String> rulesLines;
 
@@ -43,7 +48,10 @@ public final class AnarchyConfig {
             boolean rpEnabled, String rpUrl, String rpSha1, boolean rpRequired, String rpPrompt,
             boolean combatGuardEnabled, int combatDurationSeconds, Set<String> combatBlockedFeatures,
             String liveStatusFormat,
-            Map<String, String> commands, List<String> profileLines, List<String> rulesLines
+            Map<String, String> commands,
+            boolean tpaEnabled, boolean tpaBedrockAutoPopup, int tpaPopupDelayTicks, int tpaExpireSeconds,
+            Map<String, String> tpaCommands,
+            List<String> profileLines, List<String> rulesLines
     ) {
         this.title = title;
         this.prefix = prefix;
@@ -66,6 +74,11 @@ public final class AnarchyConfig {
         this.combatBlockedFeatures = combatBlockedFeatures;
         this.liveStatusFormat = liveStatusFormat;
         this.commands = commands;
+        this.tpaEnabled = tpaEnabled;
+        this.tpaBedrockAutoPopup = tpaBedrockAutoPopup;
+        this.tpaPopupDelayTicks = tpaPopupDelayTicks;
+        this.tpaExpireSeconds = tpaExpireSeconds;
+        this.tpaCommands = tpaCommands;
         this.profileLines = profileLines;
         this.rulesLines = rulesLines;
     }
@@ -151,6 +164,32 @@ public final class AnarchyConfig {
             }
         }
 
+        boolean tpaEnabled = cfg.getBoolean("tpa.enabled", true);
+        boolean tpaAutoPopup = cfg.getBoolean("tpa.bedrock-auto-popup", true);
+        int tpaDelay = Math.max(1, cfg.getInt("tpa.popup-delay-ticks", 10));
+        int tpaExpire = Math.max(10, cfg.getInt("tpa.expire-seconds", 60));
+        Map<String, String> tpaCmds = new LinkedHashMap<>();
+        tpaCmds.put("tpa", "tpa {player}");
+        tpaCmds.put("tpahere", "tpahere {player}");
+        tpaCmds.put("tpaccept", "tpaccept {player}");
+        tpaCmds.put("tpaccept-plain", "tpaccept");
+        tpaCmds.put("tpdeny", "tpadeny {player}");
+        tpaCmds.put("tpdeny-alt", "tpdeny {player}");
+        tpaCmds.put("tpacancel", "tpacancel");
+        tpaCmds.put("tpatoggle", "tpatoggle");
+        tpaCmds.put("tpaheretoggle", "tpaheretoggle");
+        tpaCmds.put("tpaauto", "tpaauto");
+        tpaCmds.put("tpaguitoggle", "tpaguitoggle");
+        ConfigurationSection tSec = cfg.getConfigurationSection("tpa.commands");
+        if (tSec != null) {
+            for (String key : tSec.getKeys(false)) {
+                String val = tSec.getString(key, "").trim();
+                if (!val.isBlank()) {
+                    tpaCmds.put(key.toLowerCase(Locale.ROOT), val.startsWith("/") ? val.substring(1) : val);
+                }
+            }
+        }
+
         List<String> profile = new ArrayList<>(cfg.getStringList("profile-lines"));
         if (profile.isEmpty()) {
             profile.addAll(cfg.getStringList("stats-lines"));
@@ -163,7 +202,9 @@ public final class AnarchyConfig {
                 rpEnabled, rpUrl, rpSha1, rpRequired, rpPrompt,
                 combatEnabled, combatSecs, Set.copyOf(blocked),
                 liveStatus,
-                Map.copyOf(cmds), List.copyOf(profile), List.copyOf(rules)
+                Map.copyOf(cmds),
+                tpaEnabled, tpaAutoPopup, tpaDelay, tpaExpire, Map.copyOf(tpaCmds),
+                List.copyOf(profile), List.copyOf(rules)
         );
     }
 
@@ -194,6 +235,14 @@ public final class AnarchyConfig {
 
     public String commandFor(String id) {
         return commands.getOrDefault(id.toLowerCase(Locale.ROOT), "");
+    }
+
+    public boolean tpaEnabled() { return tpaEnabled; }
+    public boolean tpaBedrockAutoPopup() { return tpaBedrockAutoPopup; }
+    public int tpaPopupDelayTicks() { return tpaPopupDelayTicks; }
+    public int tpaExpireSeconds() { return tpaExpireSeconds; }
+    public String tpaCommand(String id) {
+        return tpaCommands.getOrDefault(id.toLowerCase(Locale.ROOT), "");
     }
 
     public static boolean isSafeHttpUrl(String url) {

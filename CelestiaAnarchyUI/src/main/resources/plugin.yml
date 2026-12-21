@@ -13,7 +13,11 @@ commands:
   menu:
     description: Buka menu cepat Celestia Anarchy
     aliases: [amenu, anarchymenu, canarchy, panel]
-    usage: /menu [spawn|warps|team|profil|utilitas|hub|info|aturan]
+    usage: /menu [spawn|warps|team|profil|utilitas|tpa|hub|info|aturan]
+  tpamenu:
+    description: Buka menu TPA (Kirim / Terima / Tolak / Cancel / Toggle) — ramah Bedrock & Java
+    aliases: [menutpa, tpanel]
+    usage: /tpamenu
   profil:
     description: Buka halaman Profil & statistik pemain Celestia Anarchy
     aliases: [profile, pstats]
