@@ -247,8 +247,8 @@ checks:
     enabled: true
     max-vl: 10
     buffer: 3.2
-    # Longgar sedikit untuk Veinminer / Tunnel ExcellentEnchants
-    max-breaks-per-500ms: 12
+    # Longgar sedikit untuk Veinminer / Tunnel ExcellentEnchants + Haste instamine
+    max-breaks-per-500ms: 15
     cancel: true
     setback: false
     decay-per-minute: 1.5

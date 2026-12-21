@@ -37,8 +37,9 @@ public final class VoxelRaycaster {
         int tx = targetBlock.getX();
         int ty = targetBlock.getY();
         int tz = targetBlock.getZ();
-        // Test center plus slight corner offsets to avoid false positives when peeking past a corner.
-        double[][] offsets = {
+        // Test center, inner corners, and exposed outer face centers to avoid false positives when
+        // peeking past a corner or instamining stone blocks one behind another.
+        double[][] innerOffsets = {
                 {0.5, 0.5, 0.5},
                 {0.15, 0.5, 0.15},
                 {0.85, 0.5, 0.85},
@@ -47,9 +48,31 @@ public final class VoxelRaycaster {
                 {0.5, 0.88, 0.5},
                 {0.5, 0.12, 0.5}
         };
-        for (double[] off : offsets) {
+        for (double[] off : innerOffsets) {
             if (!isOccluded(world, eye.getX(), eye.getY(), eye.getZ(),
                     tx + off[0], ty + off[1], tz + off[2], tx, ty, tz)) {
+                return false;
+            }
+        }
+        int[][] faceDirs = {
+                {1, 0, 0}, {-1, 0, 0},
+                {0, 1, 0}, {0, -1, 0},
+                {0, 0, 1}, {0, 0, -1}
+        };
+        for (int[] dir : faceDirs) {
+            int nx = tx + dir[0];
+            int ny = ty + dir[1];
+            int nz = tz + dir[2];
+            if (ny < world.getMinHeight() || ny >= world.getMaxHeight() || !world.isChunkLoaded(nx >> 4, nz >> 4)) {
+                continue;
+            }
+            if (isFullOccluder(world.getBlockAt(nx, ny, nz).getType())) {
+                continue;
+            }
+            double px = tx + 0.5 + dir[0] * 0.52;
+            double py = ty + 0.5 + dir[1] * 0.52;
+            double pz = tz + 0.5 + dir[2] * 0.52;
+            if (!isOccluded(world, eye.getX(), eye.getY(), eye.getZ(), px, py, pz, tx, ty, tz)) {
                 return false;
             }
         }

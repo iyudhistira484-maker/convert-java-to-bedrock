@@ -30,6 +30,8 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BookMeta;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 
 import java.util.Locale;
@@ -74,12 +76,13 @@ public final class WorldAndInventoryListener implements Listener {
         PlayerState state = states.getOrCreate(player);
         if (exemptions.isGloballyExempt(player, state)) return;
         ItemStack toOff = event.getOffHandItem();
-        if (toOff != null && toOff.getType() == Material.TOTEM_OF_UNDYING) {
+        Material curOff = player.getInventory().getItemInOffHand().getType();
+        if (toOff != null && toOff.getType() == Material.TOTEM_OF_UNDYING && curOff != Material.TOTEM_OF_UNDYING) {
             long sincePop = System.currentTimeMillis() - state.lastTotemPopMs();
             int minMs = state.isBedrock() ? config.autoTotemMinEquipMsBedrock() : config.autoTotemMinEquipMsJava();
             if (sincePop >= 0 && sincePop < minMs) {
                 boolean cancel = engine.flag(player, state, CheckType.AUTOTOTEM, 1.5, 2.0,
-                        "SwapHandTotem " + sincePop + "ms < " + minMs + "ms");
+                        "SwapHandTotem " + sincePop + "ms < " + minMs + "ms (prevOff=" + curOff.name() + ")");
                 if (cancel) {
                     event.setCancelled(true);
                 }
@@ -121,19 +124,24 @@ public final class WorldAndInventoryListener implements Listener {
                 || event.getRawSlot() == 45
                 || (event.getSlotType() == InventoryType.SlotType.QUICKBAR && event.getClick().isKeyboardClick() && event.getHotbarButton() == 40);
 
-        if (isTotem && targetsOffhand) {
+        Material curOff = player.getInventory().getItemInOffHand().getType();
+        if (isTotem && targetsOffhand && curOff != Material.TOTEM_OF_UNDYING) {
             long sincePop = now - state.lastTotemPopMs();
             int minMs = state.isBedrock() ? config.autoTotemMinEquipMsBedrock() : config.autoTotemMinEquipMsJava();
+            String diag = "slot=" + event.getRawSlot()
+                    + " click=" + event.getClick().name()
+                    + " act=" + event.getAction().name()
+                    + " inv=" + state.isInventoryOpen();
             if (sincePop >= 0 && sincePop < minMs) {
                 boolean cancel = engine.flag(player, state, CheckType.AUTOTOTEM, 2.0, 2.5,
-                        "InvAutoTotem " + sincePop + "ms < " + minMs + "ms (slot=" + event.getRawSlot() + ")");
+                        "InvAutoTotem " + sincePop + "ms < " + minMs + "ms (" + diag + ")");
                 if (cancel) {
                     event.setCancelled(true);
                     return;
                 }
             } else if (!player.isOnGround() && player.isSprinting() && state.airTicks() > 3 && !state.isInventoryOpen()) {
                 boolean cancel = engine.flag(player, state, CheckType.AUTOTOTEM, 1.2, 1.2,
-                        "SilentTotemSwapWhileSprinting");
+                        "SilentTotemSwapWhileSprinting (" + diag + ")");
                 if (cancel) {
                     event.setCancelled(true);
                     return;
@@ -143,7 +151,7 @@ public final class WorldAndInventoryListener implements Listener {
                 long betweenClicks = now - state.lastTotemClickMs();
                 if (betweenClicks > 0 && betweenClicks < 70L) {
                     engine.flag(player, state, CheckType.AUTOTOTEM, 1.0, 1.0,
-                            "RapidTotemClick=" + betweenClicks + "ms");
+                            "RapidTotemClick=" + betweenClicks + "ms (" + diag + ")");
                 }
             }
             state.markTotemClick();
@@ -230,7 +238,16 @@ public final class WorldAndInventoryListener implements Listener {
         double dist = eye.distance(block.getLocation().add(0.5, 0.5, 0.5));
         double maxReach = exemptions.effectiveBlockReach(player, state);
 
-        // 1. Freecam reach/wall break
+        long now = System.currentTimeMillis();
+        int burst = state.pushBlockBreak(now, 500L);
+        boolean instamine = false;
+        try {
+            instamine = block.getBreakSpeed(player) >= 1.0f;
+        } catch (Throwable ignored) {
+        }
+
+        // 1. Freecam reach/wall break (skip wall raycast on rapid instamine of ordinary blocks where the
+        //    front block may not have cleared on the server tick yet; always enforce for containers & hard blocks!)
         if (dist > maxReach) {
             boolean cancel = engine.flag(player, state, CheckType.FREECAM, 1.5, 1.6,
                     String.format(Locale.ROOT, "BreakReach=%.2f > %.2f", dist, maxReach));
@@ -238,19 +255,32 @@ public final class WorldAndInventoryListener implements Listener {
                 event.setCancelled(true);
                 return;
             }
-        } else if (dist > 2.3 && VoxelRaycaster.isOccludedToBlock(block.getWorld(), eye, block)) {
-            boolean cancel = engine.flag(player, state, CheckType.FREECAM, 1.5, 1.5,
-                    "BreakThroughWall " + block.getType().name());
-            if (cancel) {
-                event.setCancelled(true);
-                return;
+        } else {
+            boolean skipWallCheckForInstamine = instamine && burst >= 2
+                    && block.getType().getHardness() <= 2.5f
+                    && !isContainerOrInteractive(block.getType());
+            if (!skipWallCheckForInstamine && dist > 2.75 && VoxelRaycaster.isOccludedToBlock(block.getWorld(), eye, block)) {
+                boolean cancel = engine.flag(player, state, CheckType.FREECAM, 1.5, 1.5,
+                        "BreakThroughWall " + block.getType().name());
+                if (cancel) {
+                    event.setCancelled(true);
+                    return;
+                }
             }
         }
 
-        // 2. NUKER (too many blocks broken inside 500ms; generous threshold so ExcellentEnchants Veinminer/Tunnel won't false-flag)
-        long now = System.currentTimeMillis();
-        int maxBurst = config.integer("checks.nuker.max-breaks-per-500ms", 10) + (state.isBedrock() ? 3 : 0);
-        int burst = state.pushBlockBreak(now, 500L);
+        // 2. NUKER (scales allowance up cleanly for vanilla Haste/Eff V instamine and ExcellentEnchants)
+        int hasteBonus = 0;
+        PotionEffect haste = player.getPotionEffect(PotionEffectType.HASTE);
+        if (haste != null) {
+            hasteBonus = Math.min(8, (haste.getAmplifier() + 1) * 3);
+        }
+        if (instamine) {
+            hasteBonus = Math.max(hasteBonus, 5);
+        }
+        int maxBurst = config.integer("checks.nuker.max-breaks-per-500ms", 13)
+                + hasteBonus
+                + (state.isBedrock() ? 3 : 0);
         if (burst > maxBurst && block.getType().getHardness() > 0.35f) {
             boolean cancel = engine.flag(player, state, CheckType.NUKER, 1.4, 1.5,
                     "BreakBurst=" + burst + "/500ms (max " + maxBurst + ")");

@@ -254,7 +254,7 @@ checks:
     enabled: true
     max-vl: 10
     buffer: 3.0
-    max-breaks-per-500ms: 10
+    max-breaks-per-500ms: 13
     cancel: true
     setback: false
     decay-per-minute: 1.5
