@@ -107,7 +107,7 @@ public final class AnarchyUiService {
                 return;
             }
         }
-        javaRenderer.openTpaMenu(player);
+        javaRenderer.openTpaMenu(player, plugin.hasLoadedPack(player.getUniqueId()));
     }
 
     public void openTpaPlayerPicker(Player player, boolean here) {
