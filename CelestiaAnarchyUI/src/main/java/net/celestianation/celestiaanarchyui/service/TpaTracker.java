@@ -250,7 +250,7 @@ public final class TpaTracker {
 
     public void logCommandOwners() {
         CommandMap map = Bukkit.getCommandMap();
-        String[] probe = {"tpa", "tpahere", "tpaccept", "tpadeny", "tpdeny", "tpacancel", "tpatoggle", "tpaguitoggle"};
+        String[] probe = {"tpa", "tpahere", "tpaccept", "tpadeny", "tpdeny", "tpacancel", "tpatoggle", "tpaheretoggle", "tpaauto"};
         StringBuilder sb = new StringBuilder("[TPA] Command owners:");
         for (String name : probe) {
             Command cmd = map.getCommand(name);

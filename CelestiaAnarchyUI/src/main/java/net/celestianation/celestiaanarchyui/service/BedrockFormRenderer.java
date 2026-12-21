@@ -399,7 +399,7 @@ public final class BedrockFormRenderer {
                 new BedrockBridge.FormButtonSpec("TOGGLE /TPA", "textures/ui/celestiaanarchy/tpa_toggle"),
                 new BedrockBridge.FormButtonSpec("TOGGLE HERE", "textures/ui/celestiaanarchy/tpa_heretoggle"),
                 new BedrockBridge.FormButtonSpec("AUTO-ACCEPT", "textures/ui/celestiaanarchy/tpa_auto"),
-                new BedrockBridge.FormButtonSpec("GUI KONFIRM", "textures/ui/celestiaanarchy/tpa_guitoggle"),
+                new BedrockBridge.FormButtonSpec("REFRESH TPA", "textures/ui/celestiaanarchy/tpa_guitoggle"),
                 new BedrockBridge.FormButtonSpec("KEMBALI", "textures/ui/celestiaanarchy/btn_back")
         );
         return bridge.sendSimpleForm(player, cfg.bedrockTpaTag() + "TPA & TELEPORT", stripLine, buttons, idx -> {
@@ -407,12 +407,12 @@ public final class BedrockFormRenderer {
                 case 0 -> tracker.acceptLatest(player);
                 case 1 -> tracker.denyLatest(player);
                 case 2 -> tracker.cancelOutgoing(player);
-                case 3 -> openTpaPlayerPicker(player, false);
-                case 4 -> openTpaPlayerPicker(player, true);
+                case 3 -> openTpaPlayerPicker(player, false, 0);
+                case 4 -> openTpaPlayerPicker(player, true, 0);
                 case 5 -> tracker.runToggle(player, "tpatoggle");
                 case 6 -> tracker.runToggle(player, "tpaheretoggle");
                 case 7 -> tracker.runToggle(player, "tpaauto");
-                case 8 -> tracker.runToggle(player, "tpaguitoggle");
+                case 8 -> openTpaMenu(player);
                 case 9 -> openUtil(player);
                 default -> {}
             }
@@ -420,24 +420,70 @@ public final class BedrockFormRenderer {
     }
 
     public boolean openTpaPlayerPicker(Player player, boolean here) {
+        return openTpaPlayerPicker(player, here, 0);
+    }
+
+    /**
+     * Custom Anarchy-themed Bedrock player picker (RP v36: §c§a§u§v for /tpa, §c§a§u§x for /tpahere).
+     * Paginated 2x4 grid (8 players/page): 0..7 player slots, 8 PREV, 9 NEXT, 10 KEMBALI.
+     */
+    public boolean openTpaPlayerPicker(Player player, boolean here, int page) {
+        AnarchyConfig cfg = plugin.anarchyConfig();
         TpaTracker tracker = plugin.tpaTracker();
-        List<String> names = new ArrayList<>();
-        List<BedrockBridge.FormButtonSpec> buttons = new ArrayList<>();
+        List<String> allNames = new ArrayList<>();
         for (Player other : Bukkit.getOnlinePlayers()) {
             if (!other.getUniqueId().equals(player.getUniqueId())) {
-                names.add(other.getName());
-                buttons.add(new BedrockBridge.FormButtonSpec("§f" + other.getName(), null));
+                allNames.add(other.getName());
             }
         }
-        buttons.add(new BedrockBridge.FormButtonSpec("§7« KEMBALI", null));
-        String title = here ? "KIRIM /TPAHERE" : "KIRIM /TPA";
-        String body = names.isEmpty()
+        allNames.sort(String.CASE_INSENSITIVE_ORDER);
+
+        int perPage = 8;
+        int totalPages = Math.max(1, (allNames.size() + perPage - 1) / perPage);
+        int safePage = Math.max(0, Math.min(page, totalPages - 1));
+        int start = safePage * perPage;
+
+        List<String> pageNames = new ArrayList<>(perPage);
+        List<BedrockBridge.FormButtonSpec> buttons = new ArrayList<>(11);
+        for (int i = 0; i < perPage; i++) {
+            int idx = start + i;
+            if (idx < allNames.size()) {
+                String nm = allNames.get(idx);
+                pageNames.add(nm);
+                buttons.add(new BedrockBridge.FormButtonSpec((here ? "§d" : "§f") + nm, null));
+            } else {
+                pageNames.add(null);
+                buttons.add(new BedrockBridge.FormButtonSpec("§8—", null));
+            }
+        }
+
+        boolean hasPrev = safePage > 0;
+        boolean hasNext = safePage + 1 < totalPages;
+        // 8 PREV, 9 NEXT, 10 KEMBALI
+        buttons.add(new BedrockBridge.FormButtonSpec(hasPrev ? "§f◀ SEBELUMNYA" : "§8◀ SEBELUMNYA", null));
+        buttons.add(new BedrockBridge.FormButtonSpec(hasNext ? "§fBERIKUTNYA ▶" : "§8BERIKUTNYA ▶", null));
+        buttons.add(new BedrockBridge.FormButtonSpec("KEMBALI", "textures/ui/celestiaanarchy/btn_back"));
+
+        String tag = here ? cfg.bedrockTpaHerePickerTag() : cfg.bedrockTpaPickerTag();
+        String title = tag + (here ? "KIRIM /TPAHERE" : "KIRIM /TPA");
+        String strip = allNames.isEmpty()
                 ? "§7Belum ada pemain lain yang online."
-                : "§7Pilih pemain tujuan " + (here ? "§e/tpahere" : "§b/tpa") + "§7:";
-        return bridge.sendSimpleForm(player, title, body, buttons, idx -> {
-            if (idx >= 0 && idx < names.size()) {
-                tracker.sendTpa(player, names.get(idx), here);
-            } else if (idx == names.size()) {
+                : (here ? "§d/TPAHERE" : "§b/TPA") + "  §8•  §fHAL " + (safePage + 1) + "/" + totalPages
+                + "  §8•  §7" + allNames.size() + " PEMAIN ONLINE";
+
+        return bridge.sendSimpleForm(player, title, strip, buttons, idx -> {
+            if (idx >= 0 && idx < perPage) {
+                String picked = pageNames.get(idx);
+                if (picked != null) {
+                    tracker.sendTpa(player, picked, here);
+                } else {
+                    openTpaPlayerPicker(player, here, safePage);
+                }
+            } else if (idx == 8) {
+                openTpaPlayerPicker(player, here, hasPrev ? safePage - 1 : safePage);
+            } else if (idx == 9) {
+                openTpaPlayerPicker(player, here, hasNext ? safePage + 1 : safePage);
+            } else if (idx == 10) {
                 openTpaMenu(player);
             }
         });

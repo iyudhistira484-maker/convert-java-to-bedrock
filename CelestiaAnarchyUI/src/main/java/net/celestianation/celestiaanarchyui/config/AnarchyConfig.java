@@ -25,6 +25,8 @@ public final class AnarchyConfig {
     private final String bedrockInfoTag;
     private final String bedrockTpaTag;
     private final String bedrockTpaPopupTag;
+    private final String bedrockTpaPickerTag;
+    private final String bedrockTpaHerePickerTag;
     private final boolean rpEnabled;
     private final String rpUrl;
     private final String rpSha1;
@@ -47,7 +49,7 @@ public final class AnarchyConfig {
             String title, String prefix, String hubServer,
             String bedrockMainTag, String bedrockUtilTag, String bedrockProfilTag,
             String bedrockSpawnTag, String bedrockWarpsTag, String bedrockTeamTag, String bedrockHubTag, String bedrockInfoTag,
-            String bedrockTpaTag, String bedrockTpaPopupTag,
+            String bedrockTpaTag, String bedrockTpaPopupTag, String bedrockTpaPickerTag, String bedrockTpaHerePickerTag,
             boolean rpEnabled, String rpUrl, String rpSha1, boolean rpRequired, String rpPrompt,
             boolean combatGuardEnabled, int combatDurationSeconds, Set<String> combatBlockedFeatures,
             String liveStatusFormat,
@@ -69,6 +71,8 @@ public final class AnarchyConfig {
         this.bedrockInfoTag = bedrockInfoTag;
         this.bedrockTpaTag = bedrockTpaTag;
         this.bedrockTpaPopupTag = bedrockTpaPopupTag;
+        this.bedrockTpaPickerTag = bedrockTpaPickerTag;
+        this.bedrockTpaHerePickerTag = bedrockTpaHerePickerTag;
         this.rpEnabled = rpEnabled;
         this.rpUrl = rpUrl;
         this.rpSha1 = rpSha1;
@@ -103,6 +107,8 @@ public final class AnarchyConfig {
         String infoTag = cfg.getString("bedrock-tags.info", "§c§a§u§i");
         String tpaTag = cfg.getString("bedrock-tags.tpa", "§c§a§u§a");
         String tpaPopupTag = cfg.getString("bedrock-tags.tpa-popup", "§c§a§u§q");
+        String tpaPickerTag = cfg.getString("bedrock-tags.tpa-picker", "§c§a§u§v");
+        String tpaHerePickerTag = cfg.getString("bedrock-tags.tpahere-picker", "§c§a§u§x");
 
         boolean rpEnabled = cfg.getBoolean("resource-pack.enabled", false);
         String rpUrl = cfg.getString("resource-pack.url", "").trim();
@@ -205,7 +211,8 @@ public final class AnarchyConfig {
 
         return new AnarchyConfig(
                 title, prefix, hubServer,
-                mainTag, utilTag, profilTag, spawnTag, warpsTag, teamTag, hubTag, infoTag, tpaTag, tpaPopupTag,
+                mainTag, utilTag, profilTag, spawnTag, warpsTag, teamTag, hubTag, infoTag,
+                tpaTag, tpaPopupTag, tpaPickerTag, tpaHerePickerTag,
                 rpEnabled, rpUrl, rpSha1, rpRequired, rpPrompt,
                 combatEnabled, combatSecs, Set.copyOf(blocked),
                 liveStatus,
@@ -228,6 +235,8 @@ public final class AnarchyConfig {
     public String bedrockInfoTag() { return bedrockInfoTag; }
     public String bedrockTpaTag() { return bedrockTpaTag; }
     public String bedrockTpaPopupTag() { return bedrockTpaPopupTag; }
+    public String bedrockTpaPickerTag() { return bedrockTpaPickerTag; }
+    public String bedrockTpaHerePickerTag() { return bedrockTpaHerePickerTag; }
     public boolean rpEnabled() { return rpEnabled; }
     public String rpUrl() { return rpUrl; }
     public String rpSha1() { return rpSha1; }

@@ -111,12 +111,16 @@ public final class AnarchyUiService {
     }
 
     public void openTpaPlayerPicker(Player player, boolean here) {
+        openTpaPlayerPicker(player, here, 0);
+    }
+
+    public void openTpaPlayerPicker(Player player, boolean here, int page) {
         if (bedrock.isAvailable() && bedrock.isBedrockPlayer(player)) {
-            if (bedrockRenderer.openTpaPlayerPicker(player, here)) {
+            if (bedrockRenderer.openTpaPlayerPicker(player, here, page)) {
                 return;
             }
         }
-        javaRenderer.openTpaPlayerPicker(player, here);
+        javaRenderer.openTpaPlayerPicker(player, here, page, plugin.hasLoadedPack(player.getUniqueId()));
     }
 
     public void openTpaPopup(Player target, TpaTracker.PendingRequest req) {

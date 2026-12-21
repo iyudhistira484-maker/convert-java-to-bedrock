@@ -173,6 +173,17 @@ public final class JavaCanvasRenderer {
     private static final int CP_TPA_AUTO_BASE = 0xED30;
     private static final int CP_TPA_GUITOGGLE_BASE = 0xED32;
 
+    // Textured /tpa & /tpahere player picker codepoints (U+ED40..ED5B, Java RP v1.9.6)
+    private static final char CP_PICK_TITLE_TPA_L = '\uED40';
+    private static final char CP_PICK_TITLE_TPA_R = '\uED41';
+    private static final char CP_PICK_TITLE_HERE_L = '\uED42';
+    private static final char CP_PICK_TITLE_HERE_R = '\uED43';
+    private static final int CP_PICK_STRIP_BASE = 0xED44;
+    private static final int CP_PICK_SLOT_TPA_BASE = 0xED48;
+    private static final int CP_PICK_SLOT_HERE_BASE = 0xED50;
+    private static final int CP_PICK_PREV_BASE = 0xED58;
+    private static final int CP_PICK_NEXT_BASE = 0xED5A;
+
     private record Entry(String id, String label, String sub) {}
 
     private static final List<Entry> RAIL = List.of(
@@ -452,11 +463,11 @@ public final class JavaCanvasRenderer {
         b.sprite((char) (CP_TPA_AUTO_BASE + 1), 100, OFF_X + 115, autoClick, autoTip);
         for (int r = 23; r <= 25; r++) b.hitRow(r, OFF_X + 16, CP_HIT_198, 199, autoClick, autoTip);
 
-        ClickEvent guiClick = closeAndRunClick(() -> tracker.runToggle(player, "tpaguitoggle"));
-        HoverEvent<Component> guiTip = tooltip("GUI KONFIRMASI", "Toggle GUI konfirmasi (/tpaguitoggle)");
-        b.sprite((char) CP_TPA_GUITOGGLE_BASE, 100, OFF_X + 226, guiClick, guiTip);
-        b.sprite((char) (CP_TPA_GUITOGGLE_BASE + 1), 100, OFF_X + 325, guiClick, guiTip);
-        for (int r = 23; r <= 25; r++) b.hitRow(r, OFF_X + 226, CP_HIT_198, 199, guiClick, guiTip);
+        ClickEvent refreshClick = switchClick(() -> plugin.uiService().openTpaMenu(player));
+        HoverEvent<Component> refreshTip = tooltip("REFRESH TPA", "Muat ulang status TPA & sisa detik");
+        b.sprite((char) CP_TPA_GUITOGGLE_BASE, 100, OFF_X + 226, refreshClick, refreshTip);
+        b.sprite((char) (CP_TPA_GUITOGGLE_BASE + 1), 100, OFF_X + 325, refreshClick, refreshTip);
+        for (int r = 23; r <= 25; r++) b.hitRow(r, OFF_X + 226, CP_HIT_198, 199, refreshClick, refreshTip);
 
         TextComponent.Builder live = Component.text();
         if (in != null) {
@@ -520,13 +531,128 @@ public final class JavaCanvasRenderer {
                 actionBtn("⚙ TOGGLE /TPA", NamedTextColor.WHITE, () -> tracker.runToggle(player, "tpatoggle")),
                 actionBtn("⚙ TOGGLE /TPAHERE", NamedTextColor.WHITE, () -> tracker.runToggle(player, "tpaheretoggle")),
                 actionBtn("⚙ AUTO-ACCEPT", NamedTextColor.WHITE, () -> tracker.runToggle(player, "tpaauto")),
-                actionBtn("⚙ GUI KONFIRMASI", NamedTextColor.WHITE, () -> tracker.runToggle(player, "tpaguitoggle")),
+                switchBtn("↻ REFRESH STATUS", COL_ICE_HI, () -> plugin.uiService().openTpaMenu(player)),
                 switchBtn("« Kembali ke /menu", COL_ORCHID, () -> plugin.uiService().openMain(player))
         );
         showDialog(player, "TPA & Teleport", List.of(DialogBody.plainMessage(body.build(), 340)), buttons);
     }
 
     public void openTpaPlayerPicker(Player player, boolean here) {
+        openTpaPlayerPicker(player, here, 0, plugin.hasLoadedPack(player.getUniqueId()));
+    }
+
+    public void openTpaPlayerPicker(Player player, boolean here, int page, boolean useCustomPack) {
+        if (!useCustomPack) {
+            openTpaPlayerPickerFallback(player, here);
+            return;
+        }
+        TpaTracker tracker = plugin.tpaTracker();
+        List<String> allNames = new ArrayList<>();
+        for (Player other : Bukkit.getOnlinePlayers()) {
+            if (!other.getUniqueId().equals(player.getUniqueId())) {
+                allNames.add(other.getName());
+            }
+        }
+        allNames.sort(String.CASE_INSENSITIVE_ORDER);
+
+        int perPage = 8;
+        int totalPages = Math.max(1, (allNames.size() + perPage - 1) / perPage);
+        int safePage = Math.max(0, Math.min(page, totalPages - 1));
+        int start = safePage * perPage;
+
+        CanvasBuilder b = new CanvasBuilder();
+        b.sprite(here ? CP_PICK_TITLE_HERE_L : CP_PICK_TITLE_TPA_L, 91, OFF_X + 16, null, null);
+        b.sprite(here ? CP_PICK_TITLE_HERE_R : CP_PICK_TITLE_TPA_R, 91, OFF_X + 106, null, null);
+        b.button(CP_BTN_BACK, 71, OFF_X + 328, 1, 3, CP_HIT_70,
+                switchClick(() -> plugin.uiService().openTpaMenu(player)), tooltip("KEMBALI", "Kembali ke TPA & TELEPORT"));
+        b.button(CP_BTN_CLOSE, 20, OFF_X + 405, 1, 3, CP_HIT_19, closeClick(), tooltip("TUTUP", "Tekan ESC"));
+
+        for (int k = 0; k < 4; k++) {
+            b.sprite((char) (CP_PICK_STRIP_BASE + k), 103, OFF_X + 16 + k * 102, null, null);
+        }
+
+        int slotBase = here ? CP_PICK_SLOT_HERE_BASE : CP_PICK_SLOT_TPA_BASE;
+        int[] textRows = {9, 13, 17, 21};
+        int[][] hitBounds = {{8, 10}, {12, 14}, {16, 18}, {20, 22}};
+        TextColor nameCol = here ? COL_ORCHID_HI : COL_ICE_HI;
+
+        for (int i = 0; i < perPage; i++) {
+            int col = i % 2;
+            int rowIdx = i / 2;
+            int tx = OFF_X + 16 + col * (198 + 12);
+            int cp = slotBase + rowIdx * 2;
+            int listIdx = start + i;
+            String targetName = listIdx < allNames.size() ? allNames.get(listIdx) : null;
+
+            ClickEvent click = targetName != null
+                    ? closeAndRunClick(() -> tracker.sendTpa(player, targetName, here))
+                    : null;
+            HoverEvent<Component> tip = targetName != null
+                    ? tooltip(targetName, "Klik untuk kirim " + (here ? "/tpahere " : "/tpa ") + targetName)
+                    : null;
+
+            b.sprite((char) cp, 100, tx, click, tip);
+            b.sprite((char) (cp + 1), 100, tx + 99, click, tip);
+
+            if (click != null) {
+                for (int r = hitBounds[rowIdx][0]; r <= hitBounds[rowIdx][1]; r++) {
+                    b.hitRow(r, tx, CP_HIT_198, 199, click, tip);
+                }
+                Component nameComp = Component.text(targetName)
+                        .font(FONT_DEFAULT)
+                        .color(nameCol)
+                        .decoration(TextDecoration.BOLD, true)
+                        .decoration(TextDecoration.ITALIC, false)
+                        .clickEvent(click)
+                        .hoverEvent(tip);
+                b.inlineAt(textRows[rowIdx], tx + 36, nameComp, mcTextWidth(targetName, true));
+            } else {
+                Component emptyComp = Component.text("—")
+                        .font(FONT_DEFAULT)
+                        .color(COL_SUBTLE)
+                        .decoration(TextDecoration.BOLD, false)
+                        .decoration(TextDecoration.ITALIC, false);
+                b.inlineAt(textRows[rowIdx], tx + 36, emptyComp, mcTextWidth("—", false));
+            }
+        }
+
+        boolean hasPrev = safePage > 0;
+        boolean hasNext = safePage + 1 < totalPages;
+        ClickEvent prevClick = hasPrev ? switchClick(() -> plugin.uiService().openTpaPlayerPicker(player, here, safePage - 1)) : null;
+        HoverEvent<Component> prevTip = tooltip("SEBELUMNYA", hasPrev ? "Buka halaman " + safePage : "Sudah di halaman pertama");
+        b.sprite((char) CP_PICK_PREV_BASE, 100, OFF_X + 16, prevClick, prevTip);
+        b.sprite((char) (CP_PICK_PREV_BASE + 1), 100, OFF_X + 115, prevClick, prevTip);
+        for (int r = 24; r <= 25; r++) {
+            b.hitRow(r, OFF_X + 16, CP_HIT_198, 199, prevClick, prevTip);
+        }
+
+        ClickEvent nextClick = hasNext ? switchClick(() -> plugin.uiService().openTpaPlayerPicker(player, here, safePage + 1)) : null;
+        HoverEvent<Component> nextTip = tooltip("BERIKUTNYA", hasNext ? "Buka halaman " + (safePage + 2) : "Sudah di halaman terakhir");
+        b.sprite((char) CP_PICK_NEXT_BASE, 100, OFF_X + 226, nextClick, nextTip);
+        b.sprite((char) (CP_PICK_NEXT_BASE + 1), 100, OFF_X + 325, nextClick, nextTip);
+        for (int r = 24; r <= 25; r++) {
+            b.hitRow(r, OFF_X + 226, CP_HIT_198, 199, nextClick, nextTip);
+        }
+
+        TextComponent.Builder live = Component.text();
+        if (allNames.isEmpty()) {
+            live.append(Component.text("Belum ada pemain lain yang online.", COL_MUTED));
+        } else {
+            live.append(Component.text(here ? "/TPAHERE" : "/TPA", here ? COL_ORCHID : COL_ICE, TextDecoration.BOLD))
+                    .append(Component.text("   •   ", NamedTextColor.DARK_GRAY))
+                    .append(Component.text("Halaman " + (safePage + 1) + "/" + totalPages, COL_ICE_HI))
+                    .append(Component.text("   •   ", NamedTextColor.DARK_GRAY))
+                    .append(Component.text(allNames.size() + " pemain online", COL_MUTED));
+        }
+
+        Component canvas = b.build(CANVAS_W, LAST_ROW, CP_UTIL_MASK);
+        showDialog(player, "", List.of(
+                DialogBody.plainMessage(canvas, BODY_W),
+                DialogBody.plainMessage(live.build(), BODY_W)
+        ), null);
+    }
+
+    private void openTpaPlayerPickerFallback(Player player, boolean here) {
         TpaTracker tracker = plugin.tpaTracker();
         List<ActionButton> buttons = new ArrayList<>();
         for (Player other : Bukkit.getOnlinePlayers()) {

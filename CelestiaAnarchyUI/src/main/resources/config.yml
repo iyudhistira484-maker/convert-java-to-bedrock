@@ -1,7 +1,7 @@
-# CelestiaAnarchyUI v1.11.0 — Custom Anarchy TPA Popup + /tpamenu + UTILITAS TPA Card
+# CelestiaAnarchyUI v1.12.0 — Custom Textured /tpa & /tpahere Player Picker + REFRESH TPA
 # WAJIB pakai pasangan pack terbaru agar tema Midnight-Indigo / Ice-Blue / Orchid tampil penuh:
-#   - Java RP    : CelestiaAnarchyUI-Java-RP-v1.9.4.zip (U+ED00..U+ED33)
-#   - Bedrock RP : CelestiaNation-Hub-ALL-v35-ANARCHY-UI-Bedrock-RP.mcpack ([1,0,39], §c§a§u§a & §c§a§u§q)
+#   - Java RP    : CelestiaAnarchyUI-Java-RP-v1.9.6.zip (U+ED00..U+ED5B)
+#   - Bedrock RP : CelestiaNation-Hub-ALL-v36-ANARCHY-UI-Bedrock-RP.mcpack ([1,0,40], §c§a§u§a/q/v/x)
 #   - Java /profil left portrait socket: muka skin player 32x32 px + hairline + HP/LVL + Food/Mob + Dunia!
 #   - Bedrock v34 ([1,0,38]) Opsi B (susunan mirip Java):
 #       * Left portrait card: 3D skin [40,63]@[0,4] pas di pedestal oval + hairline + HP/LVL, Food/Mob, Dunia, AMAN/COMBAT!
@@ -25,7 +25,7 @@ prefix: "<#94BCFC><bold>ᴄᴇʟᴇꜱᴛɪᴀ</bold> <#DC5CEB><bold>ᴀɴᴀʀ�
 # Server Velocity tujuan untuk tombol [KE HUB]
 hub-server: "Hub"
 
-# Bedrock Cumulus title tags (JANGAN diubah — wajib cocok dengan ui/server_form.json v35)
+# Bedrock Cumulus title tags (JANGAN diubah — wajib cocok dengan ui/server_form.json v36)
 bedrock-tags:
   main: "§c§a§u§m"
   util: "§c§a§u§u"
@@ -37,6 +37,8 @@ bedrock-tags:
   info: "§c§a§u§i"
   tpa: "§c§a§u§a"
   tpa-popup: "§c§a§u§q"
+  tpa-picker: "§c§a§u§v"
+  tpahere-picker: "§c§a§u§x"
 
 # Push Resource Pack Java (opsional; kosongkan url jika dikirim dari proxy atau pack lain).
 # Pack ini SUDAH berisi Logo + 12 Rank SULTAN-FINAL + Canvas /menu & Utilitas (U+EA00..EB1A)!
@@ -141,7 +143,6 @@ tpa:
     tpatoggle: "tpatoggle"
     tpaheretoggle: "tpaheretoggle"
     tpaauto: "tpaauto"
-    tpaguitoggle: "tpaguitoggle"
 
 # Baris halaman Aturan & Panduan Singkat
 rules-lines:
