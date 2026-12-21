@@ -177,11 +177,77 @@ public final class TpaTracker {
     }
 
     public void sendTpa(Player sender, String targetName, boolean here) {
-        if (targetName == null || targetName.isBlank()) {
+        if (sender == null || !sender.isOnline() || targetName == null || targetName.isBlank()) {
             return;
         }
         String cmd = resolveTpaCommand(here ? "tpahere" : "tpa", targetName);
-        runRawCommand(sender, cmd, Sound.ENTITY_ENDERMAN_TELEPORT);
+        if (cmd == null || cmd.isBlank()) {
+            sender.sendMessage(MM.deserialize(plugin.anarchyConfig().prefix() + "<red>Command TPA belum dikonfigurasi."));
+            return;
+        }
+        RequestType type = here ? RequestType.TPAHERE : RequestType.TPA;
+        sender.playSound(sender.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 0.45f, 1.15f);
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!sender.isOnline()) {
+                return;
+            }
+            boolean handled = sender.performCommand(cmd);
+            // Player#performCommand() does NOT fire PlayerCommandPreprocessEvent, so GUI-initiated
+            // /tpa and /tpahere must be recorded & trigger the Bedrock popup explicitly here.
+            if (handled) {
+                Player target = findOnlinePlayer(targetName);
+                if (target != null && !target.getUniqueId().equals(sender.getUniqueId())) {
+                    trackAndNotify(sender, target, type);
+                }
+            }
+        });
+    }
+
+    /**
+     * Records a pending TPA/TPAHERE request and schedules the Bedrock auto-popup (if target is Bedrock).
+     * Shared by both chat commands (TpaCommandListener) and GUI buttons (sendTpa).
+     */
+    public PendingRequest trackAndNotify(Player sender, Player target, RequestType type) {
+        PendingRequest req = recordRequest(sender, target, type);
+        AnarchyConfig cfg = plugin.anarchyConfig();
+        boolean isBedrock = plugin.bedrock().isAvailable() && plugin.bedrock().isBedrockPlayer(target);
+        plugin.getLogger().info("[TPA] Tracked " + type + " " + sender.getName() + " -> " + target.getName()
+                + " (targetBedrock=" + isBedrock + ", autoPopup=" + cfg.tpaBedrockAutoPopup() + ")");
+        if (!cfg.tpaBedrockAutoPopup() || !isBedrock) {
+            return req;
+        }
+        long delayTicks = Math.max(1L, cfg.tpaPopupDelayTicks());
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!target.isOnline() || !sender.isOnline()) {
+                return;
+            }
+            PendingRequest current = latestIncoming(target.getUniqueId());
+            if (current == null || current.createdAtMs() != req.createdAtMs()
+                    || !current.senderUuid().equals(req.senderUuid())) {
+                return;
+            }
+            plugin.uiService().openTpaPopup(target, current);
+        }, delayTicks);
+        return req;
+    }
+
+    public static Player findOnlinePlayer(String name) {
+        if (name == null || name.isBlank()) {
+            return null;
+        }
+        String trimmed = name.trim();
+        Player exact = Bukkit.getPlayerExact(trimmed);
+        if (exact != null) {
+            return exact;
+        }
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            String pn = p.getName();
+            if (pn.equalsIgnoreCase(trimmed)
+                    || (!trimmed.startsWith(".") && pn.equalsIgnoreCase("." + trimmed))) {
+                return p;
+            }
+        }
+        return Bukkit.getPlayer(trimmed);
     }
 
     public void runToggle(Player player, String key) {
