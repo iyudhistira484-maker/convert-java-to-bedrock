@@ -152,7 +152,7 @@ public final class BedrockFormRenderer {
         int combatSecs = plugin.combatTracker().remainingSeconds(player.getUniqueId());
         String combatStr = combatSecs > 0 ? "§dCOMBAT (" + combatSecs + "s)" : "§bAMAN";
 
-        // SULTAN-FINAL rank glyph (U+E770..E77B from Bedrock font/glyph_E7.png) with §r§f reset so colors stay authentic
+        // SULTAN-FINAL rank glyph (U+E770..E77D from Bedrock font/glyph_E7.png) with §r§f reset so colors stay authentic
         String badgeTok = badge.glyph() != 0 ? "§r§f" + badge.glyph() : "§f" + badge.fallbackText();
         // Right stat_box (#form_text, 6 lines; line 1 is single space matching baked solid seam line at y=60 @ 2x!)
         String body = "§b§l" + player.getName() + "  " + badgeTok + "  §8•  §7Team: §f" + pTeam + "\n"

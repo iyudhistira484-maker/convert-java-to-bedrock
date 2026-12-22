@@ -21,20 +21,37 @@ public final class PlayerSnapshot {
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacySection();
 
     /**
-     * Exact SULTAN-FINAL rank badge bitmap glyph from assets/minecraft/font/default.json (U+E770..E77B,
+     * Exact SULTAN-FINAL rank badge bitmap glyph from assets/minecraft/font/default.json (U+E770..E77D,
      * height=12, ascent=9, advance = png_width + 1). glyph == 0 indicates plain ASCII fallback.
      */
     public record RankBadge(char glyph, int advance, String label, String fallbackText) {}
 
-    private static final RankBadge BADGE_MEMBER = new RankBadge('\uE77B', 55, "MEMBER", "[MEMBER]");
+    private static final RankBadge BADGE_MEMBER      = new RankBadge('\uE77B', 55, "MEMBER",     "[MEMBER]");
+    private static final RankBadge BADGE_CELLARC_P   = new RankBadge('\uE77A', 56, "CELLARC+",   "[CELLARC+]");
+    private static final RankBadge BADGE_CELLARC_PP  = new RankBadge('\uE77C', 60, "CELLARC++",  "[CELLARC++]");
+    private static final RankBadge BADGE_CELLARC_PPP = new RankBadge('\uE77D', 64, "CELLARC+++", "[CELLARC+++]");
     private static final List<Map.Entry<String, RankBadge>> RANK_BADGES = List.of(
+            Map.entry("cellarcplusplusplus", BADGE_CELLARC_PPP),
+            Map.entry("donutplusplusplus",   BADGE_CELLARC_PPP),
+            Map.entry("celarcplusplusplus",  BADGE_CELLARC_PPP),
+            Map.entry("cellarcplusplus",     BADGE_CELLARC_PP),
+            Map.entry("donutplusplus",       BADGE_CELLARC_PP),
+            Map.entry("celarcplusplus",      BADGE_CELLARC_PP),
+            Map.entry("cellarcplus",         BADGE_CELLARC_P),
+            Map.entry("donutplus",           BADGE_CELLARC_P),
+            Map.entry("celarcplus",          BADGE_CELLARC_P),
+            Map.entry("cellarc+++",          BADGE_CELLARC_PPP),
+            Map.entry("donut+++",            BADGE_CELLARC_PPP),
+            Map.entry("celarc+++",           BADGE_CELLARC_PPP),
+            Map.entry("cellarc++",           BADGE_CELLARC_PP),
+            Map.entry("donut++",             BADGE_CELLARC_PP),
+            Map.entry("celarc++",            BADGE_CELLARC_PP),
+            Map.entry("cellarc+",            BADGE_CELLARC_P),
+            Map.entry("donut+",              BADGE_CELLARC_P),
+            Map.entry("celarc+",             BADGE_CELLARC_P),
             Map.entry("srhelper",   new RankBadge('\uE777', 65, "SR.HELPER", "[SR.HELPER]")),
             Map.entry("sradmin",    new RankBadge('\uE773', 60, "SR.ADMIN",  "[SR.ADMIN]")),
             Map.entry("developer",  new RankBadge('\uE772', 64, "DEVELOPER", "[DEVELOPER]")),
-            Map.entry("celarcplus", new RankBadge('\uE77A', 57, "CELARC+",   "[CELARC+]")),
-            Map.entry("celarc+",    new RankBadge('\uE77A', 57, "CELARC+",   "[CELARC+]")),
-            Map.entry("donutplus",  new RankBadge('\uE77A', 57, "CELARC+",   "[CELARC+]")),
-            Map.entry("donut+",     new RankBadge('\uE77A', 57, "CELARC+",   "[CELARC+]")),
             Map.entry("manager",    new RankBadge('\uE771', 59, "MANAGER",   "[MANAGER]")),
             Map.entry("srmod",      new RankBadge('\uE775', 51, "SR.MOD",    "[SR.MOD]")),
             Map.entry("helper",     new RankBadge('\uE778', 53, "HELPER",    "[HELPER]")),
@@ -58,8 +75,10 @@ public final class PlayerSnapshot {
             Map.entry('\uE777', new RankBadge('\uE777', 65, "SR.HELPER", "[SR.HELPER]")),
             Map.entry('\uE778', new RankBadge('\uE778', 53, "HELPER",    "[HELPER]")),
             Map.entry('\uE779', new RankBadge('\uE779', 48, "MEDIA",     "[MEDIA]")),
-            Map.entry('\uE77A', new RankBadge('\uE77A', 57, "CELARC+",   "[CELARC+]")),
-            Map.entry('\uE77B', BADGE_MEMBER)
+            Map.entry('\uE77A', BADGE_CELLARC_P),
+            Map.entry('\uE77B', BADGE_MEMBER),
+            Map.entry('\uE77C', BADGE_CELLARC_PP),
+            Map.entry('\uE77D', BADGE_CELLARC_PPP)
     );
 
     private PlayerSnapshot() {}
@@ -145,7 +164,7 @@ public final class PlayerSnapshot {
     }
 
     public static RankBadge resolveRankBadge(CelestiaAnarchyUIPlugin plugin, Player player) {
-        // 1) If Vault prefix already contains a SULTAN-FINAL glyph (U+E770..U+E77B), reuse it directly
+        // 1) If Vault prefix already contains a SULTAN-FINAL glyph (U+E770..U+E77D), reuse it directly
         //    (works immediately even before Expansion-LuckPerms.jar is installed!)
         String prefix = resolvePapi(plugin, player, "%vault_prefix%", "");
         for (int i = 0; i < prefix.length(); i++) {

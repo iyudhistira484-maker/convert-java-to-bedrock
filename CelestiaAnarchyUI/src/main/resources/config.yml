@@ -5,7 +5,7 @@
 #   - Java /profil left portrait socket: muka skin player 32x32 px + hairline + HP/LVL + Food/Mob + Dunia!
 #   - Bedrock v34 ([1,0,38]) Opsi B (susunan mirip Java):
 #       * Left portrait card: 3D skin [40,63]@[0,4] pas di pedestal oval + hairline + HP/LVL, Food/Mob, Dunia, AMAN/COMBAT!
-#       * Right stat_box: texture rank SULTAN-FINAL (U+E770..U+E77B dari glyph_E7.png) + garis seam solid baked!
+#       * Right stat_box: texture rank SULTAN-FINAL (U+E770..U+E77D dari glyph_E7.png) + garis seam solid baked!
 #   - Tight BODY_W: 468 (468 - 8 padding = 460 >= CANVAS_W=457) tanpa wrap/scrollbar & focus outline rapat di frame!
 #   - /menu utama (Left-Rail logo bersih + AUCTION/ORDERS/BOUNTY/DUELS/SHARDS/RTP) + live status footer
 #   - SEMUA 5 tombol left-rail membuka halaman menu baru sendiri:
