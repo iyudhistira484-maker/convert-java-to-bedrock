@@ -1,0 +1,59 @@
+name: Build CelestiaAntiFreecam
+
+on:
+  push:
+    paths:
+      - "CelestiaAntiFreecam/**"
+      - ".github/workflows/build-celestiaantifreecam.yml"
+  pull_request:
+    paths:
+      - "CelestiaAntiFreecam/**"
+      - ".github/workflows/build-celestiaantifreecam.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Build CelestiaAntiFreecam JAR
+        working-directory: CelestiaAntiFreecam
+        run: mvn -B -DskipTests package
+
+      - name: Stage release bundle & SHA1SUMS
+        run: |
+          mkdir -p _bundle
+          cp CelestiaAntiFreecam/target/CelestiaAntiFreecam-*.jar _bundle/
+          cp CelestiaAntiFreecam/profiles/config-anarchy.yml _bundle/
+          cp CelestiaAntiFreecam/profiles/config-earth.yml _bundle/
+          cp CelestiaAntiFreecam/README.md _bundle/
+          (cd _bundle && sha1sum CelestiaAntiFreecam-*.jar config-*.yml README.md > SHA1SUMS.txt)
+          ls -lh _bundle/
+          cat _bundle/SHA1SUMS.txt
+
+      - name: Upload CelestiaAntiFreecam JAR artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: CelestiaAntiFreecam-jar
+          path: CelestiaAntiFreecam/target/CelestiaAntiFreecam-*.jar
+          if-no-files-found: error
+
+      - name: Upload CelestiaAntiFreecam full bundle artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: CelestiaAntiFreecam-bundle
+          path: _bundle/
+          if-no-files-found: error

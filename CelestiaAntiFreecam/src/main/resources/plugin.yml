@@ -1,0 +1,32 @@
+name: CelestiaAntiFreecam
+version: '2.0.0'
+main: net.celestianation.antifreecam.CelestiaAntiFreecamPlugin
+api-version: '1.21'
+author: Celestia Nation
+authors: [ Celestia Nation ]
+website: https://celestianation.xyz
+description: Server-side per-player chunk, light, block-entity & entity masking for Celestia Nation (defeats Freecam & ESP, Java + Bedrock/Floodgate safe).
+depend: [ packetevents ]
+softdepend: [ floodgate, Geyser-Spigot, TAB, SkinsRestorer ]
+folia-supported: false
+
+commands:
+  celestiaantifreecam:
+    description: Admin command CelestiaAntiFreecam (Celestia Nation)
+    usage: /<command> <reload|bypass|mask|status|stats|resync|unhideall> [player]
+    permission: celestiaantifreecam.admin
+    aliases: [ cafc, afc, antifreecam ]
+
+permissions:
+  celestiaantifreecam.admin:
+    description: Akses penuh perintah admin CelestiaAntiFreecam (stats, status, resync, unhideall, reload, bypass/mask)
+    default: op
+  celestiaantifreecam.reload:
+    description: Reload config CelestiaAntiFreecam
+    default: op
+  celestiaantifreecam.bypass.manage:
+    description: Toggle bypass/mask untuk player sendiri atau player lain
+    default: op
+  celestiaantifreecam.bypass:
+    description: Selalu melihat dunia asli tanpa mask (tidak memberi izin toggle player lain)
+    default: false

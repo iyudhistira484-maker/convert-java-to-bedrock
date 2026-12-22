@@ -1,0 +1,106 @@
+# =====================================================
+#  CelestiaAntiFreecam v2.0.0 — Profile: ANARCHY
+#  Ketat terhadap Freecam, Storage ESP, Light Debug & relog peek
+#  Java 1.21.11 + Bedrock (Geyser/Floodgate) safe
+# =====================================================
+
+enabled: true
+
+masking:
+  enabled: true
+  hideBelowY: 50
+  enterMargin: 6
+  maskBlock: STONE
+
+  lower:
+    natural: true
+    deepslateBelowY: 0
+    deepslateTransition: 8
+    stone: STONE
+    stoneVariants: [ANDESITE, DIORITE, GRANITE]
+    deepslate: DEEPSLATE
+    deepslateVariants: [TUFF]
+    variantThreshold: 0.66
+
+  upper:
+    enabled: true
+    mode: NATURAL
+    margin: 8
+    startY: -1
+    maskLight: true
+    surface: GRASS_BLOCK
+    surfacePatches: [COARSE_DIRT, DIRT]
+    filler: DIRT
+    fillerDepth: 3
+    deep: STONE
+    heightFactor: 0.6
+    noise: 3
+    palette: [STONE, DIRT, ANDESITE, GRAVEL, COARSE_DIRT]
+
+  radius:
+    horizontal: 2
+    releaseExtra: 1
+    vertical: 16
+    urgent: 2
+
+  farBlockCancelDistance: 48
+  glassSeeThrough: true
+
+  maskEntities: true
+  maskPlayers: true
+  relistPlayersInTab: true
+
+  bedrock:
+    safeMode: true
+    skipHidingPlayers: false
+
+  maskBlockEntities: true
+  maskLight: true
+
+  antiEsp:
+    enabled: true
+    blocks: [
+      CHEST, TRAPPED_CHEST, ENDER_CHEST,
+      SHULKER_BOX, WHITE_SHULKER_BOX, ORANGE_SHULKER_BOX, MAGENTA_SHULKER_BOX,
+      LIGHT_BLUE_SHULKER_BOX, YELLOW_SHULKER_BOX, LIME_SHULKER_BOX, PINK_SHULKER_BOX,
+      GRAY_SHULKER_BOX, LIGHT_GRAY_SHULKER_BOX, CYAN_SHULKER_BOX, PURPLE_SHULKER_BOX,
+      BLUE_SHULKER_BOX, BROWN_SHULKER_BOX, GREEN_SHULKER_BOX, RED_SHULKER_BOX, BLACK_SHULKER_BOX,
+      SPAWNER,
+      FURNACE, BLAST_FURNACE, SMOKER,
+      BARREL, ENCHANTING_TABLE, HOPPER
+    ]
+    revealRadius: 4.5
+    visionRadius: 32.0
+    maxY: 64
+    lineOfSight: true
+
+  enclosed:
+    enabled: true
+    maxCells: 32768
+
+relog:
+  enabled: true
+  lockSeconds: 20
+  initialRadius: 1
+
+unmask:
+  enabled: true
+  distance: 8
+
+disable:
+  end: true
+  nether: true
+  worlds: [ "spawn", "lobby", "hub" ]
+
+bypass:
+  permission: celestiaantifreecam.bypass
+  spectator: true
+  creative: false
+
+performance:
+  resyncChunksPerTick: 4
+  entitySweepIntervalTicks: 20
+  entitySweepRadius: 96
+
+debug:
+  enabled: false
