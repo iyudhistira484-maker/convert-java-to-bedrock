@@ -14,7 +14,6 @@ import net.celestianation.antifreecam.config.MaskConfig;
 import org.bukkit.Material;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
 
 /**
@@ -517,6 +516,43 @@ public final class ChunkSectionMasker {
             if (onlyEsp && !secEnclosed && !paletteMayHaveEsp(section)) continue;
 
             boolean changed = false;
+            // Fast-path: section is fully masked and Anti-ESP is off — skip getBlockId(),
+            // isSignId(), enclosed lookups, and per-block noise checks.
+            if (!real && !espOn && limitAll >= 16 && !cfg.lowerNatural) {
+                int fillId = ids[maskIdx];
+                if (section instanceof Chunk_v1_18 s) {
+                    DataPalette dp = s.getChunkData();
+                    if (dp != null && dp.palette != null && dp.palette.size() == 1
+                            && dp.palette.idToState(0) == fillId) {
+                        continue; // already uniform fake block
+                    }
+                }
+                for (int x = 0; x < 16; x++) {
+                    for (int z = 0; z < 16; z++) {
+                        for (int y = 0; y < 16; y++) {
+                            section.set(version, x, y, z, fillId);
+                        }
+                    }
+                }
+                compactPalette(section);
+                continue;
+            }
+            if (!real && !espOn) {
+                int fillFlat = cfg.lowerNatural ? -1 : ids[maskIdx];
+                for (int x = 0; x < 16; x++) {
+                    int wx = baseX + x;
+                    for (int z = 0; z < 16; z++) {
+                        int wz = baseZ + z;
+                        for (int y = 0; y < limitAll; y++) {
+                            int id = fillFlat >= 0 ? fillFlat : ids[lowerIndex(wx, sectionBaseY + y, wz)];
+                            section.set(version, x, y, z, id);
+                            changed = true;
+                        }
+                    }
+                }
+                if (changed) compactPalette(section);
+                continue;
+            }
             for (int x = 0; x < 16; x++) {
                 for (int z = 0; z < 16; z++) {
                     int wx = baseX + x;
@@ -609,20 +645,21 @@ public final class ChunkSectionMasker {
 
         int[] oldToNew = new int[paletteSize];
         java.util.Arrays.fill(oldToNew, -1);
-        LinkedHashSet<Integer> used = new LinkedHashSet<>();
+        int[] usedStates = new int[paletteSize];
+        int usedCount = 0;
         for (int idx = 0; idx < 4096; idx++) {
             int oldId = dp.storage.get(idx);
             if (oldId < 0 || oldId >= paletteSize) return; // data aneh, jangan disentuh
             if (oldToNew[oldId] == -1) {
-                oldToNew[oldId] = used.size();
-                used.add(oldToState[oldId]);
+                oldToNew[oldId] = usedCount;
+                usedStates[usedCount++] = oldToState[oldId];
             }
         }
-        if (used.size() == paletteSize) return; // sudah padat
+        if (usedCount == paletteSize) return; // sudah padat
 
-        int bits = Math.max(4, 32 - Integer.numberOfLeadingZeros(Math.max(1, used.size() - 1)));
+        int bits = Math.max(4, 32 - Integer.numberOfLeadingZeros(Math.max(1, usedCount - 1)));
         ListPalette fresh = new ListPalette(bits);
-        for (int state : used) fresh.stateToId(state);
+        for (int i = 0; i < usedCount; i++) fresh.stateToId(usedStates[i]);
 
         for (int idx = 0; idx < 4096; idx++) {
             dp.storage.set(idx, oldToNew[dp.storage.get(idx)]);

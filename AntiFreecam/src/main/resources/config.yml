@@ -19,7 +19,9 @@ masking:
   maskBlock: STONE
 
   lower:
-    natural: true
+    # false = super cepat saat /rtp (isi solid STONE di bawah Y 50 tanpa kalkulasi 3D noise per blok).
+    # true  = lebih natural (campuran deepslate/andesite/granite), tapi lebih berat di Netty thread saat /rtp.
+    natural: false
     deepslateBelowY: 0
     deepslateTransition: 8
     stone: STONE
@@ -113,7 +115,7 @@ bypass:
   creative: false
 
 performance:
-  resyncChunksPerTick: 4
+  resyncChunksPerTick: 24
 
 debug:
   enabled: false
