@@ -133,17 +133,23 @@ public final class PlayerStateManager implements Listener {
     public void startExemptRefresher() {
         Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             for (Player p : Bukkit.getOnlinePlayers()) {
+                boolean wasPlayerExempt = state(p).isPlayerExemptCached();
                 if (refreshExempt(p)) {
                     if (isExempt(p)) {
                         // Just became exempt: give them the real terrain and show hidden players immediately.
                         state(p).clearAllUnmasked();
                         resyncService.restoreUpper(p, state(p));
-                        resyncService.queueAround(p, 8);
+                        if (!isDisabledWorld(p.getWorld(), plugin.configManager().get())) {
+                            resyncService.queueAround(p, 8);
+                        }
                     } else {
                         recomputeZone(p, true);
-                        // Transitioned from exempt (spawn / spectator / bypass) -> masked:
-                        // resend chunks around player because prior packets were sent REAL.
-                        resyncService.queueAround(p, Math.max(2, Math.min(p.getViewDistance(), 12)));
+                        // Only resend surrounding chunks when player-level exempt (spectator/creative/bypass)
+                        // turned off. Leaving a disabled world (e.g. /rtp spawn -> world) is already masked
+                        // live on packet #1 by ChunkDataListener's isDisabledWorld() check.
+                        if (wasPlayerExempt) {
+                            resyncService.queueAround(p, Math.max(2, Math.min(p.getViewDistance(), 10)));
+                        }
                     }
                 } else if (!isExempt(p)) {
                     recomputeZone(p, false);
@@ -175,10 +181,10 @@ public final class PlayerStateManager implements Listener {
         // Kalau ada chunk yang sempat terkirim sebelum state ini siap (fail-closed, di-mask sebagai
         // SURFACE), kirim ulang sekarang supaya cocok dengan zona/exempt player yang sebenarnya.
         boolean early = earlyPackets.remove(p.getUniqueId());
-        if (early || isExempt(p)) {
+        if (early || (isExempt(p) && !isDisabledWorld(p.getWorld(), plugin.configManager().get()))) {
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (!p.isOnline()) return;
-                resyncService.queueAround(p, Math.max(2, Math.min(p.getViewDistance(), 12)));
+                resyncService.queueAround(p, Math.max(2, Math.min(p.getViewDistance(), 10)));
             }, 10L);
         }
     }
@@ -204,24 +210,19 @@ public final class PlayerStateManager implements Listener {
         // perpindahan ke zona UNDERGROUND memicu mask atas + resync chunk ring.
         st.setZone(PlayerMaskState.Zone.SURFACE);
         st.setFocus(Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE);
-        boolean wasExempt = st.isExemptCached();
+        boolean wasPlayerExempt = st.isPlayerExemptCached();
         refreshExempt(p);
         if (isExempt(p)) {
-            // Entering a disabled world (e.g. spawn/lobby/The End): restore chunks immediately.
-            resyncService.queueAround(p, 8);
+            // Entering a disabled world (spawn/lobby/hub/End/Nether): packets are already sent unmasked
+            // live by ChunkDataListener, so skip a needless 289-chunk refresh storm on /spawn.
             return;
         }
         recomputeZone(p, true);
-        if (wasExempt) {
-            // Leaving a disabled world (e.g. /rtp spawn -> world): catch any chunk
-            // sent mid-teleport before PlayerChangedWorldEvent fired.
-            int radius = Math.max(2, Math.min(p.getViewDistance(), 12));
-            resyncService.queueAround(p, radius);
-            Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                if (p.isOnline() && !isExempt(p)) {
-                    resyncService.queueAround(p, radius);
-                }
-            }, 2L);
+        // Only resend when player-level exempt (bypass/spectator/creative) actually turned off.
+        // Do NOT blast 625x2 refreshChunk calls on /rtp spawn -> world: ChunkDataListener,
+        // BlockLeakGuardListener, and LightLeakGuardListener all check live isDisabledWorld() FIRST.
+        if (wasPlayerExempt && !isPlayerExempt(p)) {
+            resyncService.queueAround(p, Math.max(2, Math.min(p.getViewDistance(), 10)));
         }
     }
 
@@ -233,11 +234,11 @@ public final class PlayerStateManager implements Listener {
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (!p.isOnline()) return;
             PlayerMaskState st = state(p);
-            boolean wasExempt = st.isExemptCached();
+            boolean wasPlayerExempt = st.isPlayerExemptCached();
             refreshExempt(p);
             recomputeZone(p, true);
-            if (wasExempt && !isExempt(p)) {
-                resyncService.queueAround(p, Math.max(2, Math.min(p.getViewDistance(), 12)));
+            if (wasPlayerExempt && !isPlayerExempt(p)) {
+                resyncService.queueAround(p, Math.max(2, Math.min(p.getViewDistance(), 10)));
             }
         });
     }

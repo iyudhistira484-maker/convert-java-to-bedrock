@@ -9,6 +9,8 @@ import com.github.retrooper.packetevents.protocol.world.chunk.impl.v_1_18.Chunk_
 import com.github.retrooper.packetevents.protocol.world.chunk.palette.DataPalette;
 import com.github.retrooper.packetevents.protocol.world.chunk.palette.GlobalPalette;
 import com.github.retrooper.packetevents.protocol.world.chunk.palette.ListPalette;
+import com.github.retrooper.packetevents.protocol.world.chunk.palette.SingletonPalette;
+import com.github.retrooper.packetevents.protocol.world.chunk.storage.BitStorage;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChunkData;
 import net.celestianation.antifreecam.config.MaskConfig;
 import org.bukkit.Material;
@@ -48,6 +50,8 @@ public final class ChunkSectionMasker {
     private final int fillerIdx;
     private final int deepFillIdx;
     private final int[] mixedIdx;
+    private final SingletonPalette maskSingleton;
+    private final int maskSingletonBlockCount;
 
     public ChunkSectionMasker(MaskConfig cfg, int worldMinY) {
         this.cfg = cfg;
@@ -69,6 +73,8 @@ public final class ChunkSectionMasker {
         this.mats = m.toArray(new Material[0]);
         this.ids = new int[mats.length];
         for (int i = 0; i < mats.length; i++) ids[i] = BlockStateUtil.globalIdFor(mats[i]);
+        this.maskSingleton = new SingletonPalette(ids[maskIdx]);
+        this.maskSingletonBlockCount = isAir(ids[maskIdx]) ? 0 : 4096;
 
     }
 
@@ -188,9 +194,9 @@ public final class ChunkSectionMasker {
 
     /** Hasil maskColumn: posisi storage yang disamar + sel udara tertutup yang di-fill fake. */
     public static final class MaskResult {
-        public final java.util.Set<Long> espReplaced = new java.util.HashSet<>();
+        public java.util.Set<Long> espReplaced = java.util.Collections.emptySet();
         /** Key lokal paket: ((worldY+2048)<<8) | (localX<<4) | localZ. */
-        public final java.util.Set<Long> enclosedCells = new java.util.HashSet<>();
+        public java.util.Set<Long> enclosedCells = java.util.Collections.emptySet();
     }
 
     /** Grid hasil flood-fill ketertutupan untuk satu kolom (hanya di dalam band+volume). */
@@ -486,12 +492,14 @@ public final class ChunkSectionMasker {
                 ? computeEnclosed(sections, minSectionY, bandMin, bandMax, cfg.hideBelowY,
                         baseX, baseZ, viewerX, viewerY, viewerZ, cfg.enclosedMaxCells, this::isPassableId)
                 : new Enclosed();
-        result.enclosedCells.addAll(enclosed.cells);
-        boolean[] secHasEnclosed = new boolean[sections.length];
-        for (long k : enclosed.cells) {
-            int wy = (int) (k >> 8) - 2048;
-            int si = (wy >> 4) - minSectionY;
-            if (si >= 0 && si < secHasEnclosed.length) secHasEnclosed[si] = true;
+        if (!enclosed.cells.isEmpty()) result.enclosedCells = enclosed.cells;
+        boolean[] secHasEnclosed = enclosed.cells.isEmpty() ? null : new boolean[sections.length];
+        if (secHasEnclosed != null) {
+            for (long k : enclosed.cells) {
+                int wy = (int) (k >> 8) - 2048;
+                int si = (wy >> 4) - minSectionY;
+                if (si >= 0 && si < secHasEnclosed.length) secHasEnclosed[si] = true;
+            }
         }
 
         for (int i = 0; i < sections.length; i++) {
@@ -511,22 +519,25 @@ public final class ChunkSectionMasker {
             // (storage/spawner yang jauh dari viewer tetap jadi fake walau chunk-nya asli).
             boolean real = secIdx >= bandMin && secIdx <= bandMax;
             boolean onlyEsp = real || limitAll <= 0;
-            boolean secEnclosed = real && secHasEnclosed[i];
+            boolean secEnclosed = real && secHasEnclosed != null && secHasEnclosed[i];
             if (onlyEsp && !espOn && !secEnclosed) continue;
             if (onlyEsp && !secEnclosed && !paletteMayHaveEsp(section)) continue;
 
             boolean changed = false;
-            // Fast-path: section is fully masked and Anti-ESP is off — skip getBlockId(),
-            // isSignId(), enclosed lookups, and per-block noise checks.
+            // O(1) fast-path: fully masked section with Anti-ESP off and flat mask block.
+            // Replaces the entire section with a cached SingletonPalette (0 loops, 0 compactPalette,
+            // ~2-byte wire encoding instead of ~2 KB per section).
             if (!real && !espOn && limitAll >= 16 && !cfg.lowerNatural) {
-                int fillId = ids[maskIdx];
                 if (section instanceof Chunk_v1_18 s) {
                     DataPalette dp = s.getChunkData();
-                    if (dp != null && dp.palette != null && dp.palette.size() == 1
-                            && dp.palette.idToState(0) == fillId) {
-                        continue; // already uniform fake block
+                    if (dp != null) {
+                        dp.palette = maskSingleton;
+                        dp.storage = null;
+                        s.setBlockCount(maskSingletonBlockCount);
+                        continue;
                     }
                 }
+                int fillId = ids[maskIdx];
                 for (int x = 0; x < 16; x++) {
                     for (int z = 0; z < 16; z++) {
                         for (int y = 0; y < 16; y++) {
@@ -537,8 +548,19 @@ public final class ChunkSectionMasker {
                 compactPalette(section);
                 continue;
             }
+            // Fast-path for lower.natural: true (keeps natural deepslate/stone look without
+            // 4,096 section.set() calls or compactPalette() — 8x fewer noise calls outside transition).
+            if (!real && !espOn && limitAll >= 16 && section instanceof Chunk_v1_18 s) {
+                if (fillNaturalFullSection(s, baseX, sectionBaseY, baseZ)) continue;
+            }
             if (!real && !espOn) {
                 int fillFlat = cfg.lowerNatural ? -1 : ids[maskIdx];
+                if (fillFlat >= 0 && section instanceof Chunk_v1_18 s) {
+                    DataPalette dp = s.getChunkData();
+                    if (dp != null && dp.palette instanceof SingletonPalette sp && sp.idToState(0) == fillFlat) {
+                        continue;
+                    }
+                }
                 for (int x = 0; x < 16; x++) {
                     int wx = baseX + x;
                     for (int z = 0; z < 16; z++) {
@@ -579,13 +601,96 @@ public final class ChunkSectionMasker {
                         int idx = lowerIndex(wx, wy, wz);
                         section.set(version, x, y, z, ids[idx]);
                         changed = true;
-                        if (esp) result.espReplaced.add(((long) (wy + 2048) << 8) | (x << 4) | z);
+                        if (esp) {
+                            if (result.espReplaced.isEmpty()) result.espReplaced = new java.util.HashSet<>();
+                            result.espReplaced.add(((long) (wy + 2048) << 8) | (x << 4) | z);
+                        }
                     }
                 }
             }
             if (changed) compactPalette(section);
         }
         return result;
+    }
+
+    /**
+     * Direct 4-bit palette+storage writer for fully masked natural sections (stone/deepslate/variants).
+     * Avoids 4,096 section.set() calls and compactPalette(); outside the deepslate transition band,
+     * evaluates noise only once per 2x2x2 cube (8x fewer noise/hash calls).
+     */
+    private boolean fillNaturalFullSection(Chunk_v1_18 section, int baseX, int sectionBaseY, int baseZ) {
+        if (mats.length > 16) return false;
+        DataPalette dp = section.getChunkData();
+        if (dp == null) return false;
+
+        int[] localMap = new int[mats.length];
+        java.util.Arrays.fill(localMap, -1);
+        int[] used = new int[mats.length];
+        int usedCount = 0;
+        long[] data = new long[256];
+
+        int dsY = cfg.lowerDeepslateBelowY;
+        int span = cfg.lowerDeepslateTransition;
+        boolean inTransition = span > 0 && sectionBaseY < dsY + span && sectionBaseY + 15 >= dsY;
+
+        if (!inTransition) {
+            for (int qy = 0; qy < 16; qy += 2) {
+                int wy = sectionBaseY + qy;
+                int yRow = qy << 4;
+                for (int qz = 0; qz < 16; qz += 2) {
+                    int wz = baseZ + qz;
+                    long row = 0L;
+                    for (int qx = 0; qx < 16; qx += 2) {
+                        int matIdx = lowerIndex(baseX + qx, wy, wz);
+                        int lid = localMap[matIdx];
+                        if (lid < 0) {
+                            lid = usedCount++;
+                            localMap[matIdx] = lid;
+                            used[lid] = ids[matIdx];
+                        }
+                        long pair = ((long) lid) | (((long) lid) << 4);
+                        row |= pair << (qx << 2);
+                    }
+                    int r0 = yRow | qz;
+                    data[r0] = row;
+                    data[r0 + 1] = row;
+                    data[r0 + 16] = row;
+                    data[r0 + 17] = row;
+                }
+            }
+        } else {
+            for (int y = 0; y < 16; y++) {
+                int wy = sectionBaseY + y;
+                int yRow = y << 4;
+                for (int z = 0; z < 16; z++) {
+                    int wz = baseZ + z;
+                    long row = 0L;
+                    for (int x = 0; x < 16; x++) {
+                        int matIdx = lowerIndex(baseX + x, wy, wz);
+                        int lid = localMap[matIdx];
+                        if (lid < 0) {
+                            lid = usedCount++;
+                            localMap[matIdx] = lid;
+                            used[lid] = ids[matIdx];
+                        }
+                        row |= ((long) lid) << (x << 2);
+                    }
+                    data[yRow | z] = row;
+                }
+            }
+        }
+
+        if (usedCount == 0) return false;
+        if (usedCount == 1) {
+            dp.palette = new SingletonPalette(used[0]);
+            dp.storage = null;
+            section.setBlockCount(isAir(used[0]) ? 0 : 4096);
+        } else {
+            dp.palette = new ListPalette(4, java.util.Arrays.copyOf(used, usedCount));
+            dp.storage = new BitStorage(4, 4096, data);
+            section.setBlockCount(4096);
+        }
+        return true;
     }
 
     /** True kalau sel ini menyentuh rongga tertutup dan tidak menyentuh udara terbuka sama sekali. */

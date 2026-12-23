@@ -191,7 +191,7 @@ public final class MaskConfig {
         this.enclosedEnabled = f.getBoolean("masking.enclosed.enabled", true);
         this.enclosedMaxCells = Math.max(1024, f.getInt("masking.enclosed.maxCells", 32768));
 
-        this.lowerNatural = f.getBoolean("masking.lower.natural", true);
+        this.lowerNatural = f.getBoolean("masking.lower.natural", false);
         this.lowerDeepslateBelowY = f.getInt("masking.lower.deepslateBelowY", 0);
         this.lowerDeepslateTransition = Math.max(0, f.getInt("masking.lower.deepslateTransition", 8));
         this.lowerStone = block(f, "masking.lower.stone", Material.STONE);
@@ -246,7 +246,7 @@ public final class MaskConfig {
         for (String w : f.getStringList("disable.worlds")) disabled.add(w.toLowerCase(Locale.ROOT));
         this.disabledWorlds = disabled;
 
-        this.resyncChunksPerTick = Math.max(1, f.getInt("performance.resyncChunksPerTick", 4));
+        this.resyncChunksPerTick = Math.max(1, f.getInt("performance.resyncChunksPerTick", 24));
         this.entitySweepIntervalTicks = Math.max(5, f.getInt("performance.entitySweepIntervalTicks", 20));
         this.entitySweepRadius = Math.max(16, f.getInt("performance.entitySweepRadius", 96));
 
