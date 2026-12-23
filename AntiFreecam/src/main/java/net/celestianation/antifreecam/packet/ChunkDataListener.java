@@ -68,9 +68,11 @@ public final class ChunkDataListener extends PacketListenerAbstract {
         int minY;
         if (player != null) {
             st = stateManager.state(player);
-            if (stateManager.isExempt(player)) { st.clearSent(); return; }
             World world = player.getWorld();
+            // Check live world FIRST so spawn -> world /rtp packets are NEVER leaked
+            // by a stale cached exempt flag from the previous disabled world.
             if (stateManager.isDisabledWorld(world, cfg)) { st.clearSent(); return; }
+            if (stateManager.isPlayerExempt(player)) { st.clearSent(); return; }
             minY = world.getMinHeight();
         } else {
             // Belum ada Player: perlakukan sebagai SURFACE (fail-closed) dan catat untuk resync saat join.
@@ -78,7 +80,7 @@ public final class ChunkDataListener extends PacketListenerAbstract {
             if (st == null) {
                 st = new PlayerMaskState();
                 if (uuid != null) stateManager.noteEarlyPacket(uuid);
-            } else if (st.isExemptCached()) {
+            } else if (st.isPlayerExemptCached()) {
                 return;
             }
             // Dunia tujuan belum diketahui: cocokkan dari jumlah section paket (tinggi dunia),

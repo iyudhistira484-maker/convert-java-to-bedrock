@@ -87,14 +87,15 @@ public final class PlayerStateManager implements Listener {
         return state(player).isExemptCached();
     }
 
-    /**
-     * MAIN THREAD ONLY. Returns why this player is exempt from masking, or
-     * null if they are masked normally.
-     */
-    public String exemptReason(Player player) {
+    /** True only when exempt due to player-level reasons (never stale from previous disabled world). */
+    public boolean isPlayerExempt(Player player) {
+        return state(player).isPlayerExemptCached();
+    }
+
+    /** MAIN THREAD ONLY. Non-world exempt reason (manualBypass / permission / gamemode). */
+    public String playerExemptReason(Player player) {
         MaskConfig cfg = plugin.configManager().get();
         PlayerMaskState st = state(player);
-        if (isDisabledWorld(player.getWorld(), cfg)) return "world nonaktif (End / Nether / disable.worlds)";
         if (st.isManualBypass()) return "manual bypass (/antifreecam bypass)";
         if (st.isForceMask()) return null; // testing override: ignores permission/gamemode
         if (player.hasPermission(cfg.bypassPermission)) return "punya permission " + cfg.bypassPermission;
@@ -103,10 +104,22 @@ public final class PlayerStateManager implements Listener {
         return null;
     }
 
-    /** MAIN THREAD ONLY. Recomputes the exempt flag; returns true if it changed. */
+    /**
+     * MAIN THREAD ONLY. Returns why this player is exempt from masking, or
+     * null if they are masked normally.
+     */
+    public String exemptReason(Player player) {
+        MaskConfig cfg = plugin.configManager().get();
+        if (isDisabledWorld(player.getWorld(), cfg)) return "world nonaktif (End / Nether / disable.worlds)";
+        return playerExemptReason(player);
+    }
+
+    /** MAIN THREAD ONLY. Recomputes both exempt flags; returns true if combined exempt changed. */
     public boolean refreshExempt(Player player) {
         PlayerMaskState st = state(player);
-        boolean now = exemptReason(player) != null;
+        boolean pExempt = playerExemptReason(player) != null;
+        boolean now = isDisabledWorld(player.getWorld(), plugin.configManager().get()) || pExempt;
+        st.setPlayerExemptCached(pExempt);
         boolean changed = st.isExemptCached() != now;
         st.setExemptCached(now);
         return changed;
@@ -128,6 +141,9 @@ public final class PlayerStateManager implements Listener {
                         resyncService.queueAround(p, 8);
                     } else {
                         recomputeZone(p, true);
+                        // Transitioned from exempt (spawn / spectator / bypass) -> masked:
+                        // resend chunks around player because prior packets were sent REAL.
+                        resyncService.queueAround(p, Math.max(2, Math.min(p.getViewDistance(), 12)));
                     }
                 } else if (!isExempt(p)) {
                     recomputeZone(p, false);
@@ -188,6 +204,7 @@ public final class PlayerStateManager implements Listener {
         // perpindahan ke zona UNDERGROUND memicu mask atas + resync chunk ring.
         st.setZone(PlayerMaskState.Zone.SURFACE);
         st.setFocus(Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE);
+        boolean wasExempt = st.isExemptCached();
         refreshExempt(p);
         if (isExempt(p)) {
             // Entering a disabled world (e.g. spawn/lobby/The End): restore chunks immediately.
@@ -195,6 +212,17 @@ public final class PlayerStateManager implements Listener {
             return;
         }
         recomputeZone(p, true);
+        if (wasExempt) {
+            // Leaving a disabled world (e.g. /rtp spawn -> world): catch any chunk
+            // sent mid-teleport before PlayerChangedWorldEvent fired.
+            int radius = Math.max(2, Math.min(p.getViewDistance(), 12));
+            resyncService.queueAround(p, radius);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (p.isOnline() && !isExempt(p)) {
+                    resyncService.queueAround(p, radius);
+                }
+            }, 2L);
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -204,8 +232,13 @@ public final class PlayerStateManager implements Listener {
         Player p = e.getPlayer();
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (!p.isOnline()) return;
+            PlayerMaskState st = state(p);
+            boolean wasExempt = st.isExemptCached();
             refreshExempt(p);
             recomputeZone(p, true);
+            if (wasExempt && !isExempt(p)) {
+                resyncService.queueAround(p, Math.max(2, Math.min(p.getViewDistance(), 12)));
+            }
         });
     }
 

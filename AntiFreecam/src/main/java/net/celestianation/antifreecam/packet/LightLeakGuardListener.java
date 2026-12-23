@@ -53,9 +53,9 @@ public final class LightLeakGuardListener extends PacketListenerAbstract {
             if (PlayerResolver.isJoining(event)) event.setCancelled(true);
             return;
         }
-        if (stateManager.isExempt(player)) return;
         World world = player.getWorld();
         if (stateManager.isDisabledWorld(world, cfg)) return;
+        if (stateManager.isPlayerExempt(player)) return;
 
         PlayerMaskState st = stateManager.state(player);
         WrapperPlayServerUpdateLight wrapper = new WrapperPlayServerUpdateLight(event);

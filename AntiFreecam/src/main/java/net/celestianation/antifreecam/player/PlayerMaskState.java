@@ -18,7 +18,10 @@ public final class PlayerMaskState {
     private volatile boolean forceMask = false;
 
     /** Cached "is exempt" flag; recomputed on the main thread, read from any thread. */
+    /** True while exempt for ANY reason (disabled world OR player perm/gamemode/override). */
     private volatile boolean exempt = false;
+    /** True while exempt for non-world reasons ONLY (perm/gamemode/override). Safe against spawn->world race. */
+    private volatile boolean playerExempt = false;
     /** True if the entity sweep has hidden entities from this viewer. */
     private volatile boolean entitiesHidden = false;
 
@@ -105,6 +108,14 @@ public final class PlayerMaskState {
 
     public void setExemptCached(boolean exempt) {
         this.exempt = exempt;
+    }
+
+    public boolean isPlayerExemptCached() {
+        return playerExempt;
+    }
+
+    public void setPlayerExemptCached(boolean playerExempt) {
+        this.playerExempt = playerExempt;
     }
 
     public boolean isEntitiesHidden() {
