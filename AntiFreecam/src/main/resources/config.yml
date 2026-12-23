@@ -1,0 +1,119 @@
+# =====================================================
+#  AntiFreecam v1.0.0 — Celestia Nation
+#  Plugin khusus Anti-Freecam (berpasangan bersih dengan RaycastedAntiESP!)
+#  - TIDAK menyembunyikan entity/player (zero konflik visibilitas Bedrock!)
+#  - TIDAK mengubah chest permukaan jadi stone (Anti-ESP 100% di RaycastedAntiESP)
+#  - Melindungi: chunk bawah/atas, ruang tertutup, cahaya, relog peek,
+#    + Action Guard (blokir buka chest/break/place/attack tembus tembok & luar reach!)
+# =====================================================
+
+enabled: true
+
+masking:
+  enabled: true
+
+  # Player dianggap SURFACE selama Y > hideBelowY + enterMargin.
+  # Semua blok di bawah hideBelowY dikirim ke player surface sebagai fake stone/deepslate.
+  hideBelowY: 50
+  enterMargin: 6
+  maskBlock: STONE
+
+  lower:
+    natural: true
+    deepslateBelowY: 0
+    deepslateTransition: 8
+    stone: STONE
+    stoneVariants: [ANDESITE, DIORITE, GRANITE]
+    deepslate: DEEPSLATE
+    deepslateVariants: [TUFF]
+    variantThreshold: 0.66
+
+  upper:
+    enabled: true
+    mode: NATURAL
+    margin: 8
+    startY: -1
+    maskLight: true
+    surface: GRASS_BLOCK
+    surfacePatches: [COARSE_DIRT, DIRT]
+    filler: DIRT
+    fillerDepth: 3
+    deep: STONE
+    heightFactor: 0.6
+    noise: 3
+    palette: [STONE, DIRT, ANDESITE, GRAVEL, COARSE_DIRT]
+
+  radius:
+    horizontal: 2
+    releaseExtra: 1
+    vertical: 16
+    urgent: 2
+
+  farBlockCancelDistance: 48
+  glassSeeThrough: true
+
+  # Dibiarkan true agar block entity NBT (chest/spawner/sign) di area fake ikut dibuang.
+  maskBlockEntities: true
+  maskLight: true
+
+  # Sengaja false secara default karena Anti-ESP ditangani RaycastedAntiESP.
+  antiEsp:
+    enabled: false
+    blocks: []
+    revealRadius: 4.5
+    visionRadius: 32.0
+    maxY: 64
+    lineOfSight: true
+
+  enclosed:
+    enabled: true
+    maxCells: 32768
+
+# ---- BARU: Freecam Action Guard ----
+# Memblokir aksi curang saat kamera freecam terpisah dari badan asli player:
+#   - Buka chest/barrel/shulker/hopper/lever/pintu tembus tembok atau luar jangkauan
+#   - Break / place blok tembus tembok penuh atau luar jangkauan
+#   - Memukul entity/player tembus tembok penuh atau luar jangkauan
+# Tidak auto-ban (zero false ban); hanya membatalkan aksi + alert staff (/af alerts).
+actionGuard:
+  enabled: true
+  # Blokir interaksi kanan-klik (chest, barrel, shulker, furnace, door, lever, button, dll.)
+  blockInteract: true
+  # Blokir break/place blok di balik tembok padat atau luar jangkauan
+  blockBreakPlace: true
+  # Blokir hit entity/player di balik tembok padat atau luar jangkauan
+  blockAttack: true
+  # Batas jangkauan maksimum dari mata player (blok)
+  maxReachSurvival: 5.5
+  maxReachCreative: 6.5
+  # Toleransi tambahan khusus Bedrock/Geyser (kompensasi ping & hitbox)
+  bedrockReachMargin: 0.8
+  # Kirim notifikasi ke staff yang punya permission antifreecam.alerts
+  alertStaff: true
+  # Jeda minimum alert per player (ms) agar console/chat tidak spam
+  alertCooldownMs: 2000
+
+relog:
+  enabled: true
+  lockSeconds: 20
+  initialRadius: 1
+
+unmask:
+  enabled: true
+  distance: 8
+
+disable:
+  end: true
+  nether: true
+  worlds: [ "spawn", "lobby", "hub" ]
+
+bypass:
+  permission: antifreecam.bypass
+  spectator: true
+  creative: false
+
+performance:
+  resyncChunksPerTick: 4
+
+debug:
+  enabled: false

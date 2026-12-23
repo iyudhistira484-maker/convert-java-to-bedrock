@@ -1,0 +1,35 @@
+name: AntiFreecam
+version: '1.0.0'
+main: net.celestianation.antifreecam.AntiFreecamPlugin
+api-version: '1.21'
+author: Celestia Nation
+authors: [ Celestia Nation ]
+website: https://celestianation.xyz
+description: Dedicated Anti-Freecam plugin for Celestia Nation — masks underground/upper chunks, light & enclosed bases and blocks through-wall/out-of-reach freecam interactions. Pairs cleanly with RaycastedAntiESP.
+depend: [ packetevents ]
+softdepend: [ floodgate, Geyser-Spigot, RaycastedAntiESP, TAB, SkinsRestorer ]
+folia-supported: false
+
+commands:
+  antifreecam:
+    description: Admin command AntiFreecam (Celestia Nation)
+    usage: /<command> <reload|alerts|stats|status|bypass|mask|resync> [player]
+    permission: antifreecam.admin
+    aliases: [ af, afc, cafc ]
+
+permissions:
+  antifreecam.admin:
+    description: Akses penuh command admin AntiFreecam
+    default: op
+  antifreecam.reload:
+    description: Reload config AntiFreecam
+    default: op
+  antifreecam.alerts:
+    description: Menerima alert aksi freecam (buka chest/break/attack tembus tembok atau kejauhan)
+    default: op
+  antifreecam.bypass.manage:
+    description: Toggle bypass/mask untuk player sendiri atau player lain
+    default: op
+  antifreecam.bypass:
+    description: Melewati masking dan guard AntiFreecam (tidak bisa toggle player lain)
+    default: false
