@@ -1,5 +1,5 @@
 name: AntiFreecam
-version: '1.0.3'
+version: '1.0.4'
 main: net.celestianation.antifreecam.AntiFreecamPlugin
 api-version: '1.21'
 author: Celestia Nation

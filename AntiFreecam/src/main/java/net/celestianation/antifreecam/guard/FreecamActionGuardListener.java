@@ -145,20 +145,41 @@ public final class FreecamActionGuardListener implements Listener {
         Player player = event.getPlayer();
         if (isGuardExempt(player, cfg)) return;
 
+        Block placed = event.getBlockPlaced();
         Block against = event.getBlockAgainst();
+        Location eye = player.getEyeLocation();
         double maxReach = maxReachFor(player, cfg) + 0.5;
-        double dist = distanceToBlockCenter(player.getEyeLocation(), against);
+        double distPlaced = distanceToBlockCenter(eye, placed);
+        double distAgainst = distanceToBlockCenter(eye, against);
+        double dist = Math.min(distPlaced, distAgainst);
         if (dist > maxReach) {
             event.setCancelled(true);
             plugin.metrics().breakPlaceBlocked.incrementAndGet();
-            alert(player, cfg, "place " + event.getBlockPlaced().getType().name() + " luar jangkauan (" + fmt(dist) + "m)");
+            alert(player, cfg, "place " + placed.getType().name() + " luar jangkauan (" + fmt(dist) + "m)");
             return;
         }
 
-        if (!hasBlockLineOfSight(player, against, maxReach + 0.5, cfg)) {
+        // Paper/Bukkit sudah menaruh blok baru (placed) di dunia saat BlockPlaceEvent dipanggil.
+        // Kalau kita hanya raycast ke `against`, blok `placed` di lantai/tembok/langit-langit datar
+        // akan menutupi muka `against` dan menyebabkan false-positive (gagal taruh blok!).
+        // Untuk blok solid penuh (isOccluding), cek LOS langsung ke `placed` (sekaligus memblokir
+        // penempatan di balik tembok maupun di sisi belakang pilar 1 blok). Untuk blok non-occluding
+        // (torch, carpet, button, slab, stair, dll.), izinkan juga LOS ke `against` tanpa terhalang `placed`.
+        double rayMax = maxReach + 0.5;
+        boolean visible;
+        if (placed.isPassable()) {
+            visible = hasBlockLineOfSight(player, against, rayMax, cfg, placed);
+        } else if (placed.getType().isOccluding()) {
+            visible = hasBlockLineOfSight(player, placed, rayMax, cfg, null);
+        } else {
+            visible = hasBlockLineOfSight(player, placed, rayMax, cfg, null)
+                    || hasBlockLineOfSight(player, against, rayMax, cfg, placed);
+        }
+
+        if (!visible) {
             event.setCancelled(true);
             plugin.metrics().breakPlaceBlocked.incrementAndGet();
-            alert(player, cfg, "place " + event.getBlockPlaced().getType().name() + " tembus tembok (" + fmt(dist) + "m)");
+            alert(player, cfg, "place " + placed.getType().name() + " tembus tembok (" + fmt(dist) + "m)");
         }
     }
 
@@ -206,6 +227,10 @@ public final class FreecamActionGuardListener implements Listener {
     }
 
     private boolean hasBlockLineOfSight(Player player, Block target, double maxDist, MaskConfig cfg) {
+        return hasBlockLineOfSight(player, target, maxDist, cfg, null);
+    }
+
+    private boolean hasBlockLineOfSight(Player player, Block target, double maxDist, MaskConfig cfg, Block ignored) {
         Location eye = player.getEyeLocation();
         World world = eye.getWorld();
         if (world == null || !world.equals(target.getWorld())) return true;
@@ -221,7 +246,7 @@ public final class FreecamActionGuardListener implements Listener {
             double px = tx + offset[0];
             double py = ty + offset[1];
             double pz = tz + offset[2];
-            if (canRayReachBlock(world, eye, px, py, pz, tx, ty, tz, maxDist, cfg)) {
+            if (canRayReachBlock(world, eye, px, py, pz, tx, ty, tz, maxDist, cfg, ignored)) {
                 return true;
             }
         }
@@ -229,7 +254,7 @@ public final class FreecamActionGuardListener implements Listener {
     }
 
     private boolean canRayReachBlock(World world, Location eye, double px, double py, double pz,
-                                     int tx, int ty, int tz, double maxDist, MaskConfig cfg) {
+                                     int tx, int ty, int tz, double maxDist, MaskConfig cfg, Block ignored) {
         double dx = px - eye.getX();
         double dy = py - eye.getY();
         double dz = pz - eye.getZ();
@@ -242,6 +267,9 @@ public final class FreecamActionGuardListener implements Listener {
         if (hit == null || hit.getHitBlock() == null) return true;
         Block hb = hit.getHitBlock();
         if (hb.getX() == tx && hb.getY() == ty && hb.getZ() == tz) return true;
+        if (ignored != null && hb.getX() == ignored.getX() && hb.getY() == ignored.getY() && hb.getZ() == ignored.getZ()) {
+            return true;
+        }
         if (hb.isPassable()) return true;
         return cfg.glassSeeThrough && BlockStateUtil.isSeeThrough(hb.getType());
     }

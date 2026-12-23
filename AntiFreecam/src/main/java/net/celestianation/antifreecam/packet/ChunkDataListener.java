@@ -62,8 +62,7 @@ public final class ChunkDataListener extends PacketListenerAbstract {
         Player player = PlayerResolver.resolve(event);
         UUID uuid = PlayerResolver.uuidOf(event);
 
-        WrapperPlayServerChunkData chunkData = new WrapperPlayServerChunkData(event);
-
+        WrapperPlayServerChunkData chunkData;
         PlayerMaskState st;
         int minY;
         if (player != null) {
@@ -74,6 +73,8 @@ public final class ChunkDataListener extends PacketListenerAbstract {
             if (stateManager.isDisabledWorld(world, cfg)) { st.clearSent(); return; }
             if (stateManager.isPlayerExempt(player)) { st.clearSent(); return; }
             minY = world.getMinHeight();
+            // Parse packet only AFTER fast-path disabled-world/exempt checks pass.
+            chunkData = new WrapperPlayServerChunkData(event);
         } else {
             // Belum ada Player: perlakukan sebagai SURFACE (fail-closed) dan catat untuk resync saat join.
             st = uuid == null ? null : stateManager.peekState(uuid);
@@ -83,6 +84,7 @@ public final class ChunkDataListener extends PacketListenerAbstract {
             } else if (st.isPlayerExemptCached()) {
                 return;
             }
+            chunkData = new WrapperPlayServerChunkData(event);
             // Dunia tujuan belum diketahui: cocokkan dari jumlah section paket (tinggi dunia),
             // supaya minY tidak salah kalau world pertama punya tinggi berbeda.
             int sectionCount = chunkData.getColumn().getChunks() != null
