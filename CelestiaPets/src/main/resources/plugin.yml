@@ -1,0 +1,21 @@
+name: CelestiaPets
+version: '${version}'
+main: net.celestiaearth.pets.CelestiaPetsPlugin
+api-version: '1.21'
+authors: [CelestiaNation]
+description: Articulated 3D animated companion pets for Java (ItemDisplay 4-bone rig) and Bedrock (ArmorStand 3D attachable).
+softdepend: [floodgate, UltraCosmetics]
+
+commands:
+  cpets:
+    description: Spawn, toggle, or interact with animated 3D Celestia pets.
+    aliases: [cpet, celestiapets]
+    usage: /cpets <toggle|spawn|remove|list|pet|reload> [pet]
+
+permissions:
+  celestiapets.admin:
+    description: Full admin access to all CelestiaPets commands and pets.
+    default: op
+  celestiapets.use:
+    description: Allow using /cpets command.
+    default: true
