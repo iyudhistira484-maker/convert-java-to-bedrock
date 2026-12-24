@@ -83,14 +83,14 @@ public final class BalloonInstance {
         this.useBedrockDisplayMode = !cfg.getString("bedrock.mode", "display").equalsIgnoreCase("armorstand");
         this.useLeashMode = !cfg.getString("rope.mode", "leash").equalsIgnoreCase("display");
         this.ropeCmd = cfg.getInt("rope.custom-model-data", 50931);
-        boolean freshCfg = cfg.getInt("config-version", 1) >= 3;
-        this.ropeSegCount = freshCfg ? Math.max(12, Math.min(32, cfg.getInt("rope.bedrock-segments", 24))) : 24;
+        boolean freshCfg = cfg.getInt("config-version", 1) >= 4;
+        this.ropeSegCount = freshCfg ? Math.max(12, Math.min(32, cfg.getInt("rope.bedrock-segments", 28))) : 28;
         this.ropeWidth = freshCfg ? (float) Math.max(0.5, Math.min(2.0, cfg.getDouble("rope.bedrock-width", 1.0))) : 1.0f;
-        this.ropeSag = freshCfg ? (float) Math.max(0.0, Math.min(1.2, cfg.getDouble("rope.bedrock-sag", 0.36))) : 0.36f;
+        this.ropeSag = freshCfg ? (float) Math.max(0.0, Math.min(1.2, cfg.getDouble("rope.bedrock-sag", 0.38))) : 0.38f;
         this.ropeThickness = (float) cfg.getDouble("rope.thickness", 0.20);
-        this.anchorH = (float) cfg.getDouble("offset.anchor-height", 1.32);
-        this.anchorR = (float) cfg.getDouble("offset.anchor-right", 0.36);
-        this.anchorB = (float) cfg.getDouble("offset.anchor-back", 0.08);
+        this.anchorH = freshCfg ? (float) cfg.getDouble("offset.anchor-height", 1.38) : 1.38f;
+        this.anchorR = freshCfg ? (float) cfg.getDouble("offset.anchor-right", 0.28) : 0.28f;
+        this.anchorB = freshCfg ? (float) cfg.getDouble("offset.anchor-back", 0.05) : 0.05f;
         this.balloonH = freshCfg ? (float) cfg.getDouble("offset.balloon-height", 3.45) : 3.45f;
         this.balloonR = (float) cfg.getDouble("offset.balloon-right", 0.92);
         this.balloonB = (float) cfg.getDouble("offset.balloon-back", 0.72);
@@ -541,7 +541,7 @@ public final class BalloonInstance {
             if (anyBedrock) {
                 ensureBedrockRope(world, new Location(world, ax, ay, az));
                 double endX = posX;
-                double endY = posY + type.minYBlocks() + 0.04;
+                double endY = posY + 0.04;
                 double endZ = posZ;
                 double span = Math.sqrt((endX - ax) * (endX - ax) + (endY - ay) * (endY - ay) + (endZ - az) * (endZ - az));
                 double dynSag = Math.max(0.05, ropeSag - Math.max(0.0, span - 2.3) * 0.20);
