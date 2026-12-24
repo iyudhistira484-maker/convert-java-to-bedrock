@@ -1,8 +1,8 @@
 settings:
-  global-scale: 1.75
+  global-scale: 1.72
   back-offset: 0.28
-  shoulder-height: 1.00
-  sneak-drop: 0.26
+  shoulder-height: 1.18
+  sneak-drop: 0.10
   interpolation-duration: 0
   teleport-duration: 1
   velocity-lead: 0.22
