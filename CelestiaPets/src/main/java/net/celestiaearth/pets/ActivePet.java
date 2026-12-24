@@ -17,7 +17,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.components.CustomModelDataComponent;
 import org.bukkit.util.Transformation;
-import org.bukkit.util.Vector;
 import org.geysermc.floodgate.api.FloodgateApi;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -26,12 +25,16 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * CelestiaPets v1.1.0 Dual-Renderer:
+ * CelestiaPets v1.2.0 Dual-Renderer (Fluid Motion Upgrade):
  *  - Java viewers see a 6-bone articulated ItemDisplay rig:
- *      body + head + append (ears/wings/gills) + tail/halo + leg_a + leg_b (real diagonal walking!)
- *    with exact joint-pivot rotations, subtle forward lean when running, chibi bounce, and happy 360° leap spin.
- *  - Bedrock viewers (Floodgate) see an invisible ArmorStand wearing the 64x64 3D Bedrock attachable
- *    with smooth hopping/flying/turning/spin/particles/sounds.
+ *      body + head + append (ears/wings/gills) + tail/halo + leg_a + leg_b
+ *    with:
+ *      * Real velocity-driven facing (turns 180° cleanly when you walk backward — zero moonwalking!)
+ *      * Smooth idle gaze toward owner when standing still
+ *      * Continuous ease-in/ease-out moveBlend (zero robotic snapping!)
+ *      * Speed-scaled gait phase, body waddle roll, turn banking roll, forward lean, squash & stretch
+ *      * Exact matched interpolationDuration == stepTicks for silky 60-144fps client motion
+ *  - Bedrock viewers (Floodgate) see an invisible ArmorStand wearing the 64x64 3D attachable.
  */
 public final class ActivePet {
 
@@ -54,13 +57,18 @@ public final class ActivePet {
     // Shared floating nameplate
     private TextDisplay nameplate;
 
-    // Animation state
+    // Fluid animation state
     private Location currentPos;
     private float currentYaw;
+    private float prevYaw;
+    private float turnBank = 0f;
+    private float moveBlend = 0f;
+    private float walkPhase = 0f;
+    private float idlePhase = 0f;
+    private float smoothSpeed = 0f;
+    private int idleTicks = 0;
     private int tickAge = 0;
     private int happyTicks = 0;
-    private double prevOwnerSpeed = 0.0;
-    private Location prevOwnerLoc;
 
     private static final MiniMessage MM = MiniMessage.miniMessage();
 
@@ -71,7 +79,7 @@ public final class ActivePet {
         this.spec = spec;
         this.currentPos = computeTargetLocation(owner);
         this.currentYaw = owner.getLocation().getYaw();
-        this.prevOwnerLoc = owner.getLocation().clone();
+        this.prevYaw = this.currentYaw;
         spawn(owner);
     }
 
@@ -107,15 +115,15 @@ public final class ActivePet {
         World world = currentPos.getWorld();
         if (world == null) return;
 
-        // 1. Java 6-bone articulated ItemDisplay rig (real walking legs!)
-        bodyDisp   = spawnBone(world, currentPos, spec.bodyCmd());
-        headDisp   = spawnBone(world, currentPos, spec.headCmd());
-        appendDisp = spawnBone(world, currentPos, spec.appendCmd());
-        tailDisp   = spawnBone(world, currentPos, spec.tailCmd());
-        legADisp   = spawnBone(world, currentPos, spec.legACmd());
-        legBDisp   = spawnBone(world, currentPos, spec.legBCmd());
+        int interp = Math.max(1, plugin.getConfig().getInt("settings.animation-interval-ticks", 2));
 
-        // 2. Bedrock 3D ArmorStand wearing full 64x64 pet attachable
+        bodyDisp   = spawnBone(world, currentPos, spec.bodyCmd(), interp);
+        headDisp   = spawnBone(world, currentPos, spec.headCmd(), interp);
+        appendDisp = spawnBone(world, currentPos, spec.appendCmd(), interp);
+        tailDisp   = spawnBone(world, currentPos, spec.tailCmd(), interp);
+        legADisp   = spawnBone(world, currentPos, spec.legACmd(), interp);
+        legBDisp   = spawnBone(world, currentPos, spec.legBCmd(), interp);
+
         Location standLoc = currentPos.clone().add(0, -1.42, 0);
         bedrockStand = world.spawn(standLoc, ArmorStand.class, stand -> {
             stand.setPersistent(false);
@@ -131,7 +139,6 @@ public final class ActivePet {
             stand.getEquipment().setHelmet(createModelItem(spec.fullCmd()));
         });
 
-        // 3. Sleek floating TextDisplay nameplate
         if (plugin.getConfig().getBoolean("settings.show-nameplate", true)) {
             String raw = plugin.getConfig().getString(
                     "settings.nameplate-format",
@@ -146,7 +153,7 @@ public final class ActivePet {
                 td.setBackgroundColor(Color.fromARGB(65, 12, 14, 22));
                 td.setShadowed(true);
                 td.setSeeThrough(false);
-                td.setTeleportDuration(2);
+                td.setTeleportDuration(interp);
                 td.setViewRange(0.35f);
                 td.text(title);
                 Transformation tr = td.getTransformation();
@@ -160,17 +167,17 @@ public final class ActivePet {
         }
 
         triggerHappyBurst(owner);
-        applyTransforms(0.0, 0.0f);
+        applyTransforms(0f, interp);
     }
 
-    private ItemDisplay spawnBone(World world, Location loc, int cmd) {
+    private ItemDisplay spawnBone(World world, Location loc, int cmd, int interp) {
         return world.spawn(loc, ItemDisplay.class, disp -> {
             disp.setPersistent(false);
             disp.setItemStack(createModelItem(cmd));
             disp.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
             disp.setBillboard(Display.Billboard.FIXED);
-            disp.setTeleportDuration(2);
-            disp.setInterpolationDuration(3);
+            disp.setTeleportDuration(interp);
+            disp.setInterpolationDuration(interp);
             disp.setInterpolationDelay(0);
             disp.setShadowRadius(0.28f);
             disp.setShadowStrength(0.45f);
@@ -259,61 +266,108 @@ public final class ActivePet {
         if (currentPos.getWorld() == null || !currentPos.getWorld().equals(oLoc.getWorld())) {
             currentPos = computeTargetLocation(owner);
             currentYaw = oLoc.getYaw();
-            prevOwnerLoc = oLoc.clone();
-            teleportAll(currentPos, currentYaw, 0.0);
+            prevYaw = currentYaw;
+            smoothSpeed = 0f;
+            moveBlend = 0f;
+            teleportAll(currentPos, currentYaw, 0.0, stepTicks);
             return;
         }
 
         double maxDist = plugin.getConfig().getDouble("settings.teleport-distance", 18.0);
         Location target = computeTargetLocation(owner);
         double distSq = currentPos.distanceSquared(target);
+
+        double oldX = currentPos.getX();
+        double oldZ = currentPos.getZ();
+
         if (distSq > maxDist * maxDist) {
             currentPos = target.clone();
             currentYaw = oLoc.getYaw();
+            prevYaw = currentYaw;
+            smoothSpeed = 0f;
         } else {
-            double lerp = distSq > 9.0 ? 0.36 : 0.24;
+            // Smooth spring-like catchup (gentler close up, snappier when far behind!)
+            double lerp = distSq > 12.0 ? 0.34 : (distSq > 2.5 ? 0.24 : 0.16);
             currentPos.setX(currentPos.getX() + (target.getX() - currentPos.getX()) * lerp);
             currentPos.setY(currentPos.getY() + (target.getY() - currentPos.getY()) * lerp);
             currentPos.setZ(currentPos.getZ() + (target.getZ() - currentPos.getZ()) * lerp);
         }
 
-        double ownerMove = oLoc.getWorld().equals(prevOwnerLoc.getWorld())
-                ? oLoc.toVector().setY(0).distance(prevOwnerLoc.toVector().setY(0))
-                : 0.0;
-        prevOwnerLoc = oLoc.clone();
-        prevOwnerSpeed = prevOwnerSpeed * 0.65 + ownerMove * 0.35;
-        boolean moving = prevOwnerSpeed > 0.06 || distSq > 0.35;
+        // Measure REAL pet travel velocity vector (works identically whether owner walks forward, sideways, OR BACKWARD!)
+        double vx = currentPos.getX() - oldX;
+        double vz = currentPos.getZ() - oldZ;
+        double stepDist = Math.hypot(vx, vz);
+        float instSpeed = (float) (stepDist / Math.max(1, stepTicks));
+        smoothSpeed = smoothSpeed * 0.55f + instSpeed * 0.45f;
 
-        float desiredYaw = oLoc.getYaw();
-        if (distSq > 0.25) {
-            Vector delta = target.toVector().subtract(currentPos.toVector());
-            if (delta.lengthSquared() > 0.04) {
-                desiredYaw = (float) Math.toDegrees(Math.atan2(-delta.getX(), delta.getZ()));
-            }
+        boolean moving = smoothSpeed > 0.015f;
+        if (moving) {
+            idleTicks = 0;
+        } else {
+            idleTicks += stepTicks;
         }
-        currentYaw = lerpAngle(currentYaw, desiredYaw, 0.28f);
 
-        double t = tickAge * 0.14;
+        // Smooth ease-in / ease-out blend factor (eliminates robotic binary start/stop!)
+        float targetBlend = Math.min(1.0f, smoothSpeed / 0.12f);
+        if (!moving) targetBlend = 0f;
+        moveBlend += (targetBlend - moveBlend) * 0.24f;
+        if (moveBlend < 0.005f) moveBlend = 0f;
+
+        // TRUE VELOCITY FACING: turns around 180° cleanly whenever walking backward!
+        float desiredYaw;
+        if (stepDist > 0.022) {
+            desiredYaw = (float) Math.toDegrees(Math.atan2(-vx, vz));
+        } else if (idleTicks > 18) {
+            // When resting beside you, warmly turn to look UP at the owner!
+            double dxO = oLoc.getX() - currentPos.getX();
+            double dzO = oLoc.getZ() - currentPos.getZ();
+            if (dxO * dxO + dzO * dzO > 0.09) {
+                desiredYaw = (float) Math.toDegrees(Math.atan2(-dxO, dzO));
+            } else {
+                desiredYaw = currentYaw;
+            }
+        } else {
+            desiredYaw = currentYaw;
+        }
+
+        prevYaw = currentYaw;
+        float turnRate = (stepDist > 0.022) ? 0.30f : 0.09f;
+        currentYaw = lerpAngle(currentYaw, desiredYaw, turnRate);
+
+        // Compute angular turn velocity for playful banking roll into corners!
+        float yawDelta = angleDiff(prevYaw, currentYaw);
+        float targetBank = Math.max(-0.20f, Math.min(0.20f, yawDelta * 0.014f)) * (0.35f + 0.65f * moveBlend);
+        turnBank += (targetBank - turnBank) * 0.28f;
+
+        // Continuous speed-coupled walk phase + calm idle phase (zero phase jumps!)
+        float dt = stepTicks * 0.05f; // seconds per update
+        idlePhase += dt * 2.2f;
+        float gaitFreq = 4.5f + Math.min(1.4f, smoothSpeed * 6.0f) * 5.2f;
+        walkPhase += dt * gaitFreq * (0.15f + 0.85f * moveBlend);
+
         double bobY;
         if (spec.locomotion() == PetCatalog.Locomotion.FLY_GLIDE) {
-            bobY = Math.sin(t * 1.45) * 0.16;
+            bobY = Math.sin(idlePhase * 1.45) * 0.14 + Math.sin(walkPhase * 0.9) * 0.06 * moveBlend;
         } else if (spec.locomotion() == PetCatalog.Locomotion.FLOAT_AQUA) {
-            bobY = Math.sin(t * 1.15) * 0.11;
+            bobY = Math.sin(idlePhase * 1.15) * 0.09 + Math.sin(walkPhase * 0.8) * 0.05 * moveBlend;
         } else {
-            // Crisp stride bounce while walking (extra bouncy for rabbit & frog!)
-            double hopH = (spec.id().equals("easterbunny") || spec.id().equals("frog")) ? 0.24 : 0.12;
-            bobY = moving ? Math.abs(Math.sin(t * 2.8)) * hopH : Math.abs(Math.sin(t * 0.8)) * 0.03;
+            // Fluid arc bounce scaled smoothly by moveBlend!
+            double hopH = (spec.id().equals("easterbunny") || spec.id().equals("frog")) ? 0.22 : 0.11;
+            double strideBounce = Math.abs(Math.sin(walkPhase)) * hopH * moveBlend;
+            double idleBreathBob = (Math.sin(idlePhase * 0.85) * 0.5 + 0.5) * 0.025 * (1.0 - moveBlend);
+            bobY = strideBounce + idleBreathBob;
         }
 
         float spinYaw = 0f;
         if (happyTicks > 0) {
             float prog = 1.0f - (happyTicks / 28.0f);
-            spinYaw = prog * 360f;
-            bobY += Math.sin(prog * Math.PI) * 0.58;
+            float ease = (float) (0.5 - 0.5 * Math.cos(prog * Math.PI));
+            spinYaw = ease * 360f;
+            bobY += Math.sin(prog * Math.PI) * 0.52;
         }
 
-        teleportAll(currentPos, currentYaw + spinYaw, bobY);
-        applyTransforms(t, moving ? 1.0f : 0.0f);
+        teleportAll(currentPos, currentYaw + spinYaw, bobY, stepTicks);
+        applyTransforms(turnBank, stepTicks);
 
         if (plugin.getConfig().getBoolean("settings.ambient-particles", true) && tickAge % 18 == 0) {
             currentPos.getWorld().spawnParticle(
@@ -324,17 +378,17 @@ public final class ActivePet {
         }
     }
 
-    private void teleportAll(Location base, float yaw, double bobY) {
+    private void teleportAll(Location base, float yaw, double bobY, int interp) {
         Location petLoc = base.clone().add(0, bobY + 0.50 * effectiveScale(), 0);
-        petLoc.setYaw(yaw + 180f); // ItemDisplay FIXED model front is -Z (north)
+        petLoc.setYaw(yaw + 180f); // ItemDisplay FIXED front is -Z (north)
         petLoc.setPitch(0f);
 
-        if (bodyDisp   != null && bodyDisp.isValid())   bodyDisp.teleport(petLoc);
-        if (headDisp   != null && headDisp.isValid())   headDisp.teleport(petLoc);
-        if (appendDisp != null && appendDisp.isValid()) appendDisp.teleport(petLoc);
-        if (tailDisp   != null && tailDisp.isValid())   tailDisp.teleport(petLoc);
-        if (legADisp   != null && legADisp.isValid())   legADisp.teleport(petLoc);
-        if (legBDisp   != null && legBDisp.isValid())   legBDisp.teleport(petLoc);
+        tp(bodyDisp, petLoc, interp);
+        tp(headDisp, petLoc, interp);
+        tp(appendDisp, petLoc, interp);
+        tp(tailDisp, petLoc, interp);
+        tp(legADisp, petLoc, interp);
+        tp(legBDisp, petLoc, interp);
 
         if (bedrockStand != null && bedrockStand.isValid()) {
             Location st = base.clone().add(0, bobY - 1.42, 0);
@@ -344,74 +398,96 @@ public final class ActivePet {
         }
 
         if (nameplate != null && nameplate.isValid()) {
+            nameplate.setTeleportDuration(interp);
             nameplate.teleport(base.clone().add(0, bobY + 1.15 * effectiveScale(), 0));
         }
     }
 
-    /**
-     * Exact joint-pivot transformation: rotates vertex space around pivot p = (px, py, pz)*s
-     * so legs swing from their true hip socket and head nods from its neck!
-     */
+    private void tp(ItemDisplay d, Location loc, int interp) {
+        if (d != null && d.isValid()) {
+            d.setTeleportDuration(interp);
+            d.teleport(loc);
+        }
+    }
+
     private void setPivotedTransform(ItemDisplay disp, Vector3f pivotLocal, Quaternionf rot,
-                                     Vector3f extraTrans, float scale) {
+                                     Vector3f extraTrans, float scale, int interp) {
         if (disp == null || !disp.isValid()) return;
         Vector3f p = new Vector3f(pivotLocal).mul(scale);
         Vector3f rp = new Vector3f(p).rotate(rot);
         Vector3f trans = new Vector3f(p).sub(rp).add(extraTrans);
+        disp.setInterpolationDuration(interp);
         disp.setInterpolationDelay(0);
         disp.setTransformation(new Transformation(trans, rot, new Vector3f(scale, scale, scale), new Quaternionf()));
     }
 
-    private void applyTransforms(double t, float moveFactor) {
+    private void applyTransforms(float bankRoll, int interp) {
         float s = effectiveScale();
-        // Forward lean when running/walking (subtle cute momentum!)
-        float lean = moveFactor * (spec.locomotion() == PetCatalog.Locomotion.GROUND_WALK ? 0.08f : 0.14f);
-        float breathe = (float) Math.sin(t * 1.1) * 0.03f;
-        float hopSq = moveFactor * (float) Math.sin(t * 5.6) * 0.035f;
+        float mb = moveBlend;
+
+        // Forward running lean (NEGATIVE X rotation pitches head -Z forward/down in Minecraft!)
+        float lean = -mb * (spec.locomotion() == PetCatalog.Locomotion.GROUND_WALK ? 0.10f : 0.15f);
+        // Lively cute side-to-side body waddle synchronized with leg stride!
+        float waddle = (float) Math.sin(walkPhase) * 0.085f * mb + bankRoll;
+        float breathe = (float) Math.sin(idlePhase * 1.1) * 0.032f;
+        // Squash-and-stretch on hop takeoff/landing!
+        float squash = (float) Math.cos(walkPhase * 2.0) * 0.055f * mb;
+        float bodySy = s * (1.0f + breathe + squash);
+        float bodySx = s * (1.0f - (breathe + squash) * 0.5f);
 
         if (bodyDisp != null && bodyDisp.isValid()) {
-            Quaternionf bodyRot = new Quaternionf().rotateX(lean);
-            float bodySy = s * (1.0f + breathe + hopSq);
-            float bodySx = s * (1.0f - (breathe + hopSq) * 0.5f);
+            Quaternionf bodyRot = new Quaternionf().rotateZ(waddle).rotateX(lean);
+            bodyDisp.setInterpolationDuration(interp);
             bodyDisp.setInterpolationDelay(0);
             bodyDisp.setTransformation(new Transformation(new Vector3f(0f, 0f, 0f), bodyRot, new Vector3f(bodySx, bodySy, bodySx), new Quaternionf()));
         }
 
-        // Head: nods from neck pivot + curious tilt when idle!
+        // Head: nods smoothly with stride, looks around & tilts curiously when idle!
         Vector3f headPiv = new Vector3f(0f, spec.headPivotY(), spec.headPivotZ());
-        float headPitch = lean * 0.5f + (float) (Math.sin(t * (moveFactor > 0.5 ? 2.8 : 0.7)) * (moveFactor > 0.5 ? 0.08 : 0.05));
-        float headRoll = (float) (Math.sin(t * 0.55) * (happyTicks > 0 ? 0.20 : 0.08));
-        float headYaw = (float) (Math.sin(t * 0.42) * 0.14);
+        float headPitch = lean * 0.45f
+                + (float) Math.sin(walkPhase * 2.0) * 0.09f * mb
+                + (float) Math.sin(idlePhase * 0.85) * 0.06f * (1f - mb);
+        float headRoll = (float) Math.sin(idlePhase * 0.65) * (happyTicks > 0 ? 0.24f : 0.14f) - waddle * 0.45f;
+        float headYaw = (float) Math.sin(idlePhase * 0.42) * 0.20f * (1f - mb * 0.6f) + bankRoll * 1.4f;
         Quaternionf headRot = new Quaternionf().rotateY(headYaw).rotateX(headPitch).rotateZ(headRoll);
-        setPivotedTransform(headDisp, headPiv, headRot, new Vector3f(0f, (float) (Math.sin(t * 1.1) * 0.018), 0f), s);
+        float headBobY = (float) Math.sin(idlePhase * 1.1) * 0.018f + (float) Math.sin(walkPhase * 2.0) * 0.020f * mb;
+        setPivotedTransform(headDisp, headPiv, headRot, new Vector3f(0f, headBobY, 0f), s, interp);
 
-        // Appendages (ears / wings / gills)
+        // Appendages (ears / wings / gills) — springy secondary motion!
         Quaternionf appRot = new Quaternionf();
-        Vector3f appTrans = new Vector3f(0f, 0f, 0f);
+        Vector3f appPiv = (spec.appendMotion() == PetCatalog.AppendageMotion.WING_FLAP
+                || spec.appendMotion() == PetCatalog.AppendageMotion.FAST_WING_FLAP)
+                ? new Vector3f(0f, 0f, 0f)
+                : headPiv;
+        Vector3f appTrans = (spec.appendMotion() == PetCatalog.AppendageMotion.WING_FLAP
+                || spec.appendMotion() == PetCatalog.AppendageMotion.FAST_WING_FLAP)
+                ? new Vector3f(0f, 0f, 0f)
+                : new Vector3f(0f, headBobY, 0f);
         switch (spec.appendMotion()) {
             case EAR_WIGGLE -> {
-                float wig = (float) Math.sin(t * (moveFactor > 0.5 ? 4.2 : 1.3)) * 0.10f;
-                appRot.rotateX(wig).rotateZ(headRoll * 1.1f);
+                float wig = (float) Math.sin(walkPhase * 2.0 - 0.6) * 0.16f * mb
+                          + (float) Math.sin(idlePhase * 1.5) * 0.07f;
+                appRot.rotateY(headYaw).rotateX(wig + headPitch * 0.6f).rotateZ(headRoll * 1.15f);
             }
             case WING_FLAP -> {
-                float flap = (float) Math.sin(t * 6.5) * 0.20f;
-                appTrans.y = (float) Math.sin(t * 6.5) * 0.03f;
-                appRot.rotateX(flap);
+                float flap = (float) Math.sin(idlePhase * 4.0 + walkPhase * 1.5) * (0.22f + 0.16f * mb);
+                appTrans.y += (float) Math.sin(idlePhase * 4.0 + walkPhase * 1.5) * 0.025f;
+                appRot.rotateZ(waddle * 0.6f).rotateX(flap + lean);
             }
             case FAST_WING_FLAP -> {
-                float flap = (float) Math.sin(t * 14.0) * 0.26f;
-                appTrans.y = (float) Math.sin(t * 14.0) * 0.045f;
-                appRot.rotateX(flap);
+                float flap = (float) Math.sin(idlePhase * 9.0 + walkPhase * 2.0) * 0.30f;
+                appTrans.y += (float) Math.sin(idlePhase * 9.0) * 0.035f;
+                appRot.rotateZ(waddle * 0.5f).rotateX(flap + lean);
             }
             case GILL_SWAY -> {
-                float sway = (float) Math.sin(t * 2.2) * 0.12f;
-                appRot.rotateY(sway).rotateZ(headRoll);
+                float sway = (float) Math.sin(idlePhase * 1.8 + walkPhase * 0.5) * 0.15f;
+                appRot.rotateY(headYaw + sway).rotateX(headPitch).rotateZ(headRoll);
             }
-            case NONE -> appRot.rotateZ(headRoll * 0.5f);
+            case NONE -> appRot.rotateY(headYaw).rotateZ(headRoll * 0.6f);
         }
-        setPivotedTransform(appendDisp, headPiv, appRot, appTrans, s);
+        setPivotedTransform(appendDisp, appPiv, appRot, appTrans, s, interp);
 
-        // Tail / Halo / Lilypad
+        // Tail / Halo / Lilypad — lively follow-through wag!
         Quaternionf tailRot = new Quaternionf();
         Vector3f tailTrans = new Vector3f(0f, 0f, 0f);
         Vector3f tailPiv = spec.tailMotion() == PetCatalog.TailMotion.HALO_SPIN
@@ -419,39 +495,39 @@ public final class ActivePet {
                 : new Vector3f(0f, -0.18f, 0.22f);
         switch (spec.tailMotion()) {
             case WAG -> {
-                float wag = (float) Math.sin(t * (happyTicks > 0 ? 7.5 : (moveFactor > 0.5 ? 5.0 : 2.2))) * 0.26f;
-                tailRot.rotateY(wag);
+                float wagAmp = happyTicks > 0 ? 0.50f : (0.18f + 0.26f * mb);
+                float wagFreq = happyTicks > 0 ? idlePhase * 5.2f : (idlePhase * 2.4f + walkPhase * 1.4f);
+                tailRot.rotateZ(waddle * 0.7f).rotateY((float) Math.sin(wagFreq) * wagAmp).rotateX(lean * 0.5f);
             }
             case HALO_SPIN -> {
-                tailRot.rotateY((float) (t * 1.8));
-                tailTrans.y = (float) Math.sin(t * 2.2) * 0.03f;
+                tailRot.rotateY(idlePhase * 1.4f);
+                tailTrans.y = (float) Math.sin(idlePhase * 2.0) * 0.032f;
             }
             case BOUNCE -> {
-                tailTrans.y = (float) Math.abs(Math.sin(t * 2.8)) * 0.025f;
-                tailRot.rotateX((float) Math.sin(t * 2.8) * 0.08f);
+                tailTrans.y = (float) Math.abs(Math.sin(walkPhase)) * 0.035f * mb;
+                tailRot.rotateZ(waddle * 0.6f).rotateX((float) Math.sin(walkPhase * 2.0) * 0.14f * mb);
             }
-            case ANTENNA_BOB -> tailRot.rotateX((float) Math.sin(t * 4.2) * 0.12f);
-            case LILYPAD_FLOAT -> {
-                tailRot.rotateY((float) Math.sin(t * 0.6) * 0.08f);
-                tailTrans.y = 0f;
-            }
+            case ANTENNA_BOB -> tailRot.rotateX((float) Math.sin(idlePhase * 3.0) * 0.14f + lean);
+            case LILYPAD_FLOAT -> tailRot.rotateY((float) Math.sin(idlePhase * 0.8) * 0.10f);
         }
-        setPivotedTransform(tailDisp, tailPiv, tailRot, tailTrans, s);
+        setPivotedTransform(tailDisp, tailPiv, tailRot, tailTrans, s, interp);
 
-        // TRUE 4-LEGGED DIAGONAL WALKING STRIDE (leg_a vs leg_b opposite phase around hip pivot!)
+        // Diagonal walking legs — fluidly scaled by moveBlend so they gently settle when stopping!
         float swingAmp = (spec.locomotion() == PetCatalog.Locomotion.FLOAT_AQUA)
-                ? 0.22f
-                : (happyTicks > 0 ? 0.52f : moveFactor * 0.44f);
-        float legSpeed = (happyTicks > 0) ? 7.0f : (spec.locomotion() == PetCatalog.Locomotion.FLOAT_AQUA ? 2.6f : 5.2f);
-        float swing = (float) Math.sin(t * legSpeed) * swingAmp;
+                ? 0.24f
+                : (happyTicks > 0 ? 0.55f : 0.52f * mb);
+        float swing = (float) Math.sin(happyTicks > 0 ? idlePhase * 6.5f : walkPhase) * swingAmp;
         Vector3f legPiv = new Vector3f(0f, spec.legPivotY(), spec.legPivotZ());
-        setPivotedTransform(legADisp, legPiv, new Quaternionf().rotateX(swing + lean * 0.3f), new Vector3f(0f, 0f, 0f), s);
-        setPivotedTransform(legBDisp, legPiv, new Quaternionf().rotateX(-swing + lean * 0.3f), new Vector3f(0f, 0f, 0f), s);
+        setPivotedTransform(legADisp, legPiv, new Quaternionf().rotateZ(waddle * 0.4f).rotateX(swing), new Vector3f(0f, 0f, 0f), s, interp);
+        setPivotedTransform(legBDisp, legPiv, new Quaternionf().rotateZ(waddle * 0.4f).rotateX(-swing), new Vector3f(0f, 0f, 0f), s, interp);
+    }
+
+    private static float angleDiff(float from, float to) {
+        return ((to - from + 540f) % 360f) - 180f;
     }
 
     private static float lerpAngle(float from, float to, float alpha) {
-        float diff = ((to - from + 540f) % 360f) - 180f;
-        return from + diff * alpha;
+        return from + angleDiff(from, to) * alpha;
     }
 
     public void destroy() {
