@@ -3,6 +3,8 @@ package id.celestia.balloons;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.World;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Chicken;
@@ -45,6 +47,7 @@ public final class BalloonInstance {
     private ItemDisplay ropeDisplay; // fallback only if leash spawn is blocked or mode=display
     private Chicken leashMob;
     private boolean leashBlocked = false;
+    private int leashTicksAlive = 0;
 
     // Bedrock Edition (Geyser/Floodgate) visual layer (invisible ArmorStand helmet -> attachable!)
     private ArmorStand bedrockStand;
@@ -143,23 +146,40 @@ public final class BalloonInstance {
                 ent.setAI(false);
                 ent.setGravity(false);
                 ent.setSilent(true);
-                ent.setInvisible(true);
                 ent.setInvulnerable(true);
                 ent.setCollidable(false);
                 ent.setPersistent(false);
                 ent.setRemoveWhenFarAway(true);
                 ent.setCanPickupItems(false);
                 ent.setAware(false);
+                // Shrink baby chicken to 0.0625 (~0.2px inside balloon knot) with invisible=false
+                // so Bedrock & Geyser ALWAYS render the real curved vanilla Lead string!
+                boolean scaledTiny = false;
+                try {
+                    var scaleAttrType = Registry.ATTRIBUTE.get(NamespacedKey.minecraft("scale"));
+                    if (scaleAttrType != null) {
+                        var scaleAttr = ent.getAttribute(scaleAttrType);
+                        if (scaleAttr != null) {
+                            scaleAttr.setBaseValue(0.0625);
+                            scaledTiny = true;
+                        }
+                    }
+                } catch (Throwable ignored) {
+                }
+                ent.setInvisible(!scaledTiny);
             });
             if (!c.isValid()) {
+                plugin.getLogger().warning("Leash anchor Chicken was blocked/removed in world " + world.getName());
                 leashBlocked = true;
                 return null;
             }
             plugin.trackEntity(c.getUniqueId());
             c.setLeashHolder(holder);
+            leashTicksAlive = 0;
             resetViewerCache();
             return c;
         } catch (Throwable ex) {
+            plugin.getLogger().warning("Failed to spawn leash anchor Chicken: " + ex.getMessage());
             leashBlocked = true;
             return null;
         }
@@ -503,26 +523,6 @@ public final class BalloonInstance {
             plugin.untrackEntity(bodyDisplay.getUniqueId());
             bodyDisplay.remove();
             bodyDisplay = null;
-        }
-        if (fxDisplay != null) {
-            plugin.untrackEntity(fxDisplay.getUniqueId());
-            fxDisplay.remove();
-            fxDisplay = null;
-        }
-        resetViewerCache();
-    }
-
-    public void destroy() {
-        destroyJavaCore();
-        if (bedrockStand != null) {
-            plugin.untrackEntity(bedrockStand.getUniqueId());
-            bedrockStand.remove();
-            bedrockStand = null;
-        }
-        resetViewerCache();
-    }
-}
-         bodyDisplay = null;
         }
         if (fxDisplay != null) {
             plugin.untrackEntity(fxDisplay.getUniqueId());
