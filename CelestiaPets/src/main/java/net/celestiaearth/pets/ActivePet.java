@@ -54,8 +54,10 @@ public final class ActivePet {
     private ItemDisplay legADisp;
     private ItemDisplay legBDisp;
 
-    // Bedrock 3D attachable rig
+    // Bedrock 3D attachable rig + cached pose bus (dedups idle metadata packets)
     private ArmorStand bedrockStand;
+    private final int[][] lastStandPose = new int[5][3];
+    private boolean standPoseInit = false;
 
     // Shared floating mini-nameplate
     private TextDisplay nameplate;
@@ -408,7 +410,6 @@ public final class ActivePet {
         } else {
             double dxO = oLoc.getX() - currentPos.getX();
             double dzO = oLoc.getZ() - currentPos.getZ();
-         os.getZ();
             if (dxO * dxO + dzO * dzO > 0.04) {
                 desiredYaw = (float) Math.toDegrees(Math.atan2(-dxO, dzO));
             } else {
