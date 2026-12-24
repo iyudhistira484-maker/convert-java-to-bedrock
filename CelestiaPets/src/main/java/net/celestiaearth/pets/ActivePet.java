@@ -17,6 +17,7 @@ import org.bukkit.entity.TextDisplay;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.components.CustomModelDataComponent;
+import org.bukkit.util.EulerAngle;
 import org.bukkit.util.Transformation;
 import org.geysermc.floodgate.api.FloodgateApi;
 import org.joml.Quaternionf;
@@ -26,15 +27,17 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * CelestiaPets v1.3.0 Dual-Renderer (Verified against real MC 1.21.11 footage):
- *  - FIXED +180° ItemDisplay FIXED inversion bug! Model north (-Z) faces travel direction at yaw+0.0!
- *  - Natural Wolf/Origin-Realms Leash AI: ZERO orbiting around player when moving mouse!
- *      * Trots smoothly toward you when > stop-radius (2.05)
- *      * Gently steps aside when you walk straight into it (< push-radius 1.05)
- *      * Stops calmly in [1.05, 2.05] & turns warmly to look up at your eyes
- *  - Ground height snapping onto slopes/stairs for grounded pets
- *  - 20Hz silky fluid 6-bone gait: moveBlend, speed-scaled phase, waddle roll, turn bank,
- *    clearly readable chibi bounce, squash & stretch, springy ears/wings/gills/tail, idle look-around
+ * CelestiaPets v1.4.0 Dual-Renderer (100% Java<->Bedrock 6-Bone Real-Time Sync):
+ *  - Java: 6-bone ItemDisplay rig (FIXED, yaw+0.0, verified in MC 1.21.11 footage)
+ *  - Bedrock (via Geyser native ArmorStand pose data bus — ZERO flicker, ZERO item swap!):
+ *      * headPose stays ZERO so the ArmorStand head anchor never double-rotates
+ *      * bodyPose     (q.variant)        -> pet_body   (lean, squash%, waddle+bank)
+ *      * leftArmPose  (q.trade_tier)     -> pet_head   (pitch, yaw, roll)
+ *      * rightArmPose (q.max_trade_tier) -> pet_append (ears / wings / gills 3D)
+ *      * leftLegPose  (q.skin_id)        -> pet_tail   (wag / 360deg halo / bounce / antenna)
+ *      * rightLegPose (q.hurt_direction) -> pet_leg_a.X, pet_leg_b.X, subBob*100
+ *    Requires Bedrock RP v10 ([2,7,0]).
+ *  - Natural Wolf/Origin-Realms Leash AI, ground snap, 20Hz fluid chibi animation.
  */
 public final class ActivePet {
 
@@ -139,8 +142,15 @@ public final class ActivePet {
             stand.setSmall(false);
             stand.setSilent(true);
             stand.setCanPickupItems(false);
+            stand.setHeadPose(EulerAngle.ZERO);
+            stand.setBodyPose(EulerAngle.ZERO);
+            stand.setLeftArmPose(EulerAngle.ZERO);
+            stand.setRightArmPose(EulerAngle.ZERO);
+            stand.setLeftLegPose(EulerAngle.ZERO);
+            stand.setRightLegPose(EulerAngle.ZERO);
             stand.getEquipment().setHelmet(createModelItem(spec.fullCmd()));
         });
+        standPoseInit = false;
 
         if (plugin.getConfig().getBoolean("settings.show-nameplate", true)) {
             String raw = plugin.getConfig().getString(
@@ -398,6 +408,7 @@ public final class ActivePet {
         } else {
             double dxO = oLoc.getX() - currentPos.getX();
             double dzO = oLoc.getZ() - currentPos.getZ();
+         os.getZ();
             if (dxO * dxO + dzO * dzO > 0.04) {
                 desiredYaw = (float) Math.toDegrees(Math.atan2(-dxO, dzO));
             } else {
@@ -532,6 +543,7 @@ public final class ActivePet {
 
         // Appendages: ears follow head, wings anchor cleanly on body/shoulders!
         Quaternionf appRot = new Quaternionf();
+        float appRx = 0f, appRy = 0f, appRz = 0f;
         boolean isWing = (spec.appendMotion() == PetCatalog.AppendageMotion.WING_FLAP
                 || spec.appendMotion() == PetCatalog.AppendageMotion.FAST_WING_FLAP);
         Vector3f appPiv = isWing ? new Vector3f(0f, 0f, 0f) : headPiv;
@@ -540,28 +552,43 @@ public final class ActivePet {
             case EAR_WIGGLE -> {
                 float wig = (float) Math.sin(walkPhase * 2.0 - 0.55) * 0.24f * mb
                           + (float) Math.sin(idlePhase * 1.6) * 0.09f;
-                appRot.rotateY(headYaw).rotateX(wig + headPitch * 0.7f).rotateZ(headRoll * 1.15f);
+                appRx = wig + headPitch * 0.7f;
+                appRy = headYaw;
+                appRz = headRoll * 1.15f;
+                appRot.rotateY(appRy).rotateX(appRx).rotateZ(appRz);
             }
             case WING_FLAP -> {
                 float flap = (float) Math.sin(idlePhase * 4.5 + walkPhase * 1.6) * (0.24f + 0.18f * mb);
                 appTrans.y += (float) Math.sin(idlePhase * 4.5 + walkPhase * 1.6) * 0.028f;
-                appRot.rotateZ(waddle * 0.6f).rotateX(flap + lean);
+                appRx = flap + lean;
+                appRz = waddle * 0.6f;
+                appRot.rotateZ(appRz).rotateX(appRx);
             }
             case FAST_WING_FLAP -> {
                 float flap = (float) Math.sin(idlePhase * 9.5 + walkPhase * 2.0) * 0.34f;
                 appTrans.y += (float) Math.sin(idlePhase * 9.5) * 0.038f;
-                appRot.rotateZ(waddle * 0.5f).rotateX(flap + lean);
+                appRx = flap + lean;
+                appRz = waddle * 0.5f;
+                appRot.rotateZ(appRz).rotateX(appRx);
             }
             case GILL_SWAY -> {
                 float sway = (float) Math.sin(idlePhase * 1.9 + walkPhase * 0.5) * 0.18f;
-                appRot.rotateY(headYaw + sway).rotateX(headPitch).rotateZ(headRoll);
+                appRx = headPitch;
+                appRy = headYaw + sway;
+                appRz = headRoll;
+                appRot.rotateY(appRy).rotateX(appRx).rotateZ(appRz);
             }
-            case NONE -> appRot.rotateY(headYaw).rotateZ(headRoll * 0.6f);
+            case NONE -> {
+                appRy = headYaw;
+                appRz = headRoll * 0.6f;
+                appRot.rotateY(appRy).rotateZ(appRz);
+            }
         }
         setPivotedTransform(appendDisp, appPiv, appRot, appTrans, s, interp);
 
         // Tail / Halo / Lilypad
         Quaternionf tailRot = new Quaternionf();
+        float tailRx = 0f, tailRy = 0f, tailRz = 0f;
         Vector3f tailTrans = new Vector3f(0f, 0f, 0f);
         Vector3f tailPiv = spec.tailMotion() == PetCatalog.TailMotion.HALO_SPIN
                 ? new Vector3f(0f, 0.42f, -0.04f)
@@ -570,18 +597,30 @@ public final class ActivePet {
             case WAG -> {
                 float wagAmp = happyTicks > 0 ? 0.55f : (0.22f + 0.28f * mb);
                 float wagFreq = happyTicks > 0 ? idlePhase * 5.6f : (idlePhase * 2.6f + walkPhase * 1.6f);
-                tailRot.rotateZ(waddle * 0.7f).rotateY((float) Math.sin(wagFreq) * wagAmp).rotateX(lean * 0.5f);
+                tailRx = lean * 0.5f;
+                tailRy = (float) Math.sin(wagFreq) * wagAmp;
+                tailRz = waddle * 0.7f;
+                tailRot.rotateZ(tailRz).rotateY(tailRy).rotateX(tailRx);
             }
             case HALO_SPIN -> {
-                tailRot.rotateY(idlePhase * 1.5f);
+                tailRy = idlePhase * 1.5f;
+                tailRot.rotateY(tailRy);
                 tailTrans.y = (float) Math.sin(idlePhase * 2.0) * 0.035f;
             }
             case BOUNCE -> {
                 tailTrans.y = (float) Math.abs(Math.sin(walkPhase)) * 0.045f * mb;
-                tailRot.rotateZ(waddle * 0.7f).rotateX((float) Math.sin(walkPhase * 2.0) * 0.18f * mb);
+                tailRx = (float) Math.sin(walkPhase * 2.0) * 0.18f * mb;
+                tailRz = waddle * 0.7f;
+                tailRot.rotateZ(tailRz).rotateX(tailRx);
             }
-            case ANTENNA_BOB -> tailRot.rotateX((float) Math.sin(idlePhase * 3.2) * 0.16f + lean);
-            case LILYPAD_FLOAT -> tailRot.rotateY((float) Math.sin(idlePhase * 0.8) * 0.12f);
+            case ANTENNA_BOB -> {
+                tailRx = (float) Math.sin(idlePhase * 3.2) * 0.16f + lean;
+                tailRot.rotateX(tailRx);
+            }
+            case LILYPAD_FLOAT -> {
+                tailRy = (float) Math.sin(idlePhase * 0.8) * 0.12f;
+                tailRot.rotateY(tailRy);
+            }
         }
         setPivotedTransform(tailDisp, tailPiv, tailRot, tailTrans, s, interp);
 
@@ -593,6 +632,97 @@ public final class ActivePet {
         Vector3f legPiv = new Vector3f(0f, spec.legPivotY(), spec.legPivotZ());
         setPivotedTransform(legADisp, legPiv, new Quaternionf().rotateZ(waddle * 0.4f).rotateX(swing), new Vector3f(0f, 0f, 0f), s, interp);
         setPivotedTransform(legBDisp, legPiv, new Quaternionf().rotateZ(waddle * 0.4f).rotateX(-swing), new Vector3f(0f, 0f, 0f), s, interp);
+
+        // 1:1 REAL-TIME 6-BONE SYNC TO BEDROCK via Geyser's native ArmorStand pose data bus!
+        float subBobBlocks = isWing ? appTrans.y : tailTrans.y;
+        syncBedrockPose(
+                lean, breathe + squash, waddle,
+                headPitch, headYaw, headRoll,
+                appRx, appRy, appRz,
+                tailRx, tailRy, tailRz,
+                swing, -swing, subBobBlocks
+        );
+    }
+
+    /**
+     * Streams all 6 Java bone angles + squash + sub-bob directly into the invisible Bedrock
+     * ArmorStand's native Geyser pose channels (body/leftArm/rightArm/leftLeg/rightLeg).
+     * Leaves headPose = ZERO so the ArmorStand head anchor never double-rotates!
+     * Axis parity matches Bedrock geo conversion: (+rx, -ry, -rz).
+     */
+    private void syncBedrockPose(
+            float leanRad, float squashSum, float waddleRad,
+            float headXRad, float headYRad, float headZRad,
+            float appXRad, float appYRad, float appZRad,
+            float tailXRad, float tailYRad, float tailZRad,
+            float legAXRad, float legBXRad, float subBobBlocks) {
+        if (bedrockStand == null || !bedrockStand.isValid()) return;
+
+        int bX = degInt(leanRad);
+        int bY = clampInt(Math.round(squashSum * 100f), -25, 25);
+        int bZ = degInt(-waddleRad);
+
+        int hX = degInt(headXRad);
+        int hY = degInt(-headYRad);
+        int hZ = degInt(-headZRad);
+
+        int aX = degInt(appXRad);
+        int aY = degInt(-appYRad);
+        int aZ = degInt(-appZRad);
+
+        int tX = degInt(tailXRad);
+        int tY = degInt(-tailYRad);
+        int tZ = degInt(-tailZRad);
+
+        int lX = degInt(legAXRad);
+        int lY = degInt(legBXRad);
+        int lZ = clampInt(Math.round(subBobBlocks * 100f), -90, 90);
+
+        if (!standPoseInit || changed(0, bX, bY, bZ)) {
+            bedrockStand.setBodyPose(eulerDeg(bX, bY, bZ));
+            save(0, bX, bY, bZ);
+        }
+        if (!standPoseInit || changed(1, hX, hY, hZ)) {
+            bedrockStand.setLeftArmPose(eulerDeg(hX, hY, hZ));
+            save(1, hX, hY, hZ);
+        }
+        if (!standPoseInit || changed(2, aX, aY, aZ)) {
+            bedrockStand.setRightArmPose(eulerDeg(aX, aY, aZ));
+            save(2, aX, aY, aZ);
+        }
+        if (!standPoseInit || changed(3, tX, tY, tZ)) {
+            bedrockStand.setLeftLegPose(eulerDeg(tX, tY, tZ));
+            save(3, tX, tY, tZ);
+        }
+        if (!standPoseInit || changed(4, lX, lY, lZ)) {
+            bedrockStand.setRightLegPose(eulerDeg(lX, lY, lZ));
+            save(4, lX, lY, lZ);
+        }
+        standPoseInit = true;
+    }
+
+    private boolean changed(int idx, int x, int y, int z) {
+        return lastStandPose[idx][0] != x || lastStandPose[idx][1] != y || lastStandPose[idx][2] != z;
+    }
+
+    private void save(int idx, int x, int y, int z) {
+        lastStandPose[idx][0] = x;
+        lastStandPose[idx][1] = y;
+        lastStandPose[idx][2] = z;
+    }
+
+    private static int degInt(float rad) {
+        int d = Math.round((float) Math.toDegrees(rad));
+        d = ((d + 180) % 360 + 360) % 360 - 180;
+        return d == -180 ? 180 : d;
+    }
+
+    private static int clampInt(int v, int lo, int hi) {
+        return Math.max(lo, Math.min(hi, v));
+    }
+
+    private static EulerAngle eulerDeg(int x, int y, int z) {
+        return new EulerAngle(Math.toRadians(x), Math.toRadians(y), Math.toRadians(z));
     }
 
     private static float angleDiff(float from, float to) {
