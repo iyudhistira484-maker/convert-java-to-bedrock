@@ -26,12 +26,12 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Dual-renderer animated companion pet:
- *  - Java viewers see 4 articulated ItemDisplay bones (body + head + appendage + tail)
- *    with buttery-smooth client-side interpolation (teleport=2, interp=3).
- *  - Bedrock viewers (Floodgate) see an invisible ArmorStand wearing the full 3D Bedrock
- *    attachable pet model, smoothly bobbing, hopping, turning, and spinning.
- *  - Both share a sleek floating TextDisplay nameplate and happy spin/particle/sound interactions.
+ * CelestiaPets v1.1.0 Dual-Renderer:
+ *  - Java viewers see a 6-bone articulated ItemDisplay rig:
+ *      body + head + append (ears/wings/gills) + tail/halo + leg_a + leg_b (real diagonal walking!)
+ *    with exact joint-pivot rotations, subtle forward lean when running, chibi bounce, and happy 360° leap spin.
+ *  - Bedrock viewers (Floodgate) see an invisible ArmorStand wearing the 64x64 3D Bedrock attachable
+ *    with smooth hopping/flying/turning/spin/particles/sounds.
  */
 public final class ActivePet {
 
@@ -40,11 +40,13 @@ public final class ActivePet {
     private final String ownerName;
     private final PetCatalog.PetSpec spec;
 
-    // Java 4-bone articulated rig
+    // Java 6-bone articulated rig
     private ItemDisplay bodyDisp;
     private ItemDisplay headDisp;
     private ItemDisplay appendDisp;
     private ItemDisplay tailDisp;
+    private ItemDisplay legADisp;
+    private ItemDisplay legBDisp;
 
     // Bedrock 3D attachable rig
     private ArmorStand bedrockStand;
@@ -82,6 +84,8 @@ public final class ActivePet {
                 entity.equals(headDisp) ||
                 entity.equals(appendDisp) ||
                 entity.equals(tailDisp) ||
+                entity.equals(legADisp) ||
+                entity.equals(legBDisp) ||
                 entity.equals(bedrockStand) ||
                 entity.equals(nameplate)
         );
@@ -103,13 +107,15 @@ public final class ActivePet {
         World world = currentPos.getWorld();
         if (world == null) return;
 
-        // 1. Java 4-bone articulated ItemDisplay rig
-        bodyDisp = spawnBone(world, currentPos, spec.bodyCmd());
-        headDisp = spawnBone(world, currentPos, spec.headCmd());
+        // 1. Java 6-bone articulated ItemDisplay rig (real walking legs!)
+        bodyDisp   = spawnBone(world, currentPos, spec.bodyCmd());
+        headDisp   = spawnBone(world, currentPos, spec.headCmd());
         appendDisp = spawnBone(world, currentPos, spec.appendCmd());
-        tailDisp = spawnBone(world, currentPos, spec.tailCmd());
+        tailDisp   = spawnBone(world, currentPos, spec.tailCmd());
+        legADisp   = spawnBone(world, currentPos, spec.legACmd());
+        legBDisp   = spawnBone(world, currentPos, spec.legBCmd());
 
-        // 2. Bedrock 3D ArmorStand wearing full pet attachable
+        // 2. Bedrock 3D ArmorStand wearing full 64x64 pet attachable
         Location standLoc = currentPos.clone().add(0, -1.42, 0);
         bedrockStand = world.spawn(standLoc, ArmorStand.class, stand -> {
             stand.setPersistent(false);
@@ -133,7 +139,7 @@ public final class ActivePet {
             );
             raw = raw.replace("<owner>", ownerName).replace("<pet>", spec.displayName());
             Component title = MM.deserialize(raw);
-            double labelY = spec.hoverHeight() + 1.15 * effectiveScale();
+            double labelY = spec.hoverHeight() + 1.18 * effectiveScale();
             nameplate = world.spawn(currentPos.clone().add(0, labelY, 0), TextDisplay.class, td -> {
                 td.setPersistent(false);
                 td.setBillboard(Display.Billboard.CENTER);
@@ -149,12 +155,10 @@ public final class ActivePet {
             });
         }
 
-        // Cross-visibility: Java sees 4-bone ItemDisplay; Bedrock sees ArmorStand 3D pet!
         for (Player viewer : Bukkit.getOnlinePlayers()) {
             applyVisibility(viewer);
         }
 
-        // Initial joyful spawn animation!
         triggerHappyBurst(owner);
         applyTransforms(0.0, 0.0f);
     }
@@ -187,12 +191,16 @@ public final class ActivePet {
             hide(viewer, headDisp);
             hide(viewer, appendDisp);
             hide(viewer, tailDisp);
+            hide(viewer, legADisp);
+            hide(viewer, legBDisp);
             show(viewer, bedrockStand);
         } else {
             show(viewer, bodyDisp);
             show(viewer, headDisp);
             show(viewer, appendDisp);
             show(viewer, tailDisp);
+            show(viewer, legADisp);
+            show(viewer, legBDisp);
             hide(viewer, bedrockStand);
         }
         show(viewer, nameplate);
@@ -263,7 +271,6 @@ public final class ActivePet {
             currentPos = target.clone();
             currentYaw = oLoc.getYaw();
         } else {
-            // Smooth spring-lerp follow
             double lerp = distSq > 9.0 ? 0.36 : 0.24;
             currentPos.setX(currentPos.getX() + (target.getX() - currentPos.getX()) * lerp);
             currentPos.setY(currentPos.getY() + (target.getY() - currentPos.getY()) * lerp);
@@ -277,7 +284,6 @@ public final class ActivePet {
         prevOwnerSpeed = prevOwnerSpeed * 0.65 + ownerMove * 0.35;
         boolean moving = prevOwnerSpeed > 0.06 || distSq > 0.35;
 
-        // Smooth yaw: face direction of travel when moving, otherwise face owner's look yaw
         float desiredYaw = oLoc.getYaw();
         if (distSq > 0.25) {
             Vector delta = target.toVector().subtract(currentPos.toVector());
@@ -287,7 +293,6 @@ public final class ActivePet {
         }
         currentYaw = lerpAngle(currentYaw, desiredYaw, 0.28f);
 
-        // Bounce / float height offset
         double t = tickAge * 0.14;
         double bobY;
         if (spec.locomotion() == PetCatalog.Locomotion.FLY_GLIDE) {
@@ -295,10 +300,11 @@ public final class ActivePet {
         } else if (spec.locomotion() == PetCatalog.Locomotion.FLOAT_AQUA) {
             bobY = Math.sin(t * 1.15) * 0.11;
         } else {
-            bobY = moving ? Math.abs(Math.sin(t * 2.3)) * 0.24 : Math.abs(Math.sin(t * 0.8)) * 0.04;
+            // Crisp stride bounce while walking (extra bouncy for rabbit & frog!)
+            double hopH = (spec.id().equals("easterbunny") || spec.id().equals("frog")) ? 0.24 : 0.12;
+            bobY = moving ? Math.abs(Math.sin(t * 2.8)) * hopH : Math.abs(Math.sin(t * 0.8)) * 0.03;
         }
 
-        // Joyful 360-degree leap spin during happy burst!
         float spinYaw = 0f;
         if (happyTicks > 0) {
             float prog = 1.0f - (happyTicks / 28.0f);
@@ -309,7 +315,6 @@ public final class ActivePet {
         teleportAll(currentPos, currentYaw + spinYaw, bobY);
         applyTransforms(t, moving ? 1.0f : 0.0f);
 
-        // Subtle ambient particles
         if (plugin.getConfig().getBoolean("settings.ambient-particles", true) && tickAge % 18 == 0) {
             currentPos.getWorld().spawnParticle(
                     spec.particle(),
@@ -324,10 +329,12 @@ public final class ActivePet {
         petLoc.setYaw(yaw + 180f); // ItemDisplay FIXED model front is -Z (north)
         petLoc.setPitch(0f);
 
-        if (bodyDisp != null && bodyDisp.isValid()) bodyDisp.teleport(petLoc);
-        if (headDisp != null && headDisp.isValid()) headDisp.teleport(petLoc);
+        if (bodyDisp   != null && bodyDisp.isValid())   bodyDisp.teleport(petLoc);
+        if (headDisp   != null && headDisp.isValid())   headDisp.teleport(petLoc);
         if (appendDisp != null && appendDisp.isValid()) appendDisp.teleport(petLoc);
-        if (tailDisp != null && tailDisp.isValid()) tailDisp.teleport(petLoc);
+        if (tailDisp   != null && tailDisp.isValid())   tailDisp.teleport(petLoc);
+        if (legADisp   != null && legADisp.isValid())   legADisp.teleport(petLoc);
+        if (legBDisp   != null && legBDisp.isValid())   legBDisp.teleport(petLoc);
 
         if (bedrockStand != null && bedrockStand.isValid()) {
             Location st = base.clone().add(0, bobY - 1.42, 0);
@@ -341,80 +348,105 @@ public final class ActivePet {
         }
     }
 
+    /**
+     * Exact joint-pivot transformation: rotates vertex space around pivot p = (px, py, pz)*s
+     * so legs swing from their true hip socket and head nods from its neck!
+     */
+    private void setPivotedTransform(ItemDisplay disp, Vector3f pivotLocal, Quaternionf rot,
+                                     Vector3f extraTrans, float scale) {
+        if (disp == null || !disp.isValid()) return;
+        Vector3f p = new Vector3f(pivotLocal).mul(scale);
+        Vector3f rp = new Vector3f(p).rotate(rot);
+        Vector3f trans = new Vector3f(p).sub(rp).add(extraTrans);
+        disp.setInterpolationDelay(0);
+        disp.setTransformation(new Transformation(trans, rot, new Vector3f(scale, scale, scale), new Quaternionf()));
+    }
+
     private void applyTransforms(double t, float moveFactor) {
         float s = effectiveScale();
-        // Cute breathing squash & stretch
-        float breathe = (float) Math.sin(t * 1.1) * 0.035f;
-        float hopSquash = moveFactor * (float) Math.sin(t * 4.6) * 0.055f;
-        float bodySy = s * (1.0f + breathe + hopSquash);
-        float bodySx = s * (1.0f - (breathe + hopSquash) * 0.5f);
+        // Forward lean when running/walking (subtle cute momentum!)
+        float lean = moveFactor * (spec.locomotion() == PetCatalog.Locomotion.GROUND_WALK ? 0.08f : 0.14f);
+        float breathe = (float) Math.sin(t * 1.1) * 0.03f;
+        float hopSq = moveFactor * (float) Math.sin(t * 5.6) * 0.035f;
 
-        setTransform(bodyDisp, new Vector3f(0f, 0f, 0f), new Quaternionf(), new Vector3f(bodySx, bodySy, bodySx));
+        if (bodyDisp != null && bodyDisp.isValid()) {
+            Quaternionf bodyRot = new Quaternionf().rotateX(lean);
+            float bodySy = s * (1.0f + breathe + hopSq);
+            float bodySx = s * (1.0f - (breathe + hopSq) * 0.5f);
+            bodyDisp.setInterpolationDelay(0);
+            bodyDisp.setTransformation(new Transformation(new Vector3f(0f, 0f, 0f), bodyRot, new Vector3f(bodySx, bodySy, bodySx), new Quaternionf()));
+        }
 
-        // Head: gentle bob + curious tilt when idle + nod when hopping
-        float headPitch = (float) (Math.sin(t * (moveFactor > 0.5 ? 2.4 : 0.7)) * (moveFactor > 0.5 ? 0.10 : 0.06));
-        float headRoll = (float) (Math.sin(t * 0.55) * (happyTicks > 0 ? 0.22 : 0.09));
+        // Head: nods from neck pivot + curious tilt when idle!
+        Vector3f headPiv = new Vector3f(0f, spec.headPivotY(), spec.headPivotZ());
+        float headPitch = lean * 0.5f + (float) (Math.sin(t * (moveFactor > 0.5 ? 2.8 : 0.7)) * (moveFactor > 0.5 ? 0.08 : 0.05));
+        float headRoll = (float) (Math.sin(t * 0.55) * (happyTicks > 0 ? 0.20 : 0.08));
         float headYaw = (float) (Math.sin(t * 0.42) * 0.14);
         Quaternionf headRot = new Quaternionf().rotateY(headYaw).rotateX(headPitch).rotateZ(headRoll);
-        setTransform(headDisp, new Vector3f(0f, (float) (Math.sin(t * 1.1) * 0.025), 0f), headRot, new Vector3f(s, s, s));
+        setPivotedTransform(headDisp, headPiv, headRot, new Vector3f(0f, (float) (Math.sin(t * 1.1) * 0.018), 0f), s);
 
         // Appendages (ears / wings / gills)
         Quaternionf appRot = new Quaternionf();
         Vector3f appTrans = new Vector3f(0f, 0f, 0f);
         switch (spec.appendMotion()) {
             case EAR_WIGGLE -> {
-                float wig = (float) Math.sin(t * (moveFactor > 0.5 ? 3.8 : 1.3)) * 0.09f;
-                appRot.rotateX(wig).rotateZ(headRoll * 1.15f);
+                float wig = (float) Math.sin(t * (moveFactor > 0.5 ? 4.2 : 1.3)) * 0.10f;
+                appRot.rotateX(wig).rotateZ(headRoll * 1.1f);
             }
             case WING_FLAP -> {
-                float flap = (float) Math.sin(t * 6.5) * 0.18f;
-                appTrans.y = (float) Math.sin(t * 6.5) * 0.04f;
+                float flap = (float) Math.sin(t * 6.5) * 0.20f;
+                appTrans.y = (float) Math.sin(t * 6.5) * 0.03f;
                 appRot.rotateX(flap);
             }
             case FAST_WING_FLAP -> {
-                float flap = (float) Math.sin(t * 14.0) * 0.24f;
-                appTrans.y = (float) Math.sin(t * 14.0) * 0.055f;
+                float flap = (float) Math.sin(t * 14.0) * 0.26f;
+                appTrans.y = (float) Math.sin(t * 14.0) * 0.045f;
                 appRot.rotateX(flap);
             }
             case GILL_SWAY -> {
-                float sway = (float) Math.sin(t * 2.2) * 0.10f;
+                float sway = (float) Math.sin(t * 2.2) * 0.12f;
                 appRot.rotateY(sway).rotateZ(headRoll);
             }
-            case NONE -> appRot.rotateZ(headRoll * 0.6f);
+            case NONE -> appRot.rotateZ(headRoll * 0.5f);
         }
-        setTransform(appendDisp, appTrans, appRot, new Vector3f(s, s, s));
+        setPivotedTransform(appendDisp, headPiv, appRot, appTrans, s);
 
         // Tail / Halo / Lilypad
         Quaternionf tailRot = new Quaternionf();
         Vector3f tailTrans = new Vector3f(0f, 0f, 0f);
+        Vector3f tailPiv = spec.tailMotion() == PetCatalog.TailMotion.HALO_SPIN
+                ? new Vector3f(0f, 0.42f, -0.04f)
+                : new Vector3f(0f, -0.18f, 0.22f);
         switch (spec.tailMotion()) {
             case WAG -> {
-                float wag = (float) Math.sin(t * (happyTicks > 0 ? 7.5 : (moveFactor > 0.5 ? 4.5 : 2.2))) * 0.22f;
+                float wag = (float) Math.sin(t * (happyTicks > 0 ? 7.5 : (moveFactor > 0.5 ? 5.0 : 2.2))) * 0.26f;
                 tailRot.rotateY(wag);
             }
             case HALO_SPIN -> {
-                tailRot.rotateY((float) (t * 1.6));
-                tailTrans.y = (float) Math.sin(t * 2.2) * 0.04f;
+                tailRot.rotateY((float) (t * 1.8));
+                tailTrans.y = (float) Math.sin(t * 2.2) * 0.03f;
             }
             case BOUNCE -> {
-                tailTrans.y = (float) Math.abs(Math.sin(t * 2.6)) * 0.03f;
-                tailRot.rotateX((float) Math.sin(t * 2.6) * 0.06f);
+                tailTrans.y = (float) Math.abs(Math.sin(t * 2.8)) * 0.025f;
+                tailRot.rotateX((float) Math.sin(t * 2.8) * 0.08f);
             }
-            case ANTENNA_BOB -> {
-                tailRot.rotateX((float) Math.sin(t * 4.2) * 0.10f);
-            }
+            case ANTENNA_BOB -> tailRot.rotateX((float) Math.sin(t * 4.2) * 0.12f);
             case LILYPAD_FLOAT -> {
                 tailRot.rotateY((float) Math.sin(t * 0.6) * 0.08f);
-                tailTrans.y = -0.02f;
+                tailTrans.y = 0f;
             }
         }
-        setTransform(tailDisp, tailTrans, tailRot, new Vector3f(s, s, s));
-    }
+        setPivotedTransform(tailDisp, tailPiv, tailRot, tailTrans, s);
 
-    private void setTransform(ItemDisplay disp, Vector3f trans, Quaternionf leftRot, Vector3f scale) {
-        if (disp == null || !disp.isValid()) return;
-        disp.setInterpolationDelay(0);
-        disp.setTransformation(new Transformation(trans, leftRot, scale, new Quaternionf()));
+        // TRUE 4-LEGGED DIAGONAL WALKING STRIDE (leg_a vs leg_b opposite phase around hip pivot!)
+        float swingAmp = (spec.locomotion() == PetCatalog.Locomotion.FLOAT_AQUA)
+                ? 0.22f
+                : (happyTicks > 0 ? 0.52f : moveFactor * 0.44f);
+        float legSpeed = (happyTicks > 0) ? 7.0f : (spec.locomotion() == PetCatalog.Locomotion.FLOAT_AQUA ? 2.6f : 5.2f);
+        float swing = (float) Math.sin(t * legSpeed) * swingAmp;
+        Vector3f legPiv = new Vector3f(0f, spec.legPivotY(), spec.legPivotZ());
+        setPivotedTransform(legADisp, legPiv, new Quaternionf().rotateX(swing + lean * 0.3f), new Vector3f(0f, 0f, 0f), s);
+        setPivotedTransform(legBDisp, legPiv, new Quaternionf().rotateX(-swing + lean * 0.3f), new Vector3f(0f, 0f, 0f), s);
     }
 
     private static float lerpAngle(float from, float to, float alpha) {
@@ -427,9 +459,11 @@ public final class ActivePet {
         removeSafe(headDisp);
         removeSafe(appendDisp);
         removeSafe(tailDisp);
+        removeSafe(legADisp);
+        removeSafe(legBDisp);
         removeSafe(bedrockStand);
         removeSafe(nameplate);
-        bodyDisp = headDisp = appendDisp = tailDisp = null;
+        bodyDisp = headDisp = appendDisp = tailDisp = legADisp = legBDisp = null;
         bedrockStand = null;
         nameplate = null;
     }
