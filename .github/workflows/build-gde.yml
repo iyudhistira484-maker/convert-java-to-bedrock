@@ -28,6 +28,8 @@ jobs:
           git clone https://github.com/Nyapico/mc-GeyserDisplayEntity.git /tmp/gde
           cd /tmp/gde
           git checkout 4e2658b
+          # Fix CRLF line endings in upstream gradlew (prevents exit 126 on Linux)
+          sed -i 's/\r$//' gradlew gradle/wrapper/gradle-wrapper.properties
           # Allow smooth client interpolation on live-moving balloon displays (teleported=false)
           sed -i 's/moveAbsolute(position, getYaw(), getPitch(), false, true);/moveAbsolute(position, getYaw(), getPitch(), false, false);/' \
             src/main/java/me/geyserextensionists/geyserdisplayentity/entity/SlotDisplayEntity.java
