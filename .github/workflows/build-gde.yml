@@ -1,0 +1,53 @@
+name: Build GeyserDisplayEntity (Geyser 2.12.x + java-rotation)
+
+on:
+  push:
+    paths:
+      - '.github/workflows/build-gde.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Clone & build Nyapico/mc-GeyserDisplayEntity (pinned 4e2658b)
+        run: |
+          rm -rf /tmp/gde
+          git clone https://github.com/Nyapico/mc-GeyserDisplayEntity.git /tmp/gde
+          cd /tmp/gde
+          git checkout 4e2658b
+          # Allow smooth client interpolation on live-moving balloon displays (teleported=false)
+          sed -i 's/moveAbsolute(position, getYaw(), getPitch(), false, true);/moveAbsolute(position, getYaw(), getPitch(), false, false);/' \
+            src/main/java/me/geyserextensionists/geyserdisplayentity/entity/SlotDisplayEntity.java
+          chmod +x gradlew
+          ./gradlew --no-daemon shadowJar
+          ls -lh build/libs/
+          mkdir -p "$GITHUB_WORKSPACE/CelestiaBalloons/dist/proxy"
+          cp build/libs/GeyserDisplayEntity-1.0.15-sd1.jar "$GITHUB_WORKSPACE/CelestiaBalloons/dist/proxy/GeyserDisplayEntity-1.0.15-sd1.jar"
+
+      - name: Publish JAR to branch dist/proxy/
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add CelestiaBalloons/dist/proxy/GeyserDisplayEntity-1.0.15-sd1.jar
+          if ! git diff --cached --quiet; then
+            git commit -m "build(proxy): publish GeyserDisplayEntity-1.0.15-sd1.jar [skip ci]"
+            git push origin "HEAD:${{ github.ref_name }}"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GeyserDisplayEntity-1.0.15-sd1
+          path: CelestiaBalloons/dist/proxy/GeyserDisplayEntity-1.0.15-sd1.jar
