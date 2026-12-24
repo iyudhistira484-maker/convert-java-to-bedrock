@@ -1,30 +1,39 @@
-# CelestiaBalloons 1.0.0 Configuration
-# Smooth client-interpolated ItemDisplay leash-floating balloons (20 TPS + interpolationDuration=2).
+# CelestiaBalloons 1.1.0 Configuration
+# Flexible vanilla Leash rope + spring-damper floating buoyancy physics + fixed forward facing!
 
 rope:
+  # "leash" = real curved flexible Minecraft Lead (0ms lag on sprint, never breaks/floats!)
+  # "display" = fallback thin ItemDisplay rope
+  mode: leash
   custom-model-data: 50931
-  thickness: 0.72
+  thickness: 0.20
 
 offset:
-  # Right shoulder anchor relative to player location
+  # Right shoulder anchor (used only in fallback "display" mode)
   anchor-height: 1.32
   anchor-right: 0.36
   anchor-back: 0.08
-  # Balloon knot floating above-right-behind shoulder
-  balloon-height: 2.38
-  balloon-right: 0.78
-  balloon-back: 0.28
+  # Balloon knot floating cleanly ABOVE player head & nametag with long graceful string (~2.5 blocks)
+  balloon-height: 3.45
+  balloon-right: 0.92
+  balloon-back: 0.72
   # Visual scale for body + fx ItemDisplays
-  scale: 0.92
+  scale: 0.96
+
+physics:
+  # Soft spring-damper buoyancy -> swings naturally when turning, running & stopping!
+  spring-stiffness: 0.14
+  spring-damping: 0.72
+  max-distance: 4.8
 
 animation:
-  bob-amplitude: 0.09
-  sway-amplitude: 0.11
-  move-tilt-degrees: 22.0
-  # Display smoothing ticks (higher = softer, lower = snappier; 2 = silky smooth!)
+  bob-amplitude: 0.13
+  sway-amplitude: 0.16
+  move-tilt-degrees: 26.0
+  # Display smoothing ticks (1-2 = silky smooth with zero lag behind leash!)
   interpolation-ticks: 2
   teleport-ticks: 2
-  view-range: 0.75
+  view-range: 0.9
 
 messages:
   prefix: "&8[&d&l!&8] &d&lʙᴀʟʟᴏᴏɴꜱ &8→ &7"

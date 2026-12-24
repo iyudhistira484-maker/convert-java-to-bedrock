@@ -8,13 +8,21 @@ import org.bukkit.command.TabExecutor;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityDropItemEvent;
+import org.bukkit.event.entity.EntityUnleashEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerGameModeChangeEvent;
+import org.bukkit.event.player.PlayerInteractAtEntityEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.event.player.PlayerUnleashEntityEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -23,15 +31,26 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 public final class CelestiaBalloonsPlugin extends JavaPlugin implements Listener, TabExecutor {
     private final Map<UUID, BalloonInstance> active = new HashMap<>();
     private final Map<UUID, String> savedEquipped = new HashMap<>();
+    private final Set<UUID> ownedEntities = new HashSet<>();
     private File dataFile;
     private BukkitTask tickTask;
+
+    void trackEntity(UUID id) {
+        ownedEntities.add(id);
+    }
+
+    void untrackEntity(UUID id) {
+        ownedEntities.remove(id);
+    }
 
     @Override
     public void onEnable() {
@@ -63,7 +82,7 @@ public final class CelestiaBalloonsPlugin extends JavaPlugin implements Listener
             }
         }, 1L, 1L);
 
-        getLogger().info("CelestiaBalloons 1.0.0 enabled! Loaded " + savedEquipped.size() + " saved balloon(s).");
+        getLogger().info("CelestiaBalloons 1.1.0 enabled! Loaded " + savedEquipped.size() + " saved balloon(s).");
     }
 
     @Override
@@ -76,6 +95,7 @@ public final class CelestiaBalloonsPlugin extends JavaPlugin implements Listener
             inst.destroy();
         }
         active.clear();
+        ownedEntities.clear();
         saveEquipped();
     }
 
@@ -154,6 +174,59 @@ public final class CelestiaBalloonsPlugin extends JavaPlugin implements Listener
         target.sendMessage(ChatColor.translateAlternateColorCodes('&', prefix + raw));
     }
 
+    // ---- Protection listeners for invisible baby Chicken leash anchors ----
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onPlayerUnleash(PlayerUnleashEntityEvent e) {
+        if (ownedEntities.contains(e.getEntity().getUniqueId())) {
+            e.setCancelled(true);
+            e.setDropLeash(false);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onEntityUnleash(EntityUnleashEvent e) {
+        if (ownedEntities.contains(e.getEntity().getUniqueId())) {
+            e.setDropLeash(false);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onDamage(EntityDamageEvent e) {
+        if (ownedEntities.contains(e.getEntity().getUniqueId())) {
+            e.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onInteractEntity(PlayerInteractEntityEvent e) {
+        if (ownedEntities.contains(e.getRightClicked().getUniqueId())) {
+            e.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onInteractAtEntity(PlayerInteractAtEntityEvent e) {
+        if (ownedEntities.contains(e.getRightClicked().getUniqueId())) {
+            e.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onEntityDrop(EntityDropItemEvent e) {
+        if (ownedEntities.contains(e.getEntity().getUniqueId())) {
+            e.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onEntityDeath(EntityDeathEvent e) {
+        if (ownedEntities.contains(e.getEntity().getUniqueId())) {
+            e.getDrops().clear();
+            e.setDroppedExp(0);
+        }
+    }
+
+    // ---- Player lifecycle ----
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
         Bukkit.getScheduler().runTaskLater(this, () -> restoreFor(e.getPlayer()), 10L);
@@ -242,7 +315,6 @@ public final class CelestiaBalloonsPlugin extends JavaPlugin implements Listener
             }
             return true;
         }
-        // Allow shorthand `/balloon <id>`
         BalloonType direct = BalloonType.byId(sub);
         if (direct != null) {
             if (!player.hasPermission(direct.permission()) && !player.hasPermission("celestia.balloons.*")) {
