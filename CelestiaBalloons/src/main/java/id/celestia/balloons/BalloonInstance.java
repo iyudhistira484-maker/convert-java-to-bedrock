@@ -83,14 +83,15 @@ public final class BalloonInstance {
         this.useBedrockDisplayMode = !cfg.getString("bedrock.mode", "display").equalsIgnoreCase("armorstand");
         this.useLeashMode = !cfg.getString("rope.mode", "leash").equalsIgnoreCase("display");
         this.ropeCmd = cfg.getInt("rope.custom-model-data", 50931);
-        this.ropeSegCount = Math.max(2, Math.min(8, cfg.getInt("rope.bedrock-segments", 5)));
-        this.ropeWidth = (float) Math.max(0.15, Math.min(0.9, cfg.getDouble("rope.bedrock-width", 0.36)));
-        this.ropeSag = (float) Math.max(0.0, Math.min(1.2, cfg.getDouble("rope.bedrock-sag", 0.52)));
+        boolean freshCfg = cfg.getInt("config-version", 1) >= 2;
+        this.ropeSegCount = freshCfg ? Math.max(10, Math.min(32, cfg.getInt("rope.bedrock-segments", 22))) : 22;
+        this.ropeWidth = freshCfg ? (float) Math.max(0.20, Math.min(0.9, cfg.getDouble("rope.bedrock-width", 0.42))) : 0.42f;
+        this.ropeSag = freshCfg ? (float) Math.max(0.0, Math.min(1.2, cfg.getDouble("rope.bedrock-sag", 0.40))) : 0.40f;
         this.ropeThickness = (float) cfg.getDouble("rope.thickness", 0.20);
         this.anchorH = (float) cfg.getDouble("offset.anchor-height", 1.32);
         this.anchorR = (float) cfg.getDouble("offset.anchor-right", 0.36);
         this.anchorB = (float) cfg.getDouble("offset.anchor-back", 0.08);
-        this.balloonH = (float) cfg.getDouble("offset.balloon-height", 3.45);
+        this.balloonH = freshCfg ? (float) cfg.getDouble("offset.balloon-height", 3.45) : 3.45f;
         this.balloonR = (float) cfg.getDouble("offset.balloon-right", 0.92);
         this.balloonB = (float) cfg.getDouble("offset.balloon-back", 0.72);
         this.scale = (float) cfg.getDouble("offset.scale", 0.96);
@@ -530,33 +531,43 @@ public final class BalloonInstance {
             ropeDisplay.setInterpolationDelay(0);
         }
 
-        // ---- C. Bedrock Edition rope (TRUE Java-parity 5-seg live physics catenary ItemDisplay cord!) ----
+        // ---- C. Bedrock Edition rope (22 zero-rotation dark catenary cord links!) ----
+        // Zero rotation = 100% immune to geyser:r_x / molang / YAML rotation bugs on any Bedrock client!
         if (useBedrockDisplayMode) {
-            ensureBedrockRope(world, new Location(world, ax, ay, az));
-            double span = Math.sqrt((posX - ax) * (posX - ax) + (posY - ay) * (posY - ay) + (posZ - az) * (posZ - az));
-            // Sags smoothly when standing, pulls taut when sprinting!
-            double dynSag = Math.max(0.04, ropeSag - Math.max(0.0, span - 2.3) * 0.22);
-            double prevX = ax, prevY = ay, prevZ = az;
-            for (int i = 1; i <= ropeSegCount; i++) {
-                double t = (double) i / ropeSegCount;
-                double drop = Math.sin(Math.PI * t) * dynSag;
-                double nx = ax + (posX - ax) * t;
-                double ny = ay + (posY - ay) * t - drop;
-                double nz = az + (posZ - az) * t;
+            boolean anyBedrock = false;
+            for (Player v : Bukkit.getOnlinePlayers()) {
+                if (plugin.isBedrockPlayer(v)) { anyBedrock = true; break; }
+            }
+            if (anyBedrock) {
+                ensureBedrockRope(world, new Location(world, ax, ay, az));
+                double endX = posX;
+                double endY = posY + type.minYBlocks() + 0.04;
+                double endZ = posZ;
+                double span = Math.sqrt((endX - ax) * (endX - ax) + (endY - ay) * (endY - ay) + (endZ - az) * (endZ - az));
+                double dynSag = Math.max(0.05, ropeSag - Math.max(0.0, span - 2.3) * 0.20);
+                double prevX = ax, prevY = ay, prevZ = az;
+                for (int i = 1; i <= ropeSegCount; i++) {
+                    double t = (double) i / ropeSegCount;
+                    double drop = Math.sin(Math.PI * t) * dynSag;
+                    double nx = ax + (endX - ax) * t;
+                    double ny = ay + (endY - ay) * t - drop;
+                    double nz = az + (endZ - az) * t;
 
-                double dx = nx - prevX, dy = ny - prevY, dz = nz - prevZ;
-                double segLen = Math.max(0.05, Math.sqrt(dx * dx + dy * dy + dz * dz));
-                double horiz = Math.hypot(dx, dz);
-                // Pure 1-axis X pitch + world Y yaw (ZERO multi-axis skew in GeyserDisplayEntity!)
-                float segYaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
-                float segPitch = (float) Math.toDegrees(Math.atan2(horiz, Math.max(0.001, dy)));
+                    double dy = ny - prevY;
+                    double baseY = Math.min(prevY, ny) - 0.012;
+                    float segH = (float) Math.max(0.068, Math.abs(dy) + 0.032);
+                    double mx = (prevX + nx) * 0.5;
+                    double mz = (prevZ + nz) * 0.5;
 
-                ItemDisplay seg = bedrockRopeSegs[i - 1];
-                seg.teleport(new Location(world, prevX, prevY, prevZ, segYaw, segPitch));
-                seg.setTransformation(new Transformation(ZERO, ID_Q, new Vector3f(ropeWidth, (float) (segLen + 0.05), ropeWidth), ID_Q));
-                seg.setInterpolationDelay(0);
+                    ItemDisplay seg = bedrockRopeSegs[i - 1];
+                    seg.teleport(new Location(world, mx, baseY, mz, 0.0f, 0.0f));
+                    seg.setTransformation(new Transformation(ZERO, ID_Q, new Vector3f(ropeWidth, segH, ropeWidth), ID_Q));
+                    seg.setInterpolationDelay(0);
 
-                prevX = nx; prevY = ny; prevZ = nz;
+                    prevX = nx; prevY = ny; prevZ = nz;
+                }
+            } else {
+                destroyBedrockRope();
             }
             if (bedrockStand != null) {
                 plugin.untrackEntity(bedrockStand.getUniqueId());

@@ -1,20 +1,18 @@
-# CelestiaBalloons 2.0.0 Configuration
-# TRUE 1:1 JAVA + BEDROCK PARITY (via GeyserDisplayEntity 1.0.15-sd1 + Bedrock RP v33!)
-# Both Java & Bedrock render the EXACT same floating ItemDisplay balloon + animated FX part!
+# CelestiaBalloons 2.1.0 Configuration
+# TRUE 1:1 Java+Bedrock ItemDisplay parity + UNBREAKABLE 22-node zero-rotation curved cord!
+config-version: 2
 
 bedrock:
-  # "display" = TRUE Java parity (same ItemDisplay physics + animated FX + 5-segment live catenary cord via GeyserDisplayEntity!)
-  # "armorstand" = legacy fallback if GeyserDisplayEntity is not installed on Velocity
+  # "display" = exact Java ItemDisplay balloon + animated FX + 22-node zero-rotation live catenary cord!
   mode: display
 
 rope:
-  # Java rope mode: "leash" = native curved vanilla Chicken Lead (recommended!)
   mode: leash
   custom-model-data: 50931
-  # Bedrock 5-segment live physics catenary ItemDisplay cord (0.36 * 0.9px = 0.32px thin braided cord!)
-  bedrock-segments: 5
-  bedrock-width: 0.36
-  bedrock-sag: 0.52
+  # Bedrock zero-rotation live catenary cord (immune to geyser:r_x & YAML bugs!)
+  bedrock-segments: 22
+  bedrock-width: 0.42
+  bedrock-sag: 0.40
   thickness: 0.20
 
 offset:

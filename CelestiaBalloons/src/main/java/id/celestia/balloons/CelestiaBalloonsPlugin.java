@@ -111,7 +111,7 @@ public final class CelestiaBalloonsPlugin extends JavaPlugin implements Listener
             }
         }, 1L, 1L);
 
-        getLogger().info("CelestiaBalloons 2.0.0 enabled (TRUE 1:1 Java+Bedrock ItemDisplay parity via GeyserDisplayEntity + 5-seg live catenary cord!)");
+        getLogger().info("CelestiaBalloons 2.1.0 enabled (Java+Bedrock ItemDisplay parity + 22-node zero-rotation curved cord!)");
     }
 
     @Override

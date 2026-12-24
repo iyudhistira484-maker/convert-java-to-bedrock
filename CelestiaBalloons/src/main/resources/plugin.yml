@@ -1,5 +1,5 @@
 name: CelestiaBalloons
-version: 2.0.0
+version: 2.1.0
 main: id.celestia.balloons.CelestiaBalloonsPlugin
 api-version: '1.21'
 description: Smooth leashed animated voxel balloon cosmetics for Celestia (Java ItemDisplay + Bedrock RP attachables).
