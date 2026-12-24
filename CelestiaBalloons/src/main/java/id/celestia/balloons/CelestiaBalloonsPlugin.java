@@ -15,6 +15,7 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityDropItemEvent;
 import org.bukkit.event.entity.EntityUnleashEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerArmorStandManipulateEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerGameModeChangeEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
@@ -28,6 +29,7 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -44,12 +46,40 @@ public final class CelestiaBalloonsPlugin extends JavaPlugin implements Listener
     private File dataFile;
     private BukkitTask tickTask;
 
+    // Optional Floodgate API reflection (zero hard dependency!)
+    private boolean floodgateChecked = false;
+    private Object floodgateApi;
+    private Method floodgateIsPlayer;
+
     void trackEntity(UUID id) {
         ownedEntities.add(id);
     }
 
     void untrackEntity(UUID id) {
         ownedEntities.remove(id);
+    }
+
+    boolean isBedrockPlayer(Player player) {
+        if (!floodgateChecked) {
+            floodgateChecked = true;
+            try {
+                Class<?> apiCls = Class.forName("org.geysermc.floodgate.api.FloodgateApi");
+                Method getInst = apiCls.getMethod("getInstance");
+                floodgateApi = getInst.invoke(null);
+                floodgateIsPlayer = apiCls.getMethod("isFloodgatePlayer", UUID.class);
+            } catch (Throwable ignored) {
+                floodgateApi = null;
+                floodgateIsPlayer = null;
+            }
+        }
+        if (floodgateApi != null && floodgateIsPlayer != null) {
+            try {
+                return Boolean.TRUE.equals(floodgateIsPlayer.invoke(floodgateApi, player.getUniqueId()));
+            } catch (Throwable ignored) {
+            }
+        }
+        // Fallback prefix match for Floodgate usernames (e.g. ".PiuPiuuu")
+        return player.getName().startsWith(".");
     }
 
     @Override
@@ -65,7 +95,6 @@ public final class CelestiaBalloonsPlugin extends JavaPlugin implements Listener
             cmd.setTabCompleter(this);
         }
 
-        // Restore online players after /reload
         for (Player p : Bukkit.getOnlinePlayers()) {
             restoreFor(p);
         }
@@ -82,7 +111,7 @@ public final class CelestiaBalloonsPlugin extends JavaPlugin implements Listener
             }
         }, 1L, 1L);
 
-        getLogger().info("CelestiaBalloons 1.1.0 enabled! Loaded " + savedEquipped.size() + " saved balloon(s).");
+        getLogger().info("CelestiaBalloons 1.2.0 enabled (Java ItemDisplay+Leash + Bedrock ArmorStand attachables)!");
     }
 
     @Override
@@ -174,7 +203,7 @@ public final class CelestiaBalloonsPlugin extends JavaPlugin implements Listener
         target.sendMessage(ChatColor.translateAlternateColorCodes('&', prefix + raw));
     }
 
-    // ---- Protection listeners for invisible baby Chicken leash anchors ----
+    // ---- Protection listeners for Java Chicken leash & Bedrock ArmorStand anchors ----
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerUnleash(PlayerUnleashEntityEvent e) {
         if (ownedEntities.contains(e.getEntity().getUniqueId())) {
@@ -211,6 +240,13 @@ public final class CelestiaBalloonsPlugin extends JavaPlugin implements Listener
         }
     }
 
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onArmorStandManipulate(PlayerArmorStandManipulateEvent e) {
+        if (ownedEntities.contains(e.getRightClicked().getUniqueId())) {
+            e.setCancelled(true);
+        }
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onEntityDrop(EntityDropItemEvent e) {
         if (ownedEntities.contains(e.getEntity().getUniqueId())) {
@@ -229,13 +265,21 @@ public final class CelestiaBalloonsPlugin extends JavaPlugin implements Listener
     // ---- Player lifecycle ----
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
+        UUID joined = e.getPlayer().getUniqueId();
+        for (BalloonInstance inst : active.values()) {
+            inst.invalidateViewer(joined);
+        }
         Bukkit.getScheduler().runTaskLater(this, () -> restoreFor(e.getPlayer()), 10L);
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
-        BalloonInstance inst = active.remove(e.getPlayer().getUniqueId());
+        UUID left = e.getPlayer().getUniqueId();
+        BalloonInstance inst = active.remove(left);
         if (inst != null) inst.destroy();
+        for (BalloonInstance other : active.values()) {
+            other.invalidateViewer(left);
+        }
     }
 
     @EventHandler
@@ -246,13 +290,21 @@ public final class CelestiaBalloonsPlugin extends JavaPlugin implements Listener
 
     @EventHandler
     public void onRespawn(PlayerRespawnEvent e) {
+        UUID id = e.getPlayer().getUniqueId();
+        for (BalloonInstance other : active.values()) {
+            other.invalidateViewer(id);
+        }
         Bukkit.getScheduler().runTaskLater(this, () -> restoreFor(e.getPlayer()), 5L);
     }
 
     @EventHandler
     public void onWorld(PlayerChangedWorldEvent e) {
-        BalloonInstance inst = active.get(e.getPlayer().getUniqueId());
+        UUID id = e.getPlayer().getUniqueId();
+        BalloonInstance inst = active.get(id);
         if (inst != null) inst.destroy();
+        for (BalloonInstance other : active.values()) {
+            other.invalidateViewer(id);
+        }
         Bukkit.getScheduler().runTaskLater(this, () -> restoreFor(e.getPlayer()), 5L);
     }
 

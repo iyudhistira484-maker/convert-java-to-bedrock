@@ -6,7 +6,7 @@
 
     <groupId>id.celestia</groupId>
     <artifactId>CelestiaBalloons</artifactId>
-    <version>1.1.0</version>
+    <version>1.2.0</version>
     <packaging>jar</packaging>
 
     <properties>
@@ -31,7 +31,7 @@
     </dependencies>
 
     <build>
-        <finalName>CelestiaBalloons-1.1.0</finalName>
+        <finalName>CelestiaBalloons-1.2.0</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

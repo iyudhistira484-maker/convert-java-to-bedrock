@@ -1,18 +1,27 @@
 package id.celestia.balloons;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Chicken;
 import org.bukkit.entity.Display;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.util.EulerAngle;
 import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 
 public final class BalloonInstance {
     private static final Vector3f UP = new Vector3f(0.0f, 1.0f, 0.0f);
@@ -30,13 +39,21 @@ public final class BalloonInstance {
     private final int interpTicks, teleportTicks;
     private final float viewRange;
 
+    // Java Edition visual layer (ItemDisplay + curved vanilla Chicken Lead)
     private ItemDisplay bodyDisplay;
     private ItemDisplay fxDisplay;
     private ItemDisplay ropeDisplay; // fallback only if leash spawn is blocked or mode=display
-    private Chicken leashMob;        // invisible baby chicken holding native curved Minecraft Lead!
+    private Chicken leashMob;
     private boolean leashBlocked = false;
 
-    // Real world-space spring-damper state -> natural buoyant lag, swing & bounce!
+    // Bedrock Edition (Geyser/Floodgate) visual layer (invisible ArmorStand helmet -> attachable!)
+    private ArmorStand bedrockStand;
+
+    // Cached viewer visibility state so hideEntity/showEntity only runs on spawn/join
+    private final Set<UUID> syncedJavaViewers = new HashSet<>();
+    private final Set<UUID> syncedBedrockViewers = new HashSet<>();
+
+    // Spring-damper physics state for Java Edition floating balloon
     private boolean hasPos = false;
     private double posX, posY, posZ;
     private double velX, velY, velZ;
@@ -75,6 +92,16 @@ public final class BalloonInstance {
         return type;
     }
 
+    void invalidateViewer(UUID id) {
+        syncedJavaViewers.remove(id);
+        syncedBedrockViewers.remove(id);
+    }
+
+    private void resetViewerCache() {
+        syncedJavaViewers.clear();
+        syncedBedrockViewers.clear();
+    }
+
     private ItemStack makeItem(int cmd) {
         ItemStack stack = new ItemStack(Material.PAPER);
         ItemMeta meta = stack.getItemMeta();
@@ -104,6 +131,7 @@ public final class BalloonInstance {
             }
         });
         plugin.trackEntity(ent.getUniqueId());
+        resetViewerCache();
         return ent;
     }
 
@@ -129,10 +157,83 @@ public final class BalloonInstance {
             }
             plugin.trackEntity(c.getUniqueId());
             c.setLeashHolder(holder);
+            resetViewerCache();
             return c;
         } catch (Throwable ex) {
             leashBlocked = true;
             return null;
+        }
+    }
+
+    private ArmorStand spawnBedrockStand(World world, Location loc) {
+        try {
+            ArmorStand stand = world.spawn(loc, ArmorStand.class, CreatureSpawnEvent.SpawnReason.CUSTOM, ent -> {
+                ent.setInvisible(true);
+                ent.setGravity(false);
+                ent.setBasePlate(false);
+                ent.setArms(false);
+                ent.setSmall(false);
+                ent.setInvulnerable(true);
+                ent.setSilent(true);
+                ent.setCollidable(false);
+                ent.setPersistent(false);
+                ent.setCanPickupItems(false);
+                ent.setHeadPose(EulerAngle.ZERO);
+                for (EquipmentSlot slot : new EquipmentSlot[]{
+                        EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
+                        EquipmentSlot.FEET, EquipmentSlot.HAND, EquipmentSlot.OFF_HAND}) {
+                    ent.addEquipmentLock(slot, ArmorStand.LockType.REMOVING_OR_CHANGING);
+                }
+                if (ent.getEquipment() != null) {
+                    ent.getEquipment().setHelmet(makeItem(type.iconCmd()), true);
+                }
+            });
+            if (!stand.isValid()) {
+                return null;
+            }
+            plugin.trackEntity(stand.getUniqueId());
+            resetViewerCache();
+            return stand;
+        } catch (Throwable ex) {
+            return null;
+        }
+    }
+
+    private void syncVisibility() {
+        for (Player viewer : Bukkit.getOnlinePlayers()) {
+            UUID id = viewer.getUniqueId();
+            boolean bedrock = plugin.isBedrockPlayer(viewer);
+            if (bedrock) {
+                if (syncedBedrockViewers.contains(id)) continue;
+                syncedJavaViewers.remove(id);
+                syncedBedrockViewers.add(id);
+                hideSafe(viewer, bodyDisplay);
+                hideSafe(viewer, fxDisplay);
+                hideSafe(viewer, ropeDisplay);
+                hideSafe(viewer, leashMob);
+                showSafe(viewer, bedrockStand);
+            } else {
+                if (syncedJavaViewers.contains(id)) continue;
+                syncedBedrockViewers.remove(id);
+                syncedJavaViewers.add(id);
+                showSafe(viewer, bodyDisplay);
+                showSafe(viewer, fxDisplay);
+                showSafe(viewer, ropeDisplay);
+                showSafe(viewer, leashMob);
+                hideSafe(viewer, bedrockStand);
+            }
+        }
+    }
+
+    private void hideSafe(Player viewer, Entity ent) {
+        if (ent != null && ent.isValid()) {
+            viewer.hideEntity(plugin, ent);
+        }
+    }
+
+    private void showSafe(Player viewer, Entity ent) {
+        if (ent != null && ent.isValid()) {
+            viewer.showEntity(plugin, ent);
         }
     }
 
@@ -155,19 +256,17 @@ public final class BalloonInstance {
             return;
         }
 
-        // Handle world change or long teleport cleanly (avoids vanilla 10-block leash snap!)
         double targetYawRad = Math.toRadians(pLoc.getYaw());
         if (!hasYaw) {
             smoothYawRad = targetYawRad;
             hasYaw = true;
         } else {
-            // Smoothly follow body turn so balloon lazily arcs around corners!
             smoothYawRad += shortestAngleDelta(smoothYawRad, targetYawRad) * 0.14;
         }
 
         double fwdX = -Math.sin(smoothYawRad);
         double fwdZ = Math.cos(smoothYawRad);
-        double rightX = -fwdZ; // player's RIGHT side in world space
+        double rightX = -fwdZ;
         double rightZ = fwdX;
 
         if (lastWorld == null || !world.equals(lastWorld)) {
@@ -177,13 +276,11 @@ public final class BalloonInstance {
             leashBlocked = false;
         }
 
-        // Continuous organic idle sway & buoyancy phase
         double speedH = Math.sqrt(velX * velX + velZ * velZ);
         double dt = 0.05;
         phase = (phase + dt * (1.65 + Math.min(1.5, speedH * 3.8))) % (Math.PI * 200.0);
         spinPhase = (spinPhase + dt * (3.1 + Math.min(2.4, speedH * 5.0))) % (Math.PI * 200.0);
 
-        // Resting floating target cleanly ABOVE head & rank nametag!
         double bobY = Math.sin(phase * 1.15) * bobAmp + Math.cos(phase * 0.55) * (bobAmp * 0.35);
         double swaySide = Math.sin(phase * 0.72) * swayAmp;
         double swayBack = Math.cos(phase * 0.52) * (swayAmp * 0.65);
@@ -201,14 +298,13 @@ public final class BalloonInstance {
             double dyP = posY - (pLoc.getY() + 1.2);
             double dzP = posZ - pLoc.getZ();
             if (dxP * dxP + dyP * dyP + dzP * dzP > 42.0) {
-                // Far teleport (e.g. /spawn, warp, pearl) -> snap smoothly behind player
                 destroy();
                 posX = tgtX; posY = tgtY; posZ = tgtZ;
                 velX = 0.0; velY = 0.0; velZ = 0.0;
             }
         }
 
-        // Spring-damper physics step (underdamped buoyancy -> swings & settles gracefully!)
+        // Spring-damper buoyancy step
         velX = (velX + (tgtX - posX) * stiffness) * damping;
         velY = (velY + (tgtY - posY) * (stiffness * 0.85)) * damping;
         velZ = (velZ + (tgtZ - posZ) * stiffness) * damping;
@@ -216,10 +312,8 @@ public final class BalloonInstance {
         posY += velY;
         posZ += velZ;
 
-        // Hard spherical tether constraint around player shoulder (string NEVER overstretches or snaps!)
-        double shX = pLoc.getX();
-        double shY = pLoc.getY() + 1.15;
-        double shZ = pLoc.getZ();
+        // Hard spherical tether constraint
+        double shX = pLoc.getX(), shY = pLoc.getY() + 1.15, shZ = pLoc.getZ();
         double rx = posX - shX, ry = posY - shY, rz = posZ - shZ;
         double rLen = Math.sqrt(rx * rx + ry * ry + rz * rz);
         if (rLen > maxDist) {
@@ -227,7 +321,6 @@ public final class BalloonInstance {
             posX = shX + rx * k;
             posY = shY + ry * k;
             posZ = shZ + rz * k;
-            // Bleed outward radial velocity like a real taut string!
             double nx = rx / rLen, ny = ry / rLen, nz = rz / rLen;
             double vDot = velX * nx + velY * ny + velZ * nz;
             if (vDot > 0.0) {
@@ -236,7 +329,6 @@ public final class BalloonInstance {
                 velZ -= vDot * nz * 0.85;
             }
         }
-        // Keep balloon floating above player's eye level
         if (posY < pLoc.getY() + 2.1) {
             posY = pLoc.getY() + 2.1;
             if (velY < 0) velY *= -0.2;
@@ -244,27 +336,27 @@ public final class BalloonInstance {
 
         Location knotLoc = new Location(world, posX, posY, posZ);
         Location leashLoc = new Location(world, posX, posY - 0.14, posZ);
+        Location standLoc = new Location(world, pLoc.getX(), pLoc.getY(), pLoc.getZ(), pLoc.getYaw(), 0.0f);
 
+        // ---- A. Java Edition core entities ----
         boolean wantLeash = useLeashMode && !leashBlocked;
         if (!isCoreAlive(world)) {
-            destroy();
+            destroyJavaCore();
             bodyDisplay = spawnPart(world, knotLoc, type.bodyCmd(), type.emissive());
             fxDisplay = spawnPart(world, knotLoc, type.fxCmd(), type.emissive());
         }
 
-        // 1. Native flexible curved Minecraft LEASH (0ms lag on sprint, never breaks/floats!)
         if (wantLeash) {
             if (leashMob == null || !leashMob.isValid() || !world.equals(leashMob.getWorld())) {
                 if (leashMob != null) {
                     plugin.untrackEntity(leashMob.getUniqueId());
-                    leashMob.setLeashHolder(null);
+                    try { leashMob.setLeashHolder(null); } catch (Throwable ignored) {}
                     leashMob.remove();
                     leashMob = null;
                 }
                 leashMob = spawnLeashAnchor(world, leashLoc, player);
             }
             if (leashMob != null && leashMob.isValid()) {
-                // Keep vanilla leash permanently attached (guards against edge-case plugin events!)
                 if (!leashMob.isLeashed() || !player.equals(leashMob.getLeashHolder())) {
                     leashMob.setLeashHolder(player);
                 }
@@ -275,7 +367,7 @@ public final class BalloonInstance {
                     ropeDisplay = null;
                 }
             } else {
-                wantLeash = false; // Region plugin blocked Chicken spawn -> seamless thin rope fallback
+                wantLeash = false;
             }
         }
 
@@ -296,13 +388,10 @@ public final class BalloonInstance {
             ropeDisplay.setInterpolationDelay(0);
         }
 
-        // 2. FIXED orientation + aerodynamic velocity tilt!
-        // Java ItemDisplayTransform.NONE automatically rotates model by 180° Y (model -Z faces +Z at rotY=0!).
-        // Therefore rotY(-smoothYawRad) aligns front (-Z in model, e.g. Pilot Ghast goggles & Biplane nose)
-        // straight forward along player look direction (-sin(yaw), 0, cos(yaw))!
+        // Fixed forward orientation + aerodynamic velocity tilt
         double lagX = tgtX - posX;
         double lagZ = tgtZ - posZ;
-        double lagFwd = lagX * fwdX + lagZ * fwdZ;     // >0 when player runs forward ahead of balloon
+        double lagFwd = lagX * fwdX + lagZ * fwdZ;
         double lagRight = lagX * rightX + lagZ * rightZ;
 
         double tiltPitchDeg = clamp(-lagFwd * moveTiltDeg * 1.45, -30.0, 20.0) + Math.sin(phase * 0.85) * 5.0;
@@ -320,7 +409,6 @@ public final class BalloonInstance {
         ));
         bodyDisplay.setInterpolationDelay(0);
 
-        // 3. Articulated FX bone rotated around TRUE ItemDisplay-flipped pivot (-p.x, p.y, -p.z)!
         Vector3f rawPivot = type.fxPivot();
         Vector3f worldPivotOffset = new Vector3f(-rawPivot.x * scale, rawPivot.y * scale, -rawPivot.z * scale);
         bodyRot.transform(worldPivotOffset);
@@ -361,6 +449,23 @@ public final class BalloonInstance {
         fxDisplay.teleport(fxLoc);
         fxDisplay.setTransformation(new Transformation(fxShift, fxWorldRot, fxScale, new Quaternionf()));
         fxDisplay.setInterpolationDelay(0);
+
+        // ---- B. Bedrock Edition (Geyser/Floodgate) attachable armor stand ----
+        if (bedrockStand == null || !bedrockStand.isValid() || !world.equals(bedrockStand.getWorld())) {
+            if (bedrockStand != null) {
+                plugin.untrackEntity(bedrockStand.getUniqueId());
+                bedrockStand.remove();
+                bedrockStand = null;
+            }
+            bedrockStand = spawnBedrockStand(world, standLoc);
+        }
+        if (bedrockStand != null && bedrockStand.isValid()) {
+            bedrockStand.teleport(standLoc);
+            bedrockStand.setHeadPose(EulerAngle.ZERO);
+        }
+
+        // ---- C. Per-viewer isolation (Java sees ItemDisplay+Lead, Bedrock sees ArmorStand attachable!) ----
+        syncVisibility();
     }
 
     private static double clamp(double v, double lo, double hi) {
@@ -372,7 +477,7 @@ public final class BalloonInstance {
                 && fxDisplay != null && fxDisplay.isValid() && world.equals(fxDisplay.getWorld());
     }
 
-    public void destroy() {
+    private void destroyJavaCore() {
         if (leashMob != null) {
             plugin.untrackEntity(leashMob.getUniqueId());
             try { leashMob.setLeashHolder(null); } catch (Throwable ignored) {}
@@ -394,5 +499,16 @@ public final class BalloonInstance {
             fxDisplay.remove();
             fxDisplay = null;
         }
+        resetViewerCache();
+    }
+
+    public void destroy() {
+        destroyJavaCore();
+        if (bedrockStand != null) {
+            plugin.untrackEntity(bedrockStand.getUniqueId());
+            bedrockStand.remove();
+            bedrockStand = null;
+        }
+        resetViewerCache();
     }
 }
