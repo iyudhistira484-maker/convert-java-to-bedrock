@@ -1,0 +1,36 @@
+# CelestiaBalloons 1.0.0 Configuration
+# Smooth client-interpolated ItemDisplay leash-floating balloons (20 TPS + interpolationDuration=2).
+
+rope:
+  custom-model-data: 50931
+  thickness: 0.72
+
+offset:
+  # Right shoulder anchor relative to player location
+  anchor-height: 1.32
+  anchor-right: 0.36
+  anchor-back: 0.08
+  # Balloon knot floating above-right-behind shoulder
+  balloon-height: 2.38
+  balloon-right: 0.78
+  balloon-back: 0.28
+  # Visual scale for body + fx ItemDisplays
+  scale: 0.92
+
+animation:
+  bob-amplitude: 0.09
+  sway-amplitude: 0.11
+  move-tilt-degrees: 22.0
+  # Display smoothing ticks (higher = softer, lower = snappier; 2 = silky smooth!)
+  interpolation-ticks: 2
+  teleport-ticks: 2
+  view-range: 0.75
+
+messages:
+  prefix: "&8[&d&l!&8] &d&lʙᴀʟʟᴏᴏɴꜱ &8→ &7"
+  equipped: "ʙᴀʟᴏɴ %name% &7ʙᴇʀʜᴀꜱɪʟ ᴅɪᴘᴀꜱᴀɴɢ!"
+  removed: "ʙᴀʟᴏɴ ᴛᴇʟᴀʜ ᴅɪʟᴇᴘᴀꜱ."
+  no-balloon: "&cᴀɴᴅᴀ ᴛɪᴅᴀᴋ ꜱᴇᴅᴀɴɢ ᴍᴇᴍᴀᴋᴀɪ ʙᴀʟᴏɴ."
+  no-perm: "&cᴀɴᴅᴀ ʙᴇʟᴜᴍ ᴍᴇᴍɪʟɪᴋɪ ʙᴀʟᴏɴ ɪɴɪ!"
+  not-found: "&cʙᴀʟᴏɴ ᴛɪᴅᴀᴋ ᴅɪᴛᴇᴍᴜᴋᴀɴ: &f%id%"
+  reloaded: "&aᴋᴏɴꜰɪɢᴜʀᴀꜱɪ ᴄᴇʟᴇꜱᴛɪᴀʙᴀʟʟᴏᴏɴꜱ ᴅɪᴍᴜᴀᴛ ᴜʟᴀɴɢ."

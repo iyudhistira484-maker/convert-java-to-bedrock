@@ -1,0 +1,46 @@
+name: CelestiaBalloons
+version: 1.0.0
+main: id.celestia.balloons.CelestiaBalloonsPlugin
+api-version: '1.21'
+description: Smooth leashed animated voxel balloon cosmetics for Celestia (Java ItemDisplay + Bedrock RP attachables).
+author: Celestia
+softdepend: [floodgate]
+
+commands:
+  balloon:
+    description: Equip or manage Celestia Balloon cosmetics.
+    aliases: [balloons, cballoon, cballoons]
+    usage: /balloon <equip|remove|list|reload> [id]
+
+permissions:
+  celestia.balloons.*:
+    description: Access to all 8 Celestia Balloons.
+    default: op
+    children:
+      celestia.balloons.purple_balloon: true
+      celestia.balloons.hot_air_balloon: true
+      celestia.balloons.parachute_balloon: true
+      celestia.balloons.pilot_ghast_balloon: true
+      celestia.balloons.paper_airplane_balloon: true
+      celestia.balloons.blue_biplane_balloon: true
+      celestia.balloons.earth_globe_balloon: true
+      celestia.balloons.ufo_balloon: true
+  celestia.balloons.admin:
+    description: Admin commands for CelestiaBalloons.
+    default: op
+  celestia.balloons.purple_balloon:
+    default: op
+  celestia.balloons.hot_air_balloon:
+    default: op
+  celestia.balloons.parachute_balloon:
+    default: op
+  celestia.balloons.pilot_ghast_balloon:
+    default: op
+  celestia.balloons.paper_airplane_balloon:
+    default: op
+  celestia.balloons.blue_biplane_balloon:
+    default: op
+  celestia.balloons.earth_globe_balloon:
+    default: op
+  celestia.balloons.ufo_balloon:
+    default: op
