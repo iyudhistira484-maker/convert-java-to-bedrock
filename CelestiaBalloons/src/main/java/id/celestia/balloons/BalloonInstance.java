@@ -83,10 +83,10 @@ public final class BalloonInstance {
         this.useBedrockDisplayMode = !cfg.getString("bedrock.mode", "display").equalsIgnoreCase("armorstand");
         this.useLeashMode = !cfg.getString("rope.mode", "leash").equalsIgnoreCase("display");
         this.ropeCmd = cfg.getInt("rope.custom-model-data", 50931);
-        boolean freshCfg = cfg.getInt("config-version", 1) >= 2;
-        this.ropeSegCount = freshCfg ? Math.max(10, Math.min(32, cfg.getInt("rope.bedrock-segments", 22))) : 22;
-        this.ropeWidth = freshCfg ? (float) Math.max(0.20, Math.min(0.9, cfg.getDouble("rope.bedrock-width", 0.42))) : 0.42f;
-        this.ropeSag = freshCfg ? (float) Math.max(0.0, Math.min(1.2, cfg.getDouble("rope.bedrock-sag", 0.40))) : 0.40f;
+        boolean freshCfg = cfg.getInt("config-version", 1) >= 3;
+        this.ropeSegCount = freshCfg ? Math.max(12, Math.min(32, cfg.getInt("rope.bedrock-segments", 24))) : 24;
+        this.ropeWidth = freshCfg ? (float) Math.max(0.5, Math.min(2.0, cfg.getDouble("rope.bedrock-width", 1.0))) : 1.0f;
+        this.ropeSag = freshCfg ? (float) Math.max(0.0, Math.min(1.2, cfg.getDouble("rope.bedrock-sag", 0.36))) : 0.36f;
         this.ropeThickness = (float) cfg.getDouble("rope.thickness", 0.20);
         this.anchorH = (float) cfg.getDouble("offset.anchor-height", 1.32);
         this.anchorR = (float) cfg.getDouble("offset.anchor-right", 0.36);
@@ -553,15 +553,15 @@ public final class BalloonInstance {
                     double ny = ay + (endY - ay) * t - drop;
                     double nz = az + (endZ - az) * t;
 
-                    double dy = ny - prevY;
-                    double baseY = Math.min(prevY, ny) - 0.012;
-                    float segH = (float) Math.max(0.068, Math.abs(dy) + 0.032);
+                    // Bedrock RP v35 bead = 0.85x2.05x0.85 px centered at (0,0,0), unit scale (1,1,1)!
+                    // Works identically whether GeyserDisplayEntity applies geyser:s_*/r_* or ignores them!
                     double mx = (prevX + nx) * 0.5;
+                    double my = (prevY + ny) * 0.5;
                     double mz = (prevZ + nz) * 0.5;
 
                     ItemDisplay seg = bedrockRopeSegs[i - 1];
-                    seg.teleport(new Location(world, mx, baseY, mz, 0.0f, 0.0f));
-                    seg.setTransformation(new Transformation(ZERO, ID_Q, new Vector3f(ropeWidth, segH, ropeWidth), ID_Q));
+                    seg.teleport(new Location(world, mx, my, mz, 0.0f, 0.0f));
+                    seg.setTransformation(new Transformation(ZERO, ID_Q, new Vector3f(ropeWidth, ropeWidth, ropeWidth), ID_Q));
                     seg.setInterpolationDelay(0);
 
                     prevX = nx; prevY = ny; prevZ = nz;

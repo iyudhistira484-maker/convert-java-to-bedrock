@@ -1,18 +1,19 @@
-# CelestiaBalloons 2.1.0 Configuration
-# TRUE 1:1 Java+Bedrock ItemDisplay parity + UNBREAKABLE 22-node zero-rotation curved cord!
-config-version: 2
+# CelestiaBalloons 2.1.1 Configuration
+# Java+Bedrock ItemDisplay parity + 24-bead zero-rotation unit-scale cord (requires Bedrock RP v35!)
+config-version: 3
 
 bedrock:
-  # "display" = exact Java ItemDisplay balloon + animated FX + 22-node zero-rotation live catenary cord!
+  # "display" = exact Java ItemDisplay balloon + animated FX + 24-bead unbreakable curved cord!
   mode: display
 
 rope:
   mode: leash
   custom-model-data: 50931
-  # Bedrock zero-rotation live catenary cord (immune to geyser:r_x & YAML bugs!)
-  bedrock-segments: 22
-  bedrock-width: 0.42
-  bedrock-sag: 0.40
+  # Bedrock RP v35 bead size = 0.85x2.05x0.85 px centered at (0,0,0), so scale=(1,1,1) works
+  # IDENTICALLY whether GeyserDisplayEntity applies geyser:s_* or ignores it completely!
+  bedrock-segments: 24
+  bedrock-width: 1.0
+  bedrock-sag: 0.36
   thickness: 0.20
 
 offset:
