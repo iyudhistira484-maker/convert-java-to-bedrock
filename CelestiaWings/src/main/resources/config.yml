@@ -3,7 +3,9 @@ settings:
   back-offset: 0.24
   shoulder-height: 1.18
   sneak-drop: 0.28
-  animation-interval-ticks: 1
+  interpolation-duration: 2
+  teleport-duration: 2
+  velocity-lead: 0.42
   hide-self-in-first-person: false
   particles: true
   particle-interval-ticks: 5

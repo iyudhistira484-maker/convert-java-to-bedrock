@@ -3,7 +3,7 @@ version: '${version}'
 main: net.celestiaearth.wings.CelestiaWingsPlugin
 api-version: '1.21'
 authors: [CelestiaNation]
-description: Articulated 4-bone animated pixel-art wings for Java (ItemDisplay) and Bedrock (Geyser ArmorStand pose bus).
+description: Articulated 6-bone smooth 60/120fps animated pixel-art wings for Java (ItemDisplay) and Bedrock (Geyser ArmorStand pose bus).
 softdepend: [floodgate, UltraCosmetics]
 
 commands:
