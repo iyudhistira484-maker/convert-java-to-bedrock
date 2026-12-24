@@ -7,11 +7,12 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * All 24 Artisan 6-Bone Articulated Animated Pixel-Art Wings (Magic, Heaven, Christmas, Asian).
+ * All 24 Artisan 9-Bone Multi-Part Articulated Pixel-Art Wings (Magic, Heaven, Christmas, Asian).
  * CMD layout (zero overlap with Hats 50101-50216 or Pets 50301-50404):
  *   50501..50524 -> Full assembled icon model (DeluxeMenus GUI + Bedrock attachable)
- *   50601..50696 -> 4 base bones (left, right, charms, halo)
+ *   50601..50696 -> 4 base bones (left, right, charm_l, halo)
  *   50701..50748 -> 2 articulated outer wingtip flex bones (left_tip, right_tip)
+ *   50801..50872 -> 3 independent multi-part bones (charm_r, fx_l, fx_r)
  */
 public final class WingCatalog {
 
@@ -26,10 +27,13 @@ public final class WingCatalog {
             int fullCmd,
             int leftCmd,
             int rightCmd,
-            int charmsCmd,
+            int charmLCmd,
             int haloCmd,
             int leftTipCmd,
             int rightTipCmd,
+            int charmRCmd,
+            int fxLCmd,
+            int fxRCmd,
             Color particleColor,
             float baseScale
     ) {}
@@ -74,7 +78,8 @@ public final class WingCatalog {
         int full = 50501 + idx;
         int bone = 50601 + idx * 4;
         int tip  = 50701 + idx * 2;
-        BY_ID.put(id, new WingSpec(id, name, pack, full, bone, bone + 1, bone + 2, bone + 3, tip, tip + 1, col, scale));
+        int ext  = 50801 + idx * 3;
+        BY_ID.put(id, new WingSpec(id, name, pack, full, bone, bone + 1, bone + 2, bone + 3, tip, tip + 1, ext, ext + 1, ext + 2, col, scale));
     }
 
     public static WingSpec get(String id) {

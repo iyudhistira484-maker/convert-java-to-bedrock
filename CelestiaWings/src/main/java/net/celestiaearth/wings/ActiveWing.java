@@ -25,15 +25,12 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * CelestiaWings v1.2.0 Ultra-Smooth 6-Bone Dual-Renderer:
- *  - IDLE (diam): serene slow floating hover (~3.9s), subtle ±3% wing breath,
- *                 independent ~1.4s pendulum charm/lantern sway + soft twinkling sparkles
- *                 (exact match to animasi wings.mp4!).
- *  - MOVE / RUN / FLY: smooth C¹ ease into full dramatic 6-bone wing flapping
- *                      with delayed outer wingtip feather whip + velocity lead
- *                      + turn-inertia sway!
- *  - Position-delta speed tracking (dx/dz/dy per tick) so WASD walk/sprint works
- *    reliably on BOTH Java & Bedrock/Floodgate players!
+ * CelestiaWings v1.3.0 — 9-Bone Multi-Part Articulated Dual-Renderer (Java v12 + Bedrock v18):
+ *  - wing_left -> wing_left_tip + wing_charm_l (nested child -> cords NEVER detach when flapping!)
+ *  - wing_right -> wing_right_tip + wing_charm_r (hanging lanterns, clouds, lotus, gifts, bells, ornaments!)
+ *  - wing_halo (center halo / gothic arch / crown / star / center red lantern — independent -55° hover + gentle spin!)
+ *  - wing_fx_l / wing_fx_r (floating petals, stars, fire orbs, runes, embers — independent -130° levitation!)
+ *  - ZERO wobble, ZERO rubber shear, exact position-delta WASD walk/sprint detection!
  *
  *  Pose-bus state channels (headPose = ZERO):
  *    bodyPose     (q.variant)        -> (ampDeg, speedDeg/4, sweepDeg)
@@ -42,11 +39,13 @@ import java.util.UUID;
  */
 public final class ActiveWing {
 
-    // Exact match to build_wings_v11_v15.py (J_SPINE_X=8.0, J_HALF_W=16.0, HINGE_U=36/64)
+    // Exact match to build_wings_v12_v18.py (J_SPINE_X=8.0, J_HALF_W=16.0, HINGE_U=36/64)
     private static final float SPINE_X   = 0.0f;
-    private static final float HINGE_X   = (28.0f / 64.0f) * 1.0f; // 0.4375 blocks outward from spine
-    private static final float HALO_Y    = 0.50f;
-    private static final float CHARM_Y   = -0.25f;
+    private static final float HINGE_X   = 28.0f / 64.0f; // 0.4375 blocks outward from spine
+    private static final float CHARM_X   = HINGE_X * 0.85f;
+    private static final float CHARM_Y   = -0.15f;
+    private static final float HALO_Y    = 0.16f;
+    private static final float FX_Y      = 0.24f;
 
     private final CelestiaWingsPlugin plugin;
     private final UUID ownerId;
@@ -56,8 +55,11 @@ public final class ActiveWing {
     private ItemDisplay leftTipDisp;
     private ItemDisplay rightDisp;
     private ItemDisplay rightTipDisp;
-    private ItemDisplay charmsDisp;
+    private ItemDisplay charmLDisp;
+    private ItemDisplay charmRDisp;
     private ItemDisplay haloDisp;
+    private ItemDisplay fxLDisp;
+    private ItemDisplay fxRDisp;
 
     private ArmorStand bedrockStand;
     private final int[][] lastStandPose = new int[3][3];
@@ -66,23 +68,20 @@ public final class ActiveWing {
     private float smoothYaw;
     private float smoothSwayDeg = 0f;
     private float phaseDeg = 0f;
-    private float charmPhaseDeg = 0f;
 
-    // Position delta tracking (Player.getVelocity() misses client-side WASD walk/sprint!)
     private double prevX, prevY, prevZ;
     private boolean hasPrevPos = false;
+    private boolean isMovingState = false;
 
-    // Smoothly interpolated motion parameters (exact 1:1 match to Bedrock v17 Molang defaults!)
-    // IDLE matches animasi wings.mp4: calm vertical hover + subtle symmetrical breath, ZERO wobble!
+    // Smoothly interpolated motion parameters (exact 1:1 match to Bedrock v18 Molang defaults!)
     private float curAmpDeg     = 3.5f;
     private float curSpeedDeg   = 92.0f;
     private float curSweepDeg   = 10.0f;
     private float curSpreadDeg  = 4.0f;
     private float curPitchDeg   = 2.0f;
     private float curTipFlexDeg = 3.0f;
-    private float curBobAmp     = 0.069f;  // Java blocks (maps 1:1 to Bedrock 1.1 units!)
+    private float curBobAmp     = 0.069f;  // Java blocks (1.1 Bedrock units!)
     private float curCharmDeg   = 4.0f;
-    private boolean isMovingState = false;
 
     private int tickCount = 0;
     private final Particle.DustOptions dust;
@@ -122,8 +121,11 @@ public final class ActiveWing {
         leftTipDisp  = spawnBone(world, loc, spec.leftTipCmd(), interp, tport);
         rightDisp    = spawnBone(world, loc, spec.rightCmd(), interp, tport);
         rightTipDisp = spawnBone(world, loc, spec.rightTipCmd(), interp, tport);
-        charmsDisp   = spawnBone(world, loc, spec.charmsCmd(), interp, tport);
+        charmLDisp   = spawnBone(world, loc, spec.charmLCmd(), interp, tport);
+        charmRDisp   = spawnBone(world, loc, spec.charmRCmd(), interp, tport);
         haloDisp     = spawnBone(world, loc, spec.haloCmd(), interp, tport);
+        fxLDisp      = spawnBone(world, loc, spec.fxLCmd(), interp, tport);
+        fxRDisp      = spawnBone(world, loc, spec.fxRCmd(), interp, tport);
 
         Location standLoc = loc.clone().add(0, -1.50, 0);
         bedrockStand = world.spawn(standLoc, ArmorStand.class, stand -> {
@@ -177,23 +179,29 @@ public final class ActiveWing {
         boolean hideSelf = plugin.getConfig().getBoolean("settings.hide-self-in-first-person", false)
                 && viewer.getUniqueId().equals(ownerId);
         if (hideSelf) {
-            hide(viewer, leftDisp); hide(viewer, leftTipDisp);
-            hide(viewer, rightDisp); hide(viewer, rightTipDisp);
-            hide(viewer, charmsDisp); hide(viewer, haloDisp);
+            hideAllJava(viewer);
             hide(viewer, bedrockStand);
             return;
         }
         if (isBedrock) {
-            hide(viewer, leftDisp); hide(viewer, leftTipDisp);
-            hide(viewer, rightDisp); hide(viewer, rightTipDisp);
-            hide(viewer, charmsDisp); hide(viewer, haloDisp);
+            hideAllJava(viewer);
             show(viewer, bedrockStand);
         } else {
             show(viewer, leftDisp); show(viewer, leftTipDisp);
             show(viewer, rightDisp); show(viewer, rightTipDisp);
-            show(viewer, charmsDisp); show(viewer, haloDisp);
+            show(viewer, charmLDisp); show(viewer, charmRDisp);
+            show(viewer, haloDisp);
+            show(viewer, fxLDisp); show(viewer, fxRDisp);
             hide(viewer, bedrockStand);
         }
+    }
+
+    private void hideAllJava(Player viewer) {
+        hide(viewer, leftDisp); hide(viewer, leftTipDisp);
+        hide(viewer, rightDisp); hide(viewer, rightTipDisp);
+        hide(viewer, charmLDisp); hide(viewer, charmRDisp);
+        hide(viewer, haloDisp);
+        hide(viewer, fxLDisp); hide(viewer, fxRDisp);
     }
 
     private void hide(Player p, Entity e) {
@@ -219,7 +227,6 @@ public final class ActiveWing {
         double yawRad = Math.toRadians(smoothYaw);
         double fwdX = -Math.sin(yawRad);
         double fwdZ = Math.cos(yawRad);
-        // Subtle velocity lead keeps wings glued smoothly to player shoulders while sprinting/flying!
         Vector vel = owner.getVelocity();
         double lead = plugin.getConfig().getDouble("settings.velocity-lead", 0.42);
         return new Location(
@@ -240,17 +247,17 @@ public final class ActiveWing {
         if (!owner.getWorld().equals(leftDisp.getWorld())) {
             destroy();
             smoothYaw = owner.getBodyYaw();
+            hasPrevPos = false;
             spawn(owner);
             return true;
         }
 
-        // Smooth body yaw follow + turn-inertia sway!
         float yawDelta = angleDiff(smoothYaw, owner.getBodyYaw());
         smoothYaw += yawDelta * 0.30f;
         float targetSway = Math.max(-42f, Math.min(42f, yawDelta * 1.9f));
         smoothSwayDeg += (targetSway - smoothSwayDeg) * 0.22f;
 
-        // Position-delta tracking: Paper's Player.getVelocity() misses client WASD walk/sprint!
+        // Position-delta speed tracking (catches client WASD walk/sprint on Java & Bedrock!)
         Location ol = owner.getLocation();
         double dx = 0.0, dy = 0.0, dz = 0.0;
         if (hasPrevPos) {
@@ -258,7 +265,7 @@ public final class ActiveWing {
             dy = ol.getY() - prevY;
             dz = ol.getZ() - prevZ;
             if (dx * dx + dy * dy + dz * dz > 6.25) {
-                dx = dy = dz = 0.0; // ignore teleports
+                dx = dy = dz = 0.0;
             }
         }
         prevX = ol.getX();
@@ -280,23 +287,19 @@ public final class ActiveWing {
             tgtAmp = 18f;  tgtSpeed = 200f; tgtSweep = 26f; tgtSpread = 18f; tgtPitch = 6f;  tgtTip = 16f; tgtBob = 0.044f; tgtCharm = 8f;
             isMovingState = true;
         } else if (owner.isSprinting() || hSpeed > 0.24) {
-            // FULL crisp symmetrical running wingbeats (zero wobble!)
             tgtAmp = 28f;  tgtSpeed = 250f; tgtSweep = 24f; tgtSpread = 10f; tgtPitch = 13f; tgtTip = 20f; tgtBob = 0.050f; tgtCharm = 10f;
             isMovingState = true;
         } else if (owner.isSneaking()) {
             tgtAmp = 2f;   tgtSpeed = 75f;  tgtSweep = 8f;  tgtSpread = -3f; tgtPitch = 12f; tgtTip = 2f;  tgtBob = 0.032f; tgtCharm = 2f;
             isMovingState = false;
         } else if (hSpeed > 0.04) {
-            // Graceful walking wingbeats
             tgtAmp = 16f;  tgtSpeed = 168f; tgtSweep = 16f; tgtSpread = 8f;  tgtPitch = 6f;  tgtTip = 12f; tgtBob = 0.044f; tgtCharm = 6f;
             isMovingState = true;
         } else {
-            // IDLE (diam) — matches animasi wings.mp4: calm ~3.9s hover + tiny ±3% symmetrical breath, ZERO wobble!
             tgtAmp = 3.5f; tgtSpeed = 92f;  tgtSweep = 10f; tgtSpread = 4f;  tgtPitch = 2f;  tgtTip = 3f;  tgtBob = 0.069f; tgtCharm = 4f;
             isMovingState = false;
         }
 
-        // Smooth C¹ parameter transitions (zero snapping between idle/walk/sprint/fly/glide!)
         curAmpDeg     += (tgtAmp - curAmpDeg) * 0.14f;
         curSpeedDeg   += (tgtSpeed - curSpeedDeg) * 0.14f;
         curSweepDeg   += (tgtSweep - curSweepDeg) * 0.14f;
@@ -306,39 +309,41 @@ public final class ActiveWing {
         curBobAmp     += (tgtBob - curBobAmp) * 0.14f;
         curCharmDeg   += (tgtCharm - curCharmDeg) * 0.14f;
 
-        // Single clean phase accumulator -> synchronized calm hover, ZERO beat-frequency wobbling!
+        // Single clean phase accumulator — ZERO beat-frequency wobble!
+        // Each bone lags gracefully behind the wing body (-38°, -55°, -85°, -130°).
         phaseDeg = (phaseDeg + curSpeedDeg * 0.05f) % 36000.0f;
-        charmPhaseDeg = phaseDeg;
         double pRad = Math.toRadians(phaseDeg);
 
-        // Pure symmetrical wing sweep + subtle tip trail (minimal roll so wings NEVER rock diagonally!)
         float flapDeg  = (float) ((Math.sin(pRad) + 0.10 * Math.sin(2.0 * pRad - Math.toRadians(32.0))) * curAmpDeg);
         float rollDeg  = (float) (Math.cos(pRad) * (curAmpDeg * 0.10f));
         float tFlapDeg = (float) (Math.sin(pRad - Math.toRadians(38.0)) * curTipFlexDeg);
         float tRollDeg = (float) (Math.cos(pRad - Math.toRadians(38.0)) * (curTipFlexDeg * 0.10f));
 
         float wingBob  = (float) (Math.sin(pRad) * curBobAmp);
-        float haloBob  = (float) (Math.sin(pRad - Math.toRadians(22.0)) * curBobAmp * 0.45f);
-        float haloYaw  = (float) Math.sin(pRad * 0.5) * 4.0f;
-        float haloRoll = 0.0f;
-        // Charms gently breathe front-back (NO sideways left-right wobbling except real turn inertia!)
-        float cPitch   = (float) Math.sin(pRad - Math.toRadians(45.0)) * curCharmDeg;
-        float cRoll    = smoothSwayDeg * 0.35f;
-        float cBob     = (float) (Math.sin(pRad - Math.toRadians(35.0)) * curBobAmp * 0.30f);
+        float haloBob  = (float) (Math.sin(pRad - Math.toRadians(55.0)) * curBobAmp * 1.15f);
+        float haloYaw  = (float) Math.sin(pRad * 0.5) * 4.5f;
+        float cPitch   = (float) Math.sin(pRad - Math.toRadians(85.0)) * curCharmDeg;
+        float cRoll    = smoothSwayDeg * 0.25f;
+        float cBob     = (float) (Math.sin(pRad - Math.toRadians(85.0)) * curBobAmp * 0.55f);
+        float fxBob    = (float) (Math.sin(pRad - Math.toRadians(130.0)) * curBobAmp * 1.35f);
+        float fxRot    = (float) Math.sin(pRad * 0.5) * 6.0f;
+        float fxYaw    = (curSweepDeg + flapDeg) * 0.45f;
 
-        // Convert to Java right-handed radians (compensate slightly for interp=2 amplitude attenuation)
+        // Java right-handed rotations (exact 1:1 parity with Bedrock v18!)
         float jPitch = rad(curPitchDeg);
-        float jLRY   = -rad(curSweepDeg + flapDeg + smoothSwayDeg * 0.15f);
+        float jLRY   = -rad(curSweepDeg + flapDeg + smoothSwayDeg * 0.12f);
         float jLRZ   = rad(curSpreadDeg + rollDeg);
-        float jRRY   = rad(curSweepDeg + flapDeg - smoothSwayDeg * 0.15f);
+        float jRRY   = rad(curSweepDeg + flapDeg - smoothSwayDeg * 0.12f);
         float jRRZ   = -jLRZ;
 
         Quaternionf qLeftIn   = new Quaternionf().rotateX(jPitch).rotateY(jLRY).rotateZ(jLRZ);
         Quaternionf qLeftTip  = new Quaternionf().rotateX(jPitch * 0.25f).rotateY(-rad(tFlapDeg)).rotateZ(rad(tRollDeg));
         Quaternionf qRightIn  = new Quaternionf().rotateX(jPitch).rotateY(jRRY).rotateZ(jRRZ);
         Quaternionf qRightTip = new Quaternionf().rotateX(jPitch * 0.25f).rotateY(rad(tFlapDeg)).rotateZ(-rad(tRollDeg));
-        Quaternionf qHalo     = new Quaternionf().rotateX(jPitch * 0.2f).rotateY(rad(haloYaw)).rotateZ(rad(haloRoll));
-        Quaternionf qCharms   = new Quaternionf().rotateX(rad(cPitch)).rotateZ(rad(cRoll));
+        Quaternionf qCharm    = new Quaternionf().rotateX(rad(cPitch)).rotateZ(rad(cRoll));
+        Quaternionf qHalo     = new Quaternionf().rotateX(jPitch * 0.15f).rotateY(rad(haloYaw));
+        Quaternionf qFxL      = new Quaternionf().rotateX(jPitch * 0.25f).rotateY(-rad(fxYaw)).rotateZ(rad(fxRot));
+        Quaternionf qFxR      = new Quaternionf().rotateX(jPitch * 0.25f).rotateY(rad(fxYaw)).rotateZ(-rad(fxRot));
 
         Location anchor = computeAnchor(owner);
         int interp = Math.max(1, plugin.getConfig().getInt("settings.interpolation-duration", 2));
@@ -348,42 +353,58 @@ public final class ActiveWing {
         leftTipDisp.teleport(anchor);
         rightDisp.teleport(anchor);
         rightTipDisp.teleport(anchor);
-        charmsDisp.teleport(anchor);
+        charmLDisp.teleport(anchor);
+        charmRDisp.teleport(anchor);
         haloDisp.teleport(anchor);
+        fxLDisp.teleport(anchor);
+        fxRDisp.teleport(anchor);
         bedrockStand.teleport(anchor.clone().add(0, -1.50, 0));
         bedrockStand.setRotation(smoothYaw, 0f);
 
-        // Exact nested Matrix4f hierarchy -> ZERO seam gap between inner arm & outer wingtip!
+        // Nested Matrix4f hierarchy -> wingtip + hanging charms stay 100% locked to their cords!
         Vector3f pLeftS  = new Vector3f(SPINE_X * scale, 0f, 0f);
         Vector3f pLeftH  = new Vector3f(HINGE_X * scale, 0f, 0f);
+        Vector3f pCharmL = new Vector3f(CHARM_X * scale, CHARM_Y * scale, 0f);
         Matrix4f mLeftIn = new Matrix4f().translation(0f, wingBob, 0f)
                 .translate(pLeftS).rotate(qLeftIn).translate(-pLeftS.x, -pLeftS.y, -pLeftS.z);
         Matrix4f mLeftTip = new Matrix4f(mLeftIn)
                 .translate(pLeftH).rotate(qLeftTip).translate(-pLeftH.x, -pLeftH.y, -pLeftH.z);
+        Matrix4f mCharmL = new Matrix4f(mLeftIn).translate(0f, cBob, 0f)
+                .translate(pCharmL).rotate(qCharm).translate(-pCharmL.x, -pCharmL.y, -pCharmL.z);
 
-        Vector3f pRightS  = new Vector3f(-SPINE_X * scale, 0f, 0f);
-        Vector3f pRightH  = new Vector3f(-HINGE_X * scale, 0f, 0f);
+        Vector3f pRightS = new Vector3f(-SPINE_X * scale, 0f, 0f);
+        Vector3f pRightH = new Vector3f(-HINGE_X * scale, 0f, 0f);
+        Vector3f pCharmR = new Vector3f(-CHARM_X * scale, CHARM_Y * scale, 0f);
         Matrix4f mRightIn = new Matrix4f().translation(0f, wingBob, 0f)
                 .translate(pRightS).rotate(qRightIn).translate(-pRightS.x, -pRightS.y, -pRightS.z);
         Matrix4f mRightTip = new Matrix4f(mRightIn)
                 .translate(pRightH).rotate(qRightTip).translate(-pRightH.x, -pRightH.y, -pRightH.z);
+        Matrix4f mCharmR = new Matrix4f(mRightIn).translate(0f, cBob, 0f)
+                .translate(pCharmR).rotate(qCharm).translate(-pCharmR.x, -pCharmR.y, -pCharmR.z);
 
+        // Independent floating halo/center lantern & floating FX (petals/stars/orbs/runes)!
         Vector3f pHalo = new Vector3f(0f, HALO_Y * scale, 0f);
-        Matrix4f mHalo = new Matrix4f().translation(0f, wingBob + haloBob, 0f)
+        Matrix4f mHalo = new Matrix4f().translation(0f, haloBob, 0f)
                 .translate(pHalo).rotate(qHalo).translate(-pHalo.x, -pHalo.y, -pHalo.z);
 
-        Vector3f pCharms = new Vector3f(0f, CHARM_Y * scale, 0f);
-        Matrix4f mCharms = new Matrix4f().translation(0f, wingBob + cBob, 0f)
-                .translate(pCharms).rotate(qCharms).translate(-pCharms.x, -pCharms.y, -pCharms.z);
+        Vector3f pFxL = new Vector3f(HINGE_X * scale, FX_Y * scale, 0f);
+        Matrix4f mFxL = new Matrix4f().translation(0f, fxBob, 0f)
+                .translate(pFxL).rotate(qFxL).translate(-pFxL.x, -pFxL.y, -pFxL.z);
+
+        Vector3f pFxR = new Vector3f(-HINGE_X * scale, FX_Y * scale, 0f);
+        Matrix4f mFxR = new Matrix4f().translation(0f, fxBob, 0f)
+                .translate(pFxR).rotate(qFxR).translate(-pFxR.x, -pFxR.y, -pFxR.z);
 
         applyMatrix(leftDisp,     mLeftIn,   scale, interp);
         applyMatrix(leftTipDisp,  mLeftTip,  scale, interp);
         applyMatrix(rightDisp,    mRightIn,  scale, interp);
         applyMatrix(rightTipDisp, mRightTip, scale, interp);
+        applyMatrix(charmLDisp,   mCharmL,   scale, interp);
+        applyMatrix(charmRDisp,   mCharmR,   scale, interp);
         applyMatrix(haloDisp,     mHalo,     scale, interp);
-        applyMatrix(charmsDisp,   mCharms,   scale, interp);
+        applyMatrix(fxLDisp,      mFxL,      scale, interp);
+        applyMatrix(fxRDisp,      mFxR,      scale, interp);
 
-        // Stream ONLY smooth target state parameters to Bedrock (client animates at 60/120 FPS!)
         syncBedrockState(
                 curAmpDeg, curSpeedDeg, curSweepDeg,
                 curSpreadDeg, curPitchDeg, curTipFlexDeg,
@@ -407,7 +428,6 @@ public final class ActiveWing {
                 );
                 anchor.getWorld().spawnParticle(Particle.DUST, pLoc, 1, 0.08, 0.08, 0.08, 0.0, dust);
                 if (!isMovingState && (tickCount % (effInt * 2) == 0)) {
-                    // Soft twinkling idle sparkle (matches animasi wings.mp4!)
                     anchor.getWorld().spawnParticle(Particle.END_ROD, pLoc, 1, 0.06, 0.08, 0.06, 0.005);
                 }
             }
@@ -431,7 +451,6 @@ public final class ActiveWing {
             float turnSwayDeg, float bobUnits, float charmDeg) {
         if (bedrockStand == null || !bedrockStand.isValid()) return;
 
-        // Compact, low-churn packet protocol: Bedrock interpolates smoothly at full 60/120 FPS!
         int[] p0 = {
                 clampInt(Math.round(ampDeg), -90, 90),
                 clampInt(Math.round(speedDeg / 4.0f), 10, 99),
@@ -464,31 +483,23 @@ public final class ActiveWing {
         lastStandPose[idx][2] = v[2];
     }
 
-    private static float rad(float deg) {
-        return (float) Math.toRadians(deg);
-    }
-
-    private static int clampInt(int v, int lo, int hi) {
-        return Math.max(lo, Math.min(hi, v));
-    }
-
-    private static EulerAngle eulerDeg(int[] d) {
-        return new EulerAngle(Math.toRadians(d[0]), Math.toRadians(d[1]), Math.toRadians(d[2]));
-    }
-
-    private static float angleDiff(float from, float to) {
-        return ((to - from + 540f) % 360f) - 180f;
-    }
+    private static float rad(float deg) { return (float) Math.toRadians(deg); }
+    private static int clampInt(int v, int lo, int hi) { return Math.max(lo, Math.min(hi, v)); }
+    private static EulerAngle eulerDeg(int[] d) { return new EulerAngle(Math.toRadians(d[0]), Math.toRadians(d[1]), Math.toRadians(d[2])); }
+    private static float angleDiff(float from, float to) { return ((to - from + 540f) % 360f) - 180f; }
 
     public void destroy() {
         removeSafe(leftDisp);
         removeSafe(leftTipDisp);
         removeSafe(rightDisp);
         removeSafe(rightTipDisp);
-        removeSafe(charmsDisp);
+        removeSafe(charmLDisp);
+        removeSafe(charmRDisp);
         removeSafe(haloDisp);
+        removeSafe(fxLDisp);
+        removeSafe(fxRDisp);
         removeSafe(bedrockStand);
-        leftDisp = leftTipDisp = rightDisp = rightTipDisp = charmsDisp = haloDisp = null;
+        leftDisp = leftTipDisp = rightDisp = rightTipDisp = charmLDisp = charmRDisp = haloDisp = fxLDisp = fxRDisp = null;
         bedrockStand = null;
     }
 
