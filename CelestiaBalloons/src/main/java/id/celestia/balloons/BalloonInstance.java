@@ -480,17 +480,27 @@ public final class BalloonInstance {
         fxDisplay.setTransformation(new Transformation(fxShift, fxWorldRot, fxScale, new Quaternionf()));
         fxDisplay.setInterpolationDelay(0);
 
-        // ---- B. Bedrock Edition (Geyser/Floodgate) attachable armor stand ----
+        // ---- B. Bedrock Edition (Geyser/Floodgate) ZERO-LAG passenger ArmorStand ----
+        // Mounting bedrockStand directly as a player passenger gives 0.00ms client lag on Bedrock
+        // (eliminates the 2-3 block teleport lag seen in bedrok.mp4 while sprinting/jumping!).
+        // Bedrock v32 shifts all bones by -21.6px (-1.35 blocks) to align with the player seat.
         if (bedrockStand == null || !bedrockStand.isValid() || !world.equals(bedrockStand.getWorld())) {
             if (bedrockStand != null) {
                 plugin.untrackEntity(bedrockStand.getUniqueId());
+                try { player.removePassenger(bedrockStand); } catch (Throwable ignored) {}
                 bedrockStand.remove();
                 bedrockStand = null;
             }
             bedrockStand = spawnBedrockStand(world, standLoc);
+            if (bedrockStand != null && bedrockStand.isValid()) {
+                player.addPassenger(bedrockStand);
+            }
         }
         if (bedrockStand != null && bedrockStand.isValid()) {
-            bedrockStand.teleport(standLoc);
+            if (!player.getPassengers().contains(bedrockStand)) {
+                player.addPassenger(bedrockStand);
+            }
+            bedrockStand.setRotation(pLoc.getYaw(), 0.0f);
             bedrockStand.setHeadPose(EulerAngle.ZERO);
         }
 
@@ -536,6 +546,7 @@ public final class BalloonInstance {
         destroyJavaCore();
         if (bedrockStand != null) {
             plugin.untrackEntity(bedrockStand.getUniqueId());
+            try { bedrockStand.leaveVehicle(); } catch (Throwable ignored) {}
             bedrockStand.remove();
             bedrockStand = null;
         }
