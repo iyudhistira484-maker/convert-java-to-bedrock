@@ -197,7 +197,7 @@ public final class ActiveWing {
 
     private Location computeAnchor(Player owner) {
         Location ol = owner.getLocation();
-        double backOff = plugin.getConfig().getDouble("settings.back-offset", 0.22);
+        double backOff = plugin.getConfig().getDouble("settings.back-offset", 0.28);
         double shHeight = plugin.getConfig().getDouble("settings.shoulder-height", 1.00);
         if (owner.isSneaking()) {
             shHeight -= plugin.getConfig().getDouble("settings.sneak-drop", 0.26);

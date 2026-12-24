@@ -1,6 +1,6 @@
 settings:
   global-scale: 1.75
-  back-offset: 0.22
+  back-offset: 0.28
   shoulder-height: 1.00
   sneak-drop: 0.26
   interpolation-duration: 0
