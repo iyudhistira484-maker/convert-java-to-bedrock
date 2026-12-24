@@ -1,14 +1,14 @@
 settings:
-  global-scale: 1.0
-  back-offset: 0.24
-  shoulder-height: 1.18
-  sneak-drop: 0.28
-  interpolation-duration: 2
-  teleport-duration: 2
-  velocity-lead: 0.42
+  global-scale: 1.75
+  back-offset: 0.22
+  shoulder-height: 1.00
+  sneak-drop: 0.26
+  interpolation-duration: 0
+  teleport-duration: 1
+  velocity-lead: 0.22
   hide-self-in-first-person: false
-  particles: true
-  particle-interval-ticks: 5
+  particles: false
+  particle-interval-ticks: 10
   require-per-wing-permission: false
 
 messages:
