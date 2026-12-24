@@ -210,7 +210,8 @@ public final class BalloonInstance {
                 hideSafe(viewer, bodyDisplay);
                 hideSafe(viewer, fxDisplay);
                 hideSafe(viewer, ropeDisplay);
-                hideSafe(viewer, leashMob);
+                // Show real curved flexible vanilla Lead to Bedrock viewers too! (v29 has no rigid stick cube)
+                showSafe(viewer, leashMob);
                 showSafe(viewer, bedrockStand);
             } else {
                 if (syncedJavaViewers.contains(id)) continue;
@@ -336,7 +337,10 @@ public final class BalloonInstance {
 
         Location knotLoc = new Location(world, posX, posY, posZ);
         Location leashLoc = new Location(world, posX, posY - 0.14, posZ);
-        Location standLoc = new Location(world, pLoc.getX(), pLoc.getY(), pLoc.getZ(), pLoc.getYaw(), 0.0f);
+        // Move Bedrock ArmorStand with the EXACT SAME spring-damper buoyancy position & yaw lag!
+        // In Bedrock v29 geo, balloon_body bottom sits at y=24px (1.50 blocks above ArmorStand feet).
+        float smoothYawDeg = (float) Math.toDegrees(smoothYawRad);
+        Location standLoc = new Location(world, posX, posY - 1.50, posZ, smoothYawDeg, 0.0f);
 
         // ---- A. Java Edition core entities ----
         boolean wantLeash = useLeashMode && !leashBlocked;

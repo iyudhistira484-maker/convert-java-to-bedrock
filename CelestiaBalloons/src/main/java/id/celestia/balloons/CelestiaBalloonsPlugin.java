@@ -111,7 +111,7 @@ public final class CelestiaBalloonsPlugin extends JavaPlugin implements Listener
             }
         }, 1L, 1L);
 
-        getLogger().info("CelestiaBalloons 1.2.0 enabled (Java ItemDisplay+Leash + Bedrock ArmorStand attachables)!");
+        getLogger().info("CelestiaBalloons 1.3.0 enabled (Java+Bedrock shared live curved Leash + spring physics)!");
     }
 
     @Override
