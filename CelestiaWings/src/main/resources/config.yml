@@ -1,0 +1,18 @@
+settings:
+  global-scale: 1.0
+  back-offset: 0.24
+  shoulder-height: 1.18
+  sneak-drop: 0.28
+  animation-interval-ticks: 1
+  hide-self-in-first-person: false
+  particles: true
+  particle-interval-ticks: 5
+  require-per-wing-permission: false
+
+messages:
+  prefix: "<#D89CFF>✦ <bold>ᴡɪɴɢꜱ</bold> <#888899>→ <white>"
+  equipped: "Sayap <#FFE07A><wing></#FFE07A> dipasang!"
+  removed: "Sayap dilepas."
+  not-found: "<#FF6B81>Sayap '<wing>' tidak ditemukan. Ketik /cwings list."
+  no-perm: "<#FF6B81>Kamu belum punya izin memakai sayap ini."
+  reloaded: "<#7CFF9E>Konfigurasi CelestiaWings di-reload."

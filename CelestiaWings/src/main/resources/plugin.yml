@@ -1,0 +1,21 @@
+name: CelestiaWings
+version: '${version}'
+main: net.celestiaearth.wings.CelestiaWingsPlugin
+api-version: '1.21'
+authors: [CelestiaNation]
+description: Articulated 4-bone animated pixel-art wings for Java (ItemDisplay) and Bedrock (Geyser ArmorStand pose bus).
+softdepend: [floodgate, UltraCosmetics]
+
+commands:
+  cwings:
+    description: Equip, toggle, or remove animated 3D Celestia wings.
+    aliases: [cwing, wings, celestiawings]
+    usage: /cwings <equip|toggle|remove|list|reload> [wing]
+
+permissions:
+  celestiawings.admin:
+    description: Full admin access to all CelestiaWings commands and wings.
+    default: op
+  celestiawings.use:
+    description: Allow using /cwings command.
+    default: true
