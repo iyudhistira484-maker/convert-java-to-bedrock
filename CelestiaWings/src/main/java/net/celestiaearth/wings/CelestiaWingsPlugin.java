@@ -36,7 +36,7 @@ public final class CelestiaWingsPlugin extends JavaPlugin implements Listener {
 
         tickTask = Bukkit.getScheduler().runTaskTimer(this, this::tickAll, 1L, 1L);
         getLogger().info("CelestiaWings v" + getPluginMeta().getVersion()
-                + " enabled with " + WingCatalog.all().size() + " smooth 6-bone articulated wings!");
+                + " enabled with " + WingCatalog.all().size() + " wings (idle hover/sway + run flap)!");
     }
 
     @Override

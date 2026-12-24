@@ -25,14 +25,15 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * CelestiaWings v1.1.0 Ultra-Smooth 6-Bone Dual-Renderer:
- *  - Java:    6-bone nested ItemDisplay rig (FIXED, interp=2, teleport=2, velocity lead)
- *             with asymmetric organic wing wave + delayed outer wingtip feather whip
- *             + turn-inertia sway + hovering halo + pendulum charms!
- *  - Bedrock: Invisible ArmorStand helmet wearing celestia_wing:<slug>
- *             streaming ONLY smooth motion state targets via Geyser's ArmorStand pose bus!
- *             The Bedrock resource pack runs a TRUE 60/120 FPS client-side q.delta_time
- *             C¹-continuous phase integrator with ZERO integer stair-stepping or packet lag!
+ * CelestiaWings v1.2.0 Ultra-Smooth 6-Bone Dual-Renderer:
+ *  - IDLE (diam): serene slow floating hover (~3.9s), subtle ±3% wing breath,
+ *                 independent ~1.4s pendulum charm/lantern sway + soft twinkling sparkles
+ *                 (exact match to animasi wings.mp4!).
+ *  - MOVE / RUN / FLY: smooth C¹ ease into full dramatic 6-bone wing flapping
+ *                      with delayed outer wingtip feather whip + velocity lead
+ *                      + turn-inertia sway!
+ *  - Position-delta speed tracking (dx/dz/dy per tick) so WASD walk/sprint works
+ *    reliably on BOTH Java & Bedrock/Floodgate players!
  *
  *  Pose-bus state channels (headPose = ZERO):
  *    bodyPose     (q.variant)        -> (ampDeg, speedDeg/4, sweepDeg)
@@ -65,16 +66,23 @@ public final class ActiveWing {
     private float smoothYaw;
     private float smoothSwayDeg = 0f;
     private float phaseDeg = 0f;
+    private float charmPhaseDeg = 0f;
 
-    // Smoothly interpolated motion parameters (exact match to Bedrock Molang defaults!)
-    private float curAmpDeg   = 13.0f;
-    private float curSpeedDeg = 112.0f;
-    private float curSweepDeg = 14.0f;
-    private float curSpreadDeg = 7.0f;
-    private float curPitchDeg = 2.0f;
-    private float curTipFlexDeg = 13.0f;
-    private float curBobAmp = 0.044f;   // Java blocks (maps 1:1 to Bedrock 0.7 units!)
-    private float curCharmDeg = 6.0f;
+    // Position delta tracking (Player.getVelocity() misses client-side WASD walk/sprint!)
+    private double prevX, prevY, prevZ;
+    private boolean hasPrevPos = false;
+
+    // Smoothly interpolated motion parameters (exact 1:1 match to Bedrock v16 Molang defaults!)
+    // IDLE matches animasi wings.mp4: serene slow bob + ±3% wing breath + ~1.4s lantern sway.
+    private float curAmpDeg     = 5.0f;
+    private float curSpeedDeg   = 92.0f;
+    private float curSweepDeg   = 10.0f;
+    private float curSpreadDeg  = 4.0f;
+    private float curPitchDeg   = 2.0f;
+    private float curTipFlexDeg = 4.0f;
+    private float curBobAmp     = 0.075f;  // Java blocks (maps 1:1 to Bedrock 1.2 units!)
+    private float curCharmDeg   = 11.0f;
+    private boolean isMovingState = false;
 
     private int tickCount = 0;
     private final Particle.DustOptions dust;
@@ -242,26 +250,50 @@ public final class ActiveWing {
         float targetSway = Math.max(-42f, Math.min(42f, yawDelta * 1.9f));
         smoothSwayDeg += (targetSway - smoothSwayDeg) * 0.22f;
 
-        Vector vel = owner.getVelocity();
-        double hSpeed = Math.hypot(vel.getX(), vel.getZ());
-        boolean onGround = !owner.isFlying() && Math.abs(vel.getY()) < 0.14 && !owner.isGliding();
+        // Position-delta tracking: Paper's Player.getVelocity() misses client WASD walk/sprint!
+        Location ol = owner.getLocation();
+        double dx = 0.0, dy = 0.0, dz = 0.0;
+        if (hasPrevPos) {
+            dx = ol.getX() - prevX;
+            dy = ol.getY() - prevY;
+            dz = ol.getZ() - prevZ;
+            if (dx * dx + dy * dy + dz * dz > 6.25) {
+                dx = dy = dz = 0.0; // ignore teleports
+            }
+        }
+        prevX = ol.getX();
+        prevY = ol.getY();
+        prevZ = ol.getZ();
+        hasPrevPos = true;
+
+        double hSpeed = Math.hypot(dx, dz);
+        boolean airborne = owner.isFlying() || owner.isGliding() || Math.abs(dy) > 0.14;
 
         float tgtAmp, tgtSpeed, tgtSweep, tgtSpread, tgtPitch, tgtTip, tgtBob, tgtCharm;
         if (owner.isGliding()) {
-            tgtAmp = 9f;   tgtSpeed = 225f; tgtSweep = 34f; tgtSpread = 22f; tgtPitch = 28f; tgtTip = 14f; tgtBob = 0.032f; tgtCharm = 8f;
-        } else if (owner.isFlying() || (!onGround && vel.getY() > 0.08)) {
-            tgtAmp = 38f;  tgtSpeed = 325f; tgtSweep = 20f; tgtSpread = 12f; tgtPitch = 10f; tgtTip = 28f; tgtBob = 0.068f; tgtCharm = 16f;
-        } else if (!onGround && vel.getY() < -0.18) {
-            tgtAmp = 18f;  tgtSpeed = 210f; tgtSweep = 26f; tgtSpread = 19f; tgtPitch = 6f;  tgtTip = 20f; tgtBob = 0.048f; tgtCharm = 12f;
-        } else if (owner.isSprinting()) {
-            tgtAmp = 30f;  tgtSpeed = 265f; tgtSweep = 24f; tgtSpread = 10f; tgtPitch = 15f; tgtTip = 24f; tgtBob = 0.056f; tgtCharm = 14f;
+            tgtAmp = 10f;  tgtSpeed = 225f; tgtSweep = 34f; tgtSpread = 22f; tgtPitch = 28f; tgtTip = 14f; tgtBob = 0.032f; tgtCharm = 8f;
+            isMovingState = true;
+        } else if (owner.isFlying() || (airborne && dy > 0.08)) {
+            tgtAmp = 38f;  tgtSpeed = 325f; tgtSweep = 22f; tgtSpread = 12f; tgtPitch = 10f; tgtTip = 28f; tgtBob = 0.068f; tgtCharm = 16f;
+            isMovingState = true;
+        } else if (airborne && dy < -0.18) {
+            tgtAmp = 20f;  tgtSpeed = 215f; tgtSweep = 26f; tgtSpread = 19f; tgtPitch = 6f;  tgtTip = 20f; tgtBob = 0.050f; tgtCharm = 12f;
+            isMovingState = true;
+        } else if (owner.isSprinting() || hSpeed > 0.24) {
+            // FULL energetic running wingbeats!
+            tgtAmp = 32f;  tgtSpeed = 275f; tgtSweep = 24f; tgtSpread = 10f; tgtPitch = 14f; tgtTip = 26f; tgtBob = 0.062f; tgtCharm = 16f;
+            isMovingState = true;
         } else if (owner.isSneaking()) {
-            tgtAmp = 7f;   tgtSpeed = 90f;  tgtSweep = 11f; tgtSpread = -3f; tgtPitch = 14f; tgtTip = 7f;  tgtBob = 0.022f; tgtCharm = 4f;
-        } else if (hSpeed > 0.06) {
-            tgtAmp = 22f;  tgtSpeed = 188f; tgtSweep = 18f; tgtSpread = 9f;  tgtPitch = 7f;  tgtTip = 18f; tgtBob = 0.048f; tgtCharm = 10f;
+            tgtAmp = 3f;   tgtSpeed = 75f;  tgtSweep = 8f;  tgtSpread = -3f; tgtPitch = 12f; tgtTip = 3f;  tgtBob = 0.038f; tgtCharm = 5f;
+            isMovingState = false;
+        } else if (hSpeed > 0.04) {
+            // Graceful walking wingbeats
+            tgtAmp = 18f;  tgtSpeed = 175f; tgtSweep = 16f; tgtSpread = 8f;  tgtPitch = 6f;  tgtTip = 15f; tgtBob = 0.050f; tgtCharm = 12f;
+            isMovingState = true;
         } else {
-            // Serene majestic breathing idle flap!
-            tgtAmp = 13f;  tgtSpeed = 112f; tgtSweep = 14f; tgtSpread = 7f;  tgtPitch = 2f;  tgtTip = 13f; tgtBob = 0.040f; tgtCharm = 6f;
+            // IDLE (diam) — matches animasi wings.mp4: slow ~3.9s hover float + ±3% breath + ~1.4s lantern sway!
+            tgtAmp = 5f;   tgtSpeed = 92f;  tgtSweep = 10f; tgtSpread = 4f;  tgtPitch = 2f;  tgtTip = 4f;  tgtBob = 0.075f; tgtCharm = 11f;
+            isMovingState = false;
         }
 
         // Smooth C¹ parameter transitions (zero snapping between idle/walk/sprint/fly/glide!)
@@ -274,23 +306,26 @@ public final class ActiveWing {
         curBobAmp     += (tgtBob - curBobAmp) * 0.14f;
         curCharmDeg   += (tgtCharm - curCharmDeg) * 0.14f;
 
-        // Integrate phase continuously at 20 ticks/sec (exact match to Bedrock v.phase += dt * v.speed!)
+        // Integrate wing phase & independent natural gravity pendulum charm phase (exact 1:1 to Bedrock v16!)
         phaseDeg = (phaseDeg + curSpeedDeg * 0.05f) % 36000.0f;
+        float cSpeed = Math.max(220.0f, Math.min(290.0f, curSpeedDeg));
+        charmPhaseDeg = (charmPhaseDeg + cSpeed * 0.05f) % 36000.0f;
         double pRad = Math.toRadians(phaseDeg);
+        double cpRad = Math.toRadians(charmPhaseDeg);
 
-        // Asymmetric organic stroke: gentle slower lift, lush sweeping downstroke!
+        // Asymmetric organic stroke: calm breathing at idle, lush sweeping downstroke when moving!
         float flapDeg  = (float) ((Math.sin(pRad) + 0.15 * Math.sin(2.0 * pRad - Math.toRadians(34.0))) * curAmpDeg);
-        float rollDeg  = (float) (Math.cos(pRad) * curAmpDeg * 0.18f);
+        float rollDeg  = (float) (Math.cos(pRad) * Math.max(2.2f, curAmpDeg * 0.20f));
         float tFlapDeg = (float) (Math.sin(pRad - Math.toRadians(42.0)) * curTipFlexDeg);
         float tRollDeg = (float) (Math.cos(pRad - Math.toRadians(42.0)) * curTipFlexDeg * 0.26f);
 
         float wingBob  = (float) (Math.sin(pRad - Math.toRadians(20.0)) * curBobAmp);
-        float haloBob  = (float) (Math.sin(pRad * 0.7 - Math.toRadians(30.0)) * curBobAmp * 1.25f);
+        float haloBob  = (float) (Math.sin(pRad * 0.7 - Math.toRadians(30.0)) * curBobAmp * 1.15f);
         float haloYaw  = (float) Math.sin(pRad * 0.45) * 9.0f;
         float haloRoll = (float) Math.sin(pRad * 0.35 - Math.toRadians(40.0)) * 4.0f;
-        float cPitch   = (float) Math.sin(pRad - Math.toRadians(65.0)) * curCharmDeg;
-        float cRoll    = (float) (Math.sin(pRad * 0.65 - Math.toRadians(50.0)) * curCharmDeg * 0.75f) + smoothSwayDeg * 0.45f;
-        float cBob     = (float) (Math.sin(pRad - Math.toRadians(55.0)) * curBobAmp * 0.55f);
+        float cPitch   = (float) Math.sin(cpRad - Math.toRadians(65.0)) * curCharmDeg;
+        float cRoll    = (float) (Math.sin(cpRad - Math.toRadians(50.0)) * curCharmDeg * 0.72f) + smoothSwayDeg * 0.45f;
+        float cBob     = (float) (Math.sin(cpRad - Math.toRadians(55.0)) * curBobAmp * 0.45f);
 
         // Convert to Java right-handed radians (compensate slightly for interp=2 amplitude attenuation)
         float jPitch = rad(curPitchDeg);
@@ -359,18 +394,23 @@ public final class ActiveWing {
         tickCount++;
         if (plugin.getConfig().getBoolean("settings.particles", true)) {
             int pInt = Math.max(2, plugin.getConfig().getInt("settings.particle-interval-ticks", 5));
-            if (tickCount % pInt == 0) {
+            int effInt = isMovingState ? Math.max(2, pInt - 2) : (pInt + 4);
+            if (tickCount % effInt == 0) {
                 double yawRad = Math.toRadians(smoothYaw);
                 double rightX = -Math.cos(yawRad);
                 double rightZ = -Math.sin(yawRad);
-                double spreadDist = 0.65 + (Math.random() * 0.45);
-                double side = (tickCount % (pInt * 2) == 0) ? 1.0 : -1.0;
+                double spreadDist = 0.55 + (Math.random() * 0.55);
+                double side = (tickCount % (effInt * 2) == 0) ? 1.0 : -1.0;
                 Location pLoc = anchor.clone().add(
                         rightX * spreadDist * side,
-                        (Math.random() - 0.35) * 0.75,
+                        (Math.random() - 0.35) * 0.72,
                         rightZ * spreadDist * side
                 );
                 anchor.getWorld().spawnParticle(Particle.DUST, pLoc, 1, 0.08, 0.08, 0.08, 0.0, dust);
+                if (!isMovingState && (tickCount % (effInt * 2) == 0)) {
+                    // Soft twinkling idle sparkle (matches animasi wings.mp4!)
+                    anchor.getWorld().spawnParticle(Particle.END_ROD, pLoc, 1, 0.06, 0.08, 0.06, 0.005);
+                }
             }
         }
         return true;
