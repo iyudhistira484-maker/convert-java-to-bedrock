@@ -336,7 +336,7 @@ public final class BalloonInstance {
         }
 
         Location knotLoc = new Location(world, posX, posY, posZ);
-        Location leashLoc = new Location(world, posX, posY - 0.14, posZ);
+        Location leashLoc = new Location(world, posX, posY + 0.04, posZ);
         // Move Bedrock ArmorStand with the EXACT SAME spring-damper buoyancy position & yaw lag!
         // In Bedrock v29 geo, balloon_body bottom sits at y=24px (1.50 blocks above ArmorStand feet).
         float smoothYawDeg = (float) Math.toDegrees(smoothYawRad);
@@ -361,7 +361,13 @@ public final class BalloonInstance {
                 leashMob = spawnLeashAnchor(world, leashLoc, player);
             }
             if (leashMob != null && leashMob.isValid()) {
-                if (!leashMob.isLeashed() || !player.equals(leashMob.getLeashHolder())) {
+                leashTicksAlive++;
+                // Re-send leash link at ticks 3 & 10 (workaround for Geyser #5123 dropping early link packets!)
+                if (leashTicksAlive == 3 || leashTicksAlive == 10 || !leashMob.isLeashed() || !player.equals(leashMob.getLeashHolder())) {
+                    try {
+                        leashMob.setLeashHolder(null);
+                    } catch (Throwable ignored) {
+                    }
                     leashMob.setLeashHolder(player);
                 }
                 leashMob.teleport(leashLoc);
@@ -497,6 +503,26 @@ public final class BalloonInstance {
             plugin.untrackEntity(bodyDisplay.getUniqueId());
             bodyDisplay.remove();
             bodyDisplay = null;
+        }
+        if (fxDisplay != null) {
+            plugin.untrackEntity(fxDisplay.getUniqueId());
+            fxDisplay.remove();
+            fxDisplay = null;
+        }
+        resetViewerCache();
+    }
+
+    public void destroy() {
+        destroyJavaCore();
+        if (bedrockStand != null) {
+            plugin.untrackEntity(bedrockStand.getUniqueId());
+            bedrockStand.remove();
+            bedrockStand = null;
+        }
+        resetViewerCache();
+    }
+}
+         bodyDisplay = null;
         }
         if (fxDisplay != null) {
             plugin.untrackEntity(fxDisplay.getUniqueId());
