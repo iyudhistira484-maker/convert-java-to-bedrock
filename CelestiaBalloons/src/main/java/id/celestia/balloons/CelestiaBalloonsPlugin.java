@@ -111,7 +111,7 @@ public final class CelestiaBalloonsPlugin extends JavaPlugin implements Listener
             }
         }, 1L, 1L);
 
-        getLogger().info("CelestiaBalloons 2.1.2 enabled (Java+Bedrock ItemDisplay parity + 28-bead exact-knot curved cord for Bedrock v36!)");
+        getLogger().info("CelestiaBalloons 2.1.3 enabled (Java 12-seg curved ItemDisplay rope + Bedrock 28-bead cord parity!)");
     }
 
     @Override

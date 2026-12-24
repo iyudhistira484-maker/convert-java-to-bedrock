@@ -35,6 +35,8 @@ public final class BalloonInstance {
     private final boolean useBedrockDisplayMode;
     private final boolean useLeashMode;
     private final int ropeCmd;
+    private final int javaSegCount;
+    private final float javaSag;
     private final int ropeSegCount;
     private final float ropeWidth;
     private final float ropeSag;
@@ -51,13 +53,14 @@ public final class BalloonInstance {
     private ItemDisplay bodyDisplay;
     private ItemDisplay fxDisplay;
 
-    // Java Edition native curved vanilla Lead anchor
+    // Java Edition rope: curved 12-segment ItemDisplay catenary by default (immune to mob-spawn blocks & 1.21.11 lead quirks!)
+    // Optional Chicken Lead only when config-version >= 5 AND rope.mode = "leash"
     private Chicken leashMob;
-    private ItemDisplay ropeDisplay; // Java fallback only if leash spawn is blocked
+    private ItemDisplay[] javaRopeSegs;
     private boolean leashBlocked = false;
     private int leashTicksAlive = 0;
 
-    // Bedrock Edition live physics catenary rope segments (5 chained ItemDisplays, pure yaw+pitch!)
+    // Bedrock Edition live physics catenary rope beads (28 zero-rotation ItemDisplays!)
     private ItemDisplay[] bedrockRopeSegs;
 
     // Legacy fallback ArmorStand (only when bedrock.mode = "armorstand")
@@ -81,13 +84,17 @@ public final class BalloonInstance {
         this.plugin = plugin;
         var cfg = plugin.getConfig();
         this.useBedrockDisplayMode = !cfg.getString("bedrock.mode", "display").equalsIgnoreCase("armorstand");
-        this.useLeashMode = !cfg.getString("rope.mode", "leash").equalsIgnoreCase("display");
+        int cfgVer = cfg.getInt("config-version", 1);
+        boolean freshCfg = cfgVer >= 4;
+        boolean freshJavaRope = cfgVer >= 5;
+        this.useLeashMode = freshJavaRope && cfg.getString("rope.mode", "display").equalsIgnoreCase("leash");
         this.ropeCmd = cfg.getInt("rope.custom-model-data", 50931);
-        boolean freshCfg = cfg.getInt("config-version", 1) >= 4;
+        this.javaSegCount = freshJavaRope ? Math.max(1, Math.min(20, cfg.getInt("rope.java-segments", 12))) : 12;
+        this.javaSag = freshJavaRope ? (float) Math.max(0.0, Math.min(1.2, cfg.getDouble("rope.java-sag", 0.34))) : 0.34f;
         this.ropeSegCount = freshCfg ? Math.max(12, Math.min(32, cfg.getInt("rope.bedrock-segments", 28))) : 28;
         this.ropeWidth = freshCfg ? (float) Math.max(0.5, Math.min(2.0, cfg.getDouble("rope.bedrock-width", 1.0))) : 1.0f;
         this.ropeSag = freshCfg ? (float) Math.max(0.0, Math.min(1.2, cfg.getDouble("rope.bedrock-sag", 0.38))) : 0.38f;
-        this.ropeThickness = (float) cfg.getDouble("rope.thickness", 0.20);
+        this.ropeThickness = freshJavaRope ? (float) Math.max(0.25, Math.min(2.0, cfg.getDouble("rope.thickness", 0.85))) : 0.85f;
         this.anchorH = freshCfg ? (float) cfg.getDouble("offset.anchor-height", 1.38) : 1.38f;
         this.anchorR = freshCfg ? (float) cfg.getDouble("offset.anchor-right", 0.28) : 0.28f;
         this.anchorB = freshCfg ? (float) cfg.getDouble("offset.anchor-back", 0.05) : 0.05f;
@@ -187,7 +194,14 @@ public final class BalloonInstance {
                 return null;
             }
             plugin.trackEntity(c.getUniqueId());
-            c.setLeashHolder(holder);
+            boolean leashed = c.setLeashHolder(holder);
+            if (!leashed || !c.isLeashed()) {
+                plugin.getLogger().warning("Leash holder attach failed in world " + world.getName() + " — falling back to curved ItemDisplay rope.");
+                plugin.untrackEntity(c.getUniqueId());
+                try { c.remove(); } catch (Throwable ignored) {}
+                leashBlocked = true;
+                return null;
+            }
             leashTicksAlive = 0;
             resetViewerCache();
             return c;
@@ -227,6 +241,38 @@ public final class BalloonInstance {
             return stand;
         } catch (Throwable ex) {
             return null;
+        }
+    }
+
+    private void ensureJavaRope(World world, Location loc) {
+        if (javaRopeSegs != null) {
+            boolean allOk = javaRopeSegs.length == javaSegCount;
+            if (allOk) {
+                for (ItemDisplay seg : javaRopeSegs) {
+                    if (seg == null || !seg.isValid() || !world.equals(seg.getWorld())) {
+                        allOk = false;
+                        break;
+                    }
+                }
+            }
+            if (allOk) return;
+            destroyJavaRope();
+        }
+        javaRopeSegs = new ItemDisplay[javaSegCount];
+        for (int i = 0; i < javaSegCount; i++) {
+            javaRopeSegs[i] = spawnPart(world, loc, ropeCmd, false);
+        }
+    }
+
+    private void destroyJavaRope() {
+        if (javaRopeSegs != null) {
+            for (ItemDisplay seg : javaRopeSegs) {
+                if (seg != null) {
+                    plugin.untrackEntity(seg.getUniqueId());
+                    seg.remove();
+                }
+            }
+            javaRopeSegs = null;
         }
     }
 
@@ -271,11 +317,13 @@ public final class BalloonInstance {
                 syncedJavaViewers.remove(id);
                 syncedBedrockViewers.add(id);
                 if (useBedrockDisplayMode) {
-                    // TRUE JAVA PARITY: Bedrock sees the EXACT same ItemDisplay body + fx + 5-seg live cord!
+                    // TRUE JAVA PARITY: Bedrock sees the EXACT same ItemDisplay body + fx + 28-bead live cord!
                     showSafe(viewer, bodyDisplay);
                     showSafe(viewer, fxDisplay);
                     hideSafe(viewer, leashMob);
-                    hideSafe(viewer, ropeDisplay);
+                    if (javaRopeSegs != null) {
+                        for (ItemDisplay seg : javaRopeSegs) hideSafe(viewer, seg);
+                    }
                     if (bedrockRopeSegs != null) {
                         for (ItemDisplay seg : bedrockRopeSegs) showSafe(viewer, seg);
                     }
@@ -283,8 +331,10 @@ public final class BalloonInstance {
                 } else {
                     hideSafe(viewer, bodyDisplay);
                     hideSafe(viewer, fxDisplay);
-                    hideSafe(viewer, ropeDisplay);
                     hideSafe(viewer, leashMob);
+                    if (javaRopeSegs != null) {
+                        for (ItemDisplay seg : javaRopeSegs) hideSafe(viewer, seg);
+                    }
                     if (bedrockRopeSegs != null) {
                         for (ItemDisplay seg : bedrockRopeSegs) hideSafe(viewer, seg);
                     }
@@ -296,8 +346,10 @@ public final class BalloonInstance {
                 syncedJavaViewers.add(id);
                 showSafe(viewer, bodyDisplay);
                 showSafe(viewer, fxDisplay);
-                showSafe(viewer, ropeDisplay);
                 showSafe(viewer, leashMob);
+                if (javaRopeSegs != null) {
+                    for (ItemDisplay seg : javaRopeSegs) showSafe(viewer, seg);
+                }
                 if (bedrockRopeSegs != null) {
                     for (ItemDisplay seg : bedrockRopeSegs) hideSafe(viewer, seg);
                 }
@@ -491,7 +543,7 @@ public final class BalloonInstance {
         fxDisplay.setTransformation(new Transformation(fxShift, fxTiltRot, fxScale, ID_Q));
         fxDisplay.setInterpolationDelay(0);
 
-        // ---- B. Java Edition native curved vanilla Chicken Lead ----
+        // ---- B. Java Edition rope: 12-segment curved ItemDisplay catenary (or optional Chicken Lead) ----
         boolean wantLeash = useLeashMode && !leashBlocked;
         if (wantLeash) {
             if (leashMob == null || !leashMob.isValid() || !world.equals(leashMob.getWorld())) {
@@ -507,28 +559,49 @@ public final class BalloonInstance {
                 leashTicksAlive++;
                 if (leashTicksAlive == 3 || leashTicksAlive == 10 || !leashMob.isLeashed() || !player.equals(leashMob.getLeashHolder())) {
                     try { leashMob.setLeashHolder(null); } catch (Throwable ignored) {}
-                    leashMob.setLeashHolder(player);
+                    if (!leashMob.setLeashHolder(player)) {
+                        plugin.untrackEntity(leashMob.getUniqueId());
+                        leashMob.remove();
+                        leashMob = null;
+                        leashBlocked = true;
+                        wantLeash = false;
+                    }
                 }
-                leashMob.teleport(leashLoc);
-                if (ropeDisplay != null) {
-                    plugin.untrackEntity(ropeDisplay.getUniqueId());
-                    ropeDisplay.remove();
-                    ropeDisplay = null;
+                if (wantLeash && leashMob != null) {
+                    leashMob.teleport(leashLoc);
+                    destroyJavaRope();
                 }
             } else {
                 wantLeash = false;
             }
         }
         if (!wantLeash) {
-            if (ropeDisplay == null || !ropeDisplay.isValid() || !world.equals(ropeDisplay.getWorld())) {
-                ropeDisplay = spawnPart(world, knotLoc, ropeCmd, false);
+            ensureJavaRope(world, new Location(world, ax, ay, az));
+            double endX = posX;
+            double endY = posY + 0.04;
+            double endZ = posZ;
+            double span = Math.sqrt((endX - ax) * (endX - ax) + (endY - ay) * (endY - ay) + (endZ - az) * (endZ - az));
+            double dynSag = Math.max(0.05, javaSag - Math.max(0.0, span - 2.3) * 0.20);
+            double prevX = ax, prevY = ay, prevZ = az;
+            for (int i = 1; i <= javaSegCount; i++) {
+                double t = (double) i / javaSegCount;
+                double drop = javaSegCount > 1 ? Math.sin(Math.PI * t) * dynSag : 0.0;
+                double nx = ax + (endX - ax) * t;
+                double ny = ay + (endY - ay) * t - drop;
+                double nz = az + (endZ - az) * t;
+
+                Vector3f segVec = new Vector3f((float) (nx - prevX), (float) (ny - prevY), (float) (nz - prevZ));
+                float segLen = Math.max(0.02f, segVec.length());
+                Quaternionf segRot = new Quaternionf().rotationTo(UP, new Vector3f(segVec).normalize());
+                float thick = (i % 2 == 0) ? ropeThickness : (ropeThickness * 0.992f);
+
+                ItemDisplay seg = javaRopeSegs[i - 1];
+                seg.teleport(new Location(world, (prevX + nx) * 0.5, (prevY + ny) * 0.5, (prevZ + nz) * 0.5));
+                seg.setTransformation(new Transformation(ZERO, segRot, new Vector3f(thick, segLen * 1.08f, thick), ID_Q));
+                seg.setInterpolationDelay(0);
+
+                prevX = nx; prevY = ny; prevZ = nz;
             }
-            Vector3f ropeVec = new Vector3f((float) (posX - ax), (float) (posY - ay), (float) (posZ - az));
-            float ropeLen = Math.max(0.05f, ropeVec.length());
-            Quaternionf ropeRot = new Quaternionf().rotationTo(UP, new Vector3f(ropeVec).normalize());
-            ropeDisplay.teleport(new Location(world, (ax + posX) * 0.5, (ay + posY) * 0.5, (az + posZ) * 0.5));
-            ropeDisplay.setTransformation(new Transformation(ZERO, ropeRot, new Vector3f(ropeThickness, ropeLen, ropeThickness), ID_Q));
-            ropeDisplay.setInterpolationDelay(0);
         }
 
         // ---- C. Bedrock Edition rope (22 zero-rotation dark catenary cord links!) ----
@@ -616,11 +689,7 @@ public final class BalloonInstance {
             leashMob.remove();
             leashMob = null;
         }
-        if (ropeDisplay != null) {
-            plugin.untrackEntity(ropeDisplay.getUniqueId());
-            ropeDisplay.remove();
-            ropeDisplay = null;
-        }
+        destroyJavaRope();
         if (bodyDisplay != null) {
             plugin.untrackEntity(bodyDisplay.getUniqueId());
             bodyDisplay.remove();
