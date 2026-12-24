@@ -27,11 +27,17 @@ import java.util.UUID;
 
 public final class BalloonInstance {
     private static final Vector3f UP = new Vector3f(0.0f, 1.0f, 0.0f);
+    private static final Vector3f ZERO = new Vector3f(0.0f, 0.0f, 0.0f);
+    private static final Quaternionf ID_Q = new Quaternionf();
 
     private final BalloonType type;
     private final CelestiaBalloonsPlugin plugin;
+    private final boolean useBedrockDisplayMode;
     private final boolean useLeashMode;
     private final int ropeCmd;
+    private final int ropeSegCount;
+    private final float ropeWidth;
+    private final float ropeSag;
     private final float ropeThickness;
     private final float anchorH, anchorR, anchorB;
     private final float balloonH, balloonR, balloonB;
@@ -41,22 +47,26 @@ public final class BalloonInstance {
     private final int interpTicks, teleportTicks;
     private final float viewRange;
 
-    // Java Edition visual layer (ItemDisplay + curved vanilla Chicken Lead)
+    // Shared real ItemDisplay balloon (visible to BOTH Java & Bedrock via GeyserDisplayEntity!)
     private ItemDisplay bodyDisplay;
     private ItemDisplay fxDisplay;
-    private ItemDisplay ropeDisplay; // fallback only if leash spawn is blocked or mode=display
+
+    // Java Edition native curved vanilla Lead anchor
     private Chicken leashMob;
+    private ItemDisplay ropeDisplay; // Java fallback only if leash spawn is blocked
     private boolean leashBlocked = false;
     private int leashTicksAlive = 0;
 
-    // Bedrock Edition (Geyser/Floodgate) visual layer (invisible ArmorStand helmet -> attachable!)
+    // Bedrock Edition live physics catenary rope segments (5 chained ItemDisplays, pure yaw+pitch!)
+    private ItemDisplay[] bedrockRopeSegs;
+
+    // Legacy fallback ArmorStand (only when bedrock.mode = "armorstand")
     private ArmorStand bedrockStand;
 
-    // Cached viewer visibility state so hideEntity/showEntity only runs on spawn/join
     private final Set<UUID> syncedJavaViewers = new HashSet<>();
     private final Set<UUID> syncedBedrockViewers = new HashSet<>();
 
-    // Spring-damper physics state for Java Edition floating balloon
+    // Spring-damper physics state (shared across Java & Bedrock!)
     private boolean hasPos = false;
     private double posX, posY, posZ;
     private double velX, velY, velZ;
@@ -70,8 +80,12 @@ public final class BalloonInstance {
         this.type = type;
         this.plugin = plugin;
         var cfg = plugin.getConfig();
+        this.useBedrockDisplayMode = !cfg.getString("bedrock.mode", "display").equalsIgnoreCase("armorstand");
         this.useLeashMode = !cfg.getString("rope.mode", "leash").equalsIgnoreCase("display");
         this.ropeCmd = cfg.getInt("rope.custom-model-data", 50931);
+        this.ropeSegCount = Math.max(2, Math.min(8, cfg.getInt("rope.bedrock-segments", 5)));
+        this.ropeWidth = (float) Math.max(0.15, Math.min(0.9, cfg.getDouble("rope.bedrock-width", 0.36)));
+        this.ropeSag = (float) Math.max(0.0, Math.min(1.2, cfg.getDouble("rope.bedrock-sag", 0.52)));
         this.ropeThickness = (float) cfg.getDouble("rope.thickness", 0.20);
         this.anchorH = (float) cfg.getDouble("offset.anchor-height", 1.32);
         this.anchorR = (float) cfg.getDouble("offset.anchor-right", 0.36);
@@ -152,8 +166,6 @@ public final class BalloonInstance {
                 ent.setRemoveWhenFarAway(true);
                 ent.setCanPickupItems(false);
                 ent.setAware(false);
-                // Shrink baby chicken to 0.0625 (~0.2px inside balloon knot) with invisible=false
-                // so Bedrock & Geyser ALWAYS render the real curved vanilla Lead string!
                 boolean scaledTiny = false;
                 try {
                     var scaleAttrType = Registry.ATTRIBUTE.get(NamespacedKey.minecraft("scale"));
@@ -208,14 +220,44 @@ public final class BalloonInstance {
                     ent.getEquipment().setHelmet(makeItem(type.iconCmd()), true);
                 }
             });
-            if (!stand.isValid()) {
-                return null;
-            }
+            if (!stand.isValid()) return null;
             plugin.trackEntity(stand.getUniqueId());
             resetViewerCache();
             return stand;
         } catch (Throwable ex) {
             return null;
+        }
+    }
+
+    private void ensureBedrockRope(World world, Location loc) {
+        if (bedrockRopeSegs != null) {
+            boolean allOk = bedrockRopeSegs.length == ropeSegCount;
+            if (allOk) {
+                for (ItemDisplay seg : bedrockRopeSegs) {
+                    if (seg == null || !seg.isValid() || !world.equals(seg.getWorld())) {
+                        allOk = false;
+                        break;
+                    }
+                }
+            }
+            if (allOk) return;
+            destroyBedrockRope();
+        }
+        bedrockRopeSegs = new ItemDisplay[ropeSegCount];
+        for (int i = 0; i < ropeSegCount; i++) {
+            bedrockRopeSegs[i] = spawnPart(world, loc, ropeCmd, false);
+        }
+    }
+
+    private void destroyBedrockRope() {
+        if (bedrockRopeSegs != null) {
+            for (ItemDisplay seg : bedrockRopeSegs) {
+                if (seg != null) {
+                    plugin.untrackEntity(seg.getUniqueId());
+                    seg.remove();
+                }
+            }
+            bedrockRopeSegs = null;
         }
     }
 
@@ -227,12 +269,26 @@ public final class BalloonInstance {
                 if (syncedBedrockViewers.contains(id)) continue;
                 syncedJavaViewers.remove(id);
                 syncedBedrockViewers.add(id);
-                hideSafe(viewer, bodyDisplay);
-                hideSafe(viewer, fxDisplay);
-                hideSafe(viewer, ropeDisplay);
-                // Bedrock v31 renders its own flexing 6-segment dark catenary cord anchored to shoulder
-                hideSafe(viewer, leashMob);
-                showSafe(viewer, bedrockStand);
+                if (useBedrockDisplayMode) {
+                    // TRUE JAVA PARITY: Bedrock sees the EXACT same ItemDisplay body + fx + 5-seg live cord!
+                    showSafe(viewer, bodyDisplay);
+                    showSafe(viewer, fxDisplay);
+                    hideSafe(viewer, leashMob);
+                    hideSafe(viewer, ropeDisplay);
+                    if (bedrockRopeSegs != null) {
+                        for (ItemDisplay seg : bedrockRopeSegs) showSafe(viewer, seg);
+                    }
+                    hideSafe(viewer, bedrockStand);
+                } else {
+                    hideSafe(viewer, bodyDisplay);
+                    hideSafe(viewer, fxDisplay);
+                    hideSafe(viewer, ropeDisplay);
+                    hideSafe(viewer, leashMob);
+                    if (bedrockRopeSegs != null) {
+                        for (ItemDisplay seg : bedrockRopeSegs) hideSafe(viewer, seg);
+                    }
+                    showSafe(viewer, bedrockStand);
+                }
             } else {
                 if (syncedJavaViewers.contains(id)) continue;
                 syncedBedrockViewers.remove(id);
@@ -241,6 +297,9 @@ public final class BalloonInstance {
                 showSafe(viewer, fxDisplay);
                 showSafe(viewer, ropeDisplay);
                 showSafe(viewer, leashMob);
+                if (bedrockRopeSegs != null) {
+                    for (ItemDisplay seg : bedrockRopeSegs) hideSafe(viewer, seg);
+                }
                 hideSafe(viewer, bedrockStand);
             }
         }
@@ -325,7 +384,7 @@ public final class BalloonInstance {
             }
         }
 
-        // Spring-damper buoyancy step
+        // Spring-damper buoyancy step (identical physics on Java & Bedrock!)
         velX = (velX + (tgtX - posX) * stiffness) * damping;
         velY = (velY + (tgtY - posY) * (stiffness * 0.85)) * damping;
         velZ = (velZ + (tgtZ - posZ) * stiffness) * damping;
@@ -355,68 +414,9 @@ public final class BalloonInstance {
             if (velY < 0) velY *= -0.2;
         }
 
-        Location knotLoc = new Location(world, posX, posY, posZ);
-        Location leashLoc = new Location(world, posX, posY + 0.04, posZ);
-        // Anchor Bedrock v31 ArmorStand at player feet with smoothly lagged yaw so the 6-segment
-        // curved string stays welded to the shoulder (0.00px gap at any sprint speed) while arcing smoothly!
-        float smoothYawDeg = (float) Math.toDegrees(smoothYawRad);
-        Location standLoc = new Location(world, pLoc.getX(), pLoc.getY(), pLoc.getZ(), smoothYawDeg, 0.0f);
-
-        // ---- A. Java Edition core entities ----
-        boolean wantLeash = useLeashMode && !leashBlocked;
-        if (!isCoreAlive(world)) {
-            destroyJavaCore();
-            bodyDisplay = spawnPart(world, knotLoc, type.bodyCmd(), type.emissive());
-            fxDisplay = spawnPart(world, knotLoc, type.fxCmd(), type.emissive());
-        }
-
-        if (wantLeash) {
-            if (leashMob == null || !leashMob.isValid() || !world.equals(leashMob.getWorld())) {
-                if (leashMob != null) {
-                    plugin.untrackEntity(leashMob.getUniqueId());
-                    try { leashMob.setLeashHolder(null); } catch (Throwable ignored) {}
-                    leashMob.remove();
-                    leashMob = null;
-                }
-                leashMob = spawnLeashAnchor(world, leashLoc, player);
-            }
-            if (leashMob != null && leashMob.isValid()) {
-                leashTicksAlive++;
-                // Re-send leash link at ticks 3 & 10 (workaround for Geyser #5123 dropping early link packets!)
-                if (leashTicksAlive == 3 || leashTicksAlive == 10 || !leashMob.isLeashed() || !player.equals(leashMob.getLeashHolder())) {
-                    try {
-                        leashMob.setLeashHolder(null);
-                    } catch (Throwable ignored) {
-                    }
-                    leashMob.setLeashHolder(player);
-                }
-                leashMob.teleport(leashLoc);
-                if (ropeDisplay != null) {
-                    plugin.untrackEntity(ropeDisplay.getUniqueId());
-                    ropeDisplay.remove();
-                    ropeDisplay = null;
-                }
-            } else {
-                wantLeash = false;
-            }
-        }
-
-        if (!wantLeash) {
-            double ax = pLoc.getX() + rightX * anchorR - fwdX * anchorB;
-            double ay = pLoc.getY() + anchorH;
-            double az = pLoc.getZ() + rightZ * anchorR - fwdZ * anchorB;
-            if (ropeDisplay == null || !ropeDisplay.isValid() || !world.equals(ropeDisplay.getWorld())) {
-                ropeDisplay = spawnPart(world, knotLoc, ropeCmd, false);
-            }
-            Vector3f ropeVec = new Vector3f((float) (posX - ax), (float) (posY - ay), (float) (posZ - az));
-            float ropeLen = Math.max(0.05f, ropeVec.length());
-            Quaternionf ropeRot = new Quaternionf().rotationTo(UP, new Vector3f(ropeVec).normalize());
-            ropeDisplay.teleport(new Location(world, (ax + posX) * 0.5, (ay + posY) * 0.5, (az + posZ) * 0.5));
-            ropeDisplay.setTransformation(new Transformation(
-                    new Vector3f(), ropeRot, new Vector3f(ropeThickness, ropeLen, ropeThickness), new Quaternionf()
-            ));
-            ropeDisplay.setInterpolationDelay(0);
-        }
+        double ax = pLoc.getX() + rightX * anchorR - fwdX * anchorB;
+        double ay = pLoc.getY() + anchorH;
+        double az = pLoc.getZ() + rightZ * anchorR - fwdZ * anchorB;
 
         // Fixed forward orientation + aerodynamic velocity tilt
         double lagX = tgtX - posX;
@@ -428,21 +428,31 @@ public final class BalloonInstance {
         double tiltRollDeg = clamp(lagRight * moveTiltDeg * 1.25, -24.0, 24.0) + Math.cos(phase * 0.62) * 4.5;
         double swayYawDeg = Math.sin(phase * 0.45) * 9.0;
 
-        float bodyYaw = (float) (-smoothYawRad + Math.toRadians(swayYawDeg));
+        // Put heading yaw on entity.yaw so GeyserDisplayEntity avoids gimbal lock / double-yaw!
+        float bodyYawDeg = (float) (Math.toDegrees(smoothYawRad) - swayYawDeg);
         float bodyPitch = (float) Math.toRadians(tiltPitchDeg);
         float bodyRoll = (float) Math.toRadians(tiltRollDeg);
-        Quaternionf bodyRot = new Quaternionf().rotateYXZ(bodyYaw, bodyPitch, bodyRoll);
+        Quaternionf tiltRot = new Quaternionf().rotateX(bodyPitch).rotateZ(bodyRoll);
+        Quaternionf fullBodyRot = new Quaternionf().rotateY((float) (-smoothYawRad + Math.toRadians(swayYawDeg))).mul(tiltRot);
+
+        Location knotLoc = new Location(world, posX, posY, posZ, bodyYawDeg, 0.0f);
+        Location leashLoc = new Location(world, posX, posY + 0.04, posZ);
+
+        // ---- A. Shared ItemDisplay balloon body + animated FX (Java + Bedrock!) ----
+        if (!isCoreAlive(world)) {
+            destroyJavaCore();
+            bodyDisplay = spawnPart(world, knotLoc, type.bodyCmd(), type.emissive());
+            fxDisplay = spawnPart(world, knotLoc, type.fxCmd(), type.emissive());
+        }
 
         bodyDisplay.teleport(knotLoc);
-        bodyDisplay.setTransformation(new Transformation(
-                new Vector3f(), bodyRot, new Vector3f(scale, scale, scale), new Quaternionf()
-        ));
+        bodyDisplay.setTransformation(new Transformation(ZERO, tiltRot, new Vector3f(scale, scale, scale), ID_Q));
         bodyDisplay.setInterpolationDelay(0);
 
         Vector3f rawPivot = type.fxPivot();
         Vector3f worldPivotOffset = new Vector3f(-rawPivot.x * scale, rawPivot.y * scale, -rawPivot.z * scale);
-        bodyRot.transform(worldPivotOffset);
-        Location fxLoc = new Location(world, posX + worldPivotOffset.x, posY + worldPivotOffset.y, posZ + worldPivotOffset.z);
+        fullBodyRot.transform(worldPivotOffset);
+        Location fxLoc = new Location(world, posX + worldPivotOffset.x, posY + worldPivotOffset.y, posZ + worldPivotOffset.z, bodyYawDeg, 0.0f);
 
         Quaternionf fxLocalRot = new Quaternionf();
         Vector3f fxScale = new Vector3f(scale, scale, scale);
@@ -475,36 +485,107 @@ public final class BalloonInstance {
                     .rotateZ((float) Math.toRadians(Math.cos(phase * 0.9) * 5.0));
         }
 
-        Quaternionf fxWorldRot = new Quaternionf(bodyRot).mul(fxLocalRot);
+        Quaternionf fxTiltRot = new Quaternionf(tiltRot).mul(fxLocalRot);
         fxDisplay.teleport(fxLoc);
-        fxDisplay.setTransformation(new Transformation(fxShift, fxWorldRot, fxScale, new Quaternionf()));
+        fxDisplay.setTransformation(new Transformation(fxShift, fxTiltRot, fxScale, ID_Q));
         fxDisplay.setInterpolationDelay(0);
 
-        // ---- B. Bedrock Edition (Geyser/Floodgate) ZERO-LAG passenger ArmorStand ----
-        // Mounting bedrockStand directly as a player passenger gives 0.00ms client lag on Bedrock
-        // (eliminates the 2-3 block teleport lag seen in bedrok.mp4 while sprinting/jumping!).
-        // Bedrock v32 shifts all bones by -21.6px (-1.35 blocks) to align with the player seat.
-        if (bedrockStand == null || !bedrockStand.isValid() || !world.equals(bedrockStand.getWorld())) {
+        // ---- B. Java Edition native curved vanilla Chicken Lead ----
+        boolean wantLeash = useLeashMode && !leashBlocked;
+        if (wantLeash) {
+            if (leashMob == null || !leashMob.isValid() || !world.equals(leashMob.getWorld())) {
+                if (leashMob != null) {
+                    plugin.untrackEntity(leashMob.getUniqueId());
+                    try { leashMob.setLeashHolder(null); } catch (Throwable ignored) {}
+                    leashMob.remove();
+                    leashMob = null;
+                }
+                leashMob = spawnLeashAnchor(world, leashLoc, player);
+            }
+            if (leashMob != null && leashMob.isValid()) {
+                leashTicksAlive++;
+                if (leashTicksAlive == 3 || leashTicksAlive == 10 || !leashMob.isLeashed() || !player.equals(leashMob.getLeashHolder())) {
+                    try { leashMob.setLeashHolder(null); } catch (Throwable ignored) {}
+                    leashMob.setLeashHolder(player);
+                }
+                leashMob.teleport(leashLoc);
+                if (ropeDisplay != null) {
+                    plugin.untrackEntity(ropeDisplay.getUniqueId());
+                    ropeDisplay.remove();
+                    ropeDisplay = null;
+                }
+            } else {
+                wantLeash = false;
+            }
+        }
+        if (!wantLeash) {
+            if (ropeDisplay == null || !ropeDisplay.isValid() || !world.equals(ropeDisplay.getWorld())) {
+                ropeDisplay = spawnPart(world, knotLoc, ropeCmd, false);
+            }
+            Vector3f ropeVec = new Vector3f((float) (posX - ax), (float) (posY - ay), (float) (posZ - az));
+            float ropeLen = Math.max(0.05f, ropeVec.length());
+            Quaternionf ropeRot = new Quaternionf().rotationTo(UP, new Vector3f(ropeVec).normalize());
+            ropeDisplay.teleport(new Location(world, (ax + posX) * 0.5, (ay + posY) * 0.5, (az + posZ) * 0.5));
+            ropeDisplay.setTransformation(new Transformation(ZERO, ropeRot, new Vector3f(ropeThickness, ropeLen, ropeThickness), ID_Q));
+            ropeDisplay.setInterpolationDelay(0);
+        }
+
+        // ---- C. Bedrock Edition rope (TRUE Java-parity 5-seg live physics catenary ItemDisplay cord!) ----
+        if (useBedrockDisplayMode) {
+            ensureBedrockRope(world, new Location(world, ax, ay, az));
+            double span = Math.sqrt((posX - ax) * (posX - ax) + (posY - ay) * (posY - ay) + (posZ - az) * (posZ - az));
+            // Sags smoothly when standing, pulls taut when sprinting!
+            double dynSag = Math.max(0.04, ropeSag - Math.max(0.0, span - 2.3) * 0.22);
+            double prevX = ax, prevY = ay, prevZ = az;
+            for (int i = 1; i <= ropeSegCount; i++) {
+                double t = (double) i / ropeSegCount;
+                double drop = Math.sin(Math.PI * t) * dynSag;
+                double nx = ax + (posX - ax) * t;
+                double ny = ay + (posY - ay) * t - drop;
+                double nz = az + (posZ - az) * t;
+
+                double dx = nx - prevX, dy = ny - prevY, dz = nz - prevZ;
+                double segLen = Math.max(0.05, Math.sqrt(dx * dx + dy * dy + dz * dz));
+                double horiz = Math.hypot(dx, dz);
+                // Pure 1-axis X pitch + world Y yaw (ZERO multi-axis skew in GeyserDisplayEntity!)
+                float segYaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+                float segPitch = (float) Math.toDegrees(Math.atan2(horiz, Math.max(0.001, dy)));
+
+                ItemDisplay seg = bedrockRopeSegs[i - 1];
+                seg.teleport(new Location(world, prevX, prevY, prevZ, segYaw, segPitch));
+                seg.setTransformation(new Transformation(ZERO, ID_Q, new Vector3f(ropeWidth, (float) (segLen + 0.05), ropeWidth), ID_Q));
+                seg.setInterpolationDelay(0);
+
+                prevX = nx; prevY = ny; prevZ = nz;
+            }
             if (bedrockStand != null) {
                 plugin.untrackEntity(bedrockStand.getUniqueId());
-                try { player.removePassenger(bedrockStand); } catch (Throwable ignored) {}
+                try { bedrockStand.leaveVehicle(); } catch (Throwable ignored) {}
                 bedrockStand.remove();
                 bedrockStand = null;
             }
-            bedrockStand = spawnBedrockStand(world, standLoc);
+        } else {
+            destroyBedrockRope();
+            Location standLoc = new Location(world, pLoc.getX(), pLoc.getY(), pLoc.getZ(), pLoc.getYaw(), 0.0f);
+            if (bedrockStand == null || !bedrockStand.isValid() || !world.equals(bedrockStand.getWorld())) {
+                if (bedrockStand != null) {
+                    plugin.untrackEntity(bedrockStand.getUniqueId());
+                    try { player.removePassenger(bedrockStand); } catch (Throwable ignored) {}
+                    bedrockStand.remove();
+                    bedrockStand = null;
+                }
+                bedrockStand = spawnBedrockStand(world, standLoc);
+                if (bedrockStand != null && bedrockStand.isValid()) {
+                    player.addPassenger(bedrockStand);
+                }
+            }
             if (bedrockStand != null && bedrockStand.isValid()) {
-                player.addPassenger(bedrockStand);
+                if (!player.getPassengers().contains(bedrockStand)) player.addPassenger(bedrockStand);
+                bedrockStand.setRotation(pLoc.getYaw(), 0.0f);
+                bedrockStand.setHeadPose(EulerAngle.ZERO);
             }
-        }
-        if (bedrockStand != null && bedrockStand.isValid()) {
-            if (!player.getPassengers().contains(bedrockStand)) {
-                player.addPassenger(bedrockStand);
-            }
-            bedrockStand.setRotation(pLoc.getYaw(), 0.0f);
-            bedrockStand.setHeadPose(EulerAngle.ZERO);
         }
 
-        // ---- C. Per-viewer isolation (Java sees ItemDisplay+Lead, Bedrock sees ArmorStand attachable!) ----
         syncVisibility();
     }
 
@@ -544,6 +625,7 @@ public final class BalloonInstance {
 
     public void destroy() {
         destroyJavaCore();
+        destroyBedrockRope();
         if (bedrockStand != null) {
             plugin.untrackEntity(bedrockStand.getUniqueId());
             try { bedrockStand.leaveVehicle(); } catch (Throwable ignored) {}

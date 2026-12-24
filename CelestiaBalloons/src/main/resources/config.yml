@@ -1,27 +1,32 @@
-# CelestiaBalloons 1.1.0 Configuration
-# Flexible vanilla Leash rope + spring-damper floating buoyancy physics + fixed forward facing!
+# CelestiaBalloons 2.0.0 Configuration
+# TRUE 1:1 JAVA + BEDROCK PARITY (via GeyserDisplayEntity 1.0.15-sd1 + Bedrock RP v33!)
+# Both Java & Bedrock render the EXACT same floating ItemDisplay balloon + animated FX part!
+
+bedrock:
+  # "display" = TRUE Java parity (same ItemDisplay physics + animated FX + 5-segment live catenary cord via GeyserDisplayEntity!)
+  # "armorstand" = legacy fallback if GeyserDisplayEntity is not installed on Velocity
+  mode: display
 
 rope:
-  # "leash" = real curved flexible Minecraft Lead (0ms lag on sprint, never breaks/floats!)
-  # "display" = fallback thin ItemDisplay rope
+  # Java rope mode: "leash" = native curved vanilla Chicken Lead (recommended!)
   mode: leash
   custom-model-data: 50931
+  # Bedrock 5-segment live physics catenary ItemDisplay cord (0.36 * 0.9px = 0.32px thin braided cord!)
+  bedrock-segments: 5
+  bedrock-width: 0.36
+  bedrock-sag: 0.52
   thickness: 0.20
 
 offset:
-  # Right shoulder anchor (used only in fallback "display" mode)
   anchor-height: 1.32
   anchor-right: 0.36
   anchor-back: 0.08
-  # Balloon knot floating cleanly ABOVE player head & nametag with long graceful string (~2.5 blocks)
   balloon-height: 3.45
   balloon-right: 0.92
   balloon-back: 0.72
-  # Visual scale for body + fx ItemDisplays
   scale: 0.96
 
 physics:
-  # Soft spring-damper buoyancy -> swings naturally when turning, running & stopping!
   spring-stiffness: 0.14
   spring-damping: 0.72
   max-distance: 4.8
@@ -30,7 +35,6 @@ animation:
   bob-amplitude: 0.13
   sway-amplitude: 0.16
   move-tilt-degrees: 26.0
-  # Display smoothing ticks (1-2 = silky smooth with zero lag behind leash!)
   interpolation-ticks: 2
   teleport-ticks: 2
   view-range: 0.9
