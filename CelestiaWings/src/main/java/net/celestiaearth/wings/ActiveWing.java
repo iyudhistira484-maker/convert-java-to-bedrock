@@ -72,16 +72,16 @@ public final class ActiveWing {
     private double prevX, prevY, prevZ;
     private boolean hasPrevPos = false;
 
-    // Smoothly interpolated motion parameters (exact 1:1 match to Bedrock v16 Molang defaults!)
-    // IDLE matches animasi wings.mp4: serene slow bob + ±3% wing breath + ~1.4s lantern sway.
-    private float curAmpDeg     = 5.0f;
+    // Smoothly interpolated motion parameters (exact 1:1 match to Bedrock v17 Molang defaults!)
+    // IDLE matches animasi wings.mp4: calm vertical hover + subtle symmetrical breath, ZERO wobble!
+    private float curAmpDeg     = 3.5f;
     private float curSpeedDeg   = 92.0f;
     private float curSweepDeg   = 10.0f;
     private float curSpreadDeg  = 4.0f;
     private float curPitchDeg   = 2.0f;
-    private float curTipFlexDeg = 4.0f;
-    private float curBobAmp     = 0.075f;  // Java blocks (maps 1:1 to Bedrock 1.2 units!)
-    private float curCharmDeg   = 11.0f;
+    private float curTipFlexDeg = 3.0f;
+    private float curBobAmp     = 0.069f;  // Java blocks (maps 1:1 to Bedrock 1.1 units!)
+    private float curCharmDeg   = 4.0f;
     private boolean isMovingState = false;
 
     private int tickCount = 0;
@@ -271,28 +271,28 @@ public final class ActiveWing {
 
         float tgtAmp, tgtSpeed, tgtSweep, tgtSpread, tgtPitch, tgtTip, tgtBob, tgtCharm;
         if (owner.isGliding()) {
-            tgtAmp = 10f;  tgtSpeed = 225f; tgtSweep = 34f; tgtSpread = 22f; tgtPitch = 28f; tgtTip = 14f; tgtBob = 0.032f; tgtCharm = 8f;
+            tgtAmp = 9f;   tgtSpeed = 215f; tgtSweep = 34f; tgtSpread = 22f; tgtPitch = 26f; tgtTip = 12f; tgtBob = 0.025f; tgtCharm = 6f;
             isMovingState = true;
         } else if (owner.isFlying() || (airborne && dy > 0.08)) {
-            tgtAmp = 38f;  tgtSpeed = 325f; tgtSweep = 22f; tgtSpread = 12f; tgtPitch = 10f; tgtTip = 28f; tgtBob = 0.068f; tgtCharm = 16f;
+            tgtAmp = 36f;  tgtSpeed = 305f; tgtSweep = 22f; tgtSpread = 12f; tgtPitch = 10f; tgtTip = 24f; tgtBob = 0.056f; tgtCharm = 12f;
             isMovingState = true;
         } else if (airborne && dy < -0.18) {
-            tgtAmp = 20f;  tgtSpeed = 215f; tgtSweep = 26f; tgtSpread = 19f; tgtPitch = 6f;  tgtTip = 20f; tgtBob = 0.050f; tgtCharm = 12f;
+            tgtAmp = 18f;  tgtSpeed = 200f; tgtSweep = 26f; tgtSpread = 18f; tgtPitch = 6f;  tgtTip = 16f; tgtBob = 0.044f; tgtCharm = 8f;
             isMovingState = true;
         } else if (owner.isSprinting() || hSpeed > 0.24) {
-            // FULL energetic running wingbeats!
-            tgtAmp = 32f;  tgtSpeed = 275f; tgtSweep = 24f; tgtSpread = 10f; tgtPitch = 14f; tgtTip = 26f; tgtBob = 0.062f; tgtCharm = 16f;
+            // FULL crisp symmetrical running wingbeats (zero wobble!)
+            tgtAmp = 28f;  tgtSpeed = 250f; tgtSweep = 24f; tgtSpread = 10f; tgtPitch = 13f; tgtTip = 20f; tgtBob = 0.050f; tgtCharm = 10f;
             isMovingState = true;
         } else if (owner.isSneaking()) {
-            tgtAmp = 3f;   tgtSpeed = 75f;  tgtSweep = 8f;  tgtSpread = -3f; tgtPitch = 12f; tgtTip = 3f;  tgtBob = 0.038f; tgtCharm = 5f;
+            tgtAmp = 2f;   tgtSpeed = 75f;  tgtSweep = 8f;  tgtSpread = -3f; tgtPitch = 12f; tgtTip = 2f;  tgtBob = 0.032f; tgtCharm = 2f;
             isMovingState = false;
         } else if (hSpeed > 0.04) {
             // Graceful walking wingbeats
-            tgtAmp = 18f;  tgtSpeed = 175f; tgtSweep = 16f; tgtSpread = 8f;  tgtPitch = 6f;  tgtTip = 15f; tgtBob = 0.050f; tgtCharm = 12f;
+            tgtAmp = 16f;  tgtSpeed = 168f; tgtSweep = 16f; tgtSpread = 8f;  tgtPitch = 6f;  tgtTip = 12f; tgtBob = 0.044f; tgtCharm = 6f;
             isMovingState = true;
         } else {
-            // IDLE (diam) — matches animasi wings.mp4: slow ~3.9s hover float + ±3% breath + ~1.4s lantern sway!
-            tgtAmp = 5f;   tgtSpeed = 92f;  tgtSweep = 10f; tgtSpread = 4f;  tgtPitch = 2f;  tgtTip = 4f;  tgtBob = 0.075f; tgtCharm = 11f;
+            // IDLE (diam) — matches animasi wings.mp4: calm ~3.9s hover + tiny ±3% symmetrical breath, ZERO wobble!
+            tgtAmp = 3.5f; tgtSpeed = 92f;  tgtSweep = 10f; tgtSpread = 4f;  tgtPitch = 2f;  tgtTip = 3f;  tgtBob = 0.069f; tgtCharm = 4f;
             isMovingState = false;
         }
 
@@ -306,26 +306,25 @@ public final class ActiveWing {
         curBobAmp     += (tgtBob - curBobAmp) * 0.14f;
         curCharmDeg   += (tgtCharm - curCharmDeg) * 0.14f;
 
-        // Integrate wing phase & independent natural gravity pendulum charm phase (exact 1:1 to Bedrock v16!)
+        // Single clean phase accumulator -> synchronized calm hover, ZERO beat-frequency wobbling!
         phaseDeg = (phaseDeg + curSpeedDeg * 0.05f) % 36000.0f;
-        float cSpeed = Math.max(220.0f, Math.min(290.0f, curSpeedDeg));
-        charmPhaseDeg = (charmPhaseDeg + cSpeed * 0.05f) % 36000.0f;
+        charmPhaseDeg = phaseDeg;
         double pRad = Math.toRadians(phaseDeg);
-        double cpRad = Math.toRadians(charmPhaseDeg);
 
-        // Asymmetric organic stroke: calm breathing at idle, lush sweeping downstroke when moving!
-        float flapDeg  = (float) ((Math.sin(pRad) + 0.15 * Math.sin(2.0 * pRad - Math.toRadians(34.0))) * curAmpDeg);
-        float rollDeg  = (float) (Math.cos(pRad) * Math.max(2.2f, curAmpDeg * 0.20f));
-        float tFlapDeg = (float) (Math.sin(pRad - Math.toRadians(42.0)) * curTipFlexDeg);
-        float tRollDeg = (float) (Math.cos(pRad - Math.toRadians(42.0)) * curTipFlexDeg * 0.26f);
+        // Pure symmetrical wing sweep + subtle tip trail (minimal roll so wings NEVER rock diagonally!)
+        float flapDeg  = (float) ((Math.sin(pRad) + 0.10 * Math.sin(2.0 * pRad - Math.toRadians(32.0))) * curAmpDeg);
+        float rollDeg  = (float) (Math.cos(pRad) * (curAmpDeg * 0.10f));
+        float tFlapDeg = (float) (Math.sin(pRad - Math.toRadians(38.0)) * curTipFlexDeg);
+        float tRollDeg = (float) (Math.cos(pRad - Math.toRadians(38.0)) * (curTipFlexDeg * 0.10f));
 
-        float wingBob  = (float) (Math.sin(pRad - Math.toRadians(20.0)) * curBobAmp);
-        float haloBob  = (float) (Math.sin(pRad * 0.7 - Math.toRadians(30.0)) * curBobAmp * 1.15f);
-        float haloYaw  = (float) Math.sin(pRad * 0.45) * 9.0f;
-        float haloRoll = (float) Math.sin(pRad * 0.35 - Math.toRadians(40.0)) * 4.0f;
-        float cPitch   = (float) Math.sin(cpRad - Math.toRadians(65.0)) * curCharmDeg;
-        float cRoll    = (float) (Math.sin(cpRad - Math.toRadians(50.0)) * curCharmDeg * 0.72f) + smoothSwayDeg * 0.45f;
-        float cBob     = (float) (Math.sin(cpRad - Math.toRadians(55.0)) * curBobAmp * 0.45f);
+        float wingBob  = (float) (Math.sin(pRad) * curBobAmp);
+        float haloBob  = (float) (Math.sin(pRad - Math.toRadians(22.0)) * curBobAmp * 0.45f);
+        float haloYaw  = (float) Math.sin(pRad * 0.5) * 4.0f;
+        float haloRoll = 0.0f;
+        // Charms gently breathe front-back (NO sideways left-right wobbling except real turn inertia!)
+        float cPitch   = (float) Math.sin(pRad - Math.toRadians(45.0)) * curCharmDeg;
+        float cRoll    = smoothSwayDeg * 0.35f;
+        float cBob     = (float) (Math.sin(pRad - Math.toRadians(35.0)) * curBobAmp * 0.30f);
 
         // Convert to Java right-handed radians (compensate slightly for interp=2 amplitude attenuation)
         float jPitch = rad(curPitchDeg);
