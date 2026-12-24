@@ -1,26 +1,32 @@
-# CelestiaPets v1.0.0 — Articulated 3D Animated Companion Pets
-# Java players see the 4-bone ItemDisplay rig (body + head + ears/wings/gills + tail/halo)
-# with smooth 60fps client-side interpolation.
-# Bedrock players (via Floodgate) automatically see the 3D Bedrock attachable ArmorStand rig
-# with bobbing, hopping, turning, happy spin, particles, and sounds.
+# CelestiaPets v1.3.0 — Articulated 3D Animated Companion Pets (Fluid Wolf-Leash AI)
+# Java players see the 6-bone ItemDisplay rig (body + head + ears/wings/gills + tail/halo + leg_a + leg_b)
+# Bedrock players (via Floodgate) automatically see the 64x64 3D Bedrock attachable ArmorStand rig.
 
 settings:
-  # Global scale multiplier for all pets (0.85 = cute chibi companion size)
+  # Global scale multiplier for all pets (0.92 = cute chibi companion size)
   global-scale: 0.92
-  # Follow offset relative to owner (right, up, back)
-  follow-right: 1.25
-  follow-back: 0.25
-  # Distance above which the pet smoothly teleports back to the owner
-  teleport-distance: 18.0
+  # Natural leash follow AI (no crazy orbiting when you move your mouse!)
+  follow-radius: 1.55
+  stop-radius: 2.05
+  push-radius: 1.05
+  # Initial spawn offset beside owner
+  follow-right: 1.35
+  follow-back: 0.35
+  # Distance above which the pet teleports back beside the owner
+  teleport-distance: 16.0
+  # Snap ground pets smoothly onto terrain/slopes/stairs
+  snap-to-ground: true
+  # Model yaw offset for ItemDisplay FIXED (0.0 = model north/-Z faces travel direction!)
+  yaw-offset: 0.0
   # Save & automatically re-spawn active pets on rejoin / world change
   persist-active-pets: true
-  # Show floating nameplate above pet
+  # Show sleek floating mini-nameplate above pet
   show-nameplate: true
   # Also allow permission fallback ultracosmetics.pets.<pet> (zero LuckPerms migration!)
   accept-ultracosmetics-permissions: true
   # Play ambient themed particles (hearts, sparkles, petals, honey, etc.)
   ambient-particles: true
-  # Tick interval for animation matrix updates (2 = buttery smooth w/ interpolation=3)
-  animation-interval-ticks: 2
+  # Tick interval (1 = 20Hz ultra-fluid motion, 2 = lighter 10Hz)
+  animation-interval-ticks: 1
   # Format for floating pet nameplate (MiniMessage)
   nameplate-format: "<#FF9EC4>✦ <white><owner>'s <#FFE07A><pet> <#FF9EC4>✦"
