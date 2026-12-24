@@ -111,7 +111,7 @@ public final class CelestiaBalloonsPlugin extends JavaPlugin implements Listener
             }
         }, 1L, 1L);
 
-        getLogger().info("CelestiaBalloons 1.4.0 enabled (Java+Bedrock visible curved Lead via 0.0625-scale anchor)!");
+        getLogger().info("CelestiaBalloons 1.5.0 enabled (Java curved vanilla Lead + Bedrock v31 flexing catenary string)!");
     }
 
     @Override
