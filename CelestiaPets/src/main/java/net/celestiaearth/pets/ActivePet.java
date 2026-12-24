@@ -139,18 +139,18 @@ public final class ActivePet {
             );
             raw = raw.replace("<owner>", ownerName).replace("<pet>", spec.displayName());
             Component title = MM.deserialize(raw);
-            double labelY = spec.hoverHeight() + 1.18 * effectiveScale();
+            double labelY = spec.hoverHeight() + 1.15 * effectiveScale();
             nameplate = world.spawn(currentPos.clone().add(0, labelY, 0), TextDisplay.class, td -> {
                 td.setPersistent(false);
                 td.setBillboard(Display.Billboard.CENTER);
-                td.setBackgroundColor(Color.fromARGB(95, 16, 18, 28));
+                td.setBackgroundColor(Color.fromARGB(65, 12, 14, 22));
                 td.setShadowed(true);
                 td.setSeeThrough(false);
                 td.setTeleportDuration(2);
-                td.setViewRange(0.45f);
+                td.setViewRange(0.35f);
                 td.text(title);
                 Transformation tr = td.getTransformation();
-                tr.getScale().set(0.72f, 0.72f, 0.72f);
+                tr.getScale().set(0.36f, 0.36f, 0.36f);
                 td.setTransformation(tr);
             });
         }
@@ -226,8 +226,8 @@ public final class ActivePet {
         double fwdZ = Math.cos(yawRad);
         double rightX = -fwdZ;
         double rightZ = fwdX;
-        double offR = plugin.getConfig().getDouble("settings.follow-right", 1.05);
-        double offB = plugin.getConfig().getDouble("settings.follow-back", 0.75);
+        double offR = plugin.getConfig().getDouble("settings.follow-right", 1.25);
+        double offB = plugin.getConfig().getDouble("settings.follow-back", 0.25);
         return new Location(
                 ol.getWorld(),
                 ol.getX() + rightX * offR - fwdX * offB,
@@ -344,7 +344,7 @@ public final class ActivePet {
         }
 
         if (nameplate != null && nameplate.isValid()) {
-            nameplate.teleport(base.clone().add(0, bobY + 1.18 * effectiveScale(), 0));
+            nameplate.teleport(base.clone().add(0, bobY + 1.15 * effectiveScale(), 0));
         }
     }
 

@@ -8,8 +8,8 @@ settings:
   # Global scale multiplier for all pets (0.85 = cute chibi companion size)
   global-scale: 0.92
   # Follow offset relative to owner (right, up, back)
-  follow-right: 1.05
-  follow-back: 0.75
+  follow-right: 1.25
+  follow-back: 0.25
   # Distance above which the pet smoothly teleports back to the owner
   teleport-distance: 18.0
   # Save & automatically re-spawn active pets on rejoin / world change
