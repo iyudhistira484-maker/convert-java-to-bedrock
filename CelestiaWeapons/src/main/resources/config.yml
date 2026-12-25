@@ -1,0 +1,67 @@
+# CelestiaWeapons 1.0.0 — Fantasy Animated Hybrid Weapons
+# Pair with:
+#   - Java 1.21.11 RP: Celestia-Weapons-Java-v1.zip (add in ForcePack)
+#   - Bedrock RP: Celestia-Weapons-Bedrock-v1.mcpack (plugins/Geyser-Spigot/packs/)
+#   - Geyser item mapping: celestia_weapons_v2_ITEMS.json (plugins/Geyser-Spigot/custom_mappings/)
+
+weapons:
+  frostflame_katana:
+    enabled: true
+    display-name: "&b&lꜰʀᴏꜱᴛꜰʟᴀᴍᴇ ᴋᴀᴛᴀɴᴀ"
+    material: IRON_SWORD
+    custom-model-data: 60001
+    # Base IRON_SWORD attack damage is +3 (player base 1 -> 4). Adding +5.0 makes total 9.0 Attack Damage!
+    bonus-attack-damage: 5.0
+    # Base sword attack speed is 1.6. Adding +0.4 makes swift katana speed 2.0!
+    bonus-attack-speed: 0.4
+    unbreakable: true
+    enchant-glint: true
+    lore:
+      - "&8ꜰᴀɴᴛᴀꜱʏ ᴀɴɪᴍᴀᴛᴇᴅ ᴡᴇᴀᴘᴏɴ"
+      - ""
+      - "&d✦ &7ᴇꜰꜰᴇᴋ: &bʙʟᴜᴇ ꜱᴏᴜʟ-ꜰʟᴀᴍᴇ ᴀᴜʀᴀ"
+      - "&b⚔ &7ꜱᴇʀᴀɴɢᴀɴ: &fꜰʀᴏꜱᴛꜰʟᴀᴍᴇ ꜱʟᴀꜱʜ &8(&b+3.5 ᴅᴍɢ + ꜱʟᴏᴡ&8)"
+      - "&e✦ &7ᴋʟɪᴋ ᴋᴀɴᴀɴ: &bꜰʀᴏꜱᴛꜰʟᴀᴍᴇ ɴᴏᴠᴀ"
+      - ""
+      - "&8ᴄᴇʟᴇꜱᴛɪᴀ ᴡᴇᴀᴘᴏɴꜱ ᴠ1"
+
+aura:
+  enabled: true
+  # Interval in server ticks between ambient blue soul-flame bursts along the held blade (4 ticks = 5x/sec, super light!)
+  interval-ticks: 4
+  # Radius to send particles to nearby players (Java & Bedrock via Geyser)
+  view-radius: 24.0
+  flame-particles: 2
+  snow-particles: 1
+  sparkle-chance: 0.35
+
+combat:
+  # Bonus magic frostflame damage added on melee hit
+  hit-bonus-damage: 3.5
+  # Brief Frostbite slowness applied to hit enemies (0 to disable)
+  frostbite-ticks: 40
+  frostbite-amplifier: 1
+  # Play sweeping blue flame slash arc + icy shatter sound on hit
+  slash-effects: true
+
+nova:
+  enabled: true
+  cooldown-seconds: 8
+  range: 4.8
+  cone-degrees: 78.0
+  damage: 4.5
+  slow-ticks: 50
+  slow-amplifier: 1
+
+messages:
+  prefix: "&8[&b&l!&8] &b&lᴡᴇᴀᴘᴏɴꜱ &8→ &7"
+  given-self: "ᴋᴀᴍᴜ ᴍᴇɴᴇʀɪᴍᴀ &b%weapon%&7!"
+  given-other: "&f%player% &7ᴍᴇɴᴇʀɪᴍᴀ &b%weapon% &7x%amount%!"
+  received: "ᴋᴀᴍᴜ ᴍᴇɴᴅᴀᴘᴀᴛᴋᴀɴ &b%weapon%&7!"
+  usage-give: "&cᴘᴀᴋᴀɪ: /cweapons give <player> <weapon_id> [amount]"
+  not-found: "&cᴡᴇᴀᴘᴏɴ ᴛɪᴅᴀᴋ ᴅɪᴛᴇᴍᴜᴋᴀɴ: &f%id%"
+  no-perm: "&cᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴍᴇᴍɪʟɪᴋɪ ᴀᴋꜱᴇꜱ ᴀᴅᴍɪɴ."
+  cooldown: "&bꜰʀᴏꜱᴛꜰʟᴀᴍᴇ ɴᴏᴠᴀ &7ᴍᴀꜱɪʜ ᴄᴏᴏʟᴅᴏᴡɴ &f%sec%ᴅ!"
+  nova-fired: "&b✦ ꜰʀᴏꜱᴛꜰʟᴀᴍᴇ ɴᴏᴠᴀ!"
+  not-holding: "&cᴘᴇɢᴀɴɢ &bꜰʀᴏꜱᴛꜰʟᴀᴍᴇ ᴋᴀᴛᴀɴᴀ &7ᴅɪ ᴛᴀɴɢᴀɴ ᴜᴛᴀᴍᴀ ᴋᴀᴍᴜ."
+  reloaded: "&aᴋᴏɴꜰɪɢᴜʀᴀꜱɪ ᴄᴇʟᴇꜱᴛɪᴀᴡᴇᴀᴘᴏɴꜱ ᴅɪᴍᴜᴀᴛ ᴜʟᴀɴɢ!"

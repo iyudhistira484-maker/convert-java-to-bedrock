@@ -1,0 +1,21 @@
+name: CelestiaWeapons
+version: 1.0.0
+main: id.celestia.weapons.CelestiaWeaponsPlugin
+api-version: '1.21'
+description: Fantasy Animated Hybrid Custom Weapons for CelestiaEarth (Java 1.21.11 + Bedrock via Geyser).
+author: Celestia
+softdepend: [floodgate, Geyser-Spigot]
+
+commands:
+  cweapons:
+    description: Give, list, or inspect Celestia custom animated weapons.
+    aliases: [cw, celestiaweapons]
+    usage: /cweapons <give|list|info|reload> [player] [weapon_id] [amount]
+
+permissions:
+  celestia.weapons.admin:
+    description: Admin access to give and reload CelestiaWeapons.
+    default: op
+  celestia.weapons.use:
+    description: Allow using CelestiaWeapons abilities.
+    default: true

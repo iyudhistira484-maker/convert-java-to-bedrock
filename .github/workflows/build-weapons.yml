@@ -1,0 +1,43 @@
+name: Build CelestiaWeapons JAR
+on:
+  push:
+    paths:
+      - 'CelestiaWeapons/**'
+      - '.github/workflows/build-weapons.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Compile with Maven
+        working-directory: CelestiaWeapons
+        run: mvn -B clean package -DskipTests
+      - name: Publish compiled JAR to branch dist/
+        run: |
+          mkdir -p CelestiaWeapons/dist
+          rm -f CelestiaWeapons/dist/CelestiaWeapons-1.0.0.jar
+          cp CelestiaWeapons/target/CelestiaWeapons-1.0.0.jar CelestiaWeapons/dist/CelestiaWeapons-1.0.0.jar
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A CelestiaWeapons/dist/
+          if ! git diff --cached --quiet; then
+            git commit -m "dist(CelestiaWeapons): publish compiled CelestiaWeapons-1.0.0.jar [skip ci]"
+            git push origin "HEAD:${{ github.ref_name }}"
+          fi
+      - name: Upload JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CelestiaWeapons-jar
+          path: CelestiaWeapons/target/CelestiaWeapons-1.0.0.jar
