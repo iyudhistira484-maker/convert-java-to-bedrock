@@ -1,0 +1,145 @@
+# =====================================================================
+# Celestia Anarchy — SNIPPET LEADERBOARD (ajLeaderboards v2)
+# Tempel 3 blok di bawah ini KE DALAM bagian "holograms:" pada file
+#   plugins/FancyHolograms/holograms.yml
+# (bukan folder holograms/ — FancyHolograms 2.x pakai 1 file: holograms.yml)
+#
+# PENTING: JANGAN replace seluruh file. Ganti HANYA blok mostmoney,
+# topplaytime, dan mobkills yang sudah ada. Hologram lain (Duels, media,
+# billford, discord, rtp, shop, auction, StoreInfo, afkinfo, welcome,
+# portal, rtpzone) biarkan apa adanya supaya posisinya tidak bergeser.
+#
+# Setelah save:
+#   /fancyholograms reload      (alias: /fh reload)
+#
+# Catatan setting:
+#   visibility: ALL            -> SEMUA player bisa lihat (tanpa permission)
+#                                 opsi lain: MANUAL | PERMISSION_NEEDED
+#   visibility_distance: 50    -> hanya terlihat dalam radius 50 blok
+#                                 isi -1 = pakai default config.yml (20)
+#                                 isi 128 = terlihat dari jauh
+#   update_text_interval: 3000 -> refresh tiap 3000 milidetik = 3 detik
+#                                 (SATUANNYA MILIDETIK, bukan tick!)
+#                                 -1 / 0 = tidak pernah refresh (placeholder beku)
+#   persistent: true           -> hologram tetap ada setelah server restart
+# =====================================================================
+
+  mostmoney:
+    type: TEXT
+    location:
+      world: Spawn
+      x: -37.5
+      y: 105.0
+      z: -13.5
+      yaw: 0.0
+      pitch: 0.0
+    visibility_distance: 50
+    visibility: ALL
+    persistent: true
+    scale_x: 1.0
+    scale_y: 1.0
+    scale_z: 1.0
+    shadow_radius: 0.0
+    shadow_strength: 1.0
+    text:
+    - '&#4ADE80&lᴛᴏᴘ ꜱᴀʟᴅᴏ'
+    - '&8&m                        '
+    - '&#F5C542#1 &f%ajlb_lb_vault_eco_balance_1_alltime_name% &8» &#4ADE80$%ajlb_lb_vault_eco_balance_1_alltime_value%'
+    - '&#9DBBFF#2 &f%ajlb_lb_vault_eco_balance_2_alltime_name% &8» &#4ADE80$%ajlb_lb_vault_eco_balance_2_alltime_value%'
+    - '&#E84AF0#3 &f%ajlb_lb_vault_eco_balance_3_alltime_name% &8» &#4ADE80$%ajlb_lb_vault_eco_balance_3_alltime_value%'
+    - '&7#4 &f%ajlb_lb_vault_eco_balance_4_alltime_name% &8» &#4ADE80$%ajlb_lb_vault_eco_balance_4_alltime_value%'
+    - '&7#5 &f%ajlb_lb_vault_eco_balance_5_alltime_name% &8» &#4ADE80$%ajlb_lb_vault_eco_balance_5_alltime_value%'
+    - '&7#6 &f%ajlb_lb_vault_eco_balance_6_alltime_name% &8» &#4ADE80$%ajlb_lb_vault_eco_balance_6_alltime_value%'
+    - '&7#7 &f%ajlb_lb_vault_eco_balance_7_alltime_name% &8» &#4ADE80$%ajlb_lb_vault_eco_balance_7_alltime_value%'
+    - '&7#8 &f%ajlb_lb_vault_eco_balance_8_alltime_name% &8» &#4ADE80$%ajlb_lb_vault_eco_balance_8_alltime_value%'
+    - '&7#9 &f%ajlb_lb_vault_eco_balance_9_alltime_name% &8» &#4ADE80$%ajlb_lb_vault_eco_balance_9_alltime_value%'
+    - '&7#10 &f%ajlb_lb_vault_eco_balance_10_alltime_name% &8» &#4ADE80$%ajlb_lb_vault_eco_balance_10_alltime_value%'
+    - '&8&m                        '
+    - '&#4ADE80#%ajlb_position_vault_eco_balance_alltime% &8│ &f%player_name% &8» &#4ADE80$%ajlb_value_vault_eco_balance_alltime%'
+    text_shadow: false
+    see_through: false
+    text_alignment: center
+    update_text_interval: 3000
+    translation_x: 0.0
+    translation_y: 0.0
+    translation_z: 0.0
+
+  topplaytime:
+    type: TEXT
+    location:
+      world: Spawn
+      x: 24.5
+      y: 105.0
+      z: 128.5
+      yaw: 0.0
+      pitch: 0.0
+    visibility_distance: 50
+    visibility: ALL
+    persistent: true
+    scale_x: 1.0
+    scale_y: 1.0
+    scale_z: 1.0
+    shadow_radius: 0.0
+    shadow_strength: 1.0
+    text:
+    - '&#9DBBFF&lᴛᴏᴘ ᴡᴀᴋᴛᴜ ᴍᴀɪɴ'
+    - '&8&m                        '
+    - '&#F5C542#1 &f%ajlb_lb_statistic_time_played_1_alltime_name% &8» &#9DBBFF%ajlb_lb_statistic_time_played_1_alltime_value%'
+    - '&#9DBBFF#2 &f%ajlb_lb_statistic_time_played_2_alltime_name% &8» &#9DBBFF%ajlb_lb_statistic_time_played_2_alltime_value%'
+    - '&#E84AF0#3 &f%ajlb_lb_statistic_time_played_3_alltime_name% &8» &#9DBBFF%ajlb_lb_statistic_time_played_3_alltime_value%'
+    - '&7#4 &f%ajlb_lb_statistic_time_played_4_alltime_name% &8» &#9DBBFF%ajlb_lb_statistic_time_played_4_alltime_value%'
+    - '&7#5 &f%ajlb_lb_statistic_time_played_5_alltime_name% &8» &#9DBBFF%ajlb_lb_statistic_time_played_5_alltime_value%'
+    - '&7#6 &f%ajlb_lb_statistic_time_played_6_alltime_name% &8» &#9DBBFF%ajlb_lb_statistic_time_played_6_alltime_value%'
+    - '&7#7 &f%ajlb_lb_statistic_time_played_7_alltime_name% &8» &#9DBBFF%ajlb_lb_statistic_time_played_7_alltime_value%'
+    - '&7#8 &f%ajlb_lb_statistic_time_played_8_alltime_name% &8» &#9DBBFF%ajlb_lb_statistic_time_played_8_alltime_value%'
+    - '&7#9 &f%ajlb_lb_statistic_time_played_9_alltime_name% &8» &#9DBBFF%ajlb_lb_statistic_time_played_9_alltime_value%'
+    - '&7#10 &f%ajlb_lb_statistic_time_played_10_alltime_name% &8» &#9DBBFF%ajlb_lb_statistic_time_played_10_alltime_value%'
+    - '&8&m                        '
+    - '&#9DBBFF#%ajlb_position_statistic_time_played_alltime% &8│ &f%player_name% &8» &#9DBBFF%ajlb_value_statistic_time_played_alltime%'
+    text_shadow: false
+    see_through: false
+    text_alignment: center
+    update_text_interval: 3000
+    translation_x: 0.0
+    translation_y: 0.0
+    translation_z: 0.0
+
+  mobkills:
+    type: TEXT
+    location:
+      world: Spawn
+      x: 12.5
+      y: 105.0
+      z: 128.5
+      yaw: 0.0
+      pitch: 0.0
+    visibility_distance: 50
+    visibility: ALL
+    persistent: true
+    scale_x: 1.0
+    scale_y: 1.0
+    scale_z: 1.0
+    shadow_radius: 0.0
+    shadow_strength: 1.0
+    text:
+    - '&#E84AF0&lᴛᴏᴘ ᴍᴏʙ ᴋɪʟʟꜱ'
+    - '&8&m                        '
+    - '&#F5C542#1 &f%ajlb_lb_statistic_mob_kills_1_alltime_name% &8» &#E84AF0%ajlb_lb_statistic_mob_kills_1_alltime_value%'
+    - '&#9DBBFF#2 &f%ajlb_lb_statistic_mob_kills_2_alltime_name% &8» &#E84AF0%ajlb_lb_statistic_mob_kills_2_alltime_value%'
+    - '&#E84AF0#3 &f%ajlb_lb_statistic_mob_kills_3_alltime_name% &8» &#E84AF0%ajlb_lb_statistic_mob_kills_3_alltime_value%'
+    - '&7#4 &f%ajlb_lb_statistic_mob_kills_4_alltime_name% &8» &#E84AF0%ajlb_lb_statistic_mob_kills_4_alltime_value%'
+    - '&7#5 &f%ajlb_lb_statistic_mob_kills_5_alltime_name% &8» &#E84AF0%ajlb_lb_statistic_mob_kills_5_alltime_value%'
+    - '&7#6 &f%ajlb_lb_statistic_mob_kills_6_alltime_name% &8» &#E84AF0%ajlb_lb_statistic_mob_kills_6_alltime_value%'
+    - '&7#7 &f%ajlb_lb_statistic_mob_kills_7_alltime_name% &8» &#E84AF0%ajlb_lb_statistic_mob_kills_7_alltime_value%'
+    - '&7#8 &f%ajlb_lb_statistic_mob_kills_8_alltime_name% &8» &#E84AF0%ajlb_lb_statistic_mob_kills_8_alltime_value%'
+    - '&7#9 &f%ajlb_lb_statistic_mob_kills_9_alltime_name% &8» &#E84AF0%ajlb_lb_statistic_mob_kills_9_alltime_value%'
+    - '&7#10 &f%ajlb_lb_statistic_mob_kills_10_alltime_name% &8» &#E84AF0%ajlb_lb_statistic_mob_kills_10_alltime_value%'
+    - '&8&m                        '
+    - '&#E84AF0#%ajlb_position_statistic_mob_kills_alltime% &8│ &f%player_name% &8» &#E84AF0%ajlb_value_statistic_mob_kills_alltime%'
+    text_shadow: false
+    see_through: false
+    text_alignment: center
+    update_text_interval: 3000
+    translation_x: 0.0
+    translation_y: 0.0
+    translation_z: 0.0
