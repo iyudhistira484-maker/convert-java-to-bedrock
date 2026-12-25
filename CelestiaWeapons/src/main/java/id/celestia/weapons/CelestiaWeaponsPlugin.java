@@ -2,6 +2,7 @@ package id.celestia.weapons;
 
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -51,6 +52,9 @@ public final class CelestiaWeaponsPlugin extends JavaPlugin implements Listener,
     private int auraTickCounter = 0;
     private final Map<UUID, Long> novaCooldownMs = new HashMap<>();
     private final Map<UUID, Long> lastInteractTick = new HashMap<>();
+    private UUID activeNovaTargetId;
+    private UUID activeNovaAttackerId;
+    private boolean activeNovaDamageLanded;
 
     @Override
     public void onEnable() {
@@ -78,6 +82,9 @@ public final class CelestiaWeaponsPlugin extends JavaPlugin implements Listener,
         }
         novaCooldownMs.clear();
         lastInteractTick.clear();
+        activeNovaTargetId = null;
+        activeNovaAttackerId = null;
+        activeNovaDamageLanded = false;
     }
 
     private void startAuraTask() {
@@ -168,6 +175,12 @@ public final class CelestiaWeaponsPlugin extends JavaPlugin implements Listener,
 
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onFrostflameHit(EntityDamageByEntityEvent e) {
+        if (activeNovaTargetId != null
+                && e.getEntity().getUniqueId().equals(activeNovaTargetId)
+                && e.getDamager() instanceof Player novaAtk
+                && novaAtk.getUniqueId().equals(activeNovaAttackerId)) {
+            return;
+        }
         if (!(e.getDamager() instanceof Player attacker)) {
             return;
         }
@@ -189,17 +202,11 @@ public final class CelestiaWeaponsPlugin extends JavaPlugin implements Listener,
         }
 
         Entity target = e.getEntity();
-        if (target instanceof LivingEntity living && !(target instanceof Player)) {
+        if (target instanceof LivingEntity living) {
             int frostTicks = getConfig().getInt("combat.frostbite-ticks", 40);
             int frostAmp = getConfig().getInt("combat.frostbite-amplifier", 1);
             if (frostTicks > 0) {
                 living.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, frostTicks, frostAmp, true, true, true));
-            }
-        } else if (target instanceof Player victim) {
-            int frostTicks = getConfig().getInt("combat.frostbite-ticks", 40);
-            int frostAmp = getConfig().getInt("combat.frostbite-amplifier", 1);
-            if (frostTicks > 0) {
-                victim.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, frostTicks, frostAmp, true, true, true));
             }
         }
 
@@ -321,18 +328,63 @@ public final class CelestiaWeaponsPlugin extends JavaPlugin implements Listener,
             Vector dirEnt = toEnt.clone().normalize();
             if (forward.dot(dirEnt) < minDot) continue;
             if (!player.hasLineOfSight(target)) continue;
-            if (!player.canDamage(target)) continue;
+            if (!canPlayerDamage(player, target)) continue;
 
-            target.damage(dmg, player);
-            if (!target.isDead() && slowTicks > 0) {
-                target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, slowTicks, slowAmp, true, true, true));
+            activeNovaTargetId = target.getUniqueId();
+            activeNovaAttackerId = player.getUniqueId();
+            activeNovaDamageLanded = false;
+            boolean landed;
+            try {
+                target.damage(dmg, player);
+                landed = activeNovaDamageLanded;
+            } finally {
+                activeNovaTargetId = null;
+                activeNovaAttackerId = null;
+                activeNovaDamageLanded = false;
             }
-            Location tloc = target.getLocation().add(0.0, target.getHeight() * 0.5, 0.0);
-            sendNearbyParticle(tloc, Particle.SOUL_FIRE_FLAME, 10, 0.25, 0.3, 0.25, 0.04, viewRadius);
-            sendNearbyParticle(tloc, Particle.SNOWFLAKE, 8, 0.3, 0.3, 0.3, 0.03, viewRadius);
+
+            if (landed) {
+                if (!target.isDead() && slowTicks > 0) {
+                    target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, slowTicks, slowAmp, true, true, true));
+                }
+                Location tloc = target.getLocation().add(0.0, target.getHeight() * 0.5, 0.0);
+                sendNearbyParticle(tloc, Particle.SOUL_FIRE_FLAME, 10, 0.25, 0.3, 0.25, 0.04, viewRadius);
+                sendNearbyParticle(tloc, Particle.SNOWFLAKE, 8, 0.3, 0.3, 0.3, 0.03, viewRadius);
+            }
         }
 
         sendMsg(player, getConfig().getString("messages.nova-fired", "&b✦ ꜰʀᴏꜱᴛꜰʟᴀᴍᴇ ɴᴏᴠᴀ!"));
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onNovaDamageMonitor(EntityDamageByEntityEvent e) {
+        if (activeNovaTargetId == null || activeNovaAttackerId == null) {
+            return;
+        }
+        if (e.getEntity().getUniqueId().equals(activeNovaTargetId)
+                && e.getDamager() instanceof Player p
+                && p.getUniqueId().equals(activeNovaAttackerId)) {
+            activeNovaDamageLanded = true;
+        }
+    }
+
+    private boolean canPlayerDamage(Player attacker, LivingEntity target) {
+        if (target.isInvulnerable()) {
+            return false;
+        }
+        if (target instanceof Player victim) {
+            if (victim.equals(attacker)) {
+                return false;
+            }
+            if (!attacker.getWorld().getPVP()) {
+                return false;
+            }
+            GameMode gm = victim.getGameMode();
+            if (gm == GameMode.CREATIVE || gm == GameMode.SPECTATOR) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public ItemStack createWeaponItem(WeaponType type) {
