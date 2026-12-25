@@ -1,0 +1,683 @@
+menu_title: '&f七七七七七七七七ㅨ'
+open_command: coinshophats
+size: 36
+update_interval: 1
+
+items:
+
+  'buy_TikiMask':
+    material: PAPER
+    model_data: 50108
+    amount: 1
+    slot: 0
+    update: true
+    display_name: "&b&lʀᴇɪɴᴅᴇᴇʀ ᴀɴᴛʟᴇʀꜱ"
+    item_flags:
+      - HIDE_ATTRIBUTES
+      - HIDE_ENCHANTS
+    lore:
+      - "&8ɪᴛᴇᴍ ᴄᴏɪɴꜱʜᴏᴘ"
+      - ''
+      - "&6ʜᴀʀɢᴀ: &f50 ᴄᴏɪɴꜱ"
+      - ''
+      - "&e➥ ᴋʟɪᴋ ᴋɪʀɪ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ"
+    click_commands:
+      - "[givepermission] ultracosmetics.hats.tikimask"
+      - "[console] coins take %player_name% 50"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &7ᴀɴᴅᴀ ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &b&lʀᴇɪɴᴅᴇᴇʀ ᴀɴᴛʟᴇʀꜱ&7!"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &f50 &7ᴄᴏɪɴꜱ ᴛᴇʟᴀʜ ᴅɪᴘᴏᴛᴏɴɢ ᴅᴀʀɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ!"
+      - '[sound] ENTITY_EXPERIENCE_ORB_PICKUP'
+    click_requirement:
+      requirements:
+        coins:
+          type: javascript
+          expression: '%coinsengine_balance_raw_coins% >= 50'
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴄᴏɪɴꜱ ᴀɴᴅᴀ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ ɪɴɪ!"
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ᴍᴇᴍʙᴜᴛᴜʜᴋᴀɴ &f50 &cᴄᴏɪɴꜱ, ᴛᴇᴛᴀᴘɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ ʜᴀɴʏᴀ &f%coinsengine_balance_coins%&c!"
+        permission:
+          type: "!has permission"
+          permission: ultracosmetics.hats.tikimask
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ꜱᴜᴅᴀʜ ᴍᴇᴍɪʟɪᴋɪ ɪᴛᴇᴍ ɪɴɪ."
+
+  'buy_CyanCap':
+    material: PAPER
+    model_data: 50116
+    amount: 1
+    slot: 1
+    update: true
+    display_name: "&b&lᴡɪɴᴛᴇʀ ʙᴇᴀɴɪᴇ"
+    item_flags:
+      - HIDE_ATTRIBUTES
+      - HIDE_ENCHANTS
+    lore:
+      - "&8ɪᴛᴇᴍ ᴄᴏɪɴꜱʜᴏᴘ"
+      - ''
+      - "&6ʜᴀʀɢᴀ: &f50 ᴄᴏɪɴꜱ"
+      - ''
+      - "&e➥ ᴋʟɪᴋ ᴋɪʀɪ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ"
+    click_commands:
+      - "[givepermission] ultracosmetics.hats.cyancap"
+      - "[console] coins take %player_name% 50"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &7ᴀɴᴅᴀ ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &b&lᴡɪɴᴛᴇʀ ʙᴇᴀɴɪᴇ&7!"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &f50 &7ᴄᴏɪɴꜱ ᴛᴇʟᴀʜ ᴅɪᴘᴏᴛᴏɴɢ ᴅᴀʀɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ!"
+      - '[sound] ENTITY_EXPERIENCE_ORB_PICKUP'
+    click_requirement:
+      requirements:
+        coins:
+          type: javascript
+          expression: '%coinsengine_balance_raw_coins% >= 50'
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴄᴏɪɴꜱ ᴀɴᴅᴀ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ ɪɴɪ!"
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ᴍᴇᴍʙᴜᴛᴜʜᴋᴀɴ &f50 &cᴄᴏɪɴꜱ, ᴛᴇᴛᴀᴘɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ ʜᴀɴʏᴀ &f%coinsengine_balance_coins%&c!"
+        permission:
+          type: "!has permission"
+          permission: ultracosmetics.hats.cyancap
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ꜱᴜᴅᴀʜ ᴍᴇᴍɪʟɪᴋɪ ɪᴛᴇᴍ ɪɴɪ."
+
+  'buy_RainbowCap':
+    material: PAPER
+    model_data: 50102
+    amount: 1
+    slot: 2
+    update: true
+    display_name: "&b&lɴᴜᴛᴄʀᴀᴄᴋᴇʀ ꜱʜᴀᴋᴏ"
+    item_flags:
+      - HIDE_ATTRIBUTES
+      - HIDE_ENCHANTS
+    lore:
+      - "&8ɪᴛᴇᴍ ᴄᴏɪɴꜱʜᴏᴘ"
+      - ''
+      - "&6ʜᴀʀɢᴀ: &f50 ᴄᴏɪɴꜱ"
+      - ''
+      - "&e➥ ᴋʟɪᴋ ᴋɪʀɪ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ"
+    click_commands:
+      - "[givepermission] ultracosmetics.hats.rainbowcap"
+      - "[console] coins take %player_name% 50"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &7ᴀɴᴅᴀ ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &b&lɴᴜᴛᴄʀᴀᴄᴋᴇʀ ꜱʜᴀᴋᴏ&7!"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &f50 &7ᴄᴏɪɴꜱ ᴛᴇʟᴀʜ ᴅɪᴘᴏᴛᴏɴɢ ᴅᴀʀɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ!"
+      - '[sound] ENTITY_EXPERIENCE_ORB_PICKUP'
+    click_requirement:
+      requirements:
+        coins:
+          type: javascript
+          expression: '%coinsengine_balance_raw_coins% >= 50'
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴄᴏɪɴꜱ ᴀɴᴅᴀ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ ɪɴɪ!"
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ᴍᴇᴍʙᴜᴛᴜʜᴋᴀɴ &f50 &cᴄᴏɪɴꜱ, ᴛᴇᴛᴀᴘɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ ʜᴀɴʏᴀ &f%coinsengine_balance_coins%&c!"
+        permission:
+          type: "!has permission"
+          permission: ultracosmetics.hats.rainbowcap
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ꜱᴜᴅᴀʜ ᴍᴇᴍɪʟɪᴋɪ ɪᴛᴇᴍ ɪɴɪ."
+
+  'buy_SailorCap':
+    material: PAPER
+    model_data: 50103
+    amount: 1
+    slot: 3
+    update: true
+    display_name: "&b&lɢɪꜰᴛ ʙᴏx ʜᴀᴛ"
+    item_flags:
+      - HIDE_ATTRIBUTES
+      - HIDE_ENCHANTS
+    lore:
+      - "&8ɪᴛᴇᴍ ᴄᴏɪɴꜱʜᴏᴘ"
+      - ''
+      - "&6ʜᴀʀɢᴀ: &f50 ᴄᴏɪɴꜱ"
+      - ''
+      - "&e➥ ᴋʟɪᴋ ᴋɪʀɪ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ"
+    click_commands:
+      - "[givepermission] ultracosmetics.hats.sailorcap"
+      - "[console] coins take %player_name% 50"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &7ᴀɴᴅᴀ ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &b&lɢɪꜰᴛ ʙᴏx ʜᴀᴛ&7!"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &f50 &7ᴄᴏɪɴꜱ ᴛᴇʟᴀʜ ᴅɪᴘᴏᴛᴏɴɢ ᴅᴀʀɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ!"
+      - '[sound] ENTITY_EXPERIENCE_ORB_PICKUP'
+    click_requirement:
+      requirements:
+        coins:
+          type: javascript
+          expression: '%coinsengine_balance_raw_coins% >= 50'
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴄᴏɪɴꜱ ᴀɴᴅᴀ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ ɪɴɪ!"
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ᴍᴇᴍʙᴜᴛᴜʜᴋᴀɴ &f50 &cᴄᴏɪɴꜱ, ᴛᴇᴛᴀᴘɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ ʜᴀɴʏᴀ &f%coinsengine_balance_coins%&c!"
+        permission:
+          type: "!has permission"
+          permission: ultracosmetics.hats.sailorcap
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ꜱᴜᴅᴀʜ ᴍᴇᴍɪʟɪᴋɪ ɪᴛᴇᴍ ɪɴɪ."
+
+  'buy_StrawHat':
+    material: PAPER
+    model_data: 50105
+    amount: 1
+    slot: 4
+    update: true
+    display_name: "&b&lꜱᴀɴᴛᴀ ᴄʜɪᴍɴᴇʏ"
+    item_flags:
+      - HIDE_ATTRIBUTES
+      - HIDE_ENCHANTS
+    lore:
+      - "&8ɪᴛᴇᴍ ᴄᴏɪɴꜱʜᴏᴘ"
+      - ''
+      - "&6ʜᴀʀɢᴀ: &f50 ᴄᴏɪɴꜱ"
+      - ''
+      - "&e➥ ᴋʟɪᴋ ᴋɪʀɪ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ"
+    click_commands:
+      - "[givepermission] ultracosmetics.hats.strawhat"
+      - "[console] coins take %player_name% 50"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &7ᴀɴᴅᴀ ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &b&lꜱᴀɴᴛᴀ ᴄʜɪᴍɴᴇʏ&7!"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &f50 &7ᴄᴏɪɴꜱ ᴛᴇʟᴀʜ ᴅɪᴘᴏᴛᴏɴɢ ᴅᴀʀɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ!"
+      - '[sound] ENTITY_EXPERIENCE_ORB_PICKUP'
+    click_requirement:
+      requirements:
+        coins:
+          type: javascript
+          expression: '%coinsengine_balance_raw_coins% >= 50'
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴄᴏɪɴꜱ ᴀɴᴅᴀ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ ɪɴɪ!"
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ᴍᴇᴍʙᴜᴛᴜʜᴋᴀɴ &f50 &cᴄᴏɪɴꜱ, ᴛᴇᴛᴀᴘɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ ʜᴀɴʏᴀ &f%coinsengine_balance_coins%&c!"
+        permission:
+          type: "!has permission"
+          permission: ultracosmetics.hats.strawhat
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ꜱᴜᴅᴀʜ ᴍᴇᴍɪʟɪᴋɪ ɪᴛᴇᴍ ɪɴɪ."
+
+  'buy_CatBeanie':
+    material: PAPER
+    model_data: 50204
+    amount: 1
+    slot: 5
+    update: true
+    display_name: "&d&lꜱɴᴏᴡᴍᴀɴ ᴛᴏᴘ ʜᴀᴛ"
+    item_flags:
+      - HIDE_ATTRIBUTES
+      - HIDE_ENCHANTS
+    lore:
+      - "&8ɪᴛᴇᴍ ᴄᴏɪɴꜱʜᴏᴘ"
+      - ''
+      - "&6ʜᴀʀɢᴀ: &f50 ᴄᴏɪɴꜱ"
+      - ''
+      - "&e➥ ᴋʟɪᴋ ᴋɪʀɪ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ"
+    click_commands:
+      - "[givepermission] ultracosmetics.hats.catbeanie"
+      - "[console] coins take %player_name% 50"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &7ᴀɴᴅᴀ ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &d&lꜱɴᴏᴡᴍᴀɴ ᴛᴏᴘ ʜᴀᴛ&7!"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &f50 &7ᴄᴏɪɴꜱ ᴛᴇʟᴀʜ ᴅɪᴘᴏᴛᴏɴɢ ᴅᴀʀɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ!"
+      - '[sound] ENTITY_EXPERIENCE_ORB_PICKUP'
+    click_requirement:
+      requirements:
+        coins:
+          type: javascript
+          expression: '%coinsengine_balance_raw_coins% >= 50'
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴄᴏɪɴꜱ ᴀɴᴅᴀ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ ɪɴɪ!"
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ᴍᴇᴍʙᴜᴛᴜʜᴋᴀɴ &f50 &cᴄᴏɪɴꜱ, ᴛᴇᴛᴀᴘɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ ʜᴀɴʏᴀ &f%coinsengine_balance_coins%&c!"
+        permission:
+          type: "!has permission"
+          permission: ultracosmetics.hats.catbeanie
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ꜱᴜᴅᴀʜ ᴍᴇᴍɪʟɪᴋɪ ɪᴛᴇᴍ ɪɴɪ."
+
+  'buy_BunnyHat':
+    material: PAPER
+    model_data: 50202
+    amount: 1
+    slot: 9
+    update: true
+    display_name: "&d&lʙᴜɴɴʏ ᴇᴀʀꜱ ʜᴀᴛ"
+    item_flags:
+      - HIDE_ATTRIBUTES
+      - HIDE_ENCHANTS
+    lore:
+      - "&8ɪᴛᴇᴍ ᴄᴏɪɴꜱʜᴏᴘ"
+      - ''
+      - "&6ʜᴀʀɢᴀ: &f50 ᴄᴏɪɴꜱ"
+      - ''
+      - "&e➥ ᴋʟɪᴋ ᴋɪʀɪ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ"
+    click_commands:
+      - "[givepermission] ultracosmetics.hats.bunnyhat"
+      - "[console] coins take %player_name% 50"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &7ᴀɴᴅᴀ ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &d&lʙᴜɴɴʏ ᴇᴀʀꜱ ʜᴀᴛ&7!"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &f50 &7ᴄᴏɪɴꜱ ᴛᴇʟᴀʜ ᴅɪᴘᴏᴛᴏɴɢ ᴅᴀʀɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ!"
+      - '[sound] ENTITY_EXPERIENCE_ORB_PICKUP'
+    click_requirement:
+      requirements:
+        coins:
+          type: javascript
+          expression: '%coinsengine_balance_raw_coins% >= 50'
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴄᴏɪɴꜱ ᴀɴᴅᴀ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ ɪɴɪ!"
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ᴍᴇᴍʙᴜᴛᴜʜᴋᴀɴ &f50 &cᴄᴏɪɴꜱ, ᴛᴇᴛᴀᴘɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ ʜᴀɴʏᴀ &f%coinsengine_balance_coins%&c!"
+        permission:
+          type: "!has permission"
+          permission: ultracosmetics.hats.bunnyhat
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ꜱᴜᴅᴀʜ ᴍᴇᴍɪʟɪᴋɪ ɪᴛᴇᴍ ɪɴɪ."
+
+  'buy_FrogHat':
+    material: PAPER
+    model_data: 50201
+    amount: 1
+    slot: 10
+    update: true
+    display_name: "&d&lꜰʀᴏɢ ʙᴜᴄᴋᴇᴛ ʜᴀᴛ"
+    item_flags:
+      - HIDE_ATTRIBUTES
+      - HIDE_ENCHANTS
+    lore:
+      - "&8ɪᴛᴇᴍ ᴄᴏɪɴꜱʜᴏᴘ"
+      - ''
+      - "&6ʜᴀʀɢᴀ: &f50 ᴄᴏɪɴꜱ"
+      - ''
+      - "&e➥ ᴋʟɪᴋ ᴋɪʀɪ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ"
+    click_commands:
+      - "[givepermission] ultracosmetics.hats.froghat"
+      - "[console] coins take %player_name% 50"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &7ᴀɴᴅᴀ ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &d&lꜰʀᴏɢ ʙᴜᴄᴋᴇᴛ ʜᴀᴛ&7!"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &f50 &7ᴄᴏɪɴꜱ ᴛᴇʟᴀʜ ᴅɪᴘᴏᴛᴏɴɢ ᴅᴀʀɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ!"
+      - '[sound] ENTITY_EXPERIENCE_ORB_PICKUP'
+    click_requirement:
+      requirements:
+        coins:
+          type: javascript
+          expression: '%coinsengine_balance_raw_coins% >= 50'
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴄᴏɪɴꜱ ᴀɴᴅᴀ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ ɪɴɪ!"
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ᴍᴇᴍʙᴜᴛᴜʜᴋᴀɴ &f50 &cᴄᴏɪɴꜱ, ᴛᴇᴛᴀᴘɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ ʜᴀɴʏᴀ &f%coinsengine_balance_coins%&c!"
+        permission:
+          type: "!has permission"
+          permission: ultracosmetics.hats.froghat
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ꜱᴜᴅᴀʜ ᴍᴇᴍɪʟɪᴋɪ ɪᴛᴇᴍ ɪɴɪ."
+
+  'buy_PandaHat':
+    material: PAPER
+    model_data: 50207
+    amount: 1
+    slot: 11
+    update: true
+    display_name: "&d&lᴘᴀɴᴅᴀ ʜᴀᴛ"
+    item_flags:
+      - HIDE_ATTRIBUTES
+      - HIDE_ENCHANTS
+    lore:
+      - "&8ɪᴛᴇᴍ ᴄᴏɪɴꜱʜᴏᴘ"
+      - ''
+      - "&6ʜᴀʀɢᴀ: &f50 ᴄᴏɪɴꜱ"
+      - ''
+      - "&e➥ ᴋʟɪᴋ ᴋɪʀɪ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ"
+    click_commands:
+      - "[givepermission] ultracosmetics.hats.pandahat"
+      - "[console] coins take %player_name% 50"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &7ᴀɴᴅᴀ ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &d&lᴘᴀɴᴅᴀ ʜᴀᴛ&7!"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &f50 &7ᴄᴏɪɴꜱ ᴛᴇʟᴀʜ ᴅɪᴘᴏᴛᴏɴɢ ᴅᴀʀɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ!"
+      - '[sound] ENTITY_EXPERIENCE_ORB_PICKUP'
+    click_requirement:
+      requirements:
+        coins:
+          type: javascript
+          expression: '%coinsengine_balance_raw_coins% >= 50'
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴄᴏɪɴꜱ ᴀɴᴅᴀ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ ɪɴɪ!"
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ᴍᴇᴍʙᴜᴛᴜʜᴋᴀɴ &f50 &cᴄᴏɪɴꜱ, ᴛᴇᴛᴀᴘɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ ʜᴀɴʏᴀ &f%coinsengine_balance_coins%&c!"
+        permission:
+          type: "!has permission"
+          permission: ultracosmetics.hats.pandahat
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ꜱᴜᴅᴀʜ ᴍᴇᴍɪʟɪᴋɪ ɪᴛᴇᴍ ɪɴɪ."
+
+  'buy_AxolotlHat':
+    material: PAPER
+    model_data: 50208
+    amount: 1
+    slot: 12
+    update: true
+    display_name: "&d&lᴀxᴏʟᴏᴛʟ ʜᴀᴛ"
+    item_flags:
+      - HIDE_ATTRIBUTES
+      - HIDE_ENCHANTS
+    lore:
+      - "&8ɪᴛᴇᴍ ᴄᴏɪɴꜱʜᴏᴘ"
+      - ''
+      - "&6ʜᴀʀɢᴀ: &f50 ᴄᴏɪɴꜱ"
+      - ''
+      - "&e➥ ᴋʟɪᴋ ᴋɪʀɪ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ"
+    click_commands:
+      - "[givepermission] ultracosmetics.hats.axolotlhat"
+      - "[console] coins take %player_name% 50"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &7ᴀɴᴅᴀ ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &d&lᴀxᴏʟᴏᴛʟ ʜᴀᴛ&7!"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &f50 &7ᴄᴏɪɴꜱ ᴛᴇʟᴀʜ ᴅɪᴘᴏᴛᴏɴɢ ᴅᴀʀɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ!"
+      - '[sound] ENTITY_EXPERIENCE_ORB_PICKUP'
+    click_requirement:
+      requirements:
+        coins:
+          type: javascript
+          expression: '%coinsengine_balance_raw_coins% >= 50'
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴄᴏɪɴꜱ ᴀɴᴅᴀ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ ɪɴɪ!"
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ᴍᴇᴍʙᴜᴛᴜʜᴋᴀɴ &f50 &cᴄᴏɪɴꜱ, ᴛᴇᴛᴀᴘɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ ʜᴀɴʏᴀ &f%coinsengine_balance_coins%&c!"
+        permission:
+          type: "!has permission"
+          permission: ultracosmetics.hats.axolotlhat
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ꜱᴜᴅᴀʜ ᴍᴇᴍɪʟɪᴋɪ ɪᴛᴇᴍ ɪɴɪ."
+
+  'buy_ShibaHat':
+    material: PAPER
+    model_data: 50215
+    amount: 1
+    slot: 13
+    update: true
+    display_name: "&d&lꜱʜɪʙᴀ ɪɴᴜ ʜᴀᴛ"
+    item_flags:
+      - HIDE_ATTRIBUTES
+      - HIDE_ENCHANTS
+    lore:
+      - "&8ɪᴛᴇᴍ ᴄᴏɪɴꜱʜᴏᴘ"
+      - ''
+      - "&6ʜᴀʀɢᴀ: &f50 ᴄᴏɪɴꜱ"
+      - ''
+      - "&e➥ ᴋʟɪᴋ ᴋɪʀɪ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ"
+    click_commands:
+      - "[givepermission] ultracosmetics.hats.shibahat"
+      - "[console] coins take %player_name% 50"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &7ᴀɴᴅᴀ ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &d&lꜱʜɪʙᴀ ɪɴᴜ ʜᴀᴛ&7!"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &f50 &7ᴄᴏɪɴꜱ ᴛᴇʟᴀʜ ᴅɪᴘᴏᴛᴏɴɢ ᴅᴀʀɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ!"
+      - '[sound] ENTITY_EXPERIENCE_ORB_PICKUP'
+    click_requirement:
+      requirements:
+        coins:
+          type: javascript
+          expression: '%coinsengine_balance_raw_coins% >= 50'
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴄᴏɪɴꜱ ᴀɴᴅᴀ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ ɪɴɪ!"
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ᴍᴇᴍʙᴜᴛᴜʜᴋᴀɴ &f50 &cᴄᴏɪɴꜱ, ᴛᴇᴛᴀᴘɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ ʜᴀɴʏᴀ &f%coinsengine_balance_coins%&c!"
+        permission:
+          type: "!has permission"
+          permission: ultracosmetics.hats.shibahat
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ꜱᴜᴅᴀʜ ᴍᴇᴍɪʟɪᴋɪ ɪᴛᴇᴍ ɪɴɪ."
+
+  'buy_FoxHat':
+    material: PAPER
+    model_data: 50210
+    amount: 1
+    slot: 14
+    update: true
+    display_name: "&d&lᴋɪᴛꜱᴜɴᴇ ꜰᴏx ʜᴀᴛ"
+    item_flags:
+      - HIDE_ATTRIBUTES
+      - HIDE_ENCHANTS
+    lore:
+      - "&8ɪᴛᴇᴍ ᴄᴏɪɴꜱʜᴏᴘ"
+      - ''
+      - "&6ʜᴀʀɢᴀ: &f50 ᴄᴏɪɴꜱ"
+      - ''
+      - "&e➥ ᴋʟɪᴋ ᴋɪʀɪ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ"
+    click_commands:
+      - "[givepermission] ultracosmetics.hats.foxhat"
+      - "[console] coins take %player_name% 50"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &7ᴀɴᴅᴀ ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &d&lᴋɪᴛꜱᴜɴᴇ ꜰᴏx ʜᴀᴛ&7!"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &f50 &7ᴄᴏɪɴꜱ ᴛᴇʟᴀʜ ᴅɪᴘᴏᴛᴏɴɢ ᴅᴀʀɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ!"
+      - '[sound] ENTITY_EXPERIENCE_ORB_PICKUP'
+    click_requirement:
+      requirements:
+        coins:
+          type: javascript
+          expression: '%coinsengine_balance_raw_coins% >= 50'
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴄᴏɪɴꜱ ᴀɴᴅᴀ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ ɪɴɪ!"
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ᴍᴇᴍʙᴜᴛᴜʜᴋᴀɴ &f50 &cᴄᴏɪɴꜱ, ᴛᴇᴛᴀᴘɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ ʜᴀɴʏᴀ &f%coinsengine_balance_coins%&c!"
+        permission:
+          type: "!has permission"
+          permission: ultracosmetics.hats.foxhat
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ꜱᴜᴅᴀʜ ᴍᴇᴍɪʟɪᴋɪ ɪᴛᴇᴍ ɪɴɪ."
+
+  'buy_SleepingCat':
+    material: PAPER
+    model_data: 50216
+    amount: 1
+    slot: 18
+    update: true
+    display_name: "&d&lꜱʟᴇᴇᴘɪɴɢ ᴄᴀᴛ"
+    item_flags:
+      - HIDE_ATTRIBUTES
+      - HIDE_ENCHANTS
+    lore:
+      - "&8ɪᴛᴇᴍ ᴄᴏɪɴꜱʜᴏᴘ"
+      - ''
+      - "&6ʜᴀʀɢᴀ: &f50 ᴄᴏɪɴꜱ"
+      - ''
+      - "&e➥ ᴋʟɪᴋ ᴋɪʀɪ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ"
+    click_commands:
+      - "[givepermission] ultracosmetics.hats.sleepingcat"
+      - "[console] coins take %player_name% 50"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &7ᴀɴᴅᴀ ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &d&lꜱʟᴇᴇᴘɪɴɢ ᴄᴀᴛ&7!"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &f50 &7ᴄᴏɪɴꜱ ᴛᴇʟᴀʜ ᴅɪᴘᴏᴛᴏɴɢ ᴅᴀʀɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ!"
+      - '[sound] ENTITY_EXPERIENCE_ORB_PICKUP'
+    click_requirement:
+      requirements:
+        coins:
+          type: javascript
+          expression: '%coinsengine_balance_raw_coins% >= 50'
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴄᴏɪɴꜱ ᴀɴᴅᴀ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ ɪɴɪ!"
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ᴍᴇᴍʙᴜᴛᴜʜᴋᴀɴ &f50 &cᴄᴏɪɴꜱ, ᴛᴇᴛᴀᴘɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ ʜᴀɴʏᴀ &f%coinsengine_balance_coins%&c!"
+        permission:
+          type: "!has permission"
+          permission: ultracosmetics.hats.sleepingcat
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ꜱᴜᴅᴀʜ ᴍᴇᴍɪʟɪᴋɪ ɪᴛᴇᴍ ɪɴɪ."
+
+  'buy_BlueHeadphones':
+    material: PAPER
+    model_data: 50106
+    amount: 1
+    slot: 19
+    update: true
+    display_name: "&b&lʙʟᴜᴇ ʜᴇᴀᴅᴘʜᴏɴᴇꜱ"
+    item_flags:
+      - HIDE_ATTRIBUTES
+      - HIDE_ENCHANTS
+    lore:
+      - "&8ɪᴛᴇᴍ ᴄᴏɪɴꜱʜᴏᴘ"
+      - ''
+      - "&6ʜᴀʀɢᴀ: &f50 ᴄᴏɪɴꜱ"
+      - ''
+      - "&e➥ ᴋʟɪᴋ ᴋɪʀɪ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ"
+    click_commands:
+      - "[givepermission] ultracosmetics.hats.blueheadphones"
+      - "[console] coins take %player_name% 50"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &7ᴀɴᴅᴀ ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &b&lʙʟᴜᴇ ʜᴇᴀᴅᴘʜᴏɴᴇꜱ&7!"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &f50 &7ᴄᴏɪɴꜱ ᴛᴇʟᴀʜ ᴅɪᴘᴏᴛᴏɴɢ ᴅᴀʀɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ!"
+      - '[sound] ENTITY_EXPERIENCE_ORB_PICKUP'
+    click_requirement:
+      requirements:
+        coins:
+          type: javascript
+          expression: '%coinsengine_balance_raw_coins% >= 50'
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴄᴏɪɴꜱ ᴀɴᴅᴀ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ ɪɴɪ!"
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ᴍᴇᴍʙᴜᴛᴜʜᴋᴀɴ &f50 &cᴄᴏɪɴꜱ, ᴛᴇᴛᴀᴘɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ ʜᴀɴʏᴀ &f%coinsengine_balance_coins%&c!"
+        permission:
+          type: "!has permission"
+          permission: ultracosmetics.hats.blueheadphones
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ꜱᴜᴅᴀʜ ᴍᴇᴍɪʟɪᴋɪ ɪᴛᴇᴍ ɪɴɪ."
+
+  'buy_OctopusHat':
+    material: PAPER
+    model_data: 50104
+    amount: 1
+    slot: 20
+    update: true
+    display_name: "&b&lᴏᴄᴛᴏᴘᴜꜱ ʜᴀᴛ"
+    item_flags:
+      - HIDE_ATTRIBUTES
+      - HIDE_ENCHANTS
+    lore:
+      - "&8ɪᴛᴇᴍ ᴄᴏɪɴꜱʜᴏᴘ"
+      - ''
+      - "&6ʜᴀʀɢᴀ: &f50 ᴄᴏɪɴꜱ"
+      - ''
+      - "&e➥ ᴋʟɪᴋ ᴋɪʀɪ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ"
+    click_commands:
+      - "[givepermission] ultracosmetics.hats.octopushat"
+      - "[console] coins take %player_name% 50"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &7ᴀɴᴅᴀ ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &b&lᴏᴄᴛᴏᴘᴜꜱ ʜᴀᴛ&7!"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &f50 &7ᴄᴏɪɴꜱ ᴛᴇʟᴀʜ ᴅɪᴘᴏᴛᴏɴɢ ᴅᴀʀɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ!"
+      - '[sound] ENTITY_EXPERIENCE_ORB_PICKUP'
+    click_requirement:
+      requirements:
+        coins:
+          type: javascript
+          expression: '%coinsengine_balance_raw_coins% >= 50'
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴄᴏɪɴꜱ ᴀɴᴅᴀ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ ɪɴɪ!"
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ᴍᴇᴍʙᴜᴛᴜʜᴋᴀɴ &f50 &cᴄᴏɪɴꜱ, ᴛᴇᴛᴀᴘɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ ʜᴀɴʏᴀ &f%coinsengine_balance_coins%&c!"
+        permission:
+          type: "!has permission"
+          permission: ultracosmetics.hats.octopushat
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ꜱᴜᴅᴀʜ ᴍᴇᴍɪʟɪᴋɪ ɪᴛᴇᴍ ɪɴɪ."
+
+  'buy_DuckFloatie':
+    material: PAPER
+    model_data: 50114
+    amount: 1
+    slot: 21
+    update: true
+    display_name: "&b&lᴅᴜᴄᴋ ꜰʟᴏᴀᴛɪᴇ"
+    item_flags:
+      - HIDE_ATTRIBUTES
+      - HIDE_ENCHANTS
+    lore:
+      - "&8ɪᴛᴇᴍ ᴄᴏɪɴꜱʜᴏᴘ"
+      - ''
+      - "&6ʜᴀʀɢᴀ: &f50 ᴄᴏɪɴꜱ"
+      - ''
+      - "&e➥ ᴋʟɪᴋ ᴋɪʀɪ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ"
+    click_commands:
+      - "[givepermission] ultracosmetics.hats.duckfloatie"
+      - "[console] coins take %player_name% 50"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &7ᴀɴᴅᴀ ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &b&lᴅᴜᴄᴋ ꜰʟᴏᴀᴛɪᴇ&7!"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &f50 &7ᴄᴏɪɴꜱ ᴛᴇʟᴀʜ ᴅɪᴘᴏᴛᴏɴɢ ᴅᴀʀɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ!"
+      - '[sound] ENTITY_EXPERIENCE_ORB_PICKUP'
+    click_requirement:
+      requirements:
+        coins:
+          type: javascript
+          expression: '%coinsengine_balance_raw_coins% >= 50'
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴄᴏɪɴꜱ ᴀɴᴅᴀ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ ɪɴɪ!"
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ᴍᴇᴍʙᴜᴛᴜʜᴋᴀɴ &f50 &cᴄᴏɪɴꜱ, ᴛᴇᴛᴀᴘɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ ʜᴀɴʏᴀ &f%coinsengine_balance_coins%&c!"
+        permission:
+          type: "!has permission"
+          permission: ultracosmetics.hats.duckfloatie
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ꜱᴜᴅᴀʜ ᴍᴇᴍɪʟɪᴋɪ ɪᴛᴇᴍ ɪɴɪ."
+
+  'buy_RedMushroomHat':
+    material: PAPER
+    model_data: 50205
+    amount: 1
+    slot: 22
+    update: true
+    display_name: "&d&lʀᴇᴅ ᴍᴜꜱʜʀᴏᴏᴍ ʜᴀᴛ"
+    item_flags:
+      - HIDE_ATTRIBUTES
+      - HIDE_ENCHANTS
+    lore:
+      - "&8ɪᴛᴇᴍ ᴄᴏɪɴꜱʜᴏᴘ"
+      - ''
+      - "&6ʜᴀʀɢᴀ: &f50 ᴄᴏɪɴꜱ"
+      - ''
+      - "&e➥ ᴋʟɪᴋ ᴋɪʀɪ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ"
+    click_commands:
+      - "[givepermission] ultracosmetics.hats.redmushroomhat"
+      - "[console] coins take %player_name% 50"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &7ᴀɴᴅᴀ ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &d&lʀᴇᴅ ᴍᴜꜱʜʀᴏᴏᴍ ʜᴀᴛ&7!"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &f50 &7ᴄᴏɪɴꜱ ᴛᴇʟᴀʜ ᴅɪᴘᴏᴛᴏɴɢ ᴅᴀʀɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ!"
+      - '[sound] ENTITY_EXPERIENCE_ORB_PICKUP'
+    click_requirement:
+      requirements:
+        coins:
+          type: javascript
+          expression: '%coinsengine_balance_raw_coins% >= 50'
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴄᴏɪɴꜱ ᴀɴᴅᴀ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ ɪɴɪ!"
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ᴍᴇᴍʙᴜᴛᴜʜᴋᴀɴ &f50 &cᴄᴏɪɴꜱ, ᴛᴇᴛᴀᴘɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ ʜᴀɴʏᴀ &f%coinsengine_balance_coins%&c!"
+        permission:
+          type: "!has permission"
+          permission: ultracosmetics.hats.redmushroomhat
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ꜱᴜᴅᴀʜ ᴍᴇᴍɪʟɪᴋɪ ɪᴛᴇᴍ ɪɴɪ."
+
+  'buy_StrawberryHat':
+    material: PAPER
+    model_data: 50206
+    amount: 1
+    slot: 23
+    update: true
+    display_name: "&d&lꜱᴛʀᴀᴡʙᴇʀʀʏ ʜᴀᴛ"
+    item_flags:
+      - HIDE_ATTRIBUTES
+      - HIDE_ENCHANTS
+    lore:
+      - "&8ɪᴛᴇᴍ ᴄᴏɪɴꜱʜᴏᴘ"
+      - ''
+      - "&6ʜᴀʀɢᴀ: &f50 ᴄᴏɪɴꜱ"
+      - ''
+      - "&e➥ ᴋʟɪᴋ ᴋɪʀɪ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ"
+    click_commands:
+      - "[givepermission] ultracosmetics.hats.strawberryhat"
+      - "[console] coins take %player_name% 50"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &7ᴀɴᴅᴀ ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &d&lꜱᴛʀᴀᴡʙᴇʀʀʏ ʜᴀᴛ&7!"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &f50 &7ᴄᴏɪɴꜱ ᴛᴇʟᴀʜ ᴅɪᴘᴏᴛᴏɴɢ ᴅᴀʀɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ!"
+      - '[sound] ENTITY_EXPERIENCE_ORB_PICKUP'
+    click_requirement:
+      requirements:
+        coins:
+          type: javascript
+          expression: '%coinsengine_balance_raw_coins% >= 50'
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴄᴏɪɴꜱ ᴀɴᴅᴀ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ ɪɴɪ!"
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ᴍᴇᴍʙᴜᴛᴜʜᴋᴀɴ &f50 &cᴄᴏɪɴꜱ, ᴛᴇᴛᴀᴘɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ ʜᴀɴʏᴀ &f%coinsengine_balance_coins%&c!"
+        permission:
+          type: "!has permission"
+          permission: ultracosmetics.hats.strawberryhat
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ꜱᴜᴅᴀʜ ᴍᴇᴍɪʟɪᴋɪ ɪᴛᴇᴍ ɪɴɪ."
+
+  'coins':
+    material: PAPER
+    model_data: 110007
+    slot: 16
+    update: true
+    item_flags:
+      - HIDE_ATTRIBUTES
+      - HIDE_ENCHANTS
+    display_name: "&6&lᴄᴏɪɴꜱ"
+    lore:
+      - "&8ɪɴꜰᴏʀᴍᴀꜱɪ"
+      - ''
+      - "&7ᴄᴏɪɴꜱ ᴍᴇʀᴜᴘᴀᴋᴀɴ ᴍᴀᴛᴀ ᴜᴀɴɢ ᴘʀᴇᴍɪᴜᴍ"
+      - "&7ᴅɪ ꜱᴇʀᴠᴇʀ ʏᴀɴɢ ᴅᴀᴘᴀᴛ"
+      - "&7ᴅɪʙᴇʟɪ ᴍᴇʟᴀʟᴜɪ ꜱᴛᴏʀᴇ ꜱᴇʀᴠᴇʀ!"
+      - ''
+      - "&6ᴄᴏɪɴꜱ ᴀɴᴅᴀ: &f%coinsengine_balance_coins%"
+
+  'back':
+    material: PAPER
+    model_data: 110007
+    slots:
+      - 28
+      - 29
+      - 30
+    display_name: "&c&lᴋᴇᴍʙᴀʟɪ"
+    left_click_commands:
+      - "[openguimenu] coinshop_menu"

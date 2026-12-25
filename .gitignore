@@ -1,0 +1,30 @@
+# ===== Build output =====
+target/
+build/
+out/
+dist/
+.gradle/
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+*.class
+*.log
+
+# ===== Arsip & binary rilis =====
+# Disimpan di Google Drive / deliverables, bukan di Git
+google_drive/
+*.jar
+*.zip
+*.mcpack
+*.mcaddon
+*.mcworld
+*.mp4
+*.gif
+
+# ===== OS / editor =====
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/

@@ -1,0 +1,135 @@
+{
+  "format_version": 2,
+  "items": {
+    "minecraft:paper": [
+      {
+        "type": "legacy",
+        "custom_model_data": 50901,
+        "bedrock_identifier": "celestia_balloon:purple_balloon",
+        "display_name": "Purple Balloon",
+        "bedrock_options": {
+          "icon": "celestia_balloon_purple_balloon",
+          "allow_offhand": true
+        },
+        "components": {
+          "minecraft:max_stack_size": 1,
+          "minecraft:equippable": {
+            "slot": "head"
+          }
+        }
+      },
+      {
+        "type": "legacy",
+        "custom_model_data": 50902,
+        "bedrock_identifier": "celestia_balloon:hot_air_balloon",
+        "display_name": "Hot Air Balloon",
+        "bedrock_options": {
+          "icon": "celestia_balloon_hot_air_balloon",
+          "allow_offhand": true
+        },
+        "components": {
+          "minecraft:max_stack_size": 1,
+          "minecraft:equippable": {
+            "slot": "head"
+          }
+        }
+      },
+      {
+        "type": "legacy",
+        "custom_model_data": 50903,
+        "bedrock_identifier": "celestia_balloon:parachute_balloon",
+        "display_name": "Parachute Crate",
+        "bedrock_options": {
+          "icon": "celestia_balloon_parachute_balloon",
+          "allow_offhand": true
+        },
+        "components": {
+          "minecraft:max_stack_size": 1,
+          "minecraft:equippable": {
+            "slot": "head"
+          }
+        }
+      },
+      {
+        "type": "legacy",
+        "custom_model_data": 50904,
+        "bedrock_identifier": "celestia_balloon:pilot_ghast_balloon",
+        "display_name": "Pilot Ghast",
+        "bedrock_options": {
+          "icon": "celestia_balloon_pilot_ghast_balloon",
+          "allow_offhand": true
+        },
+        "components": {
+          "minecraft:max_stack_size": 1,
+          "minecraft:equippable": {
+            "slot": "head"
+          }
+        }
+      },
+      {
+        "type": "legacy",
+        "custom_model_data": 50905,
+        "bedrock_identifier": "celestia_balloon:paper_airplane_balloon",
+        "display_name": "Paper Airplane",
+        "bedrock_options": {
+          "icon": "celestia_balloon_paper_airplane_balloon",
+          "allow_offhand": true
+        },
+        "components": {
+          "minecraft:max_stack_size": 1,
+          "minecraft:equippable": {
+            "slot": "head"
+          }
+        }
+      },
+      {
+        "type": "legacy",
+        "custom_model_data": 50906,
+        "bedrock_identifier": "celestia_balloon:blue_biplane_balloon",
+        "display_name": "Blue Biplane",
+        "bedrock_options": {
+          "icon": "celestia_balloon_blue_biplane_balloon",
+          "allow_offhand": true
+        },
+        "components": {
+          "minecraft:max_stack_size": 1,
+          "minecraft:equippable": {
+            "slot": "head"
+          }
+        }
+      },
+      {
+        "type": "legacy",
+        "custom_model_data": 50907,
+        "bedrock_identifier": "celestia_balloon:earth_globe_balloon",
+        "display_name": "Mini Earth Globe",
+        "bedrock_options": {
+          "icon": "celestia_balloon_earth_globe_balloon",
+          "allow_offhand": true
+        },
+        "components": {
+          "minecraft:max_stack_size": 1,
+          "minecraft:equippable": {
+            "slot": "head"
+          }
+        }
+      },
+      {
+        "type": "legacy",
+        "custom_model_data": 50908,
+        "bedrock_identifier": "celestia_balloon:ufo_balloon",
+        "display_name": "UFO Abduction",
+        "bedrock_options": {
+          "icon": "celestia_balloon_ufo_balloon",
+          "allow_offhand": true
+        },
+        "components": {
+          "minecraft:max_stack_size": 1,
+          "minecraft:equippable": {
+            "slot": "head"
+          }
+        }
+      }
+    ]
+  }
+}

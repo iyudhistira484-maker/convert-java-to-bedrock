@@ -1,0 +1,225 @@
+# Celestia Balloons -> GeyserDisplayEntity mappings (17 live ItemDisplay items)
+# Place in: plugins/Geyser-Velocity/extensions/geyserdisplayentity/Mappings/celestia_balloons.yml
+# FIXED: added required top-level `mappings:` key so java-rotation: true actually loads!
+mappings:
+  purple_balloon_body:
+    type: "minecraft:paper"
+    model-data: 50911
+    item-identifier: "celestia_balloon:purple_balloon_body"
+    displayentityoptions:
+      y-offset: 0.0
+      vanilla-scale: false
+      vanilla-scale-multiplier: 1
+      hand: false
+      java-rotation: true
+      java-pitch-sign: 1
+      rotation: [0, 0, 0]
+      translation: [0, 0, 0]
+  purple_balloon_fx:
+    type: "minecraft:paper"
+    model-data: 50921
+    item-identifier: "celestia_balloon:purple_balloon_fx"
+    displayentityoptions:
+      y-offset: 0.0
+      vanilla-scale: false
+      vanilla-scale-multiplier: 1
+      hand: false
+      java-rotation: true
+      java-pitch-sign: 1
+      rotation: [0, 0, 0]
+      translation: [0, 0, 0]
+  hot_air_balloon_body:
+    type: "minecraft:paper"
+    model-data: 50912
+    item-identifier: "celestia_balloon:hot_air_balloon_body"
+    displayentityoptions:
+      y-offset: 0.0
+      vanilla-scale: false
+      vanilla-scale-multiplier: 1
+      hand: false
+      java-rotation: true
+      java-pitch-sign: 1
+      rotation: [0, 0, 0]
+      translation: [0, 0, 0]
+  hot_air_balloon_fx:
+    type: "minecraft:paper"
+    model-data: 50922
+    item-identifier: "celestia_balloon:hot_air_balloon_fx"
+    displayentityoptions:
+      y-offset: 0.0
+      vanilla-scale: false
+      vanilla-scale-multiplier: 1
+      hand: false
+      java-rotation: true
+      java-pitch-sign: 1
+      rotation: [0, 0, 0]
+      translation: [0, 0, 0]
+  parachute_balloon_body:
+    type: "minecraft:paper"
+    model-data: 50913
+    item-identifier: "celestia_balloon:parachute_balloon_body"
+    displayentityoptions:
+      y-offset: 0.0
+      vanilla-scale: false
+      vanilla-scale-multiplier: 1
+      hand: false
+      java-rotation: true
+      java-pitch-sign: 1
+      rotation: [0, 0, 0]
+      translation: [0, 0, 0]
+  parachute_balloon_fx:
+    type: "minecraft:paper"
+    model-data: 50923
+    item-identifier: "celestia_balloon:parachute_balloon_fx"
+    displayentityoptions:
+      y-offset: 0.0
+      vanilla-scale: false
+      vanilla-scale-multiplier: 1
+      hand: false
+      java-rotation: true
+      java-pitch-sign: 1
+      rotation: [0, 0, 0]
+      translation: [0, 0, 0]
+  pilot_ghast_balloon_body:
+    type: "minecraft:paper"
+    model-data: 50914
+    item-identifier: "celestia_balloon:pilot_ghast_balloon_body"
+    displayentityoptions:
+      y-offset: 0.0
+      vanilla-scale: false
+      vanilla-scale-multiplier: 1
+      hand: false
+      java-rotation: true
+      java-pitch-sign: 1
+      rotation: [0, 0, 0]
+      translation: [0, 0, 0]
+  pilot_ghast_balloon_fx:
+    type: "minecraft:paper"
+    model-data: 50924
+    item-identifier: "celestia_balloon:pilot_ghast_balloon_fx"
+    displayentityoptions:
+      y-offset: 0.0
+      vanilla-scale: false
+      vanilla-scale-multiplier: 1
+      hand: false
+      java-rotation: true
+      java-pitch-sign: 1
+      rotation: [0, 0, 0]
+      translation: [0, 0, 0]
+  paper_airplane_balloon_body:
+    type: "minecraft:paper"
+    model-data: 50915
+    item-identifier: "celestia_balloon:paper_airplane_balloon_body"
+    displayentityoptions:
+      y-offset: 0.0
+      vanilla-scale: false
+      vanilla-scale-multiplier: 1
+      hand: false
+      java-rotation: true
+      java-pitch-sign: 1
+      rotation: [0, 0, 0]
+      translation: [0, 0, 0]
+  paper_airplane_balloon_fx:
+    type: "minecraft:paper"
+    model-data: 50925
+    item-identifier: "celestia_balloon:paper_airplane_balloon_fx"
+    displayentityoptions:
+      y-offset: 0.0
+      vanilla-scale: false
+      vanilla-scale-multiplier: 1
+      hand: false
+      java-rotation: true
+      java-pitch-sign: 1
+      rotation: [0, 0, 0]
+      translation: [0, 0, 0]
+  blue_biplane_balloon_body:
+    type: "minecraft:paper"
+    model-data: 50916
+    item-identifier: "celestia_balloon:blue_biplane_balloon_body"
+    displayentityoptions:
+      y-offset: 0.0
+      vanilla-scale: false
+      vanilla-scale-multiplier: 1
+      hand: false
+      java-rotation: true
+      java-pitch-sign: 1
+      rotation: [0, 0, 0]
+      translation: [0, 0, 0]
+  blue_biplane_balloon_fx:
+    type: "minecraft:paper"
+    model-data: 50926
+    item-identifier: "celestia_balloon:blue_biplane_balloon_fx"
+    displayentityoptions:
+      y-offset: 0.0
+      vanilla-scale: false
+      vanilla-scale-multiplier: 1
+      hand: false
+      java-rotation: true
+      java-pitch-sign: 1
+      rotation: [0, 0, 0]
+      translation: [0, 0, 0]
+  earth_globe_balloon_body:
+    type: "minecraft:paper"
+    model-data: 50917
+    item-identifier: "celestia_balloon:earth_globe_balloon_body"
+    displayentityoptions:
+      y-offset: 0.0
+      vanilla-scale: false
+      vanilla-scale-multiplier: 1
+      hand: false
+      java-rotation: true
+      java-pitch-sign: 1
+      rotation: [0, 0, 0]
+      translation: [0, 0, 0]
+  earth_globe_balloon_fx:
+    type: "minecraft:paper"
+    model-data: 50927
+    item-identifier: "celestia_balloon:earth_globe_balloon_fx"
+    displayentityoptions:
+      y-offset: 0.0
+      vanilla-scale: false
+      vanilla-scale-multiplier: 1
+      hand: false
+      java-rotation: true
+      java-pitch-sign: 1
+      rotation: [0, 0, 0]
+      translation: [0, 0, 0]
+  ufo_balloon_body:
+    type: "minecraft:paper"
+    model-data: 50918
+    item-identifier: "celestia_balloon:ufo_balloon_body"
+    displayentityoptions:
+      y-offset: 0.0
+      vanilla-scale: false
+      vanilla-scale-multiplier: 1
+      hand: false
+      java-rotation: true
+      java-pitch-sign: 1
+      rotation: [0, 0, 0]
+      translation: [0, 0, 0]
+  ufo_balloon_fx:
+    type: "minecraft:paper"
+    model-data: 50928
+    item-identifier: "celestia_balloon:ufo_balloon_fx"
+    displayentityoptions:
+      y-offset: 0.0
+      vanilla-scale: false
+      vanilla-scale-multiplier: 1
+      hand: false
+      java-rotation: true
+      java-pitch-sign: 1
+      rotation: [0, 0, 0]
+      translation: [0, 0, 0]
+  balloon_rope:
+    type: "minecraft:paper"
+    model-data: 50931
+    item-identifier: "celestia_balloon:balloon_rope"
+    displayentityoptions:
+      y-offset: 0.0
+      vanilla-scale: false
+      vanilla-scale-multiplier: 1
+      hand: false
+      java-rotation: true
+      java-pitch-sign: 1
+      rotation: [0, 0, 0]
+      translation: [0, 0, 0]
