@@ -1,0 +1,61 @@
+menu_title: '&8&lᴄᴏꜱᴍᴇᴛɪᴄꜱ &8→ &b&lᴡᴇᴀᴘᴏɴꜱ'
+open_command: cosmeticsweapons1
+size: 54
+update_interval: 5
+
+items:
+  'info_header':
+    material: PAPER
+    model_data: 110007
+    slot: 4
+    item_flags:
+      - HIDE_ATTRIBUTES
+      - HIDE_ENCHANTS
+    display_name: "&b&lꜰᴀɴᴛᴀꜱʏ ᴀɴɪᴍᴀᴛᴇᴅ ᴡᴇᴀᴘᴏɴꜱ"
+    lore:
+      - "&8ᴄᴇʟᴇꜱᴛɪᴀ ᴡᴇᴀᴘᴏɴꜱ ᴠ1"
+      - ''
+      - "&7ꜱᴇɴᴊᴀᴛᴀ ᴋᴜꜱᴜꜱ ʙᴇʀᴀɴɪᴍᴀꜱɪ ᴜɴᴛᴜᴋ"
+      - "&7ᴊᴀᴠᴀ & ʙᴇᴅʀᴏᴄᴋ (ɢᴇʏꜱᴇʀ)."
+      - ''
+      - "&b• &7ᴋʟɪᴋ ꜱᴇɴᴊᴀᴛᴀ ᴜɴᴛᴜᴋ ᴍᴇʟɪʜᴀᴛ ᴅᴇᴛᴀɪʟ."
+
+  'preview_frostflame_katana':
+    material: IRON_SWORD
+    model_data: 60001
+    amount: 1
+    slot: 22
+    item_flags:
+      - HIDE_ATTRIBUTES
+      - HIDE_ENCHANTS
+    display_name: "&b&lꜰʀᴏꜱᴛꜰʟᴀᴍᴇ ᴋᴀᴛᴀɴᴀ"
+    lore:
+      - "&8ꜰᴀɴᴛᴀꜱʏ ᴀɴɪᴍᴀᴛᴇᴅ ᴡᴇᴀᴘᴏɴ"
+      - ''
+      - "&d✦ &7ᴀᴜʀᴀ: &bʙʟᴜᴇ ꜱᴏᴜʟ-ꜰʟᴀᴍᴇ + ꜱɴᴏᴡꜰʟᴀᴋᴇ"
+      - "&b⚔ &7ꜱᴛᴀᴛꜱ: &f9 ᴅᴍɢ • 2.0 ꜱᴘᴇᴇᴅ • ᴜɴʙʀᴇᴀᴋᴀʙʟᴇ"
+      - "&7ꜱᴇʀᴀɴɢᴀɴ: &f+3.5 ꜰʀᴏꜱᴛꜰʟᴀᴍᴇ ꜱʟᴀꜱʜ + ꜱʟᴏᴡ"
+      - "&e✦ &7ᴋʟɪᴋ ᴋᴀɴᴀɴ: &bꜰʀᴏꜱᴛꜰʟᴀᴍᴇ ɴᴏᴠᴀ &8(8s ᴄᴅ)"
+      - ''
+      - "&6ʜᴀʀɢᴀ: &f150 ᴄᴏɪɴꜱ"
+      - ''
+      - "&e➥ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ʙᴇʟɪ ᴅɪ ᴄᴏɪɴꜱʜᴏᴘ"
+    click_commands:
+      - "[openguimenu] coinshop_weapons"
+      - "[sound] UI_BUTTON_CLICK"
+
+  'back':
+    material: PAPER
+    model_data: 110007
+    slots:
+      - 49
+    item_flags:
+      - HIDE_ATTRIBUTES
+      - HIDE_ENCHANTS
+    display_name: "&c&lᴋᴇᴍʙᴀʟɪ"
+    lore:
+      - ''
+      - "&e➥ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴋᴇᴍʙᴀʟɪ"
+    click_commands:
+      - "[openguimenu] cosmetics"
+      - "[sound] UI_BUTTON_CLICK"

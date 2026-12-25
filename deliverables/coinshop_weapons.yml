@@ -1,0 +1,71 @@
+menu_title: '&8&lᴄᴏɪɴꜱʜᴏᴘ &8→ &b&lᴡᴇᴀᴘᴏɴꜱ'
+open_command: coinshopweapons
+size: 36
+update_interval: 1
+
+items:
+  'buy_frostflame_katana':
+    material: IRON_SWORD
+    model_data: 60001
+    amount: 1
+    slot: 13
+    update: true
+    display_name: "&b&lꜰʀᴏꜱᴛꜰʟᴀᴍᴇ ᴋᴀᴛᴀɴᴀ"
+    item_flags:
+      - HIDE_ATTRIBUTES
+      - HIDE_ENCHANTS
+    lore:
+      - "&8ꜰᴀɴᴛᴀꜱʏ ᴀɴɪᴍᴀᴛᴇᴅ ᴡᴇᴀᴘᴏɴ"
+      - "&7ᴋᴀᴛᴀɴᴀ ᴇꜱ ʙᴇʀᴀɴɪᴍᴀꜱɪ ꜱᴀᴘᴜ-ꜱᴀᴍᴜ"
+      - "&7ᴀᴘɪ ʙɪʀᴜ + ᴇꜰᴇᴋ ꜰʀᴏꜱᴛʙɪᴛᴇ & ɴᴏᴠᴀ"
+      - ''
+      - "&6ʜᴀʀɢᴀ: &f150 ᴄᴏɪɴꜱ"
+      - ''
+      - "&e➥ ᴋʟɪᴋ ᴋɪʀɪ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ"
+    click_commands:
+      - "[console] coins take %player_name% 150"
+      - "[console] cw give %player_name% frostflame_katana 1"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &7ᴀɴᴅᴀ ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &b&lꜰʀᴏꜱᴛꜰʟᴀᴍᴇ ᴋᴀᴛᴀɴᴀ&7!"
+      - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &f150 &7ᴄᴏɪɴꜱ ᴛᴇʟᴀʜ ᴅɪᴘᴏᴛᴏɴɢ ᴅᴀʀɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ!"
+      - "[sound] ENTITY_EXPERIENCE_ORB_PICKUP"
+    click_requirement:
+      requirements:
+        coins:
+          type: javascript
+          expression: '%coinsengine_balance_raw_coins% >= 150'
+          deny_commands:
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴄᴏɪɴꜱ ᴀɴᴅᴀ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ ɪɴɪ!"
+            - "[message] &8[&e&l!&8] &e&lᴄᴏɪɴꜱʜᴏᴘ &8→ &cᴀɴᴅᴀ ᴍᴇᴍʙᴜᴛᴜʜᴋᴀɴ &f150 &cᴄᴏɪɴꜱ, ᴛᴇᴛᴀᴘɪ ꜱᴀʟᴅᴏ ᴀɴᴅᴀ ʜᴀɴʏᴀ &f%coinsengine_balance_coins%&c!"
+
+  'coins':
+    material: PAPER
+    model_data: 110007
+    slot: 16
+    update: true
+    item_flags:
+      - HIDE_ATTRIBUTES
+      - HIDE_ENCHANTS
+    display_name: "&6&lᴄᴏɪɴꜱ"
+    lore:
+      - "&8ɪɴꜰᴏʀᴍᴀꜱɪ"
+      - ''
+      - "&6ᴄᴏɪɴꜱ ᴀɴᴅᴀ: &f%coinsengine_balance_coins%"
+
+  'back':
+    material: PAPER
+    model_data: 110007
+    slots:
+      - 28
+      - 29
+      - 30
+    update: true
+    item_flags:
+      - HIDE_ATTRIBUTES
+      - HIDE_ENCHANTS
+    display_name: "&c&lᴋᴇᴍʙᴀʟɪ"
+    lore:
+      - ''
+      - "&e➥ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴋᴇᴍʙᴀʟɪ ᴋᴇ ᴄᴏɪɴꜱʜᴏᴘ"
+    click_commands:
+      - "[openguimenu] coinshop_menu"
+      - "[sound] UI_BUTTON_CLICK"
